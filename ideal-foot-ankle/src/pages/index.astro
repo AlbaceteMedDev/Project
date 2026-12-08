@@ -1,0 +1,5 @@
+---
+import { getServices, servicePath } from '../lib/services';
+const all = await getServices();
+---
+<html lang="en"><head><meta charset="utf-8" /><title>Scaffold</title></head><body><h1>Scaffold</h1><ul>{all.map((s) => <li><a href={servicePath(s)}>{s.data.title}</a> — {s.data.group}</li>)}</ul></body></html>

@@ -1,0 +1,124 @@
+// Validates src/content/services/*.md.
+//   node scripts/validate-content.mjs            -> all files
+//   node scripts/validate-content.mjs bunions    -> named slugs only
+// Exit code 1 on any ERROR. WARN lines need a human look but do not fail.
+//
+// Three jobs:
+//  1. The service list is a contract with the practice. Slugs, titles, groups, zones and related
+//     links must match scripts/service-taxonomy.json exactly.
+//  2. Every page must carry the editorial fields the templates render.
+//  3. Health copy must not overclaim. Promotional or unverifiable language is rejected.
+import { readFileSync, readdirSync } from 'node:fs';
+import { parse } from 'yaml';
+
+const dir = new URL('../src/content/services/', import.meta.url);
+const taxonomy = JSON.parse(readFileSync(new URL('./service-taxonomy.json', import.meta.url), 'utf8'));
+const only = process.argv.slice(2);
+const files = readdirSync(dir).filter((f) => f.endsWith('.md'));
+const slugsOnDisk = new Set(files.map((f) => f.replace(/\.md$/, '')));
+
+let errors = 0;
+let warns = 0;
+const err = (slug, msg) => { errors++; console.log(`ERROR ${slug}: ${msg}`); };
+const warn = (slug, msg) => { warns++; console.log(`WARN  ${slug}: ${msg}`); };
+
+for (const slug of Object.keys(taxonomy)) if (!slugsOnDisk.has(slug)) err(slug, 'file is missing (a service was dropped)');
+for (const slug of slugsOnDisk) if (!taxonomy[slug]) err(slug, 'not in the service list (a service was added)');
+
+// Phrases that either cannot be substantiated or are claims about the practice nobody verified.
+const BANNED = [
+  [/\bguarantee[ds]?\b/i, 'guarantee'],
+  [/\bcure[sd]?\b/i, 'cure (say "treat" or "clear")'],
+  [/\bpain[- ]?less\b/i, 'painless'],
+  [/\bpain[- ]free\b/i, 'pain-free'],
+  [/\bstate[- ]of[- ]the[- ]art\b/i, 'state-of-the-art'],
+  [/\bcutting[- ]edge\b/i, 'cutting-edge'],
+  [/\bworld[- ]class\b/i, 'world-class'],
+  [/\b(best|top|leading|premier|#1|number one)\s+(podiatrist|doctor|surgeon|practice|clinic|care)/i, 'superlative about the practice'],
+  [/\bboard[- ]certified\b/i, 'board-certified (unverified credential)'],
+  [/\b(same[- ]day|walk[- ]ins?)\b/i, 'same-day / walk-in (unverified availability)'],
+  [/\b\d+\s*(%|percent)/i, 'a percentage (unsourced statistic)'],
+  [/\b(years? of experience|thousands of patients|\d+\+?\s+patients)\b/i, 'unverified practice statistic'],
+  [/\b(miracle|revolutionary|breakthrough|permanent(ly)? (fix|solution|relief)|no downtime|risk[- ]free|100)\b/i, 'promotional claim'],
+  [/\bFDA[- ]approved\b/i, 'FDA-approved (regulatory claim; needs exact sourcing)'],
+  [/\bregenerat(e|es|ing)\s+(tissue|cartilage|tendon)/i, 'regeneration claim'],
+  [/\b(PinPointe|Cutera|Lunula|K-?Laser|MLS|Storz|Zimmer|Remy)\b/i, 'device brand name'],
+  [/\$\s?\d/, 'a price'],
+  [/\b(open|hours)\s+(monday|daily|7 days|\d)/i, 'office hours'],
+  [/\b(lorem|ipsum|TODO|TBD)\b/i, 'placeholder text'],
+];
+const SOFT = [
+  [/\b(always|never)\b/i, 'absolute wording'],
+  [/\bwe (use|have|offer) the (latest|newest|most advanced)\b/i, 'equipment boast'],
+  [/\bquick(ly)? (recovery|return)\b/i, 'recovery promise'],
+];
+
+const words = (s) => (s.trim().match(/\S+/g) ?? []).length;
+
+for (const file of files) {
+  const slug = file.replace(/\.md$/, '');
+  if (only.length && !only.includes(slug)) continue;
+  const raw = readFileSync(new URL(file, dir), 'utf8');
+  const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) { err(slug, 'no frontmatter block'); continue; }
+  let fm;
+  try { fm = parse(m[1]); } catch (e) { err(slug, `frontmatter is not valid YAML: ${e.message.split('\n')[0]}`); continue; }
+  const body = m[2].trim();
+  const lock = taxonomy[slug];
+  if (!lock) continue;
+
+  for (const key of ['title', 'group', 'order', 'source']) {
+    if (fm[key] !== lock[key]) err(slug, `locked field "${key}" changed: expected ${JSON.stringify(lock[key])}, got ${JSON.stringify(fm[key])}`);
+  }
+  if ((fm.shortTitle ?? null) !== (lock.shortTitle ?? null)) err(slug, 'locked field "shortTitle" changed');
+  for (const key of ['zones', 'related']) {
+    if (JSON.stringify(fm[key] ?? []) !== JSON.stringify(lock[key])) err(slug, `locked field "${key}" changed`);
+  }
+
+  const isCondition = lock.group === 'condition';
+  if (typeof fm.summary !== 'string' || !fm.summary.trim()) err(slug, 'summary is missing');
+  else {
+    if (fm.summary.length > 170) err(slug, `summary is ${fm.summary.length} chars (max 170)`);
+    if (fm.summary.length < 60) warn(slug, `summary is only ${fm.summary.length} chars`);
+    if (!/[.!?]$/.test(fm.summary.trim())) warn(slug, 'summary should be a full sentence');
+  }
+  if (!Array.isArray(fm.atAGlance) || fm.atAGlance.length < 3 || fm.atAGlance.length > 5) err(slug, 'atAGlance needs 3 to 5 items');
+  else for (const a of fm.atAGlance) if (typeof a !== 'string' || a.length > 110) err(slug, `atAGlance item too long or not text: ${String(a).slice(0, 40)}...`);
+
+  if (!Array.isArray(fm.sections) || fm.sections.length < 3 || fm.sections.length > 5) err(slug, 'sections needs 3 to 5 entries');
+  else {
+    for (const s of fm.sections) {
+      if (!s || typeof s.heading !== 'string') { err(slug, 'a section has no heading'); continue; }
+      if (s.kind === 'list') {
+        if (!Array.isArray(s.items) || s.items.length < 3 || s.items.length > 8) err(slug, `section "${s.heading}": list needs 3 to 8 items`);
+      } else if (s.kind === 'steps') {
+        if (!Array.isArray(s.steps) || s.steps.length < 3 || s.steps.length > 5) err(slug, `section "${s.heading}": steps needs 3 to 5 steps`);
+        else for (const st of s.steps) if (!st?.title || !st?.text) err(slug, `section "${s.heading}": a step is missing title or text`);
+      } else if (s.kind === 'prose') {
+        if (typeof s.body !== 'string' || words(s.body) < 30) err(slug, `section "${s.heading}": prose body is missing or too short`);
+      } else err(slug, `section "${s.heading}": kind must be list, steps or prose`);
+    }
+    const hasUrgent = fm.sections.some((s) => /prompt|urgent|right away|call|seen/i.test(s.heading ?? ''));
+    if (isCondition && !hasUrgent) err(slug, 'conditions need a section that says when to be seen promptly');
+  }
+  if (!Array.isArray(fm.faqs) || fm.faqs.length < 3 || fm.faqs.length > 6) err(slug, 'faqs needs 3 to 6 entries');
+  else for (const f of fm.faqs) {
+    if (!f?.q || !f?.a) { err(slug, 'an FAQ is missing q or a'); continue; }
+    if (!/\?$/.test(f.q.trim())) warn(slug, `FAQ should be a question: ${f.q}`);
+    if (words(f.a) < 15) warn(slug, `FAQ answer is very short: ${f.q}`);
+  }
+
+  const bodyWords = words(body);
+  if (bodyWords < 110) err(slug, `overview body is ${bodyWords} words (min 110)`);
+  if (bodyWords > 260) err(slug, `overview body is ${bodyWords} words (max 260)`);
+  if (/^#{1,6}\s/m.test(body)) err(slug, 'overview body must not contain headings (the template supplies them)');
+  if (/\]\(/.test(body)) err(slug, 'overview body must not contain links (the template supplies related links)');
+
+  const all = `${JSON.stringify(fm)}\n${body}`;
+  for (const [re, label] of BANNED) { const hit = all.match(re); if (hit) err(slug, `banned wording: ${label} -> "${hit[0]}"`); }
+  for (const [re, label] of SOFT) { const hit = all.match(re); if (hit) warn(slug, `${label}: "${hit[0]}"`); }
+  if (/—/.test(all)) warn(slug, 'contains an em dash; prefer commas or full stops');
+}
+
+console.log(`\n${errors} error(s), ${warns} warning(s)`);
+process.exit(errors ? 1 : 0);
