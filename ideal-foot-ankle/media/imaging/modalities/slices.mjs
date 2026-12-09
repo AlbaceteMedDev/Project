@@ -15,8 +15,8 @@ export function seriesPlanes(spec) {
   const fov = Array.isArray(spec.fovMm) ? spec.fovMm : [spec.fovMm, spec.fovMm];
   const probe = makePlane({ center: spec.centre, u: o.u, v: o.v, widthMm: fov[0], heightMm: fov[1], w: size, h: size });
   const n = probe.n;
-  const sp = spec.spacingMm * MM;
   const [a, b] = spec.range;
+  const sp = spec.spacingMm * MM * (b < a ? -1 : 1);
   const count = Math.max(1, Math.floor((b - a) / sp + 1e-6) + 1);
   const start = a + (b - a - (count - 1) * sp) / 2;
   const planes = [];
@@ -47,12 +47,22 @@ export function samplePlane(plane, field, { thickMm = 1, nThick = 3, ss = 1, yTo
       let s = 0;
       for (const sy of sub) for (const sx of sub) for (const o of offs) {
         const p = plane.pixelToModel(px + sx, py + sy, o);
-        s += field(p[0], p[1] < yTop ? p[1] : yTop, p[2]);
+        s += field(p[0], p[1] < yTop ? p[1] : foldY(p[1], yTop), p[2]);
       }
       out[py * w + px] = s * inv;
     }
   }
   return out;
+}
+
+/** Above the top of the phantom the leg is extended by mirror-repeating its top 24 mm, so the
+ *  extension carries texture instead of streaks. */
+export const FOLD_MM = 24;
+export function foldY(y, yTop) {
+  if (y <= yTop) return y;
+  const P = FOLD_MM * MM;
+  const m = (y - yTop) % (2 * P);
+  return yTop - (m < P ? m : 2 * P - m);
 }
 
 /** Top of the phantom usable for extrusion (a few mm below the cut). */

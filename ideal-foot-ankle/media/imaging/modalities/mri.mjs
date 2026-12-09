@@ -14,7 +14,7 @@
  */
 import { MR, FAT_T1, FAT_T2, lut, blur, clamp, mulberry32, gaussian, hashSeed, MM, L_MM, vnoise3 } from './common.mjs';
 import { trabecularVolume } from './xray.mjs';
-import { extrusionTop } from './slices.mjs';
+import { extrusionTop, foldY } from './slices.mjs';
 
 export const SEQUENCES = {
   t1: { label: 'T1', TR: 550, TE: 12, fatSat: 0, sigma: 0.016, ref: 'fat', refScale: 1.08, gamma: 0.95 },
@@ -106,7 +106,7 @@ function sampleSignals(vol, ctx, plane, tables, { thickMm, nThick, draft }) {
       acc.fill(0);
       for (const off of offs) {
         const p = plane.pixelToModel(px, py, off);
-        const y = p[1] < yTop ? p[1] : yTop;
+        const y = p[1] < yTop ? p[1] : foldY(p[1], yTop);
         const fx = (p[0] - origin[0]) / vh, fy = (y - origin[1]) / vh, fz = (p[2] - origin[2]) / vh;
         if (fx < 0 || fy < 0 || fz < 0 || fx >= nx - 1 || fy >= ny - 1 || fz >= nz - 1) continue;
         const i = fx | 0, j = fy | 0, k = fz | 0;

@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { distDir, notFoundFile, notFoundRoute, routeFile, routes, redirectRoutes } from './routes';
@@ -17,8 +17,18 @@ const pageRoutes: string[] = notFoundFile ? [...routes, notFoundRoute] : routes;
 /** Nothing informational may render below this size. */
 const MIN_FONT_PX = 13;
 
-/** No line of running text may be longer than this many characters. The measure aims at about 66. */
+/**
+ * No line of running text may be longer than this many characters: the ceiling WCAG 1.4.8 sets.
+ * The measure is 33em of Albert Sans. Measured across the build at 1440px, at the 17px body size and
+ * the 19px article size, full lines run to a median of 68 characters and a longest of 78.
+ */
 const MAX_LINE_CHARS = 80;
+
+/** The one type family. Its local fallbacks (fonts.css) stand in until it arrives. */
+const FONT_FAMILY = 'Albert Sans';
+
+/** Every web font file in the build, together. */
+const FONT_BYTES_BUDGET = 120 * 1024;
 
 /**
  * Cumulative layout shift allowed while the web fonts arrive late. 0.1 is the limit for a "good" page.
@@ -137,6 +147,18 @@ test.describe('every page', () => {
       expect(overflow, 'horizontal overflow in px').toBeLessThanOrEqual(1);
 
       expect(await smallText(page), `text under ${MIN_FONT_PX}px`).toEqual([]);
+
+      // One family: text is set in Albert Sans, and no other web font is loaded.
+      const fonts = await page.evaluate(async () => {
+        await document.fonts.ready;
+        return {
+          body: getComputedStyle(document.body).fontFamily.split(',')[0]!.replace(/["']/g, '').trim(),
+          loaded: [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '')))],
+        };
+      });
+      expect(fonts.body, 'first family of the body text').toBe(FONT_FAMILY);
+      expect(fonts.loaded, 'the web font has loaded').toContain(FONT_FAMILY);
+      expect(fonts.loaded.filter((family) => !family.startsWith(FONT_FAMILY)), 'other font families loaded').toEqual([]);
 
       // Line length, where the screen is wide enough for a line to run long.
       if (testInfo.project.name === 'desktop') {
@@ -388,18 +410,29 @@ test.describe('internal links', () => {
   });
 });
 
-// Both font families are under the SIL Open Font License, which asks that the licence travels with the
-// fonts. The subset binaries carry only its URL, so the text files are published beside the site.
-test.describe('font licences', () => {
-  test('the build serves the licence text of both families', ({}, testInfo) => {
+// Albert Sans is under the SIL Open Font License, which asks that the licence travels with the font. The
+// subset binary carries only its URL, so the text file is published beside the site.
+test.describe('web fonts', () => {
+  const fontFiles = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const full = join(dir, name);
+      return statSync(full).isDirectory() ? fontFiles(full) : /\.(woff2?|ttf|otf)$/i.test(name) ? [full] : [];
+    });
+
+  test('the build ships one family, under the byte budget, with its licence', ({}, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'static check: runs once, in the desktop project');
-    for (const name of ['OFL-Fraunces.txt', 'OFL-Atkinson-Hyperlegible-Next.txt']) {
-      const file = join(distDir, 'fonts', name);
-      expect(existsSync(file), `fonts/${name} is in the build`).toBe(true);
-      const text = readFileSync(file, 'utf8');
-      expect(text, `fonts/${name} holds the copyright notice`).toMatch(/^Copyright \d{4}/);
-      expect(text, `fonts/${name} holds the licence`).toContain('SIL Open Font License');
-    }
+    const files = fontFiles(distDir);
+    expect(files.length, 'web font files in the build').toBeGreaterThan(0);
+    const others = files.map((file) => basename(file)).filter((name) => !name.startsWith('albert-sans-'));
+    expect(others, 'font files of another family').toEqual([]);
+    const bytes = files.reduce((sum, file) => sum + statSync(file).size, 0);
+    expect(bytes, 'bytes of web fonts in the build').toBeLessThan(FONT_BYTES_BUDGET);
+
+    const licences = readdirSync(join(distDir, 'fonts')).filter((name) => name.startsWith('OFL-'));
+    expect(licences, 'licence files beside the fonts').toEqual(['OFL-Albert-Sans.txt']);
+    const text = readFileSync(join(distDir, 'fonts', 'OFL-Albert-Sans.txt'), 'utf8');
+    expect(text, 'the licence holds the copyright notice').toMatch(/^Copyright \d{4}/);
+    expect(text, 'the licence holds the licence').toContain('SIL Open Font License');
   });
 });
 

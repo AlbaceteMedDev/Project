@@ -221,6 +221,12 @@
     cursor: not-allowed;
   }
 
+  .btn--link:disabled,
+  .btn--link[aria-disabled='true'] {
+    --_bg: transparent;
+    --_bg-hover: transparent;
+  }
+
   .btn .icon {
     flex: none;
     width: 1.1em;

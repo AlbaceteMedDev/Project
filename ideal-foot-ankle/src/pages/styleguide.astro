@@ -117,7 +117,7 @@ const hexOf = (scheme: 'light' | 'dark' | 'stage' | 'stage2', name: string): str
 };
 const ratioOf = (scheme: 'light' | 'dark' | 'stage', fg: string, bg: string): string => {
   const row = rows.find((r) => r.scheme === scheme && r.fg === fg && r.bg === bg);
-  return row ? row.ratio.toFixed(2) : '';
+  return row ? `${row.ratio.toFixed(2)}:1` : '';
 };
 
 const typeTokens = group('type').filter((t) => t.name.startsWith('--t-'));
@@ -162,8 +162,8 @@ const sports = service('sports-injuries');
 const orthotics = service('custom-orthotics');
 const bento = [
   { lifestyle: 'park-walk-couple', size: 'lg', href: '/conditions/', title: groupMeta.condition.plural, text: groupMeta.condition.blurb },
-  { lifestyle: 'soccer-strike', size: 'md', href: servicePath(sports), title: sports.data.title, text: sports.data.summary },
-  { lifestyle: 'orthotics-still-life', size: 'md', href: servicePath(orthotics), title: orthotics.data.title, text: orthotics.data.summary },
+  { lifestyle: 'soccer-strike', size: 'md', href: servicePath(sports), title: sports.data.title, text: 'Sudden sprains and breaks, and overuse that builds up' },
+  { lifestyle: 'orthotics-still-life', size: 'md', href: servicePath(orthotics), title: orthotics.data.title, text: 'Prescription inserts made from a cast or scan' },
   { lifestyle: 'crosswalk-commute', size: 'sm', href: '/locations/', title: 'Locations', text: offices.map((o) => o.name).join(', ') },
   { lifestyle: 'tennis-slide', size: 'sm', href: '/where-does-it-hurt/', title: 'Where does it hurt?', text: 'Point to the spot and see what it could be' },
   { lifestyle: 'avenue-crossing-wide', size: 'sm', href: '/new-patients/', title: 'New patients', text: 'What to bring and what to expect' },
@@ -237,7 +237,7 @@ const surfaces = [
                 <li class="sg-swatch">
                   <span class="sg-chip" style={`background: var(${t.name})`} data-keep-colors aria-hidden="true" />
                   <code>{t.name}</code>
-                  <span class="sg-meta">{t.value}{t.note && `. ${t.note}`}</span>
+                  <span class="sg-meta">{t.value}{t.note && `, ${t.note}`}</span>
                 </li>
               ))
             }
@@ -293,7 +293,7 @@ const surfaces = [
                     <span style={`background: var(${t.name})`} />
                   </span>
                   <code>{t.name}</code>
-                  <span class="sg-meta">{t.value}{t.note && `. ${t.note}`}</span>
+                  <span class="sg-meta">{t.value}{t.note && `, ${t.note}`}</span>
                 </li>
               ))
             }
@@ -343,11 +343,11 @@ const surfaces = [
             {
               typeTokens.map((t) => (
                 <li>
-                  <p class="sg-sample" style={`font-size: var(${t.name})`} data-token={t.name}>
-                    {t.name === '--t-figure' ? '37' : t.name === '--t-label' ? 'Condition' : 'Feet first'}
-                  </p>
                   <p class="sg-meta">
                     <code>{t.name}</code> {t.note}
+                  </p>
+                  <p class="sg-sample" style={`font-size: var(${t.name})`} data-token={t.name}>
+                    {t.name === '--t-figure' ? conditions.length : t.name === '--t-label' ? 'Condition' : 'Foot and ankle care'}
                   </p>
                 </li>
               ))
@@ -357,7 +357,7 @@ const surfaces = [
             {
               weights.map((t) => (
                 <li>
-                  <span style={`font-weight: var(${t.name})`}>Albert Sans</span>
+                  <span class="sg-weight" style={`font-weight: var(${t.name})`}>Albert Sans</span>
                   <code>{t.name}: {t.value}</code>
                 </li>
               ))
@@ -380,8 +380,8 @@ const surfaces = [
             <p class="label">Category label</p>
             <p class="lead">A lead paragraph sets the scene in two or three lines and is held to a shorter measure than running text.</p>
             <p>
-              Running text at 17px, set at 1.6 and capped at 33em, about seventy characters a line. <a href="/new-patients/">A link</a>
-              keeps its underline. <strong>Bold</strong> is the only emphasis.
+              Running text at 17px, set at 1.6 and capped at 33em, about seventy characters a line.
+              <a href="/new-patients/">A link</a>{' '}keeps its underline. <strong>Bold</strong> is the only emphasis.
             </p>
             <p class="fine">Fine print: 13px, the floor.</p>
           </div>
@@ -396,7 +396,7 @@ const surfaces = [
                 <li>
                   <code>{t.name}</code>
                   <span class="sg-bar" style={`inline-size: var(${t.name})`} aria-hidden="true" />
-                  <span class="sg-meta">{t.value}{t.note && `. ${t.note}`}</span>
+                  <span class="sg-meta">{t.value}{t.note && `, ${t.note}`}</span>
                 </li>
               ))
             }
@@ -455,11 +455,20 @@ const surfaces = [
                 <Button variant="secondary" href="/locations/">Find an office</Button>
                 <Button variant="link" href="/conditions/">Learn more</Button>
               </div>
-              <div class="cluster">
-                <Button variant="onStage" href="/request-appointment/">On stage</Button>
-                <Button variant="onStageSecondary" href="/locations/">On stage, outline</Button>
-                <CallControl variant={onStage ? 'onStageSecondary' : 'secondary'} />
-              </div>
+              {
+                onStage ? (
+                  <div class="cluster">
+                    <Button variant="onStage" href="/request-appointment/">On stage</Button>
+                    <Button variant="onStageSecondary" href="/locations/">On stage, outline</Button>
+                    <CallControl variant="onStageSecondary" />
+                  </div>
+                ) : (
+                  <div class="cluster">
+                    <CallControl />
+                    <p class="sg-meta">The onStage and onStageSecondary variants are for stages and pictures; they are shown on the stage below.</p>
+                  </div>
+                )
+              }
               <p class="sg-meta">Sizes: small (44px), default (48px), large (56px).</p>
               <div class="cluster">
                 <Button variant="primary" size="sm">Small</Button>
@@ -472,7 +481,7 @@ const surfaces = [
               </div>
               <p class="sg-meta">States: rest, hover, focus, disabled. Hover and focus are drawn here as they appear on the real control.</p>
               {
-                (['primary', 'secondary', 'link', 'onStage', 'onStageSecondary'] as const).map((variant) => (
+                (onStage ? (['primary', 'secondary', 'link', 'onStage', 'onStageSecondary'] as const) : (['primary', 'secondary', 'link'] as const)).map((variant) => (
                   <div class="cluster sg-states">
                     <span class="sg-meta sg-states__name">{variant}</span>
                     <Button variant={variant}>Rest</Button>
@@ -561,7 +570,7 @@ const surfaces = [
               <h3 class="h4" id={`sg-cards-${p}`}>Cards</h3>
               <div class="grid" style="--grid-min: 14rem">
                 <Card><h4 class="h4">Soft</h4><p>The default card on the page.</p></Card>
-                <Card tone="page"><h4 class="h4">Page</h4><p>For a card on a soft band.</p></Card>
+                <div class="sg-on-soft"><Card tone="page"><h4 class="h4">Page</h4><p>For a card on a soft band.</p></Card></div>
                 <Card tone="tint"><h4 class="h4">Tint</h4><p>The pale accent.</p></Card>
                 <Card tone="outline"><h4 class="h4">Outline</h4><p>No fill, a hairline.</p></Card>
                 <Card href="/doctors/"><h4 class="h4">A card that is a link</h4><p>The whole card is the target.</p></Card>
@@ -782,9 +791,26 @@ const surfaces = [
     font-weight: var(--w-semibold);
   }
 
+  /* A subsection heading inside a section's stack gets more room above than the stack's own gap. */
+  .stack > h3:not(:first-child) {
+    margin-block-start: var(--s-6);
+  }
+
   .sg-type {
     display: grid;
     gap: var(--s-5);
+  }
+
+  .sg-type li {
+    display: grid;
+    gap: var(--s-1) var(--s-6);
+    align-items: baseline;
+  }
+
+  @media (width >= 48rem) {
+    .sg-type li {
+      grid-template-columns: 17rem minmax(0, 1fr);
+    }
   }
 
   .sg-sample {
@@ -812,10 +838,18 @@ const surfaces = [
     text-transform: uppercase;
   }
 
+  .sg-weights {
+    --cluster-gap: var(--s-4) var(--s-7);
+  }
+
   .sg-weights li {
     display: grid;
     gap: var(--s-1);
-    font-size: var(--t-h4);
+  }
+
+  .sg-weight {
+    color: var(--heading);
+    font-size: var(--t-h3);
   }
 
   .sg-weights code {
@@ -835,13 +869,30 @@ const surfaces = [
 
   .sg-spaces li {
     display: grid;
-    grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+    grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
     gap: var(--s-1) var(--s-4);
     align-items: center;
   }
 
   .sg-spaces .sg-meta {
     grid-column: 2;
+  }
+
+  @media (width >= 48rem) {
+    .sg-spaces li {
+      grid-template-columns: 10rem minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+
+    .sg-spaces .sg-meta {
+      grid-column: 3;
+    }
+  }
+
+  .sg-on-soft {
+    display: grid;
+    padding: var(--s-4);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
   }
 
   .sg-bar {

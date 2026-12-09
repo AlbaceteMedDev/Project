@@ -58,7 +58,7 @@ interface Chapter {
   poster: ImageMetadata;
   portrait: ImageMetadata;
   loop: string;
-  /** object-position of the poster (wide) and of the portrait still (phones) */
+  /** object-position of the poster (wide) and of the portrait still (narrow: it fills the top of the stage) */
   focus: [string, string];
 }
 
@@ -72,7 +72,7 @@ const chapters: Chapter[] = [
     poster: scanPoster,
     portrait: scanPortrait,
     loop: 'hero-scan',
-    focus: ['50% 50%', '50% 30%'],
+    focus: ['50% 50%', '50% 88%'],
   },
   {
     name: `${countWord(offices.length)} offices`,
@@ -83,7 +83,7 @@ const chapters: Chapter[] = [
     poster: reliefPoster,
     portrait: reliefPortrait,
     loop: 'hero-relief',
-    focus: ['62% 50%', '50% 25%'],
+    focus: ['62% 50%', '50% 15%'],
   },
   {
     name: bunions.data.title,
@@ -94,7 +94,7 @@ const chapters: Chapter[] = [
     poster: forefootPoster,
     portrait: forefootPortrait,
     loop: 'hero-forefoot',
-    focus: ['55% 50%', '50% 30%'],
+    focus: ['55% 50%', '50% 8%'],
   },
 ];
 
@@ -494,6 +494,18 @@ const WIDE = '(min-width: 62rem)';
   .hero__media {
     z-index: 0;
     background: var(--c-stage);
+  }
+
+  /*
+    Narrow: the portrait still fills the top of the stage, above the words, and fades into the stage
+    at its foot. Each chapter's --focus-narrow brings its subject into that window.
+  */
+  @media (width < 62rem) {
+    .hero__media {
+      inset-block-end: auto;
+      height: 64%;
+      mask-image: linear-gradient(180deg, black 70%, transparent);
+    }
   }
 
   .hero__frame {

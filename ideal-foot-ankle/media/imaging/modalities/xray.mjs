@@ -257,7 +257,7 @@ export function muVolume(vol, tissues, phantom) {
 /* ---------- ray integration (parallel) ---------- */
 
 function integrateRows(job) {
-  const { mu, dims, origin, h, w, rows, src, det, U, V, pm, slab, bbMin, bbMax } = job;
+  const { mu, dims, origin, h, w, rows, src, det, U, V, pm, slab, bbMin, bbMax, jTop, fold } = job;
   const [nx, ny, nz] = dims;
   const sxy = nx * ny;
   const out = new Float32Array(w * (rows[1] - rows[0]));
@@ -304,7 +304,9 @@ function integrateRows(job) {
         hsh = Math.imul(hsh ^ (hsh >>> 13), 1274126177);
         const jit = ((hsh >>> 0) / 4294967296) * step;
         for (let t = t0 + jit; t < t1; t += step) {
-          const fx = ox + dx * t, fy = oy + dy * t, fz = oz + dz * t;
+          const fx = ox + dx * t, fz = oz + dz * t;
+          let fy = oy + dy * t;
+          if (fy > jTop) { const m = (fy - jTop) % (2 * fold); fy = jTop - (m < fold ? m : 2 * fold - m); }
           const i = fx | 0, j = fy | 0, k = fz | 0;
           if (i < 0 || j < 0 || k < 0 || i >= nx - 1 || j >= ny - 1 || k >= nz - 1) continue;
           const ax = fx - i, ay = fy - j, az = fz - k;
@@ -337,9 +339,13 @@ export async function lineIntegrals(vol, mu, proj, { threads = 3 } = {}) {
   const occ = vol.occupied;
   const bbMin = occ.lo.map((v) => Math.max(0, v - 1));
   const bbMax = occ.hi.map((v, i) => Math.min(vol.dims[i] - 1.001, v + 1));
+  // the leg continues above the phantom top (mirror-repeated top 24 mm) up to 1.0 L
+  const jTop = occ.hi[1] - 4 * MM / vol.h;
+  const fold = 24 * MM / vol.h;
+  bbMax[1] = (1.0 - vol.origin[1]) / vol.h;
   const base = {
     muSab: mu.buffer, dims: vol.dims, origin: vol.origin, h: vol.h, w, h2: h / 2,
-    src: proj.source, det: proj.pixelPos(w / 2 - 0.5, h / 2 - 0.5), U: proj.U, V: proj.V, pm, slab: proj.slab, bbMin, bbMax,
+    src: proj.source, det: proj.pixelPos(w / 2 - 0.5, h / 2 - 0.5), U: proj.U, V: proj.V, pm, slab: proj.slab, bbMin, bbMax, jTop, fold,
   };
   const n = Math.max(1, Math.min(4, threads));
   const chunk = Math.ceil(h / n);

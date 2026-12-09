@@ -6,9 +6,25 @@ import { test, expect, type Page } from '@playwright/test';
 
 const VIDEO = /\.(webm|mp4)(\?|$)/i;
 
-/** The timer is a 9s CSS animation on the current chapter's progress bar. Tests run it at 1s. */
+/**
+ * The timer runs for --hero-interval (9s) per chapter; tests run it at 1s. The stage reads the value when
+ * it starts a chapter, so the rule goes in before the page's own scripts run.
+ */
 async function fastTimer(page: Page) {
-  await page.addStyleTag({ content: '.hero__fill { animation-duration: 1s !important; }' });
+  await page.addInitScript(() => {
+    const apply = () => {
+      const style = document.createElement('style');
+      style.textContent = 'ifa-hero { --hero-interval: 1s !important; }';
+      document.head.append(style);
+    };
+    if (document.head) apply();
+    else
+      new MutationObserver((_, observer) => {
+        if (!document.head) return;
+        observer.disconnect();
+        apply();
+      }).observe(document, { childList: true, subtree: true });
+  });
 }
 
 async function ready(page: Page) {
@@ -35,9 +51,9 @@ async function handsOff(page: Page) {
 test.describe('home stage, with JavaScript', () => {
   test('Pause is a labelled button that the keyboard reaches right after the chapter buttons, and it stops the auto-advance', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'the stage advances on its own only from 62rem');
+    await fastTimer(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await ready(page);
-    await fastTimer(page);
 
     const toggle = page.locator('[data-toggle]');
     await expect(toggle).toBeVisible();
@@ -79,9 +95,9 @@ test.describe('home stage, with JavaScript', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const films: string[] = [];
     page.on('request', (r) => VIDEO.test(r.url()) && films.push(r.url()));
+    await fastTimer(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await ready(page);
-    await fastTimer(page);
     await handsOff(page);
 
     await expect(page.locator('[data-toggle]')).toHaveAccessibleName('Play highlights');
@@ -128,9 +144,9 @@ test.describe('home stage on a phone-sized screen', () => {
   test('no film is requested at 390px wide, not even after Play', async ({ page }) => {
     const films: string[] = [];
     page.on('request', (r) => VIDEO.test(r.url()) && films.push(r.url()));
+    await fastTimer(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await ready(page);
-    await fastTimer(page);
     await expect(page.locator('[data-toggle]')).toHaveAccessibleName('Play highlights');
     await page.locator('[data-toggle]').click();
     await handsOff(page);

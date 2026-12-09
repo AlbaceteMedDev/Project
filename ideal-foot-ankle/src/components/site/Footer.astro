@@ -71,19 +71,19 @@ const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(
       <nav class="footer__nav" id="footer-nav" aria-label="Site" tabindex="-1">
         <div>
           <h2 class="footer__title" id="footer-care">Care</h2>
-          <ul aria-labelledby="footer-care">
+          <ul class="footer__links" aria-labelledby="footer-care">
             {primaryNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
           </ul>
         </div>
         <div>
           <h2 class="footer__title" id="footer-visit">Your visit</h2>
-          <ul aria-labelledby="footer-visit">
+          <ul class="footer__links" aria-labelledby="footer-visit">
             {visitNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
           </ul>
         </div>
         <div class="footer__areas">
           <h2 class="footer__title" id="footer-areas">Areas served</h2>
-          <ul aria-labelledby="footer-areas">
+          <ul class="footer__links" aria-labelledby="footer-areas">
             {areas.map((area) => <li><a href={`/areas/${area.id}/`}>{area.name}</a></li>)}
           </ul>
         </div>
