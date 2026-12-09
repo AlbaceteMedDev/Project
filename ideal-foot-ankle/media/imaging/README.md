@@ -58,8 +58,9 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
 - The leg continues above the phantom top as a mirror-repeat of its top 24 mm (below the bone end
   caps) up to 0.75 L, so the tibia and fibula run out of the field as they do on a real film.
 - Detector: scatter halo (10 %, 12 mm), quantum noise in the log domain (σ = 1/√(N·E)),
-  logarithmic compression of thick overlaps, large-scale range compression with a soft knee,
-  unsharp masking and a sigmoid characteristic curve (air black, cortical bone near white).
+  logarithmic compression of thick overlaps, range compression (the 20 mm background is replaced
+  by a saturating level and the local detail is boosted 1.3×), unsharp masking at 1.2 mm and a
+  sigmoid characteristic curve (air black, cortical bone near white).
 - Views: foot DP (15° cranial), foot lateral, foot medial oblique 35°, ankle AP, mortise
   (15-20° internal rotation from the malleoli), ankle lateral, sesamoid axial, calcaneal axial
   (Harris, 45°).
@@ -73,8 +74,9 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
 - Slice = average over 1 mm thickness (3 sub-planes), 2× in-plane supersampling, Gaussian PSF,
   band-limited noise (15 HU), bone window sharpened (edge kernel), soft window smooth.
 - Windows: bone W2000/L400, soft tissue W400/L50.
-- Metal: a small sinogram of the metal mask is forward projected, beam-hardened and filtered back
-  projected to give streaks and dark bands, added to the slice.
+- Metal: the metal mask is forward projected to a small sinogram, given a nonlinear
+  (beam-hardening-like) error, ramp filtered and back projected to give streaks and dark bands,
+  added to the slice.
 - Series: sagittal (3 mm), axial (4 mm), coronal (7 mm), each with both windows.
 
 ### MRI (`modalities/mri.mjs`)
@@ -99,7 +101,8 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
   focus), specular echoes at impedance steps weighted by how flat the interface is to the beam,
   round-trip attenuation, TGC, focal gain, mild compounding, 58 dB log compression.
 - 640 × 480 canvas, image centred, depth ticks every 5 mm on the right (the only marks in the
-  pixels). Probes: plantar fascia long axis, Achilles long axis, ATFL long axis, third interspace
+  pixels). Gain is set from the median echo of the soft tissue in view, so every probe position
+  has the same overall brightness. Probes: plantar fascia long axis, Achilles long axis, ATFL long axis, third interspace
   short axis.
 
 ### Sections (`modalities/section.mjs`)
@@ -119,15 +122,19 @@ posed phantom geometry, never from image processing:
 - Labels: structure survey (bounding box, interior points, centroid, principal axis, deepest
   point) cached in `.cache/survey-<key>.json`. Radiographs project a deep interior point;
   slices use the in-plane cross-section's deepest point (labels only where the cross-section is
-  big enough); clashing labels are dropped greedily.
+  big enough). The review drawing places each label text in the first free spot around its
+  anchor (with a leader line when moved) and drops what does not fit; measurement values go in
+  a numbered legend.
 - Pain and treated areas: a region description (sphere or capsule around a centre or landmark,
   optionally restricted to a structure) is rasterised in the image, traced (Moore neighbourhood)
   and simplified (Douglas-Peucker) to polygons with a feather width.
 - Measurements, each `{ id, label, kind, value, unit, lines }`: hallux valgus angle and
   intermetatarsal angle (the phantom's bone axis landmarks), talonavicular coverage, calcaneal
   pitch (plantar tangent vs floor), Meary's angle (talar neck-head axis vs first metatarsal),
-  and thickness across a structure (plantar fascia, Achilles AP, neuroma size, fracture gap)
-  along an image line.
+  thickness across a structure along an image line (plantar fascia, Achilles AP), and the
+  in-image extent of a lesion (neuroma size, fracture gap): the lesion's pixels in the image
+  (projected and corrected for magnification on radiographs, cut in-plane on slices and
+  ultrasound) give major and minor axes by principal components, in mm.
 
 ### Export (`export.mjs`)
 

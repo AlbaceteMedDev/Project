@@ -52,16 +52,46 @@ export async function drawOverlays(file, ov, { scale = 1 } = {}) {
     if (!r) continue;
     for (const p of r.polygons) svg += `<polygon points="${poly(p)}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2" stroke-dasharray="${key === 'treated' ? '6 4' : ''}"/>`;
   }
-  for (const ms of ov.measures || []) {
-    for (const l of ms.lines) svg += `<line x1="${l[0] * k}" y1="${l[1] * k}" x2="${l[2] * k}" y2="${l[3] * k}" stroke="#3ba4ff" stroke-width="2"/>`;
-    const l = ms.lines[0];
-    const tx = (l[0] + l[2]) / 2 * k + 6, ty = (l[1] + l[3]) / 2 * k - 6;
-    svg += `<text x="${tx}" y="${ty}" font-family="sans-serif" font-size="${fs}" fill="#b9deff" stroke="#05070b" stroke-width="3" paint-order="stroke">${esc(`${ms.label}: ${ms.value}${ms.unit === 'deg' ? '°' : ' ' + ms.unit}`)}</text>`;
+  // label placement: greedy, collision-free boxes; texts that cannot be placed are dropped
+  const tw = (t) => t.length * fs * 0.56 + 4, th = fs + 4;
+  const boxes = [];
+  const hit = (b) => b.x < 2 || b.y < 2 || b.x + b.w > W - 2 || b.y + b.h > H - 2 ||
+    boxes.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
+  const place = (x, y, w) => {
+    const offs = [[6, -th - 2], [6, 2], [-w - 6, -th - 2], [-w - 6, 2]];
+    for (let s = 1; s <= 6; s++) offs.push([6, -th - 2 - s * th], [6, 2 + s * th], [-w - 6, -th - 2 - s * th], [-w - 6, 2 + s * th]);
+    for (const [dx, dy] of offs) {
+      const b = { x: x + dx, y: y + dy, w, h: th };
+      if (!hit(b)) { boxes.push(b); return b; }
+    }
+    return null;
+  };
+  const txt = (b, t, col) => `<text x="${(b.x + 2).toFixed(1)}" y="${(b.y + th - 4).toFixed(1)}" font-family="sans-serif" font-size="${fs}" fill="${col}" stroke="#05070b" stroke-width="3" paint-order="stroke">${esc(t)}</text>`;
+  // measurements: lines with a numbered tag; the values go in a legend box in the top-left corner
+  const ms = ov.measures || [];
+  if (ms.length) {
+    const lines = ms.map((m, i) => `${i + 1}  ${m.label}: ${m.value}${m.unit === 'deg' ? '°' : ' ' + m.unit}`);
+    const lw = Math.max(...lines.map(tw)) + 8, lh = th * lines.length + 8;
+    boxes.push({ x: 4, y: 4, w: lw, h: lh });
+    svg += `<rect x="4" y="4" width="${lw.toFixed(1)}" height="${lh}" rx="4" fill="#05070b" fill-opacity="0.72"/>`;
+    lines.forEach((t, i) => { svg += txt({ x: 8, y: 8 + i * th }, t, '#b9deff'); });
   }
+  ms.forEach((m, i) => {
+    for (const l of m.lines) svg += `<line x1="${l[0] * k}" y1="${l[1] * k}" x2="${l[2] * k}" y2="${l[3] * k}" stroke="#3ba4ff" stroke-width="2"/>`;
+  });
+  ms.forEach((m, i) => {
+    const l = m.lines[0];
+    const b = place((l[0] + l[2]) / 2 * k, (l[1] + l[3]) / 2 * k, tw(String(i + 1)));
+    if (b) svg += txt(b, String(i + 1), '#b9deff');
+  });
   for (const lb of ov.labels || []) {
     const x = lb.x * k, y = lb.y * k;
+    const b = place(x, y, tw(lb.text));
+    if (!b) continue;
     svg += `<circle cx="${x}" cy="${y}" r="3.5" fill="#ffffff" stroke="#05070b" stroke-width="1.5"/>`;
-    svg += `<text x="${x + 6}" y="${y - 5}" font-family="sans-serif" font-size="${fs}" fill="#ffffff" stroke="#05070b" stroke-width="3" paint-order="stroke">${esc(lb.text)}</text>`;
+    const ly = b.y + th / 2, lx = b.x < x ? b.x + b.w : b.x;
+    if (Math.abs(ly - y) > th) svg += `<line x1="${x}" y1="${y}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1"/>`;
+    svg += txt(b, lb.text, '#ffffff');
   }
   svg += '</svg>';
   return sharp(file).resize(W, H).toColourspace('srgb').composite([{ input: Buffer.from(svg), left: 0, top: 0 }]).png().toBuffer();
