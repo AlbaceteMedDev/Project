@@ -12,12 +12,12 @@ import Icon from '../ui/Icon.astro';
 <dialog class="search" id="site-search" aria-labelledby="site-search-title" data-noprint>
   <div class="search__inner">
     <div class="search__top">
-      <h2 class="title" id="site-search-title">Search</h2>
+      <h2 class="h3" id="site-search-title">Search</h2>
       <form method="dialog">
-        <button class="btn btn--line" type="submit"><Icon name="close" />Close<span class="visually-hidden"> search</span></button>
+        <button class="btn btn--secondary" type="submit"><Icon name="close" />Close<span class="visually-hidden"> search</span></button>
       </form>
     </div>
-    <p class="text-2">Browse by section while search is being built.</p>
+    <p class="text-muted">Browse by section while search is being built.</p>
     <ul class="search__links">
       <li><a class="text-link" href="/where-does-it-hurt/">Where does it hurt?</a></li>
       <li><a class="text-link" href="/conditions/">Conditions</a></li>
@@ -55,20 +55,20 @@ import Icon from '../ui/Icon.astro';
   .search {
     width: min(100% - 2rem, 40rem);
     margin: 10vh auto auto;
-    border: var(--border-w) solid var(--border);
-    border-radius: var(--radius-3);
+    border: var(--border) solid var(--border);
+    border-radius: var(--r-card);
   }
 
   .search__inner {
     display: grid;
-    gap: var(--space-4);
-    padding: var(--space-5);
+    gap: var(--s-4);
+    padding: var(--s-5);
   }
 
   .search__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--s-4);
   }
 </style>

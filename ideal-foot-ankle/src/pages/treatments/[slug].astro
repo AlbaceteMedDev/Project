@@ -27,8 +27,8 @@ const description = data.summary.length > 40 ? data.summary : `${data.title}: wh
 
 <Base title={data.title} description={description} ogType="article" breadcrumbs={[{ label: 'Treatments', href: '/treatments/' }, { label: data.title }]}>
   <article class="section">
-    <div class="wrap stack" style="--stack-gap: var(--space-5)">
-      <PageHead title={data.title} lede={data.summary || undefined}>
+    <div class="wrap stack" style="--stack-gap: var(--s-5)">
+      <PageHead title={data.title} lead={data.summary || undefined}>
         <KindTag slot="kicker" group={data.group} />
         <div slot="meta" class="cluster">
           {data.zones.map((zone) => <ZoneTag zone={zone} />)}
@@ -47,7 +47,7 @@ const description = data.summary.length > 40 ? data.summary : `${data.title}: wh
         <Content />
       </Prose>
       <div class="cluster">
-        <Button href={`/request-appointment/?topic=${service.id}`} variant="clay" data-request-action>Request appointment</Button>
+        <Button href={`/request-appointment/?topic=${service.id}`} variant="primary" data-request-action>Request appointment</Button>
       </div>
     </div>
   </article>

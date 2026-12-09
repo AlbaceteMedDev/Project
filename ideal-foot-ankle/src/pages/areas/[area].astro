@@ -20,12 +20,12 @@ const ranked = offices.map((office) => ({ office, miles: milesBetween(area, offi
 <Base title={`Podiatry near ${area.name}`} description={`The practice's offices nearest ${area.name}, ${area.region}, in order of approximate distance, with phone numbers and directions.`} breadcrumbs={[{ label: 'Locations', href: '/locations/' }, { label: area.name }]}>
   <section class="section">
     <div class="wrap">
-      <PageHead eyebrow={area.region} title={`Offices near ${area.name}`} lede="Distances are approximate, measured in a straight line from the centre of the area." />
+      <PageHead category={area.region} title={`Offices near ${area.name}`} lead="Distances are approximate, measured in a straight line from the centre of the area." />
       <div class="grid" style="--grid-min: 18rem">
         {
           ranked.map(({ office, miles }) => (
             <div class="stack">
-              <p class="eyebrow">About {Math.max(1, Math.round(miles))} {Math.round(miles) <= 1 ? 'mile' : 'miles'}</p>
+              <p class="text-muted text-small">About {Math.max(1, Math.round(miles))} {Math.round(miles) <= 1 ? 'mile' : 'miles'}</p>
               <OfficeCard office={office} headingLevel={2} />
             </div>
           ))

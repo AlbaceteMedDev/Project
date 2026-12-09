@@ -24,10 +24,10 @@ const Sub = headingLevel === 1 ? 'h2' : 'h3';
 const results = await Promise.all(zones.map(async (zone) => ({ zone, conditions: await getConditionsForZone(zone.id) })));
 ---
 
-<section class="section band-deep" id={id} aria-labelledby={`${id}-title`}>
+<section class="section band-soft" id={id} aria-labelledby={`${id}-title`}>
   <div class="wrap">
-    <SectionHead level={headingLevel} id={`${id}-title`} eyebrow="Symptom finder" lede="Choose the place that hurts to see the conditions the practice treats there.">
-      Where does it <em>hurt?</em>
+    <SectionHead level={headingLevel} id={`${id}-title`} lead="Choose the place that hurts to see the conditions the practice treats there.">
+      Where does it hurt?
     </SectionHead>
     <SafetyNote variant="boxed" />
     <ul class="finder-stub__zones cluster" aria-label="Places on the foot and ankle">
@@ -38,7 +38,7 @@ const results = await Promise.all(zones.map(async (zone) => ({ zone, conditions:
         results.map(({ zone, conditions }) => (
           <section class="card" id={`zone-${zone.id}`} aria-labelledby={`zone-${zone.id}-title`}>
             <Sub class="finder-stub__zone" id={`zone-${zone.id}-title`}>{zone.label}</Sub>
-            <p class="text-2 text-small">{zone.hint}</p>
+            <p class="text-muted text-small">{zone.hint}</p>
             <ul class="finder-stub__list">
               {conditions.map((c) => <li><a class="text-link" href={servicePath(c)}>{shortTitle(c)}</a></li>)}
             </ul>
@@ -51,19 +51,18 @@ const results = await Promise.all(zones.map(async (zone) => ({ zone, conditions:
 
 <style>
   .finder-stub__zones {
-    margin-block: var(--space-5);
+    margin-block: var(--s-5);
   }
 
   .finder-stub__zone {
-    font-size: var(--fs-h3);
+    font-size: var(--t-h4);
   }
 
   .finder-stub__list {
-    margin-block-start: var(--space-2);
+    margin-block-start: var(--s-2);
   }
 
   .card:target {
-    border-color: var(--clay);
-    outline: var(--border-w) solid var(--clay);
+    outline: var(--border) solid var(--accent);
   }
 </style>

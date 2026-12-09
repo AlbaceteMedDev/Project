@@ -28,19 +28,19 @@ const caution = addressCaution(office);
 ---
 
 <article class:list={['card', 'office-stub', variant === 'compact' && 'card--plain']} data-office={office.id}>
-  <p class="eyebrow">{office.region}</p>
+  <p class="label">{office.region}</p>
   <Heading class="office-stub__name"><a href={`/locations/${office.id}/`}>{office.name}</a></Heading>
   <address>
     {streetLine(office)}<br />
     {cityLine(office)}
   </address>
   <PhoneLink office={office} variant="display" />
-  <p class="text-2 text-small">{HOURS_LINE}</p>
-  {caution && <p class="text-2 text-small">{caution}</p>}
+  <p class="text-muted text-small">{HOURS_LINE}</p>
+  {caution && <p class="text-muted text-small">{caution}</p>}
   {
     variant === 'card' && (
       <div class="cluster">
-        <Button href={telHref(office.phone)} variant="clay" icon="phone">Call {office.name}</Button>
+        <Button href={telHref(office.phone)} variant="primary" icon="phone">Call {office.name}</Button>
         <Button href={directionsHref(office)} icon="directions" rel="noopener">Directions<span class="visually-hidden"> to the {office.name} office</span></Button>
       </div>
     )
@@ -50,20 +50,20 @@ const caution = addressCaution(office);
 <style>
   .office-stub {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--s-2);
     align-content: start;
     justify-items: start;
   }
 
   .office-stub__name {
-    font-size: var(--fs-title);
+    font-size: var(--t-h2);
   }
 
   /* The name is a link: 44px tall like every other target. Keep this in the real card. */
   .office-stub__name a {
     display: inline-flex;
     align-items: center;
-    min-height: var(--tap);
+    min-height: var(--target);
     text-decoration: none;
   }
 </style>

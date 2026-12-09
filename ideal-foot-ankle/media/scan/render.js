@@ -7,7 +7,7 @@
  * bloom, stage colour, vignette, tone curve, grain.
  */
 import { createPost } from '../lib/post.js';
-import { resolveLook, bokehDiscs, underTone } from '../lib/look.js';
+import { resolveLook, setBackdrop, finish, linePx, BACKDROP_GLSL } from '../lib/look.js';
 
 const VERT = `#version 300 es
 in vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
@@ -29,28 +29,21 @@ uniform float uRings;      // strength of the ring systems in the stage scene
 uniform float uCapRim, uCapRings;  // the cut face of a section: rim light and inner rings
 uniform vec4 uHi;          // highlight centre xyz, radius (0 = off)
 uniform vec3 uHiScale;     // per-axis stretch of the highlight
-uniform vec4 uBk[40];      // bokeh: screen xy, radius, intensity
-uniform vec3 uBkCol[40];
-uniform int uBkN;
 uniform vec3 uBeacon[3];   // xz + intensity, for the offices scene
 uniform float uBeaconOn;
 out vec4 o;
 
 /* One accent light. uDeep, uGlow and uCore come from look.json: the dim end of the azure, the glow
- * itself, and the near-white core of the hottest lines. */
-uniform vec3 uDeep, uGlow, uCore, uPoolCol, uHazeCol;
+ * itself, and the near-white core of the hottest lines. The room (haze, discs, floor mirror, pool)
+ * and the accent ramp come from lib/look.js, shared with the relief renderer. */
+uniform vec3 uDeep, uGlow, uCore;
 uniform float uLinePx;     // line weight in output pixels
-uniform float uReflect;    // floor reflection, 1 = the look's default
+uniform float uReflect;    // strength of the subject's mirror image in the floor
+uniform vec3 uFwd0;
+${BACKDROP_GLSL}
 #define COBALT (uDeep * 1.25)
 #define CYAN   (mix(uGlow, uCore, 0.30))
 #define HOT    uCore
-/* the accent ramp shared with the relief renderer: u = 0 dim azure, 1 = core */
-vec3 accent(float u){
-  vec3 c0 = uDeep * 0.75, c1 = uGlow, c2 = mix(uGlow, uCore, 0.30), c3 = uCore;
-  if (u < 0.30) return mix(c0, c1, u / 0.30);
-  if (u < 0.62) return mix(c1, c2, (u - 0.30) / 0.32);
-  return mix(c2, c3, clamp((u - 0.62) / 0.38, 0.0, 1.0));
-}
 
 float vol(vec3 p){ return texture(uVol, (p - uBMin) / (uBMax - uBMin)).r; }
 /* size of one pixel at distance t along the ray, in model units */
@@ -225,26 +218,6 @@ vec4 shadeFoot(vec3 p, vec3 rd, float t, bool refl){
   return vec4(col, alpha);
 }
 
-uniform vec3 uFwd0; uniform float uHaze;
-vec3 bokeh(vec3 rd){
-  float z = dot(rd, uFwd0);
-  if (z < 0.05) return vec3(0);
-  vec2 uv = vec2(dot(rd, uRight), dot(rd, uUp)) / (z * uTanHalf);
-  vec3 c = vec3(0);
-  for (int i = 0; i < 40; i++) {
-    if (i >= uBkN) break;
-    vec4 b = uBk[i];
-    float d = length(uv - b.xy);
-    float disc = 1.0 - smoothstep(b.z * 0.93, b.z, d);
-    float edge = smoothstep(b.z * 0.72, b.z * 0.95, d) * disc;
-    c += uBkCol[i] * b.w * (disc * 0.7 + edge * 0.45);
-  }
-  return c;
-}
-vec3 sky(vec3 rd){
-  float hz = exp(-abs(rd.y) * 16.0);
-  return uHazeCol * (hz * uHaze * uSky);
-}
 vec3 background(vec2 uv, vec3 rd){
   if (uMode > 0.5) return vec3(0.16, 0.17, 0.19);
   return sky(rd) + bokeh(rd);
@@ -266,12 +239,10 @@ vec3 floorShade(vec3 p, vec3 rd, float t, vec2 uv){
   float px = pxAt(t) / max(-rd.y, 0.05);
   vec2 c0 = uBeaconOn > 0.5 ? vec2(0.0) : vec2(-0.01, 0.47);
   float r = length(p.xz - c0);
-  float fall = exp(-r * r / 1.1);
-  vec3 c = uPoolCol * fall;   // the pool of light under the subject
-  // mirror: horizon haze, then the subject
+  vec3 c = floorRoom(rd, r);   // the shared floor: pool of light, dim mirror of the room
+  // the subject's own mirror image
   vec3 rr = vec3(rd.x, -rd.y, rd.z);
   float fr = 0.04 + 0.96 * pow(1.0 - clamp(-rd.y, 0.0, 1.0), 5.0);
-  c += sky(rr) * fr * 0.8 + bokeh(rr) * (0.16 + 0.5 * fr);
   if (uBeaconOn < 0.5) {
     float tr = march(p + vec3(0, 0.0008, 0), rr);
     if (tr > 0.0) {
@@ -430,31 +401,6 @@ const norm = (v) => {
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-/* Background lights: fixed in the room, so they drift across the frame as the camera moves. */
-function bokehField(seed = 7) {
-  let s = seed;
-  const rnd = () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-  const out = [];
-  // a ring array of lamps, like an out-of-focus theatre light, high behind the subject
-  const addCluster = (az, el, n, spread, size, inten, warm) => {
-    for (let i = 0; i < n; i++) {
-      const ring = i < n * 0.4 ? 0.45 : 1;
-      const a = (i / n) * Math.PI * 2 * (ring < 1 ? 2.5 : 1) + rnd() * 0.5;
-      const dAz = Math.cos(a) * spread * ring * (0.8 + rnd() * 0.3);
-      const dEl = Math.sin(a) * spread * 0.62 * ring * (0.8 + rnd() * 0.3);
-      const A = ((az + dAz) * Math.PI) / 180;
-      const E = ((el + dEl) * Math.PI) / 180;
-      const w = rnd();
-      const col = w < warm ? [1.0, 0.5, 0.16] : w < warm + 0.3 ? [0.45, 0.8, 1.0] : [0.12, 0.34, 1.0];
-      out.push({ dir: [Math.sin(A) * Math.cos(E), Math.sin(E), Math.cos(A) * Math.cos(E)], size: size * (0.7 + rnd() * 0.7), inten: inten * (0.45 + rnd() * 0.9), col });
-    }
-  };
-  return { addCluster, out };
-}
-
 export async function createRenderer(canvas, { volume = '../.cache/foot-vol', look: lookJson } = {}) {
   if (!lookJson) throw new Error('media/look.json is missing');
   const look = resolveLook(lookJson);
@@ -544,9 +490,7 @@ export async function createRenderer(canvas, { volume = '../.cache/foot-vol', lo
     gl.uniform3fv(u.uUp, up);
     gl.uniform3fv(u.uFwd, fwdS);
     gl.uniform3fv(u.uFwd0, fwd);
-    gl.uniform1f(u.uHaze, P.haze ?? 1);
     gl.uniform1f(u.uOrtho, P.ortho ?? 0);
-    gl.uniform1f(u.uSky, P.sky ?? 1);
     gl.uniform1f(u.uBeam, P.beam ?? 1);
     gl.uniform1f(u.uField, P.field ? 1 : 0);
     gl.uniform1f(u.uRings, P.rings ?? 1);
@@ -558,7 +502,8 @@ export async function createRenderer(canvas, { volume = '../.cache/foot-vol', lo
     gl.uniform1f(u.uSweep, P.sweep ?? 0.5);
     gl.uniform1f(u.uSweepOn, P.sweepOn === false ? 0 : 1);
     gl.uniform1f(u.uSpacing, P.spacing ?? 0.022);
-    gl.uniform1f(u.uLineW, P.lineW ?? 0.0025);
+    gl.uniform1f(u.uLinePx, linePx(look, h) * (P.lineScale ?? 1));
+    gl.uniform1f(u.uReflect, P.reflect ?? 1);
     gl.uniform1f(u.uCutY, P.cutY ?? 2);
     gl.uniform1f(u.uFade0, P.fade0 ?? 0.5);
     gl.uniform1f(u.uFade1, P.fade1 ?? 0.8);
@@ -579,28 +524,18 @@ export async function createRenderer(canvas, { volume = '../.cache/foot-vol', lo
     const bc = new Float32Array(9);
     if (P.beacons) P.beacons.forEach((b, i) => bc.set(b, i * 3));
     gl.uniform3fv(u.uBeacon, bc);
-    // bokeh
-    const bk = new Float32Array(160);
-    const bkc = new Float32Array(120);
-    let n = 0;
-    if (P.bokeh !== false) {
-      const field = bokehField(P.bokehSeed ?? 7);
-      const va = P.bokehAz ?? (P.az ?? 40) - 52;
-      for (const c of P.bokehClusters ?? DEFAULT_CLUSTERS) field.addCluster(c[0] + va, ...c.slice(1));
-      for (const b of field.out) {
-        const z = dot(b.dir, fwd);
-        if (z < 0.2 || n >= 40) continue;
-        const x = dot(b.dir, right) / z / tanHalf;
-        const y = dot(b.dir, up) / z / tanHalf;
-        if (Math.abs(x - shift[0]) > (w / h) * 1.5 || Math.abs(y - shift[1]) > 1.6) continue;
-        bk.set([x, y, b.size / tanHalf / 4, b.inten * (P.bokehGain ?? 1)], n * 4);
-        bkc.set(b.col, n * 3);
-        n++;
-      }
-    }
-    gl.uniform4fv(u.uBk, bk);
-    gl.uniform3fv(u.uBkCol, bkc);
-    gl.uniform1i(u.uBkN, n);
+    // the room: haze, out-of-focus discs, floor mirror and pool, shared with the relief renderer.
+    // Disc positions are in frame half-heights; the middle of the picture is at `shift`.
+    setBackdrop(gl, u, look, {
+      worldUp: [0, 1, 0],
+      bokeh: P.bokeh !== false && !P.ortho,
+      centre: P.bokehAt,
+      offset: shift,
+      bokehGain: P.bokehGain,
+      haze: (P.sky ?? 1) * (P.haze ?? 1),
+      mirror: P.floorMirror ?? 1,
+      pool: P.pool ?? 1,
+    });
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, targets.acc.fb);
     gl.viewport(0, 0, w, h);
@@ -619,70 +554,9 @@ export async function createRenderer(canvas, { volume = '../.cache/foot-vol', lo
     }
     gl.disable(gl.BLEND);
 
-    // bloom pyramid
-    let src = targets.acc;
-    for (let i = 0; i < 3; i++) {
-      const L = targets.lv[i];
-      gl.useProgram(down.p);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, L.a.fb);
-      gl.viewport(0, 0, L.a.w, L.a.h);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, src.tex);
-      gl.uniform1i(down.u.uTex, 0);
-      gl.uniform2f(down.u.uTexel, 1 / L.a.w, 1 / L.a.h);
-      gl.uniform1f(down.u.uThresh, i === 0 ? (P.bloomThresh ?? 0.55) : 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.useProgram(gauss.p);
-      for (let pass = 0; pass < (i === 2 ? 2 : 1); pass++) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, L.b.fb);
-        gl.bindTexture(gl.TEXTURE_2D, L.a.tex);
-        gl.uniform1i(gauss.u.uTex, 0);
-        gl.uniform2f(gauss.u.uStep, 1 / L.a.w, 0);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, L.a.fb);
-        gl.bindTexture(gl.TEXTURE_2D, L.b.tex);
-        gl.uniform2f(gauss.u.uStep, 0, 1 / L.a.h);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-      }
-      src = L.a;
-    }
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, w, h);
-    gl.useProgram(fin.p);
-    const f = fin.u;
-    [targets.acc.tex, targets.lv[0].a.tex, targets.lv[1].a.tex, targets.lv[2].a.tex].forEach((t, i) => {
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, t);
-    });
-    gl.uniform1i(f.uTex, 0);
-    gl.uniform1i(f.uB1, 1);
-    gl.uniform1i(f.uB2, 2);
-    gl.uniform1i(f.uB3, 3);
-    gl.uniform2f(f.uRes, w, h);
-    const exposure = P.exposure ?? 1.25;
-    // P.stage: an sRGB colour (0..1) that pure black must land on after the tone curve
-    gl.uniform3fv(f.uStage, (P.stage ?? [0, 0, 0]).map((v) => -Math.log(1 - Math.pow(v, 2.2)) / exposure));
-    gl.uniform1f(f.uGrain, P.grain ?? 1);
-    gl.uniform1f(f.uExposure, exposure);
-    gl.uniform1f(f.uBloom, P.bloom ?? 0.42);
-    gl.uniform1f(f.uVignette, P.vignette ?? 0.6);
-    gl.uniform1f(f.uMode, P.mode ?? 0);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.finish();
+    // the finishing pass shared with the relief renderer: bloom, vignette, stage, tone, grain
+    post.render(targets.acc.tex, w, h, finish(look, { ...P, clay: (P.mode ?? 0) > 0.5 }));
   }
 
   return { render, gl, floatOK, meta };
 }
-
-/* az, el (degrees, world), count, spread (degrees), size, intensity, warm share */
-export const DEFAULT_CLUSTERS = [
-  [-128, 3.2, 9, 5, 0.05, 0.045, 0.16],
-  [-150, 2.4, 6, 6, 0.04, 0.035, 0.1],
-  [-100, 2.8, 6, 6, 0.045, 0.035, 0.1],
-  [-172, 3, 6, 6, 0.045, 0.04, 0.16],
-  [-76, 2.6, 6, 6, 0.04, 0.035, 0.1],
-  [-125, 14, 8, 10, 0.07, 0.05, 0.12],
-  [-160, 12, 6, 9, 0.06, 0.04, 0.1],
-  [-92, 13, 6, 9, 0.06, 0.04, 0.1],
-];

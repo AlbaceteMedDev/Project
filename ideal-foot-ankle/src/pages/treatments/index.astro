@@ -10,11 +10,11 @@ import { treatmentGroups } from '../../lib/services';
 <Base title="Treatments" description="Surgical care, non-surgical and regenerative care, and in-office diagnostics offered by the practice, each explained in plain language." breadcrumbs={[{ label: 'Treatments' }]}>
   <section class="section">
     <div class="wrap">
-      <PageHead eyebrow="Index of care" title="Treatments" lede="Diagnostics, non-surgical care and surgical care." />
+      <PageHead title="Treatments" lead="Diagnostics, non-surgical care and surgical care." />
       <ServiceIndex groups={[...treatmentGroups].reverse()} />
     </div>
   </section>
-  <section class="section band-deep">
+  <section class="section band-soft">
     <div class="wrap">
       <CareTrack />
     </div>

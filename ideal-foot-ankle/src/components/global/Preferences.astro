@@ -60,21 +60,21 @@
   .prefs {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4) var(--space-7);
+    gap: var(--s-4) var(--s-7);
   }
 
   .prefs__group {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--s-2);
   }
 
   .prefs legend {
-    font-size: var(--fs-small);
+    font-size: var(--t-small);
   }
 
   .prefs :global(.btn[aria-pressed='true']) {
-    --btn-bg: var(--ink);
-    --btn-fg: var(--paper);
-    --btn-bd: var(--ink);
+    --btn-bg: var(--heading);
+    --btn-fg: var(--bg);
+    --btn-bd: var(--heading);
   }
 </style>

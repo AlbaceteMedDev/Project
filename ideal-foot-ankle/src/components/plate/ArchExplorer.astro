@@ -8,7 +8,6 @@
  * Props
  *   headingLevel?   2 | 3. Default 2.
  */
-import PlateFrame from '../ui/PlateFrame.astro';
 import SafetyNote from '../ui/SafetyNote.astro';
 
 interface Props {
@@ -25,19 +24,20 @@ const shapes = [
 ---
 
 <section class="arch-stub" aria-labelledby="arch-explorer-title">
-  <Heading class="title" id="arch-explorer-title">Three arch shapes</Heading>
-  <PlateFrame label="Plate III" title="Arch height" fig="Fig. 3" caption="How much of the sole meets the ground changes with the height of the arch." as="div">
+  <Heading class="h3" id="arch-explorer-title">Three arch shapes</Heading>
+  <div class="card">
     <ol class="grid arch-stub__list">
       {shapes.map((shape) => <li><strong>{shape.name}.</strong> {shape.text}</li>)}
     </ol>
-  </PlateFrame>
+    <p class="fine arch-stub__note">How much of the sole meets the ground changes with the height of the arch.</p>
+  </div>
   <SafetyNote />
 </section>
 
 <style>
   .arch-stub {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--s-5);
   }
 
   .arch-stub__list {
@@ -45,5 +45,9 @@ const shapes = [
     width: 100%;
     padding: 0;
     list-style: none;
+  }
+
+  .arch-stub__note {
+    margin-block-start: var(--s-4);
   }
 </style>

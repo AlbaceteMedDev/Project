@@ -14,7 +14,7 @@ const order = [...treatmentGroups].reverse();
 ---
 
 <section class="care-track" aria-labelledby="care-track-title">
-  <SectionHead id="care-track-title" eyebrow="How care proceeds" lede="Most foot and ankle problems are approached conservatively first. Your podiatrist will recommend what fits after an exam.">
+  <SectionHead id="care-track-title" lead="Most foot and ankle problems are approached conservatively first. Your podiatrist will recommend what fits after an exam.">
     Care, from a first look to <em>surgery</em>
   </SectionHead>
   <NumberedList>
@@ -24,7 +24,7 @@ const order = [...treatmentGroups].reverse();
           <h3>
             <a href="/treatments/">{groupMeta[group].plural}</a>
           </h3>
-          <p class="text-2">{groupMeta[group].blurb}</p>
+          <p class="text-muted">{groupMeta[group].blurb}</p>
           <KindTag group={group} />
         </li>
       ))
@@ -37,6 +37,6 @@ const order = [...treatmentGroups].reverse();
   .care-track h3 a {
     display: inline-flex;
     align-items: center;
-    min-height: var(--tap);
+    min-height: var(--target);
   }
 </style>

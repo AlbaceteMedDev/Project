@@ -11,8 +11,8 @@ import AreasStrip from './AreasStrip.astro';
 ---
 
 <section class="card office-finder-stub" aria-labelledby="office-finder-title">
-  <h2 class="title" id="office-finder-title">Find your nearest office</h2>
-  <p class="text-2">Choose your area to see the offices in order of approximate distance.</p>
+  <h2 id="office-finder-title">Find your nearest office</h2>
+  <p class="text-muted">Choose your area to see the offices in order of approximate distance.</p>
   <AreasStrip />
   <SafetyNote urgentOnly />
 </section>
@@ -20,6 +20,6 @@ import AreasStrip from './AreasStrip.astro';
 <style>
   .office-finder-stub {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--s-4);
   }
 </style>

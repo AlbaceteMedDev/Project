@@ -26,7 +26,7 @@ const { variant = 'full' } = Astro.props;
 <style>
   .insurance-stub {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--s-4);
   }
 
   .insurance-stub__list {
@@ -36,11 +36,11 @@ const { variant = 'full' } = Astro.props;
   }
 
   .insurance-stub__list li {
-    padding-block: var(--space-2);
-    border-top: var(--rule-w) solid var(--rule);
+    padding-block: var(--s-2);
+    border-top: 1px solid var(--line);
   }
 
   .insurance-stub__list--compact {
-    font-size: var(--fs-small);
+    font-size: var(--t-small);
   }
 </style>

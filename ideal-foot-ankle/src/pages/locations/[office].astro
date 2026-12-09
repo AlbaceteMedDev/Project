@@ -19,7 +19,7 @@ const { office } = Astro.props;
 <Base title={`${office.name} office`} description={`The ${office.name} office: ${officeAddressLine(office)}. Phone ${office.phone}. Call for today's hours.`} breadcrumbs={[{ label: 'Locations', href: '/locations/' }, { label: office.name }]}>
   <section class="section">
     <div class="wrap wrap--narrow">
-      <PageHead eyebrow={office.region} title={`${office.name} office`} />
+      <PageHead category={office.region} title={`${office.name} office`} />
       <OfficeCard office={office} headingLevel={2} />
     </div>
   </section>

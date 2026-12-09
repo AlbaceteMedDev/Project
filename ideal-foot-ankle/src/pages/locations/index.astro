@@ -10,8 +10,8 @@ import Base from '../../layouts/Base.astro';
 
 <Base title="Locations" description={`Addresses, phone numbers and directions for the ${officeNames()} offices. Call for today's hours.`} breadcrumbs={[{ label: 'Locations' }]}>
   <section class="section">
-    <div class="wrap stack" style="--stack-gap: var(--space-7)">
-      <PageHead eyebrow="Locations" title="Offices" lede="Each number rings the office directly. Call for today's hours." />
+    <div class="wrap stack" style="--stack-gap: var(--s-7)">
+      <PageHead title="Offices" lead="Each number rings the office directly. Call for today's hours." />
       <div class="grid" style="--grid-min: 18rem">
         {
           offices.map((office) => (

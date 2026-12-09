@@ -21,7 +21,7 @@ import CallControl from '../ui/CallControl.astro';
 
 <nav class="dock" aria-label="Quick actions" data-dock data-noprint>
   <CallControl full />
-  <Button href="/request-appointment/" variant="clay" full><span>Request<span class="dock__more"> appointment</span></span></Button>
+  <Button href="/request-appointment/" variant="primary" full><span>Request<span class="dock__more"> appointment</span></span></Button>
 </nav>
 
 <style>
@@ -31,12 +31,12 @@ import CallControl from '../ui/CallControl.astro';
     z-index: var(--z-dock);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-2);
+    gap: var(--s-2);
     align-items: center;
     min-height: var(--dock-h);
-    padding: var(--space-2) var(--edge) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-    border-top: var(--rule-w) solid var(--rule);
-    background: var(--paper);
+    padding: var(--s-2) var(--gutter) calc(var(--s-2) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: var(--bg);
   }
 
   .dock :global(.btn) {

@@ -22,9 +22,9 @@ const sections = await Promise.all(groups.map(async (group) => ({ group, meta: g
 <div class="index-stub">
   {
     sections.map(({ group, meta, items }) => (
-      <section class="card card--plain" id={`group-${group}`} aria-labelledby={`group-${group}-title`}>
-        <h2 class="title" id={`group-${group}-title`}>{meta.plural}</h2>
-        {variant === 'full' && <p class="text-2">{meta.blurb}</p>}
+      <section class="card" id={`group-${group}`} aria-labelledby={`group-${group}-title`}>
+        <h2 class="h3" id={`group-${group}-title`}>{meta.plural}</h2>
+        {variant === 'full' && <p class="text-muted">{meta.blurb}</p>}
         <ul class="index-stub__list">
           {
             items.map((s) => (
@@ -42,26 +42,26 @@ const sections = await Promise.all(groups.map(async (group) => ({ group, meta: g
 <style>
   .index-stub {
     display: grid;
-    gap: var(--space-7);
+    gap: var(--s-7);
   }
 
   .index-stub__list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
     column-gap: var(--gutter);
-    margin-block-start: var(--space-4);
+    margin-block-start: var(--s-4);
   }
 
   .index-stub__list a {
     display: flex;
     align-items: center;
-    min-height: var(--tap);
-    border-top: var(--rule-w) solid var(--rule);
+    min-height: var(--target);
+    border-top: 1px solid var(--line);
     text-decoration: none;
   }
 
   .index-stub__list a:hover {
-    color: var(--clay-deep);
+    color: var(--link);
     text-decoration: underline;
   }
 </style>
