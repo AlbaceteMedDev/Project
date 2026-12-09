@@ -34,6 +34,8 @@ function wave(f: (x: number) => number, a: number, b: number, step = 4): string 
 
 /** Ranges of x that the wart (x 455 to 725) and the virus crack (x 372 to 392) replace in state b. */
 const WART: [number, number] = [455, 725];
+/** The wart's sides, where the border of the deeper skin meets it. */
+const EDGE: [number, number] = [468, 712];
 const CRACK: [number, number] = [372, 392];
 /** Draw a texture line across the block; the parts under the wart or crack show in state a only. */
 function split(f: (x: number) => number, cls: string, cuts: [number, number][]): string {
@@ -52,7 +54,7 @@ function split(f: (x: number) => number, cls: string, cuts: [number, number][]):
 function capillaries(): string {
   let out = '';
   for (let x = X0 + 22; x < X1 - 10; x += 44) {
-    const hidden = x > WART[0] - 4 && x < WART[1] + 4;
+    const hidden = x > EDGE[0] - 2 && x < EDGE[1] + 2;
     out += `<path class="x-artery${hidden ? ' only-a' : ''}" style="stroke-width:2.2" d="M${x - 4},448 C${x - 4},478 ${x - 5},500 ${x},${r1(junctionY(x) + 2)} C${x + 5},500 ${x + 4},478 ${x + 4},448"/>`;
   }
   return out;
@@ -62,7 +64,7 @@ function capillaries(): string {
 function cells(): string {
   let out = '';
   for (let x = X0 + 8; x < X1 - 4; x += 11) {
-    const hidden = (x > WART[0] - 6 && x < WART[1] + 6) || (x > CRACK[0] - 4 && x < CRACK[1] + 4);
+    const hidden = (x > EDGE[0] - 5 && x < EDGE[1] + 5) || (x > CRACK[0] - 4 && x < CRACK[1] + 4);
     const y = junctionY(x) + 6;
     out += `<ellipse class="x-marrow${hidden ? ' only-a' : ''}" cx="${x}" cy="${r1(y)}" rx="4.5" ry="3.5"/>`;
   }
@@ -72,7 +74,7 @@ function cells(): string {
   ] as const) {
     for (let x = X0 + 10 + off; x < X1 - 6; x += 15) {
       if (junctionY(x) + 12 > y) continue;
-      const hidden = (x > WART[0] - 6 && x < WART[1] + 6) || (x > CRACK[0] - 6 && x < CRACK[1] + 6);
+      const hidden = (x > EDGE[0] - 7 && x < EDGE[1] + 7) || (x > CRACK[0] - 6 && x < CRACK[1] + 6);
       out += `<ellipse class="x-marrow${hidden ? ' only-a' : ''}" cx="${x}" cy="${y}" rx="6" ry="4"/>`;
     }
   }
@@ -163,7 +165,7 @@ const scene: XScene = {
   states: { a: 'Healthy skin', b: 'Plantar wart' },
   alt: {
     a: 'Skin of the sole in layers above the floor: a hard outer layer with fine ridges, living skin cells, the deeper skin with small blood vessels looping down toward the surface, and a cushion of fat on top.',
-    b: 'A wart, glowing orange, has grown from the outer skin up into the deeper skin, pushed in by the floor below, under a cap of thick hard skin. Small blood vessels run down between its lobes and end in dark clotted dots. To one side, virus particles enter through a tiny crack.',
+    b: 'A wart, glowing orange, has grown from the outer skin up into the deeper skin, pushed in by the floor below, under a cap of thick hard skin. Small blood vessels run down between its lobes and end in clotted dots, and to one side virus particles enter through a tiny crack.',
   },
   labels: [
     { text: 'Fat', at: [338, 178], to: [270, 196], anchor: 'end' },
@@ -180,12 +182,12 @@ const scene: XScene = {
   ],
   points: [
     { state: 'a', at: [560, 576], text: 'The outer skin of the sole is thick and tough, made to take pressure. Fine skin lines run across its surface.' },
-    { state: 'a', at: [596, 458], text: 'Tiny blood vessels loop down close to the surface to feed the living skin cells.' },
+    { state: 'a', at: [608, 470], text: 'Tiny blood vessels loop down close to the surface to feed the living skin cells.' },
     { state: 'a', at: [596, 208], text: 'Above the skin, a cushion of fat spreads the load of each step.' },
-    { state: 'b', at: [590, 330], text: 'A virus (HPV) makes skin cells grow into a wart. On the sole, standing and walking push it inward, so it can feel like a pebble in your shoe.' },
-    { state: 'b', at: [520, 573], text: 'Hard, thick skin builds up over the wart. Your podiatrist may gently trim it during the exam.' },
-    { state: 'b', at: [760, 510], text: 'Tiny blood vessels inside the wart clot and show as small dark dots, a sign that helps tell a wart from a corn or callus.' },
-    { state: 'b', at: [340, 600], text: 'The virus gets in through tiny cuts or cracks, often from damp shared floors, and can spread to nearby skin.' },
+    { state: 'b', at: [494, 512], text: 'A virus (HPV) makes skin cells grow into a wart. On the sole, standing and walking push it inward, so it can feel like a pebble in your shoe.' },
+    { state: 'b', at: [520, 573], text: 'Hard, thick skin builds up over the wart and breaks the fine lines of the skin. Your podiatrist may gently trim it during the exam.' },
+    { state: 'b', at: [607, 540], text: 'Tiny blood vessels inside the wart clot and show as small dark dots, a sign that helps tell a wart from a corn or callus.' },
+    { state: 'b', at: [422, 576], text: 'The virus gets in through tiny cuts or cracks, often from damp shared floors, and can spread to nearby skin.' },
   ],
   sources: [
     'Witchey DJ, Witchey NB, Roth-Kauffman MM, Kauffman MK. Plantar warts: epidemiology, pathophysiology, and clinical management. J Am Osteopath Assoc. 2018;118(2):92-105.',
@@ -201,12 +203,13 @@ ${fat()}
 <path class="x-skin-faint" d="M${X0},420 C400,412 540,428 660,418 C760,412 830,424 ${X1},418"/>
 <path class="x-vein" style="stroke-width:5" d="M${X0},352 C440,346 560,358 700,350 C780,346 840,352 ${X1},350"/>
 <path class="x-artery" style="stroke-width:4" d="M${X0},366 C430,360 570,372 710,364 C790,360 846,366 ${X1},364"/>
-<path class="x-artery" style="stroke-width:2.5" d="M${X0},448 L${X1},448"/>
+<path class="x-artery" style="stroke-width:2.5" d="M${X0},448 L${WART[0]},448 M${WART[1]},448 L${X1},448"/>
+<path class="x-artery only-a" style="stroke-width:2.5" d="M${WART[0]},448 L${WART[1]},448"/>
 <path class="x-artery" style="stroke-width:2.5" d="M420,366 C424,400 428,430 432,448 M760,364 C756,400 752,430 748,448"/>
 ${capillaries()}
 <path class="x-skin-line" style="stroke-width:2.5" d="M808,298 c14,-4 22,8 12,14 c-12,6 -26,-4 -16,-14 c10,-8 26,2 20,12 c-6,8 -22,6 -22,-4"/>
 <path class="x-skin-line" style="stroke-width:2.5" d="M810,314 C808,360 816,410 811,470 C808,486 812,494 813,505 c6,6 -6,10 0,16 c6,6 -6,10 0,16 c6,6 -6,10 0,16 c6,6 -6,10 0,16 c4,4 -2,6 0,10"/>
-${split(junctionY, 'x-skin-line', [WART])}
+${split(junctionY, 'x-skin-line', [EDGE])}
 ${cells()}
 ${split(() => CORN, 'x-skin-line', [CRACK, WART])}
 ${split((x) => 555 + 0.3 * (surfaceY(x) - 594), 'x-marrow', [CRACK, WART])}
@@ -217,7 +220,6 @@ ${split(surfaceY, 'x-skin-line', [CRACK, WART])}
 <g class="only-b">
   <path class="x-skin-line" d="M${CRACK[0]},${r1(surfaceY(CRACK[0]))} L380,596 L384,560 L386,596 L${CRACK[1]},${r1(surfaceY(CRACK[1]))} M372,${CORN} L376,${CORN} M388,${CORN} L392,${CORN}"/>
   <path class="x-marrow" d="M372,555 L379,555 M386,555 L392,555 M372,566 L379,566 M386,566 L392,566 M372,577 L379,577 M386,577 L392,577"/>
-  <path class="x-skin-line" d="M${WART[0]},${r1(junctionY(WART[0]))} Q466,500 470,528 M${WART[1]},${r1(junctionY(WART[1]))} Q714,500 710,528"/>
   <path class="x-skin" d="${callus}"/>
   ${callusLines}
   <ellipse class="x-heat" cx="${CX}" cy="470" rx="140" ry="90"/>

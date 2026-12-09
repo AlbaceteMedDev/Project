@@ -48,9 +48,9 @@ const scene: XScene = {
   points: [
     { state: 'a', at: [326, 246], text: 'One edge of the nail has grown into the fold of skin beside it. The fold is swollen and sore, and extra tissue can grow over the nail edge.' },
     { state: 'a', at: [540, 300], text: 'Removal is usually suggested when the nail is infected or very painful, or keeps growing in after soaks, roomier shoes and trimming straight across.' },
-    { state: 'a', at: [506, 486], text: 'The nail grows forward from its root (matrix), under the skin at the base, so an edge that is only cut away grows back over the following months.' },
+    { state: 'a', at: [506, 486], text: 'The nail grows forward from its root, under the skin at the base, so an edge that is only cut away grows back over the following months.' },
     { state: 'b', at: [876, 716], text: 'Numbing medicine is injected at the base of the toe. It stings, then the toe goes numb. A snug band may be placed around the toe for a short time to limit bleeding.' },
-    { state: 'b', at: [454, 300], text: 'Only the ingrown strip is freed and removed, along its full length back to the root. The remainder of the nail stays in place.' },
+    { state: 'b', at: [454, 300], text: 'In most cases only the ingrown strip is freed and removed, along its full length. The remainder of the nail stays in place.' },
     { state: 'b', at: [448, 540], text: 'If the edge keeps growing in, a chemical is usually applied to the root of that strip so it is less likely to grow back. A small spike can still return.' },
     { state: 'b', at: [560, 190], text: 'The toe is wrapped in a padded dressing. Healing takes weeks, and longer if the root was treated or with diabetes or poor circulation.' },
   ],

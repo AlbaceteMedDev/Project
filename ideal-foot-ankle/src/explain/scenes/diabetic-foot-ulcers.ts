@@ -15,8 +15,6 @@ import type { XScene } from '../types';
 
 const skin =
   'M240,598 L850,598 C884,596 906,570 910,530 C914,490 908,440 888,404 C866,366 830,346 790,344 C730,342 690,376 638,386 C590,394 560,392 524,394 C470,398 440,402 412,406 C360,412 330,414 302,420 C250,432 214,456 204,494 C194,540 200,592 240,598 Z';
-const fat =
-  'M212,548 C240,540 270,548 302,552 C360,552 400,546 440,544 C500,542 560,540 600,538 C640,538 680,544 720,556 C760,566 820,568 880,556 C896,552 902,566 898,580 C890,588 876,590 860,590 L232,590 C216,588 206,566 212,548 Z';
 
 // Metatarsal heads, little toe side first: [cx, cy, rx, ry].
 const heads: [number, number, number, number][] = [
@@ -36,6 +34,16 @@ const bundles: [[number, number], [number, number]][] = [
   [[872, 560], [884, 553]],
 ];
 
+// Fat pad: fills the sole up to the lower part of each head and wraps under the sesamoids.
+const under = ([cx, cy, rx, ry]: [number, number, number, number]) => {
+  const R = rx + 3;
+  const S = ry + 3;
+  const h = Math.round(S * 0.55);
+  const w = Math.round(R * Math.sqrt(1 - 0.55 * 0.55));
+  return `L${cx - w},${cy + h} A${R},${S} 0 0 0 ${cx + w},${cy + h}`;
+};
+const fat = `M208,524 C212,512 230,512 250,514 ${heads.slice(0, 4).map(under).join(' ')} L733,490 C728,520 736,548 760,552 C790,560 826,556 850,548 C866,540 862,500 847,488 C870,484 896,494 902,510 C906,530 902,566 898,578 C890,588 876,590 860,590 L232,590 C214,588 204,560 208,524 Z`;
+
 const bones = heads
   .map(([cx, cy, rx, ry]) => `<ellipse class="x-bone" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><ellipse class="x-marrow" cx="${cx}" cy="${cy + 2}" rx="${Math.round(rx * 0.62)}" ry="${Math.round(ry * 0.62)}"/>`)
   .join('');
@@ -46,7 +54,7 @@ const tendons =
     .map(([cx, cy, , ry]) => `<ellipse class="x-tendon" cx="${cx}" cy="${cy + ry + 10}" rx="16" ry="8"/>`)
     .join('') +
   heads.map(([cx, cy, , ry]) => `<ellipse class="x-tendon" cx="${cx}" cy="${cy - ry - 12}" rx="${cx > 700 ? 16 : 12}" ry="6"/>`).join('') +
-  '<ellipse class="x-tendon" cx="792" cy="549" rx="12" ry="8"/>';
+  '<ellipse class="x-tendon" cx="791" cy="545" rx="11" ry="8"/>';
 // Deep transverse metatarsal ligament between neighbouring heads, above the nerves.
 const ligament = [
   [338, 522, 376, 518],
@@ -64,16 +72,21 @@ const arteries = bundles.map(([, [x, y]]) => `<circle class="x-artery" style="st
 
 // Callus: thick layered hard skin on either side of the ulcer's mouth.
 const callus = `
-<path class="x-skin" d="M552,598 C568,580 600,573 629,577 L631,598 Z"/>
-<path class="x-skin" d="M645,598 L648,577 C680,573 710,580 726,598 Z"/>
-<path class="x-skin-line" style="stroke-width:1" d="M566,590 C584,582 606,579 630,582 M580,595 C596,589 612,587 630,589 M646,582 C670,579 694,582 712,590 M646,589 C664,587 680,589 698,595"/>`;
-const ulcer = 'M631,598 L629,586 C608,581 598,566 612,556 C626,547 654,547 667,557 C679,568 671,582 649,586 L645,598 Z';
+<path class="x-skin" d="M540,598 C554,582 576,570 600,566 C597,578 604,588 600,598 Z"/>
+<path class="x-skin" d="M676,598 C672,588 678,580 678,566 C700,570 722,582 736,598 Z"/>
+<path class="x-skin-line" style="stroke-width:1.2" d="M550,590 L598,590 M561,582 L598,582 M579,574 L598,574 M678,590 L726,590 M678,582 L715,582 M678,574 L697,574"/>`;
+// Inner edge of the sole skin (skin above, fat below). In state b it rises over the callus, which is
+// thickened outer skin, and breaks at the ulcer's mouth, where the skin is gone.
+const skinBase = 'M214,560 C222,580 236,584 260,584 L846,584 C870,584 888,578 896,560';
+const skinBaseB =
+  'M214,560 C222,580 236,584 260,584 L524,584 C548,582 574,566 598,562 M678,562 C702,566 728,582 752,584 L846,584 C870,584 888,578 896,560';
+const ulcer = 'M600,598 C604,588 597,578 598,564 C600,548 618,538 640,538 C662,538 678,550 678,566 C678,580 672,588 676,598 Z';
 
 const scene: XScene = {
   slug: 'diabetic-foot-ulcers',
   kind: 'inside',
-  view: [40, 220, 1060, 500],
-  tile: [452, 396, 360, 240],
+  view: [20, 220, 1100, 500],
+  tile: [458, 400, 360, 240],
   viewName: 'a slice across the ball of the right foot through the ends of the long foot bones, seen from the front',
   states: { a: 'Healthy', b: 'Diabetic foot ulcer' },
   alt: {
@@ -83,21 +96,21 @@ const scene: XScene = {
   labels: [
     { text: 'Metatarsal heads', at: [524, 452], to: [470, 300], anchor: 'middle' },
     { text: 'Big toe side', at: [880, 420], to: [960, 330] },
-    { text: 'Sesamoid bones', at: [830, 532], to: [960, 470] },
-    { text: 'Fat pad', at: [420, 572], to: [330, 670], anchor: 'end' },
-    { text: 'Nerve', at: [465, 552], to: [470, 670], anchor: 'middle', state: 'a' },
-    { text: 'Damaged nerve', at: [465, 552], to: [470, 670], anchor: 'middle', state: 'b' },
-    { text: 'Callus', at: [700, 588], to: [800, 670], state: 'b' },
-    { text: 'Ulcer', at: [612, 566], to: [560, 670], anchor: 'middle', state: 'b' },
+    { text: 'Sesamoid bones', at: [822, 530], to: [880, 672] },
+    { text: 'Fat pad', at: [420, 572], to: [420, 672], anchor: 'middle' },
+    { text: 'Nerve', at: [250, 562], to: [200, 330], anchor: 'middle', state: 'a' },
+    { text: 'Damaged nerve', at: [250, 562], to: [200, 330], anchor: 'middle', state: 'b' },
+    { text: 'Callus', at: [722, 590], to: [700, 672], anchor: 'middle', state: 'b' },
+    { text: 'Ulcer', at: [612, 586], to: [580, 672], anchor: 'end', state: 'b' },
   ],
   points: [
     { state: 'a', at: [638, 470], text: 'Under the ball of the foot, the ends of the long foot bones (metatarsal heads) press down toward the floor with every step.' },
     { state: 'a', at: [540, 566], text: 'A pad of fat and thick skin cushions the bone ends from the floor.' },
-    { state: 'a', at: [690, 548], text: 'Small nerves between the bones carry feeling, which warns you when one spot is under too much pressure.' },
-    { state: 'b', at: [354, 556], text: 'Diabetes can damage these nerves (peripheral neuropathy). Without that warning, pressure on one spot goes on unnoticed, and many ulcers do not hurt.' },
-    { state: 'b', at: [700, 576], text: 'The skin thickens into callus, which raises the pressure further. Dark blood under a callus can mean the skin beneath has already broken down.' },
-    { state: 'b', at: [612, 530], text: 'The tissue beneath breaks down into an open sore (ulcer). This one reaches through the skin into the fat; deeper ones reach tendon or bone.' },
-    { state: 'b', at: [690, 646], text: 'Taking pressure off the ulcer is a core part of care. For many ulcers under the ball of the foot, guidelines name a knee-high cast or a sealed boot first.' },
+    { state: 'a', at: [690, 576], text: 'Small nerves between the bones carry feeling, which warns you when one spot is under too much pressure.' },
+    { state: 'b', at: [465, 578], text: 'Diabetes can damage these nerves (peripheral neuropathy). Without that warning, pressure on one spot goes on unnoticed, and many ulcers do not hurt.' },
+    { state: 'b', at: [744, 572], text: 'The skin thickens into callus, which raises the pressure further. Dark blood under a callus can mean the skin beneath has already broken down.' },
+    { state: 'b', at: [644, 564], text: 'The tissue beneath breaks down into an open sore (ulcer). This one reaches through the skin into the fat; deeper ones reach tendon or bone.' },
+    { state: 'b', at: [610, 698], text: 'Taking pressure off the ulcer is a core part of care. For many ulcers under the ball of the foot, guidelines name a knee-high cast, or a walking boot sealed so it cannot be taken off, first.' },
   ],
   sources: [
     'Schaper NC, van Netten JJ, Apelqvist J, et al. Practical guidelines on the prevention and management of diabetes-related foot disease (IWGDF 2023 update). Diabetes Metab Res Rev. 2024;40(3):e3657.',
@@ -108,20 +121,21 @@ const scene: XScene = {
 <path class="x-ground" d="M-100,602 L1200,602"/>
 <path class="x-skin" d="${skin}"/>
 <path class="x-soft" d="${fat}"/>
-<path class="x-skin-faint" d="M214,560 C222,580 236,584 260,584 L846,584 C870,584 888,578 896,560"/>
+<path class="x-skin-faint only-a" d="${skinBase}"/>
+<path class="x-skin-faint only-b" d="${skinBaseB}"/>
 ${tendons}
 ${bones}
-<ellipse class="x-bone" cx="758" cy="532" rx="30" ry="24"/>
-<ellipse class="x-bone" cx="826" cy="530" rx="34" ry="26"/>
+<ellipse class="x-bone" cx="760" cy="528" rx="25" ry="21"/>
+<ellipse class="x-bone" cx="822" cy="526" rx="28" ry="23"/>
 ${ligament}
 ${arteries}
 ${nervesA}
 ${nervesB}
 <g class="only-b">
-  <ellipse class="x-heat" cx="638" cy="572" rx="70" ry="34"/>
+  <ellipse class="x-heat" cx="638" cy="574" rx="64" ry="34"/>
   ${callus}
   <path class="x-fault" d="${ulcer}"/>
-  <path class="x-arrow" d="M638,236 L638,368"/>
+  <path class="x-arrow" d="M638,438 L638,506"/>
   <path class="x-arrow" d="M638,712 L638,614"/>
 </g>
 `,

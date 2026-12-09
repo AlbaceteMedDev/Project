@@ -56,17 +56,18 @@ const skinPts: W[] = [
   [486, -20, 0], [488, 80, 0], [494, 160, 0], [504, 220, 0.1], [520, 262, 0.45], [552, 286, 0.85],
   [610, 302, 1], [690, 318, 1], [790, 340, 1], [900, 366, 1], [960, 420, 1], [940, 668, 1],
   [700, 670, 1], [450, 671, 1], [262, 668, 1], [178, 652, 1], [140, 604, 1], [128, 540, 1],
-  [138, 476, 0.85], [158, 418, 0.6], [170, 360, 0.3], [168, 290, 0.1], [156, 200, 0], [140, 100, 0],
-  [130, -20, 0],
+  [126, 476, 0.85], [134, 418, 0.6], [140, 360, 0.3], [142, 290, 0.1], [140, 200, 0], [136, 100, 0],
+  [128, -20, 0],
 ];
 const skin = (deg: number) => smooth(turned(skinPts, deg), false);
 const skinFill = (deg: number) => smooth(turned(skinPts, deg), false) + ' Z';
 
-// Achilles tendon: fixed above, its insertion turns with the heel bone.
+// Achilles tendon: fixed above, its insertion turns with the heel bone. About 6 mm thick, with 3 to
+// 5 mm of skin and fat behind it.
 const achillesPts: W[] = [
-  [150, -20, 0], [186, -20, 0], [190, 120, 0], [186, 250, 0.05], [180, 350, 0.35], [176, 430, 0.85],
-  [172, 452, 1], [168, 520, 1], [154, 516, 1], [148, 450, 0.85], [150, 350, 0.35], [156, 250, 0.05],
-  [156, 120, 0],
+  [154, -20, 0], [190, -20, 0], [194, 120, 0], [192, 250, 0.05], [186, 350, 0.35], [176, 430, 0.85],
+  [172, 452, 1], [168, 520, 1], [154, 516, 1], [148, 450, 0.85], [156, 350, 0.35], [162, 250, 0.05],
+  [160, 120, 0],
 ];
 const achilles = (deg: number) => smooth(turned(achillesPts, deg), true);
 
@@ -83,7 +84,8 @@ const cuneiform = 'M640,338 C662,336 690,340 708,346 L712,456 C690,460 664,460 6
 const cuboid = 'M580,466 C602,460 642,460 676,466 L684,544 C652,552 612,554 582,550 C586,524 586,492 580,466 Z';
 const met5 =
   'M692,482 C722,478 800,484 880,490 L882,534 C800,538 732,544 702,556 C690,562 674,560 672,550 C670,538 678,524 686,514 C688,504 690,492 692,482 Z';
-const met4 = 'M716,388 C760,392 820,400 880,410 L880,452 C820,446 760,446 718,448 Z';
+// The 3rd metatarsal meets the lateral cuneiform; the 5th meets the cuboid. The 4th, between them, is left out.
+const met3 = 'M716,388 C760,392 820,400 880,410 L880,452 C820,446 760,446 718,448 Z';
 
 const fibula = smooth(
   [
@@ -128,7 +130,7 @@ const ptflTalB = tb(ptflTal);
 
 const foot = `
   <path class="x-bone" d="${calcaneus}"/>
-  <path class="x-bone" d="${met4}"/>
+  <path class="x-bone" d="${met3}"/>
   <path class="x-bone" d="${cuneiform}"/>
   <path class="x-bone" d="${cuboid}"/>
   <path class="x-bone" d="${met5}"/>
@@ -145,7 +147,7 @@ const scene: XScene = {
   states: { a: 'Healthy ankle', b: 'Sprained ankle' },
   alt: {
     a: 'The lower end of the fibula, the outer ankle bone, sits beside the ankle bone above the heel bone. Three ligaments fan out from it: one forward to the ankle bone, one down and back to the heel bone, and one back to the ankle bone.',
-    b: 'The foot has pointed down and rolled inward. The front ligament is torn in two and glowing orange, the middle ligament is still whole, and the outer ankle is swollen.',
+    b: 'The foot has turned to point down; in a real sprain it also rolls inward, which this side view cannot show. The front ligament is torn in two and glows orange, the middle ligament is still whole, and the outer ankle is swollen.',
   },
   labels: [
     { text: 'Shin bone (tibia)', at: [450, 150], to: [540, 104] },
@@ -157,16 +159,16 @@ const scene: XScene = {
     { text: 'Front ligament', at: [500, 352], to: [620, 212], state: 'a' },
     { text: 'Ankle bone (talus)', at: [560, 362], to: [680, 270], state: 'a' },
     { text: 'Torn front ligament', at: [516, 404], to: [620, 230], state: 'b' },
-    { text: 'Middle ligament', at: [344, 415], to: [120, 470], anchor: 'end', state: 'b' },
+    { text: 'Middle ligament', at: [344, 415], to: [120, 330], anchor: 'end', state: 'b' },
   ],
   points: [
-    { state: 'a', at: [372, 236], text: 'Ligaments are tough bands that join bone to bone. On the outer side of the ankle, three of them fan out from the outer ankle bone, the lower end of the fibula (lateral malleolus).' },
+    { state: 'a', at: [392, 350], text: 'Ligaments are tough bands that join bone to bone. On the outer side of the ankle, three of them fan out from the outer ankle bone, the lower end of the fibula (lateral malleolus).' },
     { state: 'a', at: [486, 318], text: 'The front one (anterior talofibular ligament) runs forward to the ankle bone. It is the weakest of the three, and it is pulled tightest when the foot points down.' },
     { state: 'a', at: [394, 462], text: 'The middle one (calcaneofibular ligament) runs down to the heel bone. The back one runs back to the ankle bone, mostly hidden behind the fibula.' },
     { state: 'b', at: [760, 330], text: 'In a typical sprain the foot points down and rolls inward, on uneven ground, a curb or an awkward landing, and the ankle is forced past its normal range.' },
     { state: 'b', at: [504, 344], text: 'The front ligament takes the strain first and is the one most often injured. It may be stretched, partly torn or, as here, torn through.' },
     { state: 'b', at: [330, 458], text: 'In a worse sprain the middle ligament can tear as well.' },
-    { state: 'b', at: [440, 444], text: 'Swelling and bruising come up within minutes to hours, and the spot just below and in front of the outer ankle bone is tender to press.' },
+    { state: 'b', at: [440, 444], text: 'Swelling comes up within minutes to hours and bruising may follow. The spot just below or in front of the outer ankle bone is tender to press.' },
   ],
   sources: [
     'Burks RT, Morgan J. Anatomy of the lateral ankle ligaments. Am J Sports Med. 1994;22(1):72-77.',

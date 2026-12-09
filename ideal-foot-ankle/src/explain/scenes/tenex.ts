@@ -5,10 +5,10 @@ import type { XScene } from '../types';
   down as for the procedure: skin of the back of the leg on top, the calf up the leg to the left, the
   heel to the right. Scale about 80 units per centimetre. Standard adult proportions: Achilles tendon
   about 5 to 6 mm thick front to back, fat under the skin about 6 mm, the fat pad in front of the
-  tendon (Kager's fat pad) about 15 mm deep. The worn part sits in the middle portion of the tendon,
+  tendon (Kager's fat pad) about 15 mm deep, the heel pad under the heel bone about 1.5 to 2 cm thick
+  (here about 1.7 cm, between the heel bone's lower face on the right and the skin of the sole). The worn part sits in the middle portion of the tendon,
   about 4 cm above where it attaches to the heel bone, and is spindle-shaped and about twice the
-  normal thickness, as in long-standing tendinosis (de Vos et al. 2010 enrolled tendinopathy 2 to
-  7 cm above the attachment).
+  normal thickness, as in long-standing tendinosis of the middle portion of the tendon.
 
   Healthy tendon: tightly packed parallel bundles of fibres. Tendinosis: disorganised, broken fibres
   in a thickened, spindle-shaped segment (Khan et al. 1999). The procedure: a small probe passed
@@ -22,7 +22,9 @@ const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const yc = (x: number) => 222 + 30 * smooth((x - 780) / 170);
 /** The spindle-shaped thickening of the worn part. */
 const bulge = (x: number) => Math.exp(-(((x - 630) / 78) ** 2));
-const half = (x: number) => 21 + 20 * bulge(x);
+/** Back (skin side) and front surfaces of the tendon; the worn part swells mostly toward the front. */
+const back = (x: number) => -(21 + 9 * bulge(x));
+const front = (x: number) => 21 + 25 * bulge(x);
 const xs = (a: number, b: number, step = 10) => {
   const out: number[] = [];
   for (let x = a; x < b; x += step) out.push(x);
@@ -41,14 +43,14 @@ function band(a: number, b: number, lo: (x: number) => number, hi: (x: number) =
 // The tendon's front surface meets the heel bone; beyond x 920 its back surface slopes down onto the
 // bone, so the tendon ends as a wedge attached along the back of the heel bone.
 const ins = (x: number) => smooth((x - 910) / 120);
-const topOff = (x: number) => -half(x) * (1 - 2 * ins(x));
-const tendon = band(-60, 1030, topOff, (x) => half(x));
+const topOff = (x: number) => back(x) + (front(x) - back(x)) * ins(x);
+const tendon = band(-60, 1030, topOff, front);
 // Five bundles of fibres; the outer two bow round the worn part, the inner three are broken through it.
-const off = (i: number) => (x: number) => ((i - 2) / 2) * (half(x) - 5);
+const off = (i: number) => (x: number) => back(x) + 5 + (i / 4) * (front(x) - back(x) - 10);
 /** Where a bundle meets the sloping back surface at the attachment. */
 const endOf = (i: number) => {
   let x = 900;
-  while (x < 1030 && topOff(x) < off(i)(x) - 2.6) x += 2;
+  while (x < 1030 && topOff(x) < off(i)(x) + 2.6) x += 2;
   return x;
 };
 const fibre = (i: number, a: number, b: number) => band(a, b, (x) => Math.max(off(i)(x) - 2.6, topOff(x)), (x) => off(i)(x) + 2.6);
@@ -67,7 +69,9 @@ const fibres = [
 // The worn, disorganised part: a spindle inside the thickened segment.
 const spindle = (a: number, b: number, k: number) => {
   const t = (x: number) => Math.sin((Math.PI * (x - a)) / (b - a)) ** 0.6;
-  return band(a, b, (x) => -(half(x) - 9) * t(x) * k, (x) => (half(x) - 9) * t(x) * k);
+  const mid = (x: number) => (back(x) + front(x)) / 2;
+  const h = (x: number) => ((front(x) - back(x)) / 2 - 9) * t(x) * k;
+  return band(a, b, (x) => mid(x) - h(x), (x) => mid(x) + h(x));
 };
 const wornA = spindle(548, 712, 1);
 // Short, crooked fibre ends inside the worn part.
@@ -82,16 +86,27 @@ const scraps = [
   .map((d) => `<path class="x-marrow" d="${d}"/>`)
   .join('');
 
-const skinFill = 'M-60,150 L850,150 C930,150 996,178 1030,236 C1056,284 1066,380 1070,480 L-60,480 Z';
-const skinLine = 'M-60,150 L850,150 C930,150 996,178 1030,236 C1056,284 1066,380 1070,480';
-const subFat = 'M-60,156 L850,156 C924,156 984,182 1016,236 C1030,262 1040,290 1044,320 L1000,280 C960,240 900,206 860,201 L-60,201 Z';
-const deepMuscle = 'M-60,262 L826,372 L822,480 L-60,480 Z';
+const skinFill = 'M-60,150 L850,150 C1000,150 1112,178 1150,236 C1178,284 1192,380 1196,480 L-60,480 Z';
+const skinLine = 'M-60,150 L850,150 C1000,150 1112,178 1150,236 C1178,284 1192,380 1196,480';
+// Fat under the skin, tucked a little under the tendon's back surface so no gap shows; round the heel it
+// thickens into the heel pad under the heel bone.
+const subFat =
+  'M-60,156 L850,156 C994,156 1102,184 1140,240 C1166,286 1180,380 1184,480 L1066,480 C1064,400 1056,330 1040,300 ' +
+  `L${xs(-60, 1030, 20)
+    .reverse()
+    .map((x) => `${r1(x)},${r1(yc(x) + topOff(x) + 4)}`)
+    .join(' L')} Z`;
+const deepMuscle = 'M-60,262 L808,410 L792,480 L-60,480 Z';
 /** Back surface of the heel bone under the tendon, with a small gap (the bursa) at its upper corner. */
-const boneTop = (x: number) => yc(x) + half(x) - 3 + 24 * (1 - smooth((x - 850) / 80));
+const boneTop = (x: number) => yc(x) + front(x) - 3 + 24 * (1 - smooth((x - 850) / 80));
 const boneTopPts = xs(850, 1030).map((x) => `${r1(x)},${r1(boneTop(x))}`);
-const kager = `M-60,244 L540,244 C640,252 760,252 820,262 C840,268 850,284 ${r1(850)},${r1(boneTop(850))} C838,318 830,344 826,372 L-60,262 Z`;
+// Fat pad in front of the tendon (Kager's fat pad), tucked under the tendon's front surface and filling
+// the small gap above the upper corner of the heel bone.
+const kager = `M${xs(-60, 900, 20)
+  .map((x) => `${r1(x)},${r1(yc(x) + front(x) - 4)}`)
+  .join(' L')} L${r1(900)},${r1(boneTop(900) + 2)} L${r1(850)},${r1(boneTop(850))} C845,277 840,284 834,298 C820,330 812,370 808,410 L-60,262 Z`;
 const heelBone =
-  `M822,480 L824,400 C826,360 834,318 ${boneTopPts[0]} L${boneTopPts.slice(1).join(' L')} ` +
+  `M792,480 C800,420 818,336 834,298 C840,284 845,277 ${boneTopPts[0]} L${boneTopPts.slice(1).join(' L')} ` +
   `C1046,${r1(boneTop(1030) + 6)} 1058,330 1062,380 L1066,480 Z`;
 // Probe in line with the ultrasound picture, entering just beyond the heel end of the transducer.
 const entry: [number, number] = [790, 150];
@@ -110,8 +125,8 @@ const handle = `M${along(entry, -360, -14)} L${along(entry, -170, -10)} L${along
 const scene: XScene = {
   slug: 'tenex',
   kind: 'how',
-  view: [-80, 0, 1180, 560],
-  tile: [470, 60, 390, 260],
+  view: [-80, 0, 1300, 560],
+  tile: [430, 60, 390, 260],
   viewName: 'a long slice through the lower Achilles tendon, patient lying face down',
   states: { a: 'Before', b: 'During the procedure' },
   alt: {
@@ -121,18 +136,19 @@ const scene: XScene = {
   labels: [
     { text: 'Skin', at: [120, 150], to: [120, 92], anchor: 'middle' },
     { text: 'Achilles tendon', at: [330, 222], to: [330, 92], anchor: 'middle' },
-    { text: 'Fat pad', at: [560, 300], to: [560, 530], anchor: 'middle' },
+    { text: 'Fat pad in front of the tendon', at: [560, 300], to: [560, 530], anchor: 'middle' },
+    { text: 'Deep calf muscle', at: [150, 420], to: [150, 530], anchor: 'middle' },
     { text: 'Heel bone', at: [950, 400], to: [950, 530], anchor: 'middle' },
     { text: 'Ultrasound probe', at: [630, 118], to: [520, 46], anchor: 'end', state: 'b' },
-    { text: 'Thin probe', at: [880, 106], to: [960, 160], state: 'b' },
+    { text: 'Thin probe', at: [880, 106], to: [1000, 118], state: 'b' },
   ],
   points: [
     { state: 'a', at: [180, 222], text: 'Healthy tendon is made of tightly packed fibres that run side by side, like the strands of a rope.' },
-    { state: 'a', at: [630, 222], text: 'After months of overload, part of the tendon can become worn and thickened, with jumbled fibres (tendinosis). It can keep hurting despite stretching and exercises.' },
+    { state: 'a', at: [630, 296], text: 'After months of overload, part of the tendon can become worn and thickened, with jumbled fibres (tendinosis). It can keep hurting despite stretching and exercises.' },
     { state: 'b', at: [700, 126], text: 'Ultrasound imaging, which makes pictures with sound waves, shows the damaged area on a screen throughout.' },
     { state: 'b', at: [818, 182], text: 'After numbing medicine, a small cut is made, just large enough for a thin probe.' },
     { state: 'b', at: [600, 262], text: 'The tip vibrates very fast to break up the damaged tissue while a stream of fluid washes it away. The aim is to leave the healthy tendon around it in place.' },
-    { state: 'b', at: [330, 222], text: 'The tendon still needs weeks to months of exercises to heal and regain strength. Results vary, and it does not repair a torn tendon.' },
+    { state: 'b', at: [180, 222], text: 'The tendon still needs weeks to months of exercises to heal and regain strength. Results vary, and it does not repair a torn tendon.' },
   ],
   sources: [
     'Khan KM, Cook JL, Bonar F, Harcourt P, Astrom M. Histopathology of common tendinopathies: update and implications for clinical management. Sports Med. 1999;27(6):393-408.',
@@ -145,21 +161,21 @@ const scene: XScene = {
 <path class="x-muscle" d="${deepMuscle}"/>
 <path class="x-soft" d="${kager}"/>
 <path class="x-bone" d="${heelBone}"/>
-<path class="x-marrow" d="M846,330 C900,300 980,296 1030,330 C1046,360 1050,420 1052,480"/>
+<path class="x-marrow" d="M836,340 C890,304 980,298 1030,330 C1046,360 1050,420 1052,480"/>
 <path class="x-tendon" d="${tendon}"/>
 ${fibres}
 <g class="only-a">
-  <ellipse class="x-heat" cx="630" cy="222" rx="90" ry="40"/>
+  <ellipse class="x-heat" cx="630" cy="230" rx="90" ry="40"/>
   <path class="x-fault" d="${wornA}"/>
   ${scraps}
 </g>
 <g class="only-b">
-  <ellipse class="x-heat" cx="630" cy="222" rx="60" ry="28"/>
+  <ellipse class="x-heat" cx="630" cy="230" rx="60" ry="28"/>
   <path class="x-fault" d="M584,214 C592,206 604,208 606,216 C604,226 590,228 584,222 Z"/>
   <path class="x-fault" d="M612,236 C620,230 632,232 632,240 C628,248 614,246 612,236 Z"/>
   <path class="x-fault" d="M650,204 C660,200 668,206 664,214 C656,218 648,212 650,204 Z"/>
   <path class="x-fault" d="M664,234 C672,230 682,234 680,242 C672,248 662,242 664,234 Z"/>
-  <path class="x-fault" d="M600,196 C606,192 614,196 612,202 C606,206 600,202 600,196 Z"/>
+  <path class="x-fault" d="M640,250 C646,246 654,250 652,256 C646,260 640,256 640,250 Z"/>
   <path class="x-tool" d="${handle}"/>
   <path class="x-tool" d="${shaft}"/>
   <path class="x-wave" d="M627.3,217.6 Q622.6,233.8 638.3,239.6"/>
@@ -173,7 +189,7 @@ ${fibres}
   </g>
 </g>
 <path class="x-skin-line" d="${skinLine}"/>
-<path class="x-cut" d="M-60,150 L-60,480 L1070,480"/>
+<path class="x-cut" d="M-60,150 L-60,480 L1196,480"/>
 `,
 };
 

@@ -63,15 +63,20 @@ const bones = [
   longBone(514, 318, 708, 304, 28, 15, 28),
   longBone(512, 282, 688, 250, 28, 14, 27),
   longBone(506, 238, 664, 196, 34, 14, 26),
-  // Toe bones (phalanges).
+  // Toe bones (phalanges). Big toe: proximal and distal.
   longBone(728, 446, 808, 440, 34, 22, 30),
   longBone(818, 440, 880, 438, 28, 22, 26),
+  // Toes 2 to 4: proximal, middle and distal phalanges.
   longBone(744, 361, 800, 359, 20, 12, 18),
-  longBone(810, 359, 868, 360, 16, 11, 14),
+  longBone(810, 359, 836, 359, 14, 9, 11),
+  longBone(842, 359, 868, 360, 11, 8, 9),
   longBone(728, 303, 780, 302, 18, 11, 17),
-  longBone(790, 302, 845, 304, 15, 10, 13),
+  longBone(790, 302, 814, 303, 13, 8, 10),
+  longBone(820, 303, 845, 304, 10, 7, 8),
   longBone(708, 248, 758, 248, 17, 10, 16),
-  longBone(766, 248, 815, 250, 14, 9, 12),
+  longBone(766, 248, 788, 249, 12, 8, 9),
+  longBone(794, 249, 815, 250, 9, 7, 7),
+  // Little toe: proximal phalanx, then the middle and distal phalanges, which are often fused.
   longBone(686, 196, 730, 196, 16, 10, 14),
   longBone(738, 196, 772, 198, 13, 8, 11),
 ]
@@ -82,14 +87,15 @@ const bones = [
 const lateralBand =
   'M182,250 C200,240 240,236 280,234 C360,230 440,224 500,222 L504,238 C440,242 360,250 282,256 C240,260 205,264 186,262 Z';
 
-// Central band, top (outer) edge, five slips to the toes, then the bottom (inner) edge back to the heel.
+// Central band: top (outer) edge, then five slips that part near the middle of the metatarsals and
+// taper to narrow ends at the base of each toe, then the bottom (inner) edge back to the heel.
 const centralTop =
   'M180,282 C280,270 420,256 560,246 ' +
-  'C610,226 650,206 688,194 C698,191 702,204 692,208 C655,222 618,240 590,262 ' +
-  'C630,256 672,248 708,244 C719,243 721,258 710,260 C672,266 630,274 594,290 ' +
-  'C640,292 690,296 728,296 C739,296 739,312 728,313 C690,316 640,318 598,324 ' +
-  'C650,334 700,346 742,352 C753,354 753,368 741,369 C700,368 650,368 600,370 ' +
-  'C640,388 680,424 720,430 C733,432 733,451 720,452 C680,452 620,430 570,414 ' +
+  'Q629.9,219.5 681,193.8 Q686.2,197.8 687,204.2 Q646.3,230.7 604,268 ' +
+  'Q659.9,258.3 704,243.4 Q708.4,248.2 708,254.6 Q663,271.6 610,301 ' +
+  'Q673.7,303.4 725.2,298 Q728.5,303.7 726.8,310 Q674.8,317.7 612,336 ' +
+  'Q682.2,349.9 740.2,354 Q742.5,360.1 739.8,366 Q680.8,367 608,377 ' +
+  'Q669.5,412.8 724.4,436.4 Q724.4,443.8 719.6,449.6 Q655.7,430.4 572,414 ' +
   'C450,396 350,380 296,371 ';
 const centralA = `${centralTop}C282,368 266,366 250,363 C228,360 205,356 184,352 C170,340 168,292 180,282 Z`;
 // The same band after the release: a wedge-shaped gap through its inner half, the cut ends drawn apart.
@@ -106,7 +112,7 @@ const scene: XScene = {
   slug: 'plantar-fasciitis-surgery',
   kind: 'how',
   view: [-150, 90, 1200, 520],
-  tile: [96, 196, 390, 260],
+  tile: [96, 150, 570, 380],
   viewName: 'the sole of the right foot, seen from below, skin see-through',
   states: { a: 'Before', b: 'After a partial release' },
   alt: {
@@ -123,11 +129,11 @@ const scene: XScene = {
     { text: 'Outer part left whole', at: [320, 282], to: [300, 160], anchor: 'end', state: 'b' },
   ],
   points: [
-    { state: 'a', at: [214, 316], text: 'In long-lasting plantar fasciitis the band is thick and sore where it starts on the heel bone. Surgery is considered only after many months of well-followed care.' },
-    { state: 'a', at: [622, 300], text: 'From the heel the band (plantar fascia) fans out to the base of every toe and helps hold up the arch.' },
+    { state: 'a', at: [282, 316], text: 'In long-lasting plantar fasciitis the band is thick and sore where it starts on the heel bone. Surgery is considered only after many months of well-followed care.' },
+    { state: 'a', at: [566, 334], text: 'From the heel the band (plantar fascia) fans out to the base of every toe and helps hold up the arch.' },
     { state: 'b', at: [318, 348], text: 'The surgeon cuts part of the band near the heel bone, usually its inner part, to ease the tension on the sore tissue.' },
     { state: 'b', at: [420, 262], text: 'Only part is released, because the fascia helps hold up the arch.' },
-    { state: 'b', at: [274, 470], text: 'This is done through a small open cut, or through tiny cuts with a thin camera (endoscope). A large heel spur may be removed too.' },
+    { state: 'b', at: [316, 452], text: 'This is done through a small open cut, or through tiny cuts with a thin camera (endoscope). A large heel spur may be removed too.' },
     { state: 'b', at: [600, 190], text: 'Afterward the arch can sit a little lower, and some people ache along the outer side of the foot.' },
   ],
   sources: [

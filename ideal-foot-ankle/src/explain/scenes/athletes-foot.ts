@@ -34,10 +34,10 @@ interface Toe {
   w: number;
 }
 const TOES: Toe[] = [
-  { b: [250, 520], t: [244, 264], w: 120 }, // second
-  { b: [394, 526], t: [384, 286], w: 116 }, // third
-  { b: [530, 540], t: [516, 332], w: 112 }, // fourth
-  { b: [682, 556], t: [656, 396], w: 108 }, // little
+  { b: [250, 520], t: [242, 300], w: 120 }, // second
+  { b: [380, 526], t: [370, 318], w: 116 }, // third
+  { b: [502, 540], t: [488, 360], w: 112 }, // fourth
+  { b: [664, 562], t: [650, 432], w: 106 }, // little
 ];
 /** A point on a toe: k of the way from base to tip, on one side (-1 inner, 1 outer), wk of the half-width out. */
 function along(o: Toe, k: number, side: number, wk: number): P {
@@ -50,80 +50,84 @@ function along(o: Toe, k: number, side: number, wk: number): P {
 // Narrower at the joints, fuller at the pad of the toe.
 const SHAPE: [number, number][] = [
   [0, 0.94],
-  [0.42, 0.86],
-  [0.74, 0.98],
-  [0.92, 0.72],
+  [0.4, 0.84],
+  [0.72, 1],
+  [0.9, 0.8],
 ];
+const widthAt = (k: number) => {
+  for (let i = 0; i < SHAPE.length - 1; i++) {
+    const [k0, w0] = SHAPE[i];
+    const [k1, w1] = SHAPE[i + 1];
+    if (k <= k1) return w0 + ((w1 - w0) * (k - k0)) / (k1 - k0);
+  }
+  return SHAPE[SHAPE.length - 1][1];
+};
 const sideOf = (o: Toe, s: number) => (s < 0 ? SHAPE : [...SHAPE].reverse()).map(([k, wk]) => along(o, k, s, wk));
 /** The floor of the web between two toes, a little below their bases. */
 const web = (a: Toe, b: Toe, depth: number): P => [(a.b[0] + a.w / 2 + b.b[0] - b.w / 2) / 2, Math.max(a.b[1], b.b[1]) + depth];
 const [, , T4, T5] = TOES;
 const W45 = web(T4, T5, 22);
 const outline: P[] = [
-  [120, 560],
-  [176, 548],
+  [96, 230],
+  [134, 330],
+  [156, 440],
+  [168, 516],
+  [182, 538],
   ...TOES.flatMap((o, i) => [...sideOf(o, -1), o.t, ...sideOf(o, 1), ...(i < TOES.length - 1 ? [web(o, TOES[i + 1], i === 2 ? 22 : 12)] : [])]),
-  [748, 640],
-  [758, 820],
+  [738, 650],
+  [748, 830],
 ];
 const toesLine = smooth(outline);
-const toesFill = `${toesLine} L120,820 Z`;
+const toesFill = `${toesLine} L96,830 Z`;
 const nailOf = (o: Toe, s: number) => {
   const pts: P[] = [
-    along(o, 0.6, -1, 0.5 * s),
-    along(o, 0.85, -1, 0.56 * s),
-    along(o, 0.97, -1, 0.3 * s),
-    along(o, 0.97, 1, 0.3 * s),
-    along(o, 0.85, 1, 0.56 * s),
-    along(o, 0.6, 1, 0.5 * s),
+    along(o, 0.76, -1, 0.38 * s),
+    along(o, 0.89, -1, 0.44 * s),
+    along(o, 0.975, -1, 0.24 * s),
+    along(o, 0.975, 1, 0.24 * s),
+    along(o, 0.89, 1, 0.44 * s),
+    along(o, 0.76, 1, 0.38 * s),
   ];
   return `${smooth([...pts, pts[0]])} Z`;
 };
 const nails = TOES.map((o, i) => nailOf(o, i === 3 ? 0.8 : 1));
 const creases = TOES.flatMap((o) =>
-  [0.3, 0.55].map((k) => {
+  [0.28, 0.56].map((k) => {
     const a = along(o, k, -1, 0.34);
     const b = along(o, k, 1, 0.34);
     return `M${r1(a[0])},${r1(a[1])} Q${r1((a[0] + b[0]) / 2)},${r1((a[1] + b[1]) / 2 + 5)} ${r1(b[0])},${r1(b[1])}`;
   }),
 ).join(' ');
 
-// The infected web (state b): strips of skin along the web with cracks between them, peeling edges.
-const strip = (outer: P[], inner: P[]) => `${smooth(outer)} L${r1(inner[0][0])},${r1(inner[0][1])} ${smooth(inner).replace(/^M[^C]*/, '')} Z`;
+// The infected web (state b): a band of skin around the web, broken by cracks, with peeling edges.
+const BAND = 13;
+const edgeT4 = (k: number, inset = 0) => along(T4, k, 1, widthAt(k) - (2 * inset) / T4.w);
+const edgeT5 = (k: number, inset = 0) => along(T5, k, -1, widthAt(k) - (2 * inset) / T5.w);
+const band = (outer: P[], inner: P[]) => `${smooth(outer)} L${r1(inner[0][0])},${r1(inner[0][1])} ${smooth(inner).replace(/^M[^C]*/, '')} Z`;
+const floor = (dx: number, inset = 0): P => [W45[0] + dx, W45[1] + inset - Math.abs(dx) * 0.35];
 const webFault = [
-  strip(
-    [along(T4, 0.42, 1, 0.86), along(T4, 0.2, 1, 0.9), along(T4, 0.03, 1, 0.95)],
-    [along(T4, 0.03, 1, 0.66), along(T4, 0.2, 1, 0.62), along(T4, 0.42, 1, 0.6)],
+  band(
+    [0.5, 0.36, 0.22, 0.1].map((k) => edgeT4(k)),
+    [0.1, 0.22, 0.36, 0.5].map((k) => edgeT4(k, BAND)),
   ),
-  strip(
-    [
-      [W45[0] - 17, W45[1] - 5],
-      [W45[0], W45[1]],
-      [W45[0] + 15, W45[1] - 6],
-    ],
-    [
-      [W45[0] + 22, W45[1] + 8],
-      [W45[0], W45[1] + 15],
-      [W45[0] - 24, W45[1] + 9],
-    ],
-  ),
-  strip(
-    [along(T5, 0.03, -1, 0.97), along(T5, 0.2, -1, 0.92), along(T5, 0.45, -1, 0.86)],
-    [along(T5, 0.45, -1, 0.6), along(T5, 0.2, -1, 0.64), along(T5, 0.03, -1, 0.68)],
+  band([edgeT4(0.04), floor(-8), floor(0), floor(9)], [floor(14, BAND), floor(0, BAND), floor(-10, BAND), edgeT4(0.03, BAND)]),
+  band(
+    [0.06, 0.2, 0.36, 0.5].map((k) => edgeT5(k)),
+    [0.5, 0.36, 0.2, 0.06].map((k) => edgeT5(k, BAND)),
   ),
 ];
 const flakeAt = (p: P, dx: number, dy: number) => `M${r1(p[0])},${r1(p[1])} l${dx},${dy} l${r1(-dx / 3)},${Math.abs(dy) + 7} z`;
 const webFlakes = [
-  flakeAt(along(T4, 0.32, 1, 0.88), 14, -8),
-  flakeAt(along(T4, 0.14, 1, 0.92), 13, -4),
-  flakeAt(along(T5, 0.34, -1, 0.88), -14, -8),
-  flakeAt(along(T5, 0.14, -1, 0.95), -13, -4),
+  flakeAt(edgeT4(0.42), 13, -8),
+  flakeAt(edgeT4(0.26), 13, -5),
+  flakeAt(edgeT5(0.4), -13, -8),
+  flakeAt(edgeT5(0.24), -13, -5),
 ];
 
 // ---- The magnified circle -------------------------------------------------------------------------
-const RING = { x: W45[0], y: W45[1] - 18, r: 44 };
+const RING = { x: W45[0], y: W45[1] - 16, r: 42 };
 const CX = 1015;
-const CY = 495;
+const CY = 545;
 const R = 245;
 const inCircle = (x: number, y: number, m = 0) => (x - CX) ** 2 + (y - CY) ** 2 <= (R - m) ** 2;
 const half = (y: number) => Math.sqrt(Math.max(0, R * R - (y - CY) ** 2));
@@ -275,8 +279,8 @@ const flakes = [
 const sweat = [
   [X(-150), SURF - 7, 9],
   [X(-128), SURF - 5, 6],
-  [X(-10), SURF - 8, 10],
-  [X(14), SURF - 5, 6],
+  [X(10), SURF - 8, 10],
+  [X(32), SURF - 5, 6],
   [X(176), SURF + 4, 6],
 ]
   .map(([x, y, s]) => `<path class="x-skin" d="M${x - s},${y + 6} Q${x - s},${y - s + 2} ${x},${y - s - 2} Q${x + s},${y - s + 2} ${x + s},${y + 6} Z"/>`)
@@ -287,7 +291,7 @@ const scene: XScene = {
   slug: 'athletes-foot',
   kind: 'inside',
   view: [150, 190, 1460, 620],
-  tile: [520, 300, 540, 360],
+  tile: [490, 330, 540, 360],
   viewName: 'the tops of the toes of the right foot, with the skin between the fourth and little toes magnified',
   states: { a: 'Healthy skin', b: "Athlete's foot" },
   alt: {
@@ -295,27 +299,27 @@ const scene: XScene = {
     b: 'The web between the fourth and little toes glows orange, with cracks and peeling edges. In the magnified circle, orange fungal threads run through the dead outer layer only, sweat sits on the surface, flakes of dead skin lift off and a crack runs down to the living skin.',
   },
   labels: [
-    { text: 'Third toe', at: [384, 360], to: [384, 238], anchor: 'middle' },
-    { text: 'Fourth toe', at: [516, 400], to: [516, 288], anchor: 'middle' },
-    { text: 'Little toe', at: [656, 450], to: [660, 352], anchor: 'middle' },
+    { text: 'Third toe', at: along(TOES[1], 0.86, 1, 0), to: [372, 272], anchor: 'middle' },
+    { text: 'Fourth toe', at: along(T4, 0.86, 1, 0), to: [490, 314], anchor: 'middle' },
+    { text: 'Little toe', at: along(T5, 0.86, 1, 0), to: [664, 352], anchor: 'middle' },
     { text: 'Web space', at: [W45[0], W45[1] + 2], to: [470, 730], anchor: 'middle', state: 'a' },
     { text: 'Soggy, cracked skin', at: [W45[0], W45[1] + 6], to: [470, 730], anchor: 'middle', state: 'b' },
-    { text: 'Dead outer layer', at: [X(190), SURF + 36], to: [1290, 350] },
-    { text: 'Living skin cells', at: [X(206), LIVE + 50], to: [1290, 480] },
-    { text: 'Deeper skin', at: [X(180), PLEXUS - 30], to: [1290, 600] },
-    { text: 'Blood vessel', at: [X(120), PLEXUS], to: [1290, 680], state: 'a' },
-    { text: 'Fungal threads', at: [X(146), g(5)], to: [1290, 420], state: 'b' },
-    { text: 'Peeling flakes', at: [X(122), SURF - 6], to: [1290, 280], state: 'b' },
-    { text: 'Crack', at: [CRACK, SURF + 40], to: [CRACK - 60, 260], anchor: 'end', state: 'b' },
+    { text: 'Dead outer layer', at: [X(190), SURF + 36], to: [1290, CY - 145] },
+    { text: 'Living skin cells', at: [X(206), LIVE + 50], to: [1290, CY - 15] },
+    { text: 'Deeper skin', at: [X(180), PLEXUS - 30], to: [1290, CY + 105] },
+    { text: 'Blood vessel', at: [X(120), PLEXUS], to: [1290, CY + 185], state: 'a' },
+    { text: 'Fungal threads', at: [X(146), g(5)], to: [1290, CY - 75], state: 'b' },
+    { text: 'Peeling flakes', at: [X(122), SURF - 6], to: [1290, CY - 205], state: 'b' },
+    { text: 'Crack', at: [CRACK, SURF + 40], to: [CRACK - 60, CY - 225], anchor: 'end', state: 'b' },
   ],
   points: [
-    { state: 'a', at: [W45[0], 650], text: 'Between the fourth and little toes the skin folds into a narrow web space, where warmth and sweat get trapped inside a closed shoe.' },
+    { state: 'a', at: [W45[0] - 4, 668], text: 'Between the fourth and little toes the skin folds into a narrow web space, where warmth and sweat get trapped inside a closed shoe.' },
     { state: 'a', at: [X(-150), SURF + 50], text: 'The surface of the skin is a layer of flat, dead cells (stratum corneum) that are worn away and replaced from below.' },
     { state: 'a', at: [X(-120), LIVE + 90], text: 'Living cells underneath keep making new skin, fed by small blood vessels in the deeper skin.' },
-    { state: 'b', at: [X(196), SURF + 58], text: 'A fungus grows as fine threads through the dead outer layer and lives on it. Doctors call this infection tinea pedis.' },
-    { state: 'b', at: [X(-70), SURF - 40], text: 'Trapped sweat leaves the skin soft, white and soggy, and the outer layer itches, peels and flakes away.' },
+    { state: 'b', at: [X(-30), g(3)], text: 'A fungus grows as fine threads through the dead outer layer and lives on it. Doctors call this infection tinea pedis.' },
+    { state: 'b', at: [X(-44), SURF - 34], text: 'Trapped sweat leaves the skin soft, white and soggy, and the outer layer itches, peels and flakes away.' },
     { state: 'b', at: [CRACK + 40, LIVE + 30], text: 'Cracks can open down to the living skin. They can be raw and sore, and they can let bacteria in.' },
-    { state: 'b', at: [W45[0], 650], text: 'It often starts between the smallest toes and can spread across the sole, up the sides of the foot and to the toenails.' },
+    { state: 'b', at: [W45[0] - 4, 668], text: 'It often starts between the smallest toes and can spread across the sole, up the sides of the foot and to the toenails.' },
   ],
   sources: [
     'Ely JW, Rosenfeld S, Seabury Stone M. Diagnosis and management of tinea infections. Am Fam Physician. 2014;90(10):702-710.',

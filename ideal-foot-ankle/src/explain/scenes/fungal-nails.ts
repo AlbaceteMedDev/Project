@@ -35,7 +35,7 @@ const scene: XScene = {
     { text: 'Toe bone', at: [650, 350], to: [880, 420] },
   ],
   points: [
-    { state: 'a', at: [452, 312], text: 'New nail is made at the root (matrix), hidden under the fold of skin at the base, and slides forward over the nail bed.' },
+    { state: 'a', at: [452, 312], text: 'New nail is made at the root, hidden under the fold of skin at the base, and slides forward over the nail bed.' },
     { state: 'a', at: [550, 202], text: 'The cuticle seals the gap where the nail comes out from under the fold of skin.' },
     { state: 'a', at: [834, 262], text: 'At the tip, the skin under the free edge of the nail (hyponychium) seals the space beneath it.' },
     { state: 'b', at: [848, 282], text: 'Fungus, often the same kind that causes athlete’s foot, gets in under the tip of the nail and works its way back toward the root.' },

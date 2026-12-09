@@ -15,8 +15,9 @@ import type { XScene } from '../types';
 
   The inner ankle bone (medial malleolus) is the lower end of the shin bone: the lobe of the tibia
   below the ankle joint, lying over the inner side of the talus. The ankle joint line is left out
-  here and the talus is drawn faint, behind the lobe, so that the lobe reads as part of the tibia;
-  a marrow line runs from the shaft into it.
+  here: the talus is drawn faint where the lobe covers it and solid below and in front of the lobe
+  (body, neck and head), so that the lobe reads as part of the tibia; a marrow line runs from the
+  shaft into it. The heel branches leave the tibial nerve just before it splits.
 
   State b marks the four places of the common causes, after Tu and Bytomski (2011): under the heel
   (plantar fascia, fat pad), the back of the heel (Achilles insertion, bursa), the body of the heel
@@ -26,13 +27,17 @@ import type { XScene } from '../types';
 const nerve = 'M246,30 C250,110 262,190 282,236 C292,262 306,290 334,312';
 const medialPlantar = 'M334,312 C380,338 430,366 496,384 C560,398 620,410 700,420';
 const lateralPlantar = 'M334,312 C352,348 380,388 430,410 C480,426 560,436 640,444';
-const heelBranch = 'M342,326 C334,362 314,398 278,424';
+/* The part of the talus not covered by the inner ankle bone: the body below the lobe, the neck and
+   the head. Its top edge follows the lobe's lower edge, so no dome line crosses the tibia. */
+const talusOpen =
+  'M296,228 C305,232 312,246 325,258 C338,270 364,273 382,262 C398,250 405,232 414,224 C420,230 424,236 428,240 C442,256 458,268 472,276 C494,282 500,304 490,318 C482,328 462,330 450,322 C432,317 412,320 396,318 C382,310 372,303 356,300 C330,300 306,302 296,292 C288,280 288,262 292,238 Z';
+const heelBranch = 'M318,298 C323,344 310,392 278,424';
 
 const scene: XScene = {
   slug: 'heel-pain',
   kind: 'inside',
   view: [-170, 30, 900, 530],
-  tile: [96, 196, 405, 270],
+  tile: [112, 242, 312, 208],
   viewName: 'the heel and inner ankle of the right foot from the inner side, skin see-through',
   states: { a: 'Healthy heel', b: 'Common causes, by place' },
   alt: {
@@ -54,7 +59,7 @@ const scene: XScene = {
     { state: 'a', at: [258, 262], text: 'On the inner side, a nerve runs behind and under the inner ankle bone (medial malleolus), the lower end of the shin bone, then branches under the heel and into the sole.' },
     { state: 'a', at: [236, 456], text: 'A thick pad of fat under the heel cushions each step.' },
     { state: 'b', at: [300, 462], text: 'Under the heel: most often the plantar fascia, sore where it starts on the heel bone and worst with the first steps of the day. A thinned fat pad is another cause.' },
-    { state: 'b', at: [124, 320], text: 'Back of the heel: the Achilles tendon where it attaches, or the fluid cushion (bursa) between the tendon and the bone.' },
+    { state: 'b', at: [124, 320], text: 'Back of the heel: the Achilles tendon where it attaches, or the fluid cushion between the tendon and the bone.' },
     { state: 'b', at: [258, 340], text: 'The heel bone itself: a stress fracture, a small crack from repeated impact. The pain tends to build during a walk or run.' },
     { state: 'b', at: [268, 262], text: 'Inner heel and ankle: a pinched or irritated nerve. This tends to burn, tingle or feel numb rather than ache.' },
   ],
@@ -71,6 +76,7 @@ const scene: XScene = {
 <path class="x-bone" d="${m.calcaneus}"/>
 <path class="x-marrow" d="M175,330 C220,340 300,360 380,346"/>
 <path class="x-bone-far" d="${m.talus}"/>
+<path class="x-bone" d="${talusOpen}"/>
 <path class="x-bone" d="${m.navicular}"/>
 <path class="x-bone" d="${m.medialCuneiform}"/>
 <path class="x-bone" d="${m.metatarsal1}"/>
