@@ -163,6 +163,7 @@ uniform vec4 uW;                    // weight on heel, midfoot, forefoot, toes
 uniform float uH;                   // relief height
 uniform float uFocus, uAperture, uPx, uRes, uT, uGhost, uFade, uSoft, uZRef, uFall, uBare;
 uniform vec4 uScan;                 // y, direction, trail length, strength
+uniform float uScanFall;            // how far the bar reaches past the foot (squared, foot widths)
 uniform vec4 uGainA;                // contour, stipple, edge, sole
 uniform vec4 uGainB;                // floor, dust, lights, bar
 uniform vec4 uGainC;                // slices, major-line boost, rim, floor radius
@@ -248,7 +249,7 @@ void main() {
     vec2 xy = (uFoot * vec3(p, 1.0)).xy;
     wp = vec3(xy, uH * P + 0.002);
     float on = step(1e-4, P);
-    col = mix(mix(uGlow, uCore, 0.2) * 0.50, uCore * 1.9, on) * exp(-aPos.x * aPos.x / 0.20) * uScan.w * uGainB.w * uFade / uLine;
+    col = mix(mix(uGlow, uCore, 0.2) * 0.50, uCore * 1.9, on) * exp(-aPos.x * aPos.x / uScanFall) * uScan.w * uGainB.w * uFade / uLine;
     base = (1.5 + 0.5 * on) * uLine;
   }
   vec4 vp = uV * vec4(wp, 1.0);
@@ -596,6 +597,7 @@ export function createRenderer(canvas, { quality = 1, look: lookJson } = {}) {
     set(pPoints, 'uGainB', [g.floor, g.dust, g.lights, g.bar]);
     set(pPoints, 'uGainC', [g.slices, g.major, g.rim, g.floorRadius]);
     set(pPoints, 'uSpot', s.spot ?? [0, 0, 1, 0]);
+    set(pPoints, 'uScanFall', s.scanFall ?? 0.20);
     gl.uniform3fv(pPoints.u.uLights, lp);
     gl.uniform4fv(pPoints.u.uLightCol, lc);
 

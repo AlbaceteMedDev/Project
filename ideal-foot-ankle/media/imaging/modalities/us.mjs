@@ -196,7 +196,8 @@ export function renderUS(ctx, probeId, opts = {}) {
     const latStep = Math.abs(zr - zl) * 0.5;
     const ax = Math.abs(z2 - z1);
     const flat = ax / (ax + latStep + 1e-6);
-    spec2[i] = R * R * flat * 900;
+    // amplitude reflection coefficient; oblique interfaces return little to the probe
+    spec2[i] = Math.abs(R) * flat * flat * (spec.specularGain ?? 70);
   }
   // PSF: axial sigma ~0.07 mm; lateral sigma narrowest at the focus
   const sa = 0.07 / da;
@@ -230,7 +231,11 @@ export function renderUS(ctx, probeId, opts = {}) {
   const rr = gaussian(mulberry32(seed + 77));
   for (let r = 0; r < Math.min(nA, Math.round(1.2 / da)); r++) for (let c = 0; c < nL; c++) env[r * nL + c] += Math.abs(rr()) * 0.02 * (1 - r * da / 1.2);
   // log compression, dynamic range 55 dB
-  const ref = percentileOf(env, 0.995);
+  // gain: the median soft-tissue echo sits 30 dB below the top of the display range, so strong
+  // specular reflectors (bone, fascia) saturate and anechoic regions fall to black
+  const tissueEnv = [];
+  for (let i = 0; i < env.length; i += 7) if (tis[i] > 0 && imp[i] < 2.5) tissueEnv.push(env[i]);
+  const ref = (tissueEnv.length ? percentileOf(Float32Array.from(tissueEnv), 0.5) : percentileOf(env, 0.5)) * Math.pow(10, (spec.gainDb ?? 30) / 20);
   const DR = 55;
   const bm = new Float32Array(nA * nL);
   for (let i = 0; i < bm.length; i++) {

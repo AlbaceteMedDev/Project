@@ -426,25 +426,29 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
     D[i] = -Math.log(e) + sd * rand();
   }
   D = blur(D, w, h, 0.09 / pixelMm);
-  // range compression of the large-scale signal, then unsharp mask for detail
+  // pointwise logarithmic compression above `a` (thick and overlapping regions), then range
+  // compression of the large-scale level and an unsharp mask for detail
+  const ca = look.compA ?? 3.0, cs = look.compS ?? 2.0;
+  for (let i = 0; i < N; i++) if (D[i] > ca) D[i] = ca + cs * Math.log(1 + (D[i] - ca) / cs);
   const big = blur(D, w, h, (look.rangeMm ?? 20) / pixelMm);
   const small = blur(D, w, h, 1.2 / pixelMm);
-  const rc = look.range ?? 0.68, us = look.unsharp ?? 0.6;
-  const ref = look.ref ?? 2.0, knee = look.knee ?? 1.3;
+  const rc = look.range ?? 0.5, us = look.unsharp ?? 0.7;
+  const ref = look.ref ?? 3.0, knee = look.knee ?? 1.2;
   const out = new Float32Array(N);
-  const D0 = look.d0 ?? 2.15, W = look.width ?? 1.25;
+  const D0 = look.d0 ?? 2.8, W = look.width ?? 1.6;
+  const toe = 1 / (1 + Math.exp((D0 / W) * 2.2));
   for (let i = 0; i < N; i++) {
     // the large-scale level above `ref` is compressed and saturates at ref + knee, so thick
     // regions (hindfoot under the leg) keep their local detail instead of burning out
-    const b = big[i];
-    const level = b > ref ? ref + knee * (1 - Math.exp(-((b - ref) * (1 - rc)) / knee)) : b;
-    let d = D[i] - b + level;
+    const bb = big[i];
+    const level = bb > ref ? ref + knee * (1 - Math.exp(-((bb - ref) * (1 - rc)) / knee)) : bb;
+    let d = D[i] - bb + level;
     d += us * (D[i] - small[i]);
     // film-like characteristic curve: toe, linear part, shoulder
     const x = (d - D0) / W;
     let v = 1 / (1 + Math.exp(-x * 2.2));
     // the toe of the curve keeps air black
-    v = (v - 0.0217) / (1 - 0.0217);
+    v = (v - toe) / (1 - toe);
     out[i] = clamp(v, 0, 1);
   }
   return out;

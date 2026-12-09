@@ -336,11 +336,14 @@ function crInterp(ts, vs, t) {
  * Loft along a -> b: superelliptic cross-sections whose half-height rv (along v, closest to `up`),
  * half-width rw (along w = u x v), centre offsets cv, cw, exponent n (2 ellipse .. 4 rounded
  * rectangle) and taper (w widens with +v when > 0) are interpolated between stations
- * [{ t: 0..1, rv, rw, cv, cw, n, taper }]. The ends are rounded with the smaller radius.
+ * [{ t: 0..1, rv, rw, cv, cw, n, taper }]. The ends are rounded caps, of axial radius opts.capA /
+ * opts.capB (default: the smaller section radius at that end).
  */
 export class Loft {
-  constructor(a, b, up, stations) {
+  constructor(a, b, up, stations, opts = {}) {
     const F = frame(sub(b, a), up);
+    this.capA = opts.capA ?? 0; // axial radius of the end caps (0: the smaller section radius)
+    this.capB = opts.capB ?? 0;
     this.ax = a[0]; this.ay = a[1]; this.az = a[2];
     this.ux = F.u[0]; this.uy = F.u[1]; this.uz = F.u[2];
     this.vx = F.v[0]; this.vy = F.v[1]; this.vz = F.v[2];
@@ -353,6 +356,7 @@ export class Loft {
     this.n = st.map((s) => s.n); this.tp = st.map((s) => s.taper);
     let m = 0;
     for (const s of st) m = Math.max(m, s.rv + Math.abs(s.cv), (s.rw + Math.abs(s.cw)) * (1 + Math.abs(s.taper)));
+    m = Math.max(m, this.capA, this.capB);
     this.box = boxUnion(boxAround(a, m), boxAround(b, m));
     this.frame = F;
   }
@@ -380,9 +384,11 @@ export class Loft {
     const rw = rw0 * (1 + tp * k);
     const av = Math.abs(qv), aw = Math.abs(pw / rw);
     const e = n === 2 ? Math.sqrt(av * av + aw * aw) : Math.pow(Math.pow(av, n) + Math.pow(aw, n), 1 / n);
-    const rm = rv < rw ? rv : rw;
+    let rm = rv < rw ? rv : rw;
     if (ds === 0) return (e - 1) * rm;
-    const q = ds / rm;
+    const c = ds < 0 ? this.capA || rm : this.capB || rm;
+    const q = ds / c;
+    if (c < rm) rm = c;
     return (Math.sqrt(e * e + q * q) - 1) * rm;
   }
 }

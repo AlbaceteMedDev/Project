@@ -129,6 +129,7 @@ export const offices: Office[] = [
     status: { address: 'listed', phone: 'listed', hours: 'unknown' },
     openItems: [
       'Confirm that patients are seen at 425 Madison Avenue (it is also listed as a corporate office).',
+      'A design preview the owner shared lists only two offices (Astoria at 31-16 30th Avenue, Suite 203, and Floral Park). Confirm whether Manhattan is still an office.',
       'Hours: no reliable source. Not shown.',
     ],
   },
@@ -137,6 +138,10 @@ export const offices: Office[] = [
 /**
  * Names and degree only. Bios, board status, training and photos were not readable and must come
  * from the practice. Do not add credentials here without a source.
+ *
+ * Open item: a design preview the owner shared lists three doctors (Albert Samandarov, "Mathew"
+ * Yagudayev, Jacqueline E. Babayev) and not David Mandil. Confirm the current doctors and the
+ * spelling Matvey or Mathew before launch.
  */
 export const doctors = [
   { id: 'samandarov', name: 'Albert Samandarov', degree: 'DPM' },

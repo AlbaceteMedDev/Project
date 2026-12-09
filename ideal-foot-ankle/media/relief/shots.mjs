@@ -148,6 +148,9 @@ const heroRelief = (t) => {
     weights: sway(t),
     bokehAt: [1.15 - 0.03 * 8 * sin(t), 0.62],
     scan: [scanY, dir, 0.03 + 0.16 * Math.abs(sin(t)), 1],
+    // the bar stays near the foot: at full length it reaches into the dark left side of the frame,
+    // where the hero's text sits
+    scanFall: 0.07,
     t,
   });
 };
