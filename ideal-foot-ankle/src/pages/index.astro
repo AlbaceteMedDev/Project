@@ -1,165 +1,77 @@
 ---
-// STUB: owned by package H
-import PressurePlate from '../components/plate/PressurePlate.astro';
-import Button from '../components/ui/Button.astro';
-import Eyebrow from '../components/ui/Eyebrow.astro';
+// STUB: owned by package H. The hero (HeroStage) and the phone strip under it are in place; the home
+// package builds the sections that follow.
+import HeroStage from '../components/site/HeroStage.astro';
 import PhoneLink from '../components/ui/PhoneLink.astro';
-import { officeNames } from '../components/ui/office';
+import { HOURS_LINE, officeNames } from '../components/ui/office';
 import { offices, practice } from '../data/practice';
 import Base from '../layouts/Base.astro';
 
 const intro = `${practice.name} is a podiatry practice with offices in ${officeNames()}.`;
 ---
 
-<Base title={`${practice.name} | Podiatry in ${officeNames()}`} description={`${intro} Show us where it hurts and find the right visit.`} italicTitle>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero__grid">
-      <div class="hero__copy">
-        <Eyebrow parts={[practice.specialty, practice.descriptor]} />
-        <h1 class="hero-title" id="hero-title">Show us where it <em>hurts.</em></h1>
-        <p class="lede">{intro} Show us where it hurts, and we will help you find the right visit.</p>
-        <div class="cluster hero__actions">
-          <Button href="/request-appointment/" variant="clay" size="lg" data-request-action>Request appointment</Button>
-          <Button href="/where-does-it-hurt/" size="lg" iconEnd="arrow-right">Where does it hurt?</Button>
-        </div>
-      </div>
-      <ul class="hero__phones" aria-label="Call an office">
-        {offices.map((office) => <li><PhoneLink office={office} variant="row" /></li>)}
+<Base title={`${practice.name} | Podiatry in ${officeNames()}`} description={`${intro} Show us where it hurts and find the right visit.`}>
+  <HeroStage />
+
+  <section class="phones" aria-labelledby="phones-title">
+    <div class="wrap phones__in">
+      <h2 class="phones__title" id="phones-title">Call an office</h2>
+      <ul class="phones__list">
+        {
+          offices.map((office) => (
+            <li>
+              <PhoneLink office={office} variant="row" />
+            </li>
+          ))
+        }
       </ul>
-      <div class="hero__plate">
-        <PressurePlate variant="hero" plate="Plate I" />
-      </div>
+      <p class="phones__note">{HOURS_LINE}</p>
     </div>
   </section>
 </Base>
 
 <style>
-  .hero {
-    padding-block: clamp(1.5rem, 0.5rem + 2.6vw, 3.25rem) var(--section-tight);
+  /* A quiet strip on the page colour, right under the stage: the three numbers in office order. */
+  .phones {
+    border-block-end: 1px solid var(--line);
   }
 
-  .hero__grid {
+  .phones__in {
     display: grid;
-    gap: var(--space-6) var(--gutter);
+    gap: var(--s-2) var(--gutter);
+    padding-block: var(--s-5);
   }
 
-  .hero__copy {
+  .phones__title {
+    color: var(--muted);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    line-height: var(--lh-snug, 1.3);
+  }
+
+  .phones__list {
     display: grid;
-    gap: var(--space-5);
-    justify-items: start;
   }
 
-  .hero__phones {
-    display: grid;
-    border-bottom: var(--rule-w) solid var(--rule);
+  .phones__note {
+    color: var(--muted);
+    font-size: var(--t-small);
   }
 
-  /* Office names as small labels, numbers in display type sized from their own column so they never clip. */
-  .hero__phones li {
-    container-type: inline-size;
-  }
+  @media (width >= 48rem) {
+    .phones__in {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+    }
 
-  .hero__phones :global(.phone--row) {
-    align-items: baseline;
-  }
-
-  .hero__phones :global(.phone__office) {
-    color: var(--ink-2);
-    font-size: var(--fs-label);
-    font-weight: 600;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-  }
-
-  .hero__phones :global(.phone__number) {
-    font-family: var(--font-display);
-    font-size: min(var(--fs-h3), 13.5cqi);
-    font-weight: 400;
-    line-height: 1.15;
-    letter-spacing: -0.005em;
-  }
-
-  .hero__plate {
-    width: 100%;
-    max-width: 26rem;
-    margin-inline: auto;
-  }
-
-  @media (width >= 40rem) {
-    .hero__phones {
+    .phones__list {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       column-gap: var(--gutter);
-      border-bottom: 0;
     }
 
-    .hero__phones :global(.phone--row) {
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: var(--space-1);
-      border-top: var(--rule-w-strong) solid var(--rule-strong);
-      padding-block: var(--space-3);
-    }
-  }
-
-  /*
-    Wide screens: copy and phone strip on the left, the plate on the right across both rows. The second
-    row takes the slack and the strip sits at its foot, so the strip ends on the plate's bottom edge.
-  */
-  @media (width >= 64rem) {
-    .hero__grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      grid-template-rows: auto 1fr;
-      align-items: start;
-    }
-
-    .hero__copy {
-      grid-column: 1 / span 8;
-    }
-
-    .hero__phones {
-      grid-column: 1 / span 8;
-      align-self: end;
-    }
-
-    .hero__plate {
-      grid-column: 9 / span 4;
-      grid-row: 1 / span 2;
-      max-width: none;
-    }
-  }
-
-  /* Short phones: tighter rhythm so the first action clears the dock at the top of the page. */
-  @media (width < 40rem) and (height < 40rem) {
-    .hero {
-      padding-block-start: var(--space-4);
-    }
-
-    .hero__copy {
-      gap: var(--space-4);
-    }
-  }
-
-  /* Short, wide screens: keep the actions, the phone row and the plate's caption above the fold. */
-  @media (width >= 64rem) and (height < 50rem) {
-    .hero__phones {
-      align-self: start;
-    }
-
-    .hero__plate {
-      --plate-figure-max: min(21rem, 24svh);
-    }
-
-    .hero__copy {
-      gap: var(--space-4);
-    }
-
-    .hero__copy :global(.hero-title) {
-      font-size: min(var(--fs-hero), 12svh * var(--text-scale));
-    }
-
-    .hero__grid {
-      row-gap: var(--space-5);
+    .phones__list :global(.phone--row) {
+      justify-content: flex-start;
+      border-top: 0;
     }
   }
 </style>

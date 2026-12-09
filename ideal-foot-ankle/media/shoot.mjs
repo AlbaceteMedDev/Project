@@ -8,6 +8,7 @@
  *   node media/shoot.mjs --shot scan-sole     one shot by id; repeat the flag or use a * wildcard
  *   node media/shoot.mjs --list               print the shot list and exit
  *   node media/shoot.mjs --draft              quick small previews into media/.cache/draft/, nothing shipped
+ *   node media/shoot.mjs --draft --draft-size 1600   drafts at another long edge (default 800)
  *   node media/shoot.mjs --jobs 3             renderer pages working at once (default 2)
  *   node media/shoot.mjs --keep-frames        reuse loop frames already in media/.cache/frames/
  *
@@ -46,8 +47,9 @@ const opt = {
   mediums: values('medium'),
   shots: values('shot'),
   jobs: Number(values('jobs')[0] ?? 2),
+  draftSize: Number(values('draft-size')[0] ?? 800),
 };
-const known = ['stills-only', 'loops-only', 'list', 'draft', 'keep-frames', 'medium', 'shot', 'jobs'];
+const known = ['stills-only', 'loops-only', 'list', 'draft', 'draft-size', 'keep-frames', 'medium', 'shot', 'jobs'];
 for (const a of argv) if (a.startsWith('--') && !known.includes(a.slice(2))) { console.error(`unknown flag ${a}`); process.exit(2); }
 
 const escape = (text) => text.replace(/[.+?^$()|[\]{}\\]/g, '\\$&');
@@ -118,7 +120,7 @@ async function parallel(items, n, fn) {
 }
 
 const draftOf = (frame) => {
-  const k = 800 / Math.max(frame.w, frame.h);
+  const k = opt.draftSize / Math.max(frame.w, frame.h);
   return { ...frame, w: Math.round(frame.w * k), h: Math.round(frame.h * k), samples: Math.min(frame.samples ?? 8, 6) };
 };
 const kb = (file) => `${(statSync(file).size / 1024).toFixed(0)} KB`;

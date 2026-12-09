@@ -1,7 +1,7 @@
 /*
   The self-hosted face (see src/assets/fonts/README.md) and its metric-matched local fallbacks.
   One family, Albert Sans, sets headings, body and controls. The fallback faces only ever load a font
-  that is already on the device.
+  that is already on the device; nothing is requested from a third party.
 */
 
 @font-face {
@@ -13,48 +13,98 @@
 }
 
 /*
-  Fallbacks. Until the web font arrives the text is set in a local face adjusted to the same average
-  character width and the same ascent and descent, so lines break in the same places and nothing
-  below them moves. Albert Sans grows wider with weight faster than Arial's bold does, so the regular
-  and bold ranges are adjusted separately. src/assets/fonts/README.md records how the figures were
-  measured.
+  Fallbacks. Until the web font arrives the text is set in a local face scaled to the same average
+  advance width as Albert Sans at that weight, with Albert Sans's ascent (0.95 em) and descent
+  (0.25 em), so lines break in the same places and nothing below them moves.
+
+  Albert Sans is a variable face: it widens a little from 400 to 700. The local faces exist in
+  regular and bold only, and Arial's bold is far wider than its regular. So each fallback family is
+  declared in four weight bands, each tuned to the weight the site uses in it: 400 (running text),
+  500 (navigation), 600 (buttons, labels) and 700 (headings).
+
+  size-adjust = Albert Sans advance / local face advance, measured in Chromium over a sample of the
+  site's own copy (README.md, "Fallback metrics"). The overrides are divided by size-adjust because
+  size-adjust scales them too.
 */
+
+/* Arial (Windows, macOS) and its metric twins Liberation Sans and Arimo (Linux, ChromeOS). */
 @font-face {
   font-family: 'Albert Sans Fallback';
-  font-weight: 100 549;
-  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo'), local('Helvetica Neue'), local('Helvetica');
-  size-adjust: 99.5%;
-  ascent-override: 95%;
-  descent-override: 25%;
+  font-weight: 100 449;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo');
+  size-adjust: 103.47%;
+  ascent-override: 91.81%;
+  descent-override: 24.16%;
   line-gap-override: 0%;
 }
 
 @font-face {
   font-family: 'Albert Sans Fallback';
-  font-weight: 550 900;
-  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold'), local('Helvetica Neue Bold'), local('Helvetica Bold');
-  size-adjust: 99.5%;
-  ascent-override: 95%;
-  descent-override: 25%;
+  font-weight: 450 549;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo');
+  size-adjust: 103.87%;
+  ascent-override: 91.46%;
+  descent-override: 24.07%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Albert Sans Fallback';
+  font-weight: 550 649;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold');
+  size-adjust: 97.05%;
+  ascent-override: 97.89%;
+  descent-override: 25.76%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Albert Sans Fallback';
+  font-weight: 650 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold');
+  size-adjust: 97.52%;
+  ascent-override: 97.42%;
+  descent-override: 25.64%;
+  line-gap-override: 0%;
+}
+
+/* Roboto (Android), where Arial is usually absent. Roboto has a real medium. */
+@font-face {
+  font-family: 'Albert Sans Fallback Roboto';
+  font-weight: 100 449;
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  size-adjust: 103.57%;
+  ascent-override: 91.73%;
+  descent-override: 24.14%;
   line-gap-override: 0%;
 }
 
 @font-face {
   font-family: 'Albert Sans Fallback Roboto';
-  font-weight: 100 549;
-  src: local('Roboto'), local('Roboto Regular');
-  size-adjust: 99.5%;
-  ascent-override: 95%;
-  descent-override: 25%;
+  font-weight: 450 549;
+  src: local('Roboto Medium'), local('Roboto-Medium');
+  size-adjust: 103.03%;
+  ascent-override: 92.21%;
+  descent-override: 24.26%;
   line-gap-override: 0%;
 }
 
 @font-face {
   font-family: 'Albert Sans Fallback Roboto';
-  font-weight: 550 900;
+  font-weight: 550 649;
   src: local('Roboto Bold'), local('Roboto-Bold');
-  size-adjust: 99.5%;
-  ascent-override: 95%;
-  descent-override: 25%;
+  size-adjust: 102.66%;
+  ascent-override: 92.54%;
+  descent-override: 24.35%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Albert Sans Fallback Roboto';
+  font-weight: 650 900;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 103.16%;
+  ascent-override: 92.09%;
+  descent-override: 24.23%;
   line-gap-override: 0%;
 }

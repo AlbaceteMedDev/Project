@@ -190,6 +190,26 @@
     width: 100%;
   }
 
+  /* A toggle in a set (text size, colour scheme): outlined when off, filled with the heading colour when on.
+     aria-pressed carries the state, so the look never disagrees with what assistive technology hears. */
+  .btn[aria-pressed] {
+    --_bg: transparent;
+    --_fg: var(--heading);
+    --_bd: var(--line-strong);
+    --_bg-hover: transparent;
+    --_fg-hover: var(--link);
+    --_bd-hover: var(--accent);
+  }
+
+  .btn[aria-pressed='true'] {
+    --_bg: var(--heading);
+    --_fg: var(--bg);
+    --_bd: var(--heading);
+    --_bg-hover: var(--heading);
+    --_fg-hover: var(--bg);
+    --_bd-hover: var(--heading);
+  }
+
   .btn:disabled,
   .btn[aria-disabled='true'] {
     --_bg: var(--bg-sunk);
@@ -948,7 +968,7 @@
     color: var(--heading);
   }
 
-  .prose--lede > p:first-child {
+  .prose--lead > p:first-child {
     font-size: var(--t-lead);
     line-height: 1.5;
   }
@@ -1567,6 +1587,13 @@
 
   .btn--link {
     text-decoration: underline;
+  }
+
+  .btn[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
   }
 
   .tag__mark {

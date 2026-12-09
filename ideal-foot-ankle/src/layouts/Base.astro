@@ -13,9 +13,8 @@
  *   hideClosing?   Do not render the closing call-to-action band (it renders on every page by default).
  *   bodyClass?     Extra class on <body>.
  *   noindex?       Keep this page out of search engines even on a live build (the styleguide).
- *   italicTitle?   Set when the page's h1 uses clay italic emphasis above the fold: preloads the italic face.
- *                  The italic is also preloaded on every page that renders the closing band, whose heading
- *                  uses it; on a short page that band is in the first screen.
+ *   italicTitle?   No effect. The site has one face (Albert Sans) and no italic display face to preload;
+ *                  the prop is still accepted so older callers compile.
  *
  * Slot: the content of <main id="main">. The page supplies exactly one <h1>.
  *
@@ -24,6 +23,11 @@
  *
  * <body> carries `has-dock` unless hideDock is set; base.css then reserves room for the dock on narrow
  * screens through --dock-h, so the fixed bar never covers the end of the page or a focused control.
+ * <body> carries `has-ribbon` while practice.preview is set; PreviewRibbon.astro then publishes the
+ * strip's height as --ribbon-h (the home stage subtracts it from the first screen).
+ *
+ * Width: every section centres its content in `.wrap` (utilities.css), at most --container (90rem,
+ * 1440px) wide. Stages and the footer run edge to edge behind it.
  */
 import '../styles/tokens.css';
 import '../styles/fonts.css';
@@ -32,9 +36,7 @@ import '../styles/components.css';
 import '../styles/utilities.css';
 import '../styles/motion.css';
 
-import sansFont from '../assets/fonts/atkinson-hyperlegible-next-var.woff2?url';
-import displayFont from '../assets/fonts/fraunces-var.woff2?url';
-import italicFont from '../assets/fonts/fraunces-italic-var.woff2?url';
+import sansFont from '../assets/fonts/albert-sans-latin-wght-normal.woff2?url';
 
 import { practice } from '../data/practice';
 import { breadcrumbJsonLd, buildSeo, jsonLdString } from '../lib/seo';
@@ -66,7 +68,7 @@ interface Props {
   italicTitle?: boolean;
 }
 
-const { title, description, breadcrumbs = [], jsonLd, ogType = 'website', hideDock = false, hideClosing = false, bodyClass, noindex = false, italicTitle = false } = Astro.props;
+const { title, description, breadcrumbs = [], jsonLd, ogType = 'website', hideDock = false, hideClosing = false, bodyClass, noindex = false } = Astro.props;
 
 const pathname = Astro.url.pathname;
 const seo = buildSeo({ title, description, pathname, ogType, noindex });
@@ -74,10 +76,10 @@ const crumbsLd = breadcrumbJsonLd(breadcrumbs, pathname);
 const extraLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const ld = [...(crumbsLd ? [crumbsLd] : []), ...extraLd];
 
-// Browser chrome colour, taken from the paper token so it cannot drift from the page.
+// Browser chrome colour, taken from the page background token (--bg) so it cannot drift from the page.
 const tokens = parseTokens(tokensCss);
-const themeLight = tokens.light.paper ? toHex(tokens.light.paper.rgb) : undefined;
-const themeDark = tokens.dark.paper ? toHex(tokens.dark.paper.rgb) : undefined;
+const themeLight = tokens.light.bg ? toHex(tokens.light.bg.rgb) : undefined;
+const themeDark = tokens.dark.bg ? toHex(tokens.dark.bg.rgb) : undefined;
 ---
 
 <!doctype html>
@@ -147,8 +149,6 @@ const themeDark = tokens.dark.paper ? toHex(tokens.dark.paper.rgb) : undefined;
       })();
     </script>
     <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
-    {(italicTitle || !hideClosing) && <link rel="preload" href={italicFont} as="font" type="font/woff2" crossorigin />}
     <title>{seo.title}</title>
     <meta name="description" content={seo.description} />
     <link rel="canonical" href={seo.canonical} />
@@ -159,7 +159,7 @@ const themeDark = tokens.dark.paper ? toHex(tokens.dark.paper.rgb) : undefined;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {!practice.preview && !noindex && <link rel="sitemap" href="/sitemap-index.xml" />}
   </head>
-  <body class:list={[bodyClass, !hideDock && 'has-dock']}>
+  <body class:list={[bodyClass, !hideDock && 'has-dock', practice.preview && 'has-ribbon']}>
     <SkipLink />
     {practice.preview && <PreviewRibbon />}
     <Header />

@@ -7,6 +7,7 @@
  * bloom, stage colour, vignette, tone curve, grain.
  */
 import { createPost } from '../lib/post.js';
+import { FOOT } from './foot-sdf.mjs';
 import { resolveLook, setBackdrop, finish, linePx, ACCENT_GLSL, BACKDROP_GLSL } from '../lib/look.js';
 
 const VERT = `#version 300 es
@@ -20,7 +21,7 @@ uniform vec2 uRes, uJitter, uLens;
 uniform vec3 uEye, uRight, uUp, uFwd;
 uniform float uTanHalf, uFocus, uWeight;
 uniform float uSweep, uSweepOn, uSpacing, uLineW, uCutY, uFade0, uFade1, uFloor, uMode;
-uniform float uYLines, uRing, uPulse, uBase, uThrough, uDebug, uHiGain;
+uniform float uYLines, uRing, uRingR, uPulse, uBase, uThrough, uDebug, uHiGain;
 uniform float uOrtho;      // half height of the frame in model units; 0 = perspective camera
 uniform float uSky;        // scale of the room's ambient haze (0 on plain finder bases)
 uniform float uBeam;       // strength of the light columns in the stage scene
@@ -38,6 +39,8 @@ out vec4 o;
  * and the accent ramp come from lib/look.js, shared with the relief renderer. */
 uniform float uLinePx;     // line weight in output pixels
 uniform float uReflect;    // strength of the subject's mirror image in the floor
+uniform vec3 uNailC[5], uNailR[5];  // toenail plates from foot-sdf.mjs: centre, radii
+uniform float uNails;      // strength of the nail outlines
 uniform vec3 uFwd0;
 ${ACCENT_GLSL}
 ${BACKDROP_GLSL}
@@ -173,6 +176,19 @@ vec4 shadeFoot(vec3 p, vec3 rd, float t, bool refl){
     float core = 1.0 - smoothstep(lw * 1.1, lw * 1.1 + px * 1.2, ds);
     em += HOT * (core * 3.2 + exp(-ds * ds / (lw * lw * 60.0)) * 0.55);
   }
+  // toenails: each plate outlined by one line and faintly filled, on the upper face of the toe
+  if (uNails > 0.0 && n.y > 0.25) {
+    for (int i = 0; i < 5; i++) {
+      vec3 q = (p - uNailC[i]) / uNailR[i];
+      if (q.y < -4.0) continue;
+      float d = length(q.xz);
+      float rr = min(uNailR[i].x, uNailR[i].z);
+      float ring = 1.0 - smoothstep(lw * 0.5, lw * 0.5 + px * 1.1, abs(d - 1.0) * rr);
+      float fill = 1.0 - smoothstep(0.82, 1.0, d);
+      float up = smoothstep(0.25, 0.6, n.y);
+      em += (accent(0.8) * ring * 1.25 + CYAN * fill * 0.10) * max(I, 0.6) * up * uNails;
+    }
+  }
   // highlight: the lit zone breathes light into the surface itself
   float hz = hiAt(p);
   em += CYAN * hz * (0.10 + 0.35 * fres);
@@ -258,13 +274,13 @@ vec3 floorShade(vec3 p, vec3 rd, float t, vec2 uv){
     c *= 0.35 + 0.65 * smoothstep(-0.005, 0.07, d);
     if (uRing > 0.0) {
       // the scan's motif: one thin ring of light on the floor
-      float a1 = ringLine(r, 0.70, uLinePx * 1.5 * px, px);
-      float g1 = exp(-pow((r - 0.70) / 0.022, 2.0));
+      float a1 = ringLine(r, uRingR, uLinePx * 1.5 * px, px);
+      float g1 = exp(-pow((r - uRingR) / 0.022, 2.0));
       c += (CYAN * a1 * 1.5 + uGlow * g1 * 0.07) * uRing;
     }
     if (uSweepOn > 0.5) {
       float ds = abs(p.z - uSweep);
-      float ex = smoothstep(0.62, 0.30, abs(p.x + 0.01));
+      float ex = smoothstep(uRingR * 0.89, uRingR * 0.43, abs(p.x + 0.01));
       c += HOT * (1.0 - smoothstep(uLinePx * 0.6 * px, uLinePx * 0.6 * px + px * 1.2, ds)) * ex * 0.9;
       c += CYAN * exp(-ds * ds / 0.0009) * ex * 0.05;
     }
@@ -504,6 +520,9 @@ export async function createRenderer(canvas, { volume = '../.cache/foot-vol', lo
     gl.uniform1f(u.uSpacing, P.spacing ?? 0.022);
     gl.uniform1f(u.uLinePx, linePx(look, h) * (P.lineScale ?? 1));
     gl.uniform1f(u.uReflect, P.reflect ?? 1);
+    gl.uniform3fv(u.uNailC, FOOT.toes.flatMap((t) => t.nail.c));
+    gl.uniform3fv(u.uNailR, FOOT.toes.flatMap((t) => [t.nail.r[0] * 1.15, t.nail.r[1], t.nail.r[2] * 1.15]));
+    gl.uniform1f(u.uNails, P.nails ?? 1);
     gl.uniform1f(u.uCutY, P.cutY ?? 2);
     gl.uniform1f(u.uFade0, P.fade0 ?? 0.5);
     gl.uniform1f(u.uFade1, P.fade1 ?? 0.8);
@@ -511,6 +530,7 @@ export async function createRenderer(canvas, { volume = '../.cache/foot-vol', lo
     gl.uniform1f(u.uMode, P.mode ?? 0);
     gl.uniform1f(u.uYLines, P.yLines ?? 0);
     gl.uniform1f(u.uRing, P.ring ?? 1);
+    gl.uniform1f(u.uRingR, P.ringR ?? 0.7);
     gl.uniform1f(u.uPulse, P.pulse ?? 0);
     gl.uniform1f(u.uBase, P.base ?? 0.74);
     gl.uniform1f(u.uDebug, P.debug ?? 0);
@@ -529,6 +549,7 @@ export async function createRenderer(canvas, { volume = '../.cache/foot-vol', lo
     setBackdrop(gl, u, look, {
       worldUp: [0, 1, 0],
       bokeh: P.bokeh !== false && !P.ortho,
+      bokehFloor: P.bokehFloor,
       centre: P.bokehAt,
       offset: shift,
       bokehGain: P.bokehGain,

@@ -43,5 +43,11 @@ node src/assets/brand/placeholders.mjs
 
 It reads the practice name from `src/data/practice.ts`, the colours from `src/styles/tokens.css` and the
 typeface from `src/assets/fonts/`, and renders the PNG and ICO files with the project's own Chromium.
+The letter outlines come from fontTools (the tool the font recipe uses). If `python3` does not have it,
+install it (`pip install fonttools brotli`) or point `PYTHON` at an interpreter that does:
+
+```sh
+PYTHON=/path/to/venv/bin/python node src/assets/brand/placeholders.mjs
+```
 Replace the four files with ones made from the real logo once it arrives; the script is then no
 longer needed.

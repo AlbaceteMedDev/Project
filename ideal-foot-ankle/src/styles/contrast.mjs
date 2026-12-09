@@ -1,44 +1,26 @@
 // Colour maths for the design tokens, and a command-line contrast check.
 //
-//   node src/styles/contrast.mjs        prints every checked pair in both schemes; exits 1 on a failure
+//   node src/styles/contrast.mjs        (npm run contrast) prints every checked pair; exits 1 on a failure
 //
-// Pages import `parseTokens`, `contrast` and `PAIRS` and pass the stylesheet text in
-// (`import css from './tokens.css?raw'`), so measured figures are printed at build time.
-// tokens.css is the only source: role tokens are written as `--name: light-dark(oklch(L C H), oklch(L C H));`
+// tokens.css is the only source. It is read as text, so pages can import the same functions and pass
+// the stylesheet in (`import css from './tokens.css?raw'`) to print measured figures at build time.
+//
+// What is read from tokens.css
+//   palette   --c-* in the top-level :root, as hex
+//   fallback  the role tokens in the top-level :root (browsers without light-dark(); they are the light values)
+//   light     the first value of each `--role: light-dark(a, b)` in the @supports block
+//   dark      the second value
+//   stage     the role tokens of the `.stage` rule (dark in both schemes)
+//   stage2    the stage with the `.stage--2` overrides on top
+// Values may be hex, `var(--c-*)` or `rgb(r g b / a)`. A value with alpha is a layer, not a text or
+// boundary colour, and is only used where a check composites it over a background.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const TOKENS_FILE = fileURLToPath(new URL('./tokens.css', import.meta.url));
 
-/**
- * oklch (L 0..1, C, H degrees) to gamma-encoded sRGB, each channel clamped to 0..1.
- * @param {number} L
- * @param {number} C
- * @param {number} H
- * @returns {{ rgb: number[], inGamut: boolean }}
- */
-export function oklchToSrgb(L, C, H) {
-  const h = (H * Math.PI) / 180;
-  const a = C * Math.cos(h);
-  const b = C * Math.sin(h);
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const lin = [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ];
-  const inGamut = lin.every((v) => v >= -0.0005 && v <= 1.0005);
-  const rgb = lin.map((v) => {
-    const c = Math.min(1, Math.max(0, v));
-    return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
-  });
-  return { rgb, inGamut };
-}
-
-/** @param {number[]} rgb */
+/** @param {number[]} rgb sRGB channels 0..1 */
 export function luminance(rgb) {
   const [r = 0, g = 0, b = 0] = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -61,94 +43,283 @@ export function toHex(rgb) {
 }
 
 /**
- * @typedef {{ rgb: number[], css: string, inGamut: boolean }} Token
- * @typedef {{ light: Record<string, Token>, dark: Record<string, Token>, problems: string[] }} Tokens
- * @typedef {{ scheme: 'light' | 'dark', fg: string, bg: string, min: number, use: string, ratio: number, pass: boolean, missing?: boolean }} Row
+ * `top` at `alpha` over the opaque `bottom`, in gamma-encoded sRGB (how browsers blend).
+ * @param {number[]} top
+ * @param {number} alpha
+ * @param {number[]} bottom
  */
-
-const OKLCH = /oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)/;
+export function over(top, alpha, bottom) {
+  return top.map((c, i) => c * alpha + (bottom[i] ?? 0) * (1 - alpha));
+}
 
 /**
- * Parses the text of tokens.css. Returns { light, dark, problems } where light and dark map a token
- * name (without the leading dashes) to { rgb, css, inGamut }.
+ * @typedef {{ rgb: number[], alpha: number, css: string }} Token
+ * @typedef {Record<string, Token>} Scheme
+ * @typedef {{ palette: Scheme, fallback: Scheme, light: Scheme, dark: Scheme, stage: Scheme, stage2: Scheme, problems: string[] }} Tokens
+ * @typedef {'light' | 'dark' | 'stage' | 'stage2'} SchemeName
+ * @typedef {{ scheme: SchemeName, fg: string, bg: string, min: number, use: string, ratio: number, pass: boolean, missing?: boolean }} Row
+ */
+
+/**
+ * Splits a stylesheet into declarations with the chain of rule preludes around each one.
+ * @param {string} css
+ * @returns {{ context: string[], name: string, value: string }[]}
+ */
+function declarations(css) {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  /** @type {{ context: string[], name: string, value: string }[]} */
+  const out = [];
+  /** @type {string[]} */
+  const stack = [];
+  let buffer = '';
+  let depth = 0; // parentheses, so `light-dark(a, b)` and `@supports (x)` stay whole
+  for (const ch of text) {
+    if (ch === '(') depth += 1;
+    if (ch === ')') depth -= 1;
+    if (depth > 0) {
+      buffer += ch;
+      continue;
+    }
+    if (ch === '{') {
+      stack.push(buffer.trim().replace(/\s+/g, ' '));
+      buffer = '';
+    } else if (ch === '}' || ch === ';') {
+      const decl = /^\s*--([\w-]+)\s*:\s*([\s\S]+?)\s*$/.exec(buffer);
+      if (decl) out.push({ context: [...stack], name: decl[1] ?? '', value: decl[2] ?? '' });
+      buffer = '';
+      if (ch === '}') stack.pop();
+    } else {
+      buffer += ch;
+    }
+  }
+  return out;
+}
+
+/**
+ * One colour value to a token, or null when it is not a colour this script reads.
+ * @param {string} value
+ * @param {Scheme} palette
+ * @returns {Token | null}
+ */
+function colour(value, palette) {
+  const v = value.trim();
+  const ref = /^var\(--(c-[\w-]+)\)$/.exec(v);
+  if (ref) {
+    const known = palette[ref[1] ?? ''];
+    return known ? { ...known, css: v } : null;
+  }
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
+  if (hex) {
+    let h = hex[1] ?? '';
+    if (h.length === 3) h = [...h].map((c) => c + c).join('');
+    const rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    return { rgb, alpha: 1, css: v };
+  }
+  const rgbFn = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*(?:[/,]\s*([\d.]+%?))?\s*\)$/.exec(v);
+  if (rgbFn) {
+    const rgb = [rgbFn[1], rgbFn[2], rgbFn[3]].map((c) => Number(c) / 255);
+    const a = rgbFn[4];
+    const alpha = a === undefined ? 1 : a.endsWith('%') ? Number(a.slice(0, -1)) / 100 : Number(a);
+    return { rgb, alpha, css: v };
+  }
+  if (v === 'white') return { rgb: [1, 1, 1], alpha: 1, css: v };
+  if (v === 'black') return { rgb: [0, 0, 0], alpha: 1, css: v };
+  return null;
+}
+
+/**
+ * Splits `light-dark(a, b)` into its two values.
+ * @param {string} value
+ */
+function lightDark(value) {
+  const m = /^light-dark\(([\s\S]*)\)$/.exec(value.trim());
+  if (!m) return null;
+  const inner = m[1] ?? '';
+  let depth = 0;
+  for (let i = 0; i < inner.length; i += 1) {
+    if (inner[i] === '(') depth += 1;
+    if (inner[i] === ')') depth -= 1;
+    if (inner[i] === ',' && depth === 0) return [inner.slice(0, i), inner.slice(i + 1)];
+  }
+  return null;
+}
+
+/**
+ * Parses the text of tokens.css.
  * @param {string} css
  * @returns {Tokens}
  */
 export function parseTokens(css) {
-  /** @type {Record<string, Token>} */
-  const light = {};
-  /** @type {Record<string, Token>} */
-  const dark = {};
-  /** @type {string[]} */
-  const problems = [];
-  const pair = /--([\w-]+):\s*light-dark\(\s*(oklch\([^)]*\))\s*,\s*(oklch\([^)]*\))\s*\)\s*;/g;
-  for (const m of css.matchAll(pair)) {
-    const [, name = '', l = '', d = ''] = m;
-    for (const [target, value] of /** @type {[Record<string, Token>, string][]} */ ([[light, l], [dark, d]])) {
-      const parts = value.match(OKLCH);
-      if (!parts) continue; // values with alpha are not text or boundary colours
-      const { rgb, inGamut } = oklchToSrgb(Number(parts[1]), Number(parts[2]), Number(parts[3]));
-      target[name] = { rgb, css: value, inGamut };
-      if (!inGamut) problems.push(`--${name}: ${value} is outside sRGB`);
+  /** @type {Tokens} */
+  const t = { palette: {}, fallback: {}, light: {}, dark: {}, stage: {}, stage2: {}, problems: [] };
+  const all = declarations(css);
+  const isRoot = (/** @type {string[]} */ c) => c.length === 1 && c[0] === ':root';
+  const inSupports = (/** @type {string[]} */ c) => c.length === 2 && /^@supports\b.*light-dark/.test(c[0] ?? '') && c[1] === ':root';
+  const selectorHas = (/** @type {string[]} */ c, /** @type {string} */ sel) => c.length === 1 && (c[0] ?? '').split(',').some((s) => s.trim() === sel);
+
+  for (const d of all) if (isRoot(d.context) && d.name.startsWith('c-')) {
+    const tok = colour(d.value, t.palette);
+    if (tok) t.palette[d.name] = tok;
+  }
+  for (const d of all) {
+    if (isRoot(d.context) && !d.name.startsWith('c-')) {
+      const tok = colour(d.value, t.palette);
+      if (tok) t.fallback[d.name] = tok;
+    } else if (inSupports(d.context)) {
+      const parts = lightDark(d.value);
+      if (!parts) continue;
+      const [l, dk] = parts.map((p) => colour(p, t.palette));
+      if (l) t.light[d.name] = l;
+      if (dk) t.dark[d.name] = dk;
+      if (!l || !dk) t.problems.push(`--${d.name}: cannot read ${d.value}`);
+    } else if (selectorHas(d.context, '.stage')) {
+      const tok = colour(d.value, t.palette);
+      if (tok) t.stage[d.name] = tok;
     }
   }
-  // The fallback block (browsers without light-dark()) must repeat the light values exactly.
-  const fallback = /--([\w-]+):\s*(oklch\(\s*[\d.]+\s+[\d.]+\s+[\d.]+\s*\))\s*;/g;
-  for (const m of css.matchAll(fallback)) {
-    const [, name = '', value = ''] = m;
-    const known = light[name];
-    if (known && known.css.replace(/\s+/g, ' ') !== value.replace(/\s+/g, ' ')) {
-      problems.push(`--${name}: fallback ${value} differs from the light value ${known.css}`);
-    }
+  Object.assign(t.stage2, t.stage);
+  for (const d of all) if (selectorHas(d.context, '.stage--2')) {
+    const tok = colour(d.value, t.palette);
+    if (tok) t.stage2[d.name] = tok;
   }
-  return { light, dark, problems };
+
+  // The fallback (browsers without light-dark()) must repeat the light values, and every role that
+  // follows the scheme must be remapped on a stage, or a stage would inherit a light-scheme colour.
+  for (const [name, light] of Object.entries(t.light)) {
+    const fb = t.fallback[name];
+    if (!fb) t.problems.push(`--${name}: no fallback value in the top-level :root`);
+    else if (toHex(fb.rgb) !== toHex(light.rgb) || fb.alpha !== light.alpha) {
+      t.problems.push(`--${name}: fallback ${fb.css} differs from the light value ${light.css}`);
+    }
+    if (light.alpha === 1 && !t.stage[name]) t.problems.push(`--${name}: not remapped in the .stage rule`);
+  }
+  return t;
 }
 
 /**
  * Reads and parses tokens.css from disk (command-line use).
  * @param {string} [file]
- * @returns {Tokens}
  */
 export function readTokens(file = TOKENS_FILE) {
   return parseTokens(readFileSync(file, 'utf8'));
 }
 
-// [foreground, background, minimum ratio, what the pair is used for]
-const SURFACES = ['paper', 'paper-deep', 'card'];
-/** @type {[string, string, number, string][]} */
-export const PAIRS = [
-  ...SURFACES.flatMap((bg) => /** @type {[string, string, number, string][]} */ ([
-    ['ink', bg, 4.5, 'body text'],
-    ['ink-2', bg, 4.5, 'secondary text'],
-    ['ink-3', bg, 4.5, 'tertiary text, captions'],
-    ['clay', bg, 4.5, 'accent text, links, emphasis'],
-    ['clay-deep', bg, 4.5, 'accent text, hover'],
-    ['border', bg, 3, 'control and field borders'],
+/*
+  The checks. Each is [foreground, background, minimum ratio, what the pair is used for].
+  A name is a token of the scheme being checked (a role token, or a --c-* palette colour).
+  Two kinds of computed background:
+    'mix:<fg>:<pct>:<bg>'   <fg> laid at <pct>% over <bg> (the tag fill: the heading at 7%)
+    'scrim:<token>'          the scrim token over a white picture frame: the lightest thing a
+                             picture or a film can put under words that sit on that scrim
+*/
+
+/** @typedef {[string, string, number, string]} Pair */
+
+const FRAME_SURFACES = ['bg', 'bg-soft'];
+
+/** Pairs checked in the light and the dark scheme of the frame. @type {Pair[]} */
+export const FRAME_PAIRS = [
+  ...FRAME_SURFACES.flatMap((bg) => /** @type {Pair[]} */ ([
+    ['heading', bg, 4.5, 'headings'],
+    ['text', bg, 4.5, 'running text'],
+    ['muted', bg, 4.5, 'secondary text, hints, captions, breadcrumbs'],
+    ['link', bg, 4.5, 'links'],
+    ['accent', bg, 4.5, 'category labels (13px bold), accent text'],
+    ['alert', bg, 4.5, 'form errors'],
+    ['heading-soft', bg, 3, 'the quiet half of a statement (large bold text only)'],
+    ['line-strong', bg, 3, 'field and control boundaries'],
     ['focus', bg, 3, 'focus outline'],
-    ['clay-fill', bg, 3, 'filled button edge against the surface'],
+    ['btn-bg', bg, 3, 'primary button fill against the surface'],
+    ['btn-hover-bg', bg, 3, 'primary button fill against the surface, hover'],
+    ['accent', bg, 3, 'tag markers, list markers'],
   ])),
-  ['on-clay', 'clay-fill', 4.5, 'filled button label'],
-  ['on-clay', 'clay-fill-hover', 4.5, 'filled button label, hover'],
-  ['focus-on-clay', 'clay-fill', 3, 'focus outline on a clay surface'],
-  ['ink', 'clay-tint', 4.5, 'text on a tint panel'],
-  ['ink-2', 'clay-tint', 4.5, 'secondary text on a tint panel'],
-  ['clay-deep', 'clay-tint', 4.5, 'accent text on a tint panel'],
-  ['border', 'clay-tint', 3, 'borders on a tint panel'],
-  ['focus', 'clay-tint', 3, 'focus outline on a tint panel'],
-  ['night-ink', 'night', 4.5, 'text on the night band'],
-  ['night-ink-2', 'night', 4.5, 'secondary text on the night band'],
-  ['night-clay', 'night', 4.5, 'accent text on the night band'],
-  ['night-border', 'night', 3, 'control borders on the night band'],
-  ['night-focus', 'night', 3, 'focus outline on the night band'],
-  ['night-on-fill', 'night-fill', 4.5, 'filled button label on the night band'],
-  ['night-on-fill', 'night-fill-hover', 4.5, 'filled button label on the night band, hover'],
-  ['night-fill', 'night', 3, 'filled button edge against the night band'],
-  ['night-ink', 'night-tint', 4.5, 'selected text and tint panels on the night band'],
-  ['night-border', 'night-tint', 3, 'borders on a night tint panel'],
-  ['plate-ink', 'plate', 4.5, 'plate labels and notes'],
-  ['plate-line', 'plate', 3, 'plate frame and ticks'],
-  ['scale-6', 'scale-1', 3, 'ends of the Light to Firm scale'],
+  ['heading', 'bg-sunk', 4.5, 'pressed and selected controls, step numbers'],
+  ['muted', 'bg-sunk', 4.5, 'disabled labels'],
+  ['line-strong', 'bg-sunk', 3, 'boundaries on a sunk surface'],
+  ['heading', 'accent-soft', 4.5, 'urgent callout text'],
+  ['text', 'accent-soft', 4.5, 'tint panel text'],
+  ['link', 'accent-soft', 4.5, 'links on a tint panel'],
+  ['accent', 'accent-soft', 3, 'callout icon on a tint panel'],
+  ['focus', 'accent-soft', 3, 'focus outline on a tint panel'],
+  ['btn-fg', 'btn-bg', 4.5, 'primary button label, chosen chip'],
+  ['btn-hover-fg', 'btn-hover-bg', 4.5, 'primary button label, hover'],
+  ['bg', 'heading', 4.5, 'pressed toggle label (text size, colour scheme)'],
+  ['selection-fg', 'selection-bg', 4.5, 'selected text'],
+  ['heading', 'mix:heading:7:bg', 4.5, 'tag label on its fill'],
+  ['text', 'mix:heading:7:bg', 4.5, 'tag label on its fill'],
+  ['heading', 'mix:heading:7:bg-soft', 4.5, 'tag label on its fill, soft band'],
+  ['text', 'mix:heading:7:bg-soft', 4.5, 'tag label on its fill, soft band'],
 ];
+
+/** Pairs checked on a stage and on the second stage tone (the same in both schemes). @type {Pair[]} */
+export const STAGE_PAIRS = [
+  ...['bg', 'bg-soft', 'bg-sunk'].flatMap((bg) => /** @type {Pair[]} */ ([
+    ['heading', bg, 4.5, 'headings and titles on a stage'],
+    ['text', bg, 4.5, 'running text on a stage'],
+    ['muted', bg, 4.5, 'secondary text on a stage'],
+    ['link', bg, 4.5, 'links on a stage'],
+    ['accent', bg, 4.5, 'category labels and accent text on a stage'],
+    ['alert', bg, 4.5, 'form errors on a stage'],
+    ['line-strong', bg, 3, 'field and control boundaries on a stage'],
+    ['focus', bg, 3, 'focus outline on a stage'],
+  ])),
+  ['heading-soft', 'bg', 3, 'the quiet half of a statement on a stage (large text only)'],
+  ['btn-bg', 'bg', 3, 'white button fill against the stage'],
+  ['btn-fg', 'btn-bg', 4.5, 'white button label'],
+  ['btn-hover-fg', 'btn-hover-bg', 4.5, 'white button label, hover'],
+  ['bg', 'heading', 4.5, 'pressed toggle label on a stage'],
+  ['selection-fg', 'selection-bg', 4.5, 'selected text on a stage'],
+  ['c-stage-bright', 'bg', 4.5, 'lead text on a stage'],
+  ['heading', 'mix:heading:7:bg', 4.5, 'tag label on its fill, on a stage'],
+  ['text', 'mix:heading:7:bg', 4.5, 'tag label on its fill, on a stage'],
+];
+
+/**
+ * Pairs over pictures and films: words sit on a scrim of the stage colour, and the check assumes the
+ * worst frame, a white one, under the scrim. Checked once (they do not follow the scheme).
+ * @type {Pair[]}
+ */
+export const MEDIA_PAIRS = [
+  ...['scrim:scrim', 'scrim:scrim-strong'].flatMap((bg) => /** @type {Pair[]} */ ([
+    ['c-stage-text', bg, 4.5, 'titles and labels over a picture'],
+    ['c-stage-bright', bg, 4.5, 'lead and tile lines over a picture'],
+    ['c-stage-soft', bg, 4.5, 'secondary text over a picture'],
+    ['c-azure-300', bg, 4.5, 'link and "Learn more" hover over a picture'],
+    ['c-stage-border', bg, 3, 'outline button boundary over a picture'],
+    ['line-strong', bg, 3, 'secondary button boundary inside a stage with a picture'],
+    ['c-azure-300', bg, 3, 'focus outline over a picture'],
+    ['c-stage-text', bg, 3, 'white button fill over a picture'],
+  ])),
+  ['c-ink', 'c-stage-text', 4.5, 'white button label over a picture'],
+  ['c-ink', 'c-azure-300', 4.5, 'white button label over a picture, hover'],
+];
+
+/** Everything, for pages that print the table (the styleguide). */
+export const PAIRS = { frame: FRAME_PAIRS, stage: STAGE_PAIRS, media: MEDIA_PAIRS };
+
+/**
+ * Resolves a name in one scheme to an opaque sRGB colour, or null.
+ * @param {Tokens} tokens
+ * @param {SchemeName} scheme
+ * @param {string} name
+ * @returns {number[] | null}
+ */
+function resolve(tokens, scheme, name) {
+  const mix = /^mix:([\w-]+):(\d+):([\w-]+)$/.exec(name);
+  if (mix) {
+    const top = resolve(tokens, scheme, mix[1] ?? '');
+    const bottom = resolve(tokens, scheme, mix[3] ?? '');
+    return top && bottom ? over(top, Number(mix[2]) / 100, bottom) : null;
+  }
+  const scrim = /^scrim:([\w-]+)$/.exec(name);
+  if (scrim) {
+    const layer = tokens.fallback[scrim[1] ?? ''];
+    return layer ? over(layer.rgb, layer.alpha, [1, 1, 1]) : null;
+  }
+  const tok = tokens[scheme][name] ?? tokens.palette[name];
+  if (!tok || tok.alpha !== 1) return null;
+  return tok.rgb;
+}
 
 /**
  * @param {Tokens} tokens
@@ -157,15 +328,23 @@ export const PAIRS = [
 export function checkAll(tokens) {
   /** @type {Row[]} */
   const rows = [];
-  for (const scheme of /** @type {('light' | 'dark')[]} */ (['light', 'dark'])) {
-    for (const [fg, bg, min, use] of PAIRS) {
-      const a = tokens[scheme][fg];
-      const b = tokens[scheme][bg];
+  /** @type {[SchemeName, Pair[]][]} */
+  const plan = [
+    ['light', FRAME_PAIRS],
+    ['dark', FRAME_PAIRS],
+    ['stage', STAGE_PAIRS],
+    ['stage2', STAGE_PAIRS],
+    ['stage', MEDIA_PAIRS],
+  ];
+  for (const [scheme, pairs] of plan) {
+    for (const [fg, bg, min, use] of pairs) {
+      const a = resolve(tokens, scheme, fg);
+      const b = resolve(tokens, scheme, bg);
       if (!a || !b) {
         rows.push({ scheme, fg, bg, min, use, ratio: 0, pass: false, missing: true });
         continue;
       }
-      const ratio = contrast(a.rgb, b.rgb);
+      const ratio = contrast(a, b);
       rows.push({ scheme, fg, bg, min, use, ratio, pass: ratio >= min });
     }
   }
@@ -177,8 +356,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const rows = checkAll(tokens);
   let failed = tokens.problems.length;
   for (const p of tokens.problems) console.log('PROBLEM  ' + p);
-  for (const scheme of ['light', 'dark']) {
-    console.log(`\n${scheme} scheme`);
+  const titles = { light: 'Frame, light scheme', dark: 'Frame, dark scheme', stage: 'Stage (both schemes) and words over pictures', stage2: 'Second stage tone (both schemes)' };
+  for (const scheme of /** @type {SchemeName[]} */ (['light', 'dark', 'stage', 'stage2'])) {
+    console.log(`\n${titles[scheme]}`);
     const list = rows.filter((r) => r.scheme === scheme);
     for (const r of list) {
       if (!r.pass) failed += 1;
@@ -188,8 +368,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const text = list.filter((r) => r.min === 4.5 && !r.missing).sort((a, b) => a.ratio - b.ratio)[0];
     const ui = list.filter((r) => r.min === 3 && !r.missing).sort((a, b) => a.ratio - b.ratio)[0];
     if (text) console.log(`worst text pair: ${text.fg} on ${text.bg} ${text.ratio.toFixed(2)}:1`);
-    if (ui) console.log(`worst boundary pair: ${ui.fg} on ${ui.bg} ${ui.ratio.toFixed(2)}:1`);
+    if (ui) console.log(`worst 3:1 pair: ${ui.fg} on ${ui.bg} ${ui.ratio.toFixed(2)}:1`);
   }
-  console.log(failed ? `\n${failed} problem(s)` : '\nAll pairs pass in both schemes.');
+  console.log(`\n${rows.length} pairs checked.`);
+  console.log(failed ? `${failed} problem(s)` : 'All pairs pass in both schemes, on stages and over pictures.');
   process.exit(failed ? 1 : 0);
 }

@@ -5,11 +5,16 @@
  * a fine stipple, a scan bar, out-of-focus lights. Every frame is a pure function of the shot
  * description it is given, so a loop can be rendered frame by frame and encoded as video.
  *
- * WebGL2. Additive points into a half-float target, a thin-lens depth of field per point,
- * a five-level bloom, then a filmic curve. It is written for quality, not for frame rate:
- * the site never runs it; it only ships the frames this file produces.
+ * WebGL2. Additive points into a half-float target with a thin-lens depth of field per point,
+ * over the room shared with the scan renderer (lib/look.js: haze, out-of-focus discs, the dark
+ * glossy floor and its pool of light), then the shared finishing pass (lib/post.js: bloom,
+ * vignette, stage colour, tone curve, grain). Colours, line weight, bloom and the rest of the
+ * look come from media/look.json. It is written for quality, not for frame rate: the site never
+ * runs it; it only ships the frames this file produces.
  */
 import * as foot from './foot.js';
+import { createPost } from '../lib/post.js';
+import { resolveLook, setAccent, setBackdrop, finish, linePx, ACCENT_GLSL, BACKDROP_GLSL } from '../lib/look.js';
 
 /* ---------- deterministic random ---------- */
 function mulberry32(a) {
@@ -27,6 +32,11 @@ const K = { STIPPLE: 0, CONTOUR: 1, EDGE: 2, SOLE: 3, FLOOR: 4, DUST: 5, LIGHT: 
 
 const BOX = { x0: -0.25, x1: 0.25, y0: -0.03, y1: 1.02 };
 export const LEVEL_STEP = 0.0125;
+/* The look's line weight (px at 900 lines) at which the point sizes in the shader are drawn as
+ * written. A contour is a chain of soft round points; its visible width is about 0.5 of a point's
+ * diameter, so points of 1.35 px draw a line of about 0.7 px. Measured against the scan's hard-edged
+ * lines at the same output size (media/README.md, "The look"). */
+const LINE_REF = 0.7;
 
 /* ---------- geometry ---------- */
 
@@ -159,16 +169,12 @@ uniform vec4 uGainC;                // slices, major-line boost, rim, floor radi
 uniform vec4 uSpot;                 // highlight: x, y, radius, strength (foot space)
 uniform vec3 uLights[48];
 uniform vec4 uLightCol[48];
+uniform float uLine;                // line weight from the look, as a scale on the point diameters
 out vec3 vCol;
 out float vBokeh;
 ${field}
-vec3 ramp(float p) {
-  vec3 c0 = vec3(0.020, 0.110, 0.470), c1 = vec3(0.030, 0.330, 0.980);
-  vec3 c2 = vec3(0.260, 0.660, 1.000), c3 = vec3(0.880, 0.960, 1.000);
-  if (p < 0.30) return mix(c0, c1, p / 0.30);
-  if (p < 0.62) return mix(c1, c2, (p - 0.30) / 0.32);
-  return mix(c2, c3, clamp((p - 0.62) / 0.38, 0.0, 1.0));
-}
+${ACCENT_GLSL}
+vec3 ramp(float p) { return accent(p); }
 void main() {
   float kind = aMeta.x;
   vec3 wp = vec3(0.0);
@@ -202,33 +208,33 @@ void main() {
     vec3 hue = ramp(P);
     if (kind < 0.5) {               // stipple
       col = hue * (0.22 + 0.16 * P + uGainC.z * rim) * uGainA.y * (1.0 + 0.7 * scan + spot);
-      base = 1.25;
+      base = 1.25 * uLine;
     } else if (kind < 1.5) {        // contour line
       float major = aPos.z;
-      col = mix(hue, vec3(0.80, 0.92, 1.0), 0.25 * major) * (0.44 + 0.14 * P + 0.5 * uGainC.z * rim) * uGainA.x
-          * (1.0 + major * uGainC.y) * (1.0 + scan + spot);
-      base = 1.35 + 0.35 * major;
+      col = mix(hue, uCore, 0.25 * major) * (0.44 + 0.14 * P + 0.5 * uGainC.z * rim) * uGainA.x
+          * (1.0 + major * uGainC.y) * (1.0 + scan + spot) / uLine;
+      base = (1.35 + 0.35 * major) * uLine;
     } else if (kind < 2.5) {        // contact outline
-      col = vec3(0.10, 0.50, 1.0) * 0.55 * uGainA.z * (1.0 + 0.8 * scan + spot);
-      base = 1.5;
+      col = mix(uGlow, uCore, 0.1) * 0.55 * uGainA.z * (1.0 + 0.8 * scan + spot) / uLine;
+      base = 1.5 * uLine;
     } else if (kind < 3.5) {        // outline of the whole sole
-      col = vec3(0.06, 0.34, 0.95) * 0.30 * uGainA.w * (1.0 + 0.8 * scan);
-      base = 1.3;
+      col = uGlow * 0.30 * uGainA.w * (1.0 + 0.8 * scan) / uLine;
+      base = 1.3 * uLine;
     } else {                        // transverse slice
-      col = mix(hue, vec3(0.85, 0.95, 1.0), 0.2) * (0.30 + 0.6 * P) * uGainC.x * (1.0 + scan + spot);
-      base = 1.35;
+      col = mix(hue, uCore, 0.2) * (0.30 + 0.6 * P) * uGainC.x * (1.0 + scan + spot) / uLine;
+      base = 1.35 * uLine;
     }
     col *= uFade;
   } else if (kind < 4.5) {          // sensor lattice
     wp = vec3(aPos.xy, 0.0);
     float fall = exp(-aMeta.w / uGainC.w);
     float tw = 0.75 + 0.25 * sin(6.2832 * (uT + aMeta.y));
-    col = vec3(0.07, 0.30, 0.85) * 0.34 * fall * tw * uGainB.x;
+    col = uGlow * 0.85 * 0.34 * fall * tw * uGainB.x;
     base = 1.7;
   } else if (kind < 5.5) {          // dust
     vec3 d = vec3(sin(6.2832 * (uT + aMeta.y)), cos(6.2832 * (uT + aMeta.z)), sin(6.2832 * (uT * 2.0 + aMeta.w)));
     wp = aPos + d * vec3(0.035, 0.035, 0.02);
-    col = mix(vec3(0.30, 0.60, 1.0), vec3(0.85, 0.93, 1.0), aMeta.z) * (0.25 + 0.75 * aMeta.w) * 0.55 * uGainB.y;
+    col = mix(mix(uGlow, uCore, 0.3), uCore, aMeta.z) * (0.25 + 0.75 * aMeta.w) * 0.55 * uGainB.y;
     base = 1.6;
   } else if (kind < 6.5) {          // far lights, positions from uniforms
     int i = int(aPos.x);
@@ -242,8 +248,8 @@ void main() {
     vec2 xy = (uFoot * vec3(p, 1.0)).xy;
     wp = vec3(xy, uH * P + 0.002);
     float on = step(1e-4, P);
-    col = mix(vec3(0.20, 0.58, 1.0) * 0.50, vec3(0.80, 0.93, 1.0) * 1.9, on) * exp(-aPos.x * aPos.x / 0.20) * uScan.w * uGainB.w * uFade;
-    base = 1.5 + 0.5 * on;
+    col = mix(mix(uGlow, uCore, 0.2) * 0.50, uCore * 1.9, on) * exp(-aPos.x * aPos.x / 0.20) * uScan.w * uGainB.w * uFade / uLine;
+    base = (1.5 + 0.5 * on) * uLine;
   }
   vec4 vp = uV * vec4(wp, 1.0);
   float z = max(0.02, -vp.z);
@@ -294,51 +300,40 @@ void main() {
 const FS_MESH = `#version 300 es
 precision highp float; in float vP; out vec4 o; void main() { if (vP <= 0.004) discard; o = vec4(0.0); }`;
 
-const VS_FULL = `#version 300 es
+/* The room behind the terrain, drawn at the far plane so the terrain's depth hides it: above the
+ * horizon the haze and the out-of-focus discs, below it the dark glossy plate (lib/look.js). */
+const VS_BACK = `#version 300 es
 precision highp float;
 out vec2 vUv;
 void main() {
   vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-  vUv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+  vUv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.99999, 1.0);
 }`;
-
-const FS_BLUR = `#version 300 es
+const FS_BACK = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uTex; uniform vec2 uDir;
+uniform vec3 uRight, uUp, uFwd0, uEye;
+uniform float uTanHalf, uAspect, uOrtho;
+uniform vec2 uShift;     // lens shift in NDC
+uniform vec2 uPoolAt;    // the subject's centre on the plate
+${ACCENT_GLSL}
+${BACKDROP_GLSL}
 void main() {
-  vec3 c = texture(uTex, vUv).rgb * 0.227027;
-  c += (texture(uTex, vUv + uDir * 1.384615).rgb + texture(uTex, vUv - uDir * 1.384615).rgb) * 0.316216;
-  c += (texture(uTex, vUv + uDir * 3.230769).rgb + texture(uTex, vUv - uDir * 3.230769).rgb) * 0.070270;
-  o = vec4(c, 1.0);
-}`;
-
-const FS_COMP = `#version 300 es
-precision highp float;
-in vec2 vUv; out vec4 o;
-uniform sampler2D uScene, uB1, uB2, uB3, uB4, uB5;
-uniform float uBloom, uExposure, uSeed, uAspect, uVignette, uAmbient, uGrain;
-uniform vec3 uStage;     // light added under everything so that black lands exactly on the stage colour
-uniform vec4 uGlow;      // centre x, y (0..1), radius, strength
-uniform vec3 uTint;
-float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-void main() {
-  vec3 c = texture(uScene, vUv).rgb;
-  vec3 b = texture(uB1, vUv).rgb * 0.50 + texture(uB2, vUv).rgb * 0.40 + texture(uB3, vUv).rgb * 0.30
-         + texture(uB4, vUv).rgb * 0.22 + texture(uB5, vUv).rgb * 0.20;
-  c += b * uBloom;
-  // stage: near black, a little cooler toward the pool of light under the subject
-  vec2 g = (vUv - uGlow.xy) * vec2(uAspect, 1.0);
-  float pool = exp(-dot(g, g) / (uGlow.z * uGlow.z));
-  vec3 bg = vec3(0.0016, 0.0022, 0.0040) + uTint * (0.0050 * pool * uGlow.w) + vec3(0.0, 0.0003, 0.0010) * (1.0 - vUv.y);
-  c += bg * uAmbient;
-  vec2 q = (vUv - 0.5) * vec2(uAspect / 1.6, 1.0);
-  c *= mix(1.0, smoothstep(1.05, 0.25, length(q)), uVignette);
-  c += uStage;
-  // filmic shoulder, then display gamma
-  c = 1.0 - exp(-c * uExposure);
-  c = pow(c, vec3(1.0 / 2.2));
-  c += (hash(gl_FragCoord.xy + uSeed) - 0.5) / 255.0 * 1.6 * uGrain;
+  vec2 ndc = vUv * 2.0 - 1.0;
+  vec3 ro = uEye, rd;
+  if (uOrtho > 0.0) {
+    rd = uFwd0;
+    ro = uEye + (ndc.x * uAspect * uRight + ndc.y * uUp) * uOrtho;
+  } else {
+    vec2 q = vec2((ndc.x - uShift.x) * uAspect, ndc.y - uShift.y);
+    rd = normalize(uFwd0 + (q.x * uRight + q.y * uUp) * uTanHalf);
+  }
+  vec3 c;
+  if (rd.z > -1e-4 || ro.z <= 0.0) c = sky(rd) + bokeh(rd);
+  else {
+    vec3 p = ro + rd * (-ro.z / rd.z);
+    c = floorRoom(rd, length(p.xy - uPoolAt));
+  }
   o = vec4(c, 1.0);
 }`;
 
@@ -375,7 +370,9 @@ const xf = (m, p) => [
 
 /* ---------- renderer ---------- */
 
-export function createRenderer(canvas, { quality = 1 } = {}) {
+export function createRenderer(canvas, { quality = 1, look: lookJson } = {}) {
+  if (!lookJson) throw new Error('media/look.json is missing');
+  const look = resolveLook(lookJson);
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   if (!gl) throw new Error('WebGL2 is not available');
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('float targets are not available');
@@ -405,8 +402,8 @@ export function createRenderer(canvas, { quality = 1 } = {}) {
   const field = foot.glslField();
   const pPoints = program(VS_POINTS(field), FS_POINTS);
   const pMesh = program(VS_MESH(field), FS_MESH);
-  const pBlur = program(VS_FULL, FS_BLUR);
-  const pComp = program(VS_FULL, FS_COMP);
+  const pBack = program(VS_BACK, FS_BACK);
+  const post = createPost(gl);
 
   /* points */
   const geo = buildGeometry(quality);
@@ -451,7 +448,7 @@ export function createRenderer(canvas, { quality = 1 } = {}) {
   gl.bindVertexArray(null);
 
   /* targets */
-  let W = 0, H = 0, scene = null, chain = [];
+  let W = 0, H = 0, scene = null;
   const makeTarget = (w, h, depth) => {
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -476,12 +473,6 @@ export function createRenderer(canvas, { quality = 1 } = {}) {
     W = w; H = h;
     canvas.width = w; canvas.height = h;
     scene = makeTarget(w, h, true);
-    chain = [];
-    let cw = w, ch = h;
-    for (let i = 0; i < 5; i++) {
-      cw = Math.max(2, Math.round(cw / 2)); ch = Math.max(2, Math.round(ch / 2));
-      chain.push({ a: makeTarget(cw, ch, false), b: makeTarget(cw, ch, false) });
-    }
   };
 
   const set = (prog, name, ...v) => {
@@ -555,6 +546,37 @@ export function createRenderer(canvas, { quality = 1 } = {}) {
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.colorMask(true, true, true, true);
 
+    /* the room, behind the terrain */
+    {
+      const f = norm(sub(s.target, eye));
+      const upRef = s.el > 89.5 ? [Math.sin(az), Math.cos(az), 0] : [0, 0, 1];
+      const r = norm(cross(f, upRef));
+      const u = cross(r, f);
+      const sh = s.ortho ? [0, 0] : (s.shift ?? [0, 0]);
+      const fp = footMat(first);
+      gl.depthMask(false);
+      gl.depthFunc(gl.LESS);
+      gl.useProgram(pBack.p);
+      gl.bindVertexArray(null);
+      const U = pBack.u;
+      gl.uniform3fv(U.uRight, r); gl.uniform3fv(U.uUp, u); gl.uniform3fv(U.uFwd0, f); gl.uniform3fv(U.uEye, eye);
+      gl.uniform1f(U.uTanHalf, Math.tan(fov / 2)); gl.uniform1f(U.uAspect, aspect); gl.uniform1f(U.uOrtho, s.ortho ?? 0);
+      gl.uniform2fv(U.uShift, sh);
+      gl.uniform2fv(U.uPoolAt, s.poolAt ?? (s.glowAt ? s.glowAt.slice(0, 2) : [fp[3] * 0.5 + fp[6], fp[4] * 0.5 + fp[7]]));
+      setBackdrop(gl, U, look, {
+        worldUp: [0, 0, 1],
+        bokeh: s.bokeh !== false && !s.ortho,
+        bokehFloor: s.bokehFloor,
+        centre: s.bokehAt,
+        offset: [-sh[0] * aspect, -sh[1]],
+        bokehGain: s.bokehGain,
+        haze: s.haze ?? 1,
+        mirror: s.floorMirror ?? 1,
+        pool: s.pool ?? 1,
+      });
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
     /* light */
     gl.depthMask(false);
     gl.enable(gl.BLEND);
@@ -567,6 +589,8 @@ export function createRenderer(canvas, { quality = 1 } = {}) {
     set(pPoints, 'uT', s.t ?? 0);
     set(pPoints, 'uZRef', s.zref ?? s.dist);
     set(pPoints, 'uFall', s.falloff ?? 1.25);
+    set(pPoints, 'uLine', (linePx(look, h) / res / LINE_REF) * (s.lineScale ?? 1));
+    setAccent(gl, pPoints.u, look);
     const g = s.gain;
     set(pPoints, 'uGainA', [g.contour, g.stipple, g.edge, g.sole]);
     set(pPoints, 'uGainB', [g.floor, g.dust, g.lights, g.bar]);
@@ -610,52 +634,12 @@ export function createRenderer(canvas, { quality = 1 } = {}) {
     gl.depthFunc(gl.LEQUAL);
     gl.drawArrays(gl.POINTS, geo.footCount, stageCount);
 
-    /* bloom */
+    /* the finishing pass shared with the scan renderer */
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
+    gl.depthMask(true);
     gl.bindVertexArray(null);
-    gl.useProgram(pBlur.p);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.uniform1i(pBlur.u.uTex, 0);
-    let src = scene;
-    for (const lvl of chain) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, lvl.a.fbo);
-      gl.viewport(0, 0, lvl.a.w, lvl.a.h);
-      gl.bindTexture(gl.TEXTURE_2D, src.tex);
-      gl.uniform2f(pBlur.u.uDir, 1 / lvl.a.w, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, lvl.b.fbo);
-      gl.bindTexture(gl.TEXTURE_2D, lvl.a.tex);
-      gl.uniform2f(pBlur.u.uDir, 0, 1 / lvl.a.h);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      src = lvl.b;
-    }
-
-    /* composite */
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, w, h);
-    gl.useProgram(pComp.p);
-    const texs = [scene.tex, ...chain.map((c) => c.b.tex)];
-    ['uScene', 'uB1', 'uB2', 'uB3', 'uB4', 'uB5'].forEach((name, i) => {
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, texs[i]);
-      gl.uniform1i(pComp.u[name], i);
-    });
-    set(pComp, 'uBloom', s.bloom);
-    set(pComp, 'uExposure', s.exposure);
-    set(pComp, 'uSeed', s.seed ?? 0);
-    set(pComp, 'uAspect', aspect);
-    set(pComp, 'uVignette', s.vignette ?? 0.55);
-    set(pComp, 'uAmbient', s.ambient ?? 1);
-    set(pComp, 'uGrain', s.grain ?? 1);
-    // s.stage: an sRGB colour (0..1) that pure black must land on after the tone curve
-    set(pComp, 'uStage', (s.stage ?? [0, 0, 0]).map((v) => -Math.log(1 - Math.pow(v, 2.2)) / s.exposure));
-    const gp = xf(VP, s.glowAt ?? s.target);
-    const gw = VP[3] * (s.glowAt ?? s.target)[0] + VP[7] * (s.glowAt ?? s.target)[1] + VP[11] * (s.glowAt ?? s.target)[2] + VP[15];
-    set(pComp, 'uGlow', [0.5 + (0.5 * gp[0]) / gw, 0.5 + (0.5 * gp[1]) / gw, s.glowRadius ?? 0.45, s.glow ?? 1]);
-    set(pComp, 'uTint', [0.10, 0.36, 1.0]);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.finish();
+    post.render(scene.tex, w, h, finish(look, { ...s, bloomScale: (s.bloom ?? 0.5) / 0.5 }, s.seed ?? 0));
   }
 
   return { render, points: all.length / 7 };

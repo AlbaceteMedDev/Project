@@ -1,39 +1,54 @@
 # Fonts
 
-Three self-hosted variable files, 112 KB in total. Nothing is requested from a third party at runtime.
+One self-hosted variable file, 32 KB. Nothing is requested from a third party at runtime.
 
-| File | Family | Axes kept | Size |
-|---|---|---|---|
-| `atkinson-hyperlegible-next-var.woff2` | Atkinson Hyperlegible Next | wght 400 to 700 | 16 KB |
-| `fraunces-var.woff2` | Fraunces (roman) | opsz 9 to 144, wght 300 to 600 | 44 KB |
-| `fraunces-italic-var.woff2` | Fraunces (italic) | opsz 9 to 144, wght 300 to 500 | 52 KB |
+| File | Family | Axes | Coverage | Size |
+|---|---|---|---|---|
+| `albert-sans-latin-wght-normal.woff2` | Albert Sans (upright) | wght 100 to 900 | Latin (basic Latin, Latin-1, typographic punctuation) | 32,020 bytes |
 
-Both families are licensed under the SIL Open Font License 1.1. Neither declares a Reserved Font Name, so the
-modified files keep the family names.
+Albert Sans sets everything: headings at 700, buttons and labels at 600, navigation at 500, running text at
+400. The file is the unmodified `latin` subset published by `@fontsource-variable/albert-sans` (version 5).
+There is no italic file; the few italic words in running text are slanted by the browser.
 
-The licence asks every redistributed copy to carry the copyright notice and the licence text. The subset
-binaries keep only the licence URL (name ID 14), so the two text files live in `public/fonts/` and are served
-with the site at `/fonts/OFL-Fraunces.txt` and `/fonts/OFL-Atkinson-Hyperlegible-Next.txt`. Do not remove them
-while the fonts are served; `tests/every-page.spec.ts` checks that the build contains both.
+The zero is drawn without a slash or a dot, so addresses, ZIP codes, phone numbers and counts read plainly.
+Tabular figures (`font-variant-numeric: tabular-nums`, the `.tnum` utility) are in the font.
 
-## What was changed
+## Licence
 
-`build_fonts.py` documents the recipe (fontTools; sources are the `latin` variable files published by
-`@fontsource-variable/fraunces` and `@fontsource-variable/atkinson-hyperlegible-next`).
+Albert Sans is licensed under the SIL Open Font License 1.1 (copyright 2021 The Albert Sans Project Authors).
+The licence asks every redistributed copy to carry the copyright notice and the licence text, so the text is
+published with the site from `public/fonts/OFL-Albert-Sans.txt` (served at `/fonts/OFL-Albert-Sans.txt`). It
+is the `LICENSE` file of the fontsource package, unchanged. Do not remove it while the font is served;
+`tests/every-page.spec.ts` checks that the build contains it.
 
-1. **Subset** to basic Latin, Latin-1 letters, typographic quotes, dashes, a few arrows and symbols. The SOFT and
-   WONK axes of Fraunces are dropped and the weight ranges are trimmed to what the site uses.
-2. **Atkinson italic is not shipped.** Emphasis on this site is Fraunces italic in clay.
-3. **The zero is unslashed.** Atkinson Hyperlegible Next draws a slashed zero and has no alternate. A slashed zero
-   reads as technical in addresses, ZIP codes, phone numbers and counts, so the `zero` glyph outline (and its
-   variation deltas) was redrawn with one open counter. `zero.tf`, the tabular zero, is a composite of `zero` and
-   follows it. No other glyph is changed.
+## Loading
 
-To rebuild: `python build_fonts.py <dir holding the two fontsource packages> <output dir>` with `fonttools` and
-`brotli` installed.
+`src/styles/fonts.css` declares the face with `font-display: swap`. The layout preloads this one file on every
+page (`<link rel="preload" as="font" type="font/woff2" crossorigin>`), so the text paints in the fallback face
+for at most a moment and then swaps without moving.
 
 ## Fallback metrics
 
-`src/styles/fonts.css` declares local fallback faces with `size-adjust`, `ascent-override`, `descent-override`
-and `line-gap-override` so the swap from the fallback to the web font does not move the layout. The figures come
-from the average character width and vertical metrics of each face, measured with the same tool.
+Until the web font arrives the text is set in a local face that is scaled to the same average advance width
+as Albert Sans and given its ascent (0.95 em) and descent (0.25 em). Lines then break in the same places in
+both faces and nothing moves when the font swaps.
+
+Two fallback families are declared, each in four weight bands, because Albert Sans widens with weight more
+gently than the local faces, whose bold is much wider than their regular:
+
+| Band | Used for | Arial, Liberation Sans, Arimo | Roboto |
+|---|---|---|---|
+| 100 to 449 | running text (400) | regular, `size-adjust` 103.47% | Regular, 103.57% |
+| 450 to 549 | navigation (500) | regular, 103.87% | Medium, 103.03% |
+| 550 to 649 | buttons, labels (600) | bold, 97.05% | Bold, 102.66% |
+| 650 to 900 | headings (700) | bold, 97.52% | Bold, 103.16% |
+
+`ascent-override` and `descent-override` are 95% and 25% divided by the band's `size-adjust` (the browser
+scales the overrides by `size-adjust`); `line-gap-override` is 0%.
+
+How the figures were measured: in Chromium, a canvas measured the width of about 600 characters of the site's
+own copy (two service summaries, headings, an address, a phone number, the safety line) in Albert Sans at 400,
+500, 600 and 700 and in each local face, and read `fontBoundingBoxAscent` and `fontBoundingBoxDescent`. Arial
+and Liberation Sans share their metrics; Roboto was measured from the `@fontsource/roboto` files. With the
+overrides in place the same measurement gives a width ratio of 0.9998 to 1.0000 and identical ascent and
+descent for every band.

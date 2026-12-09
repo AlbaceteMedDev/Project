@@ -4,17 +4,17 @@
  * held to a comfortable line length.
  *
  * Props
- *   lede?   Set the first paragraph larger, as a lead
+ *   lead?   Set the first paragraph larger, as a lead
  *   as?     'div' (default) | 'section' | 'article'
  *   class?
  */
 interface Props {
-  lede?: boolean;
+  lead?: boolean;
   as?: 'div' | 'section' | 'article';
   class?: string;
 }
 
-const { lede = false, as: Tag = 'div', class: className } = Astro.props;
+const { lead = false, as: Tag = 'div', class: className } = Astro.props;
 ---
 
-<Tag class:list={['prose', lede && 'prose--lede', className]}><slot /></Tag>
+<Tag class:list={['prose', lead && 'prose--lead', className]}><slot /></Tag>

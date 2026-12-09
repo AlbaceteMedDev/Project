@@ -92,7 +92,7 @@ uniform vec3 uBkCol[12];
 uniform int uBkN;
 uniform vec3 uWorldUp;
 uniform vec3 uHazeCol, uPoolCol;
-uniform float uHazeFall, uPoolR, uMirror;
+uniform float uHazeFall, uPoolR, uMirror, uBkFloor;
 vec3 bokeh(vec3 rd){
   float z = dot(rd, uFwd0);
   if (z < 0.05 || uBkN == 0) return vec3(0);
@@ -118,6 +118,7 @@ vec3 floorRoom(vec3 rd, float q){
   float fr = 0.04 + 0.96 * pow(1.0 - u, 5.0);
   vec3 c = uPoolCol * exp(-q * q / (uPoolR * uPoolR));
   c += (sky(rr) * fr * 0.8 + bokeh(rr) * (0.12 + 0.45 * fr)) * uMirror;
+  c += bokeh(rd) * uBkFloor;   // lamps behind the subject, seen where the floor is the background
   return c;
 }
 `;
@@ -138,7 +139,7 @@ export function setBackdrop(gl, u, look, o) {
   const [ox, oy] = o.offset ?? [0, 0];
   discs.slice(0, 12).forEach((d, i) => {
     bk.set([ox + cx + d.dx, oy + cy + d.dy, d.radius, d.gain * (o.bokehGain ?? 1)], i * 4);
-    bc.set(d.core ? look.glow.map((v, k) => v * 0.5 + look.core[k] * 0.5) : look.glow, i * 3);
+    bc.set(d.core ? look.glow.map((v, k) => v * 0.7 + look.core[k] * 0.3) : look.glow, i * 3);
   });
   gl.uniform4fv(u.uBk, bk);
   gl.uniform3fv(u.uBkCol, bc);
@@ -149,6 +150,7 @@ export function setBackdrop(gl, u, look, o) {
   gl.uniform3fv(u.uPoolCol, look.poolCol.map((v) => v * (o.pool ?? 1)));
   gl.uniform1f(u.uPoolR, look.floor.poolRadius);
   gl.uniform1f(u.uMirror, (o.mirror ?? 1) * look.floor.reflection);
+  gl.uniform1f(u.uBkFloor, o.bokehFloor === false ? 0 : 0.85);
   setAccent(gl, u, look);
 }
 

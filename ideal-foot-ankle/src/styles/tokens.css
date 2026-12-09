@@ -38,7 +38,7 @@
   --c-stage-2: #0c0f15; /* panels on a stage */
   --c-stage-3: #171b24; /* raised controls on a stage */
   --c-stage-line: #2a303c; /* dividers on a stage */
-  --c-stage-border: #808794; /* control boundaries on a stage */
+  --c-stage-border: #a3a8b1; /* control boundaries on a stage, and outlines over pictures */
   --c-stage-text: #ffffff;
   --c-stage-bright: #e6e9ee; /* lead text over media */
   --c-stage-soft: #c5cad3; /* secondary text on a stage */
@@ -129,7 +129,7 @@
   --bg-soft: #0c0f15;
   --bg-sunk: #171b24;
   --line: #2a303c;
-  --line-strong: #808794;
+  --line-strong: #a3a8b1;
   --heading: #ffffff;
   --heading-soft: #99a0ac;
   --text: #c5cad3;

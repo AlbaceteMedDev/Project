@@ -77,8 +77,8 @@ export const FOOT = {
   ],
   legSx: 0.9,
   achilles: { a: [-0.004, 0.14, 0.066], b: [0, 1.1, 0.1], ra: 0.04, rb: 0.05 },
-  malMed: { c: [0.095, 0.31, 0.262], r: 0.052 },
-  malLat: { c: [-0.098, 0.27, 0.228], r: 0.05 },
+  malMed: { c: [0.104, 0.305, 0.262], r: 0.05 },
+  malLat: { c: [-0.112, 0.262, 0.222], r: 0.05 },
   arch: { c: [0.21, -0.02, 0.45], r: [0.195, 0.112, 0.185] },
 };
 
@@ -101,8 +101,9 @@ export function footSDF(x, y, z) {
     leg = smin(leg, cap(x, y, z, F.achilles.a, F.achilles.b, F.achilles.ra, F.achilles.rb), 0.06);
     const mm = F.malMed;
     const ml = F.malLat;
-    leg = smin(leg, Math.hypot(x - mm.c[0], y - mm.c[1], z - mm.c[2]) - mm.r, 0.055);
-    leg = smin(leg, Math.hypot(x - ml.c[0], y - ml.c[1], z - ml.c[2]) - ml.r, 0.055);
+    // the ankle bones stand proud of the leg, the outer one lower and further back
+    leg = smin(leg, ell(x, y, z, mm.c, [mm.r * 0.8, mm.r * 1.15, mm.r]), 0.03);
+    leg = smin(leg, ell(x, y, z, ml.c, [ml.r * 0.8, ml.r * 1.3, ml.r * 0.95]), 0.03);
     d = smin(d, leg, 0.05);
   }
 
