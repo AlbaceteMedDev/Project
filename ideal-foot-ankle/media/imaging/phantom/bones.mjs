@@ -169,12 +169,14 @@ function addBone(def) {
 /* ---------- talus ---------- */
 {
   // body: the trochlea follows the dome arc on top, the posterior calcaneal facet below
+  // (the top of each station lies on the dome cylinder less half the gap, and the sides between the
+  // malleolar facet planes, so the joint carves trim only slivers and leave no steps)
   const body = new Loft([0.004, 0.27, 0.185], [0.012, 0.27, 0.315], UP, [
-    { t: 0, rv: 0.0295, rw: 0.043, cv: -0.0105, n: 2.8 },
-    { t: 0.27, rv: 0.049, rw: 0.051, cv: 0.003, n: 2.8 },
-    { t: 0.52, rv: 0.0515, rw: 0.056, cv: 0.0075, n: 2.8 },
-    { t: 0.81, rv: 0.04, rw: 0.057, cv: 0.008, n: 2.8 },
-    { t: 1, rv: 0.0275, rw: 0.05, cv: 0.0025, n: 2.6 },
+    { t: 0, rv: 0.021, rw: 0.042, cv: -0.019, cw: 0.004, n: 2.8 },
+    { t: 0.27, rv: 0.046, rw: 0.05, cv: 0.0, cw: 0.004, n: 2.8 },
+    { t: 0.52, rv: 0.049, rw: 0.054, cv: 0.0045, cw: 0.004, n: 2.8 },
+    { t: 0.81, rv: 0.036, rw: 0.054, cv: 0.004, cw: 0.004, n: 2.8 },
+    { t: 1, rv: 0.0185, rw: 0.048, cv: -0.0065, cw: 0.004, n: 2.6 },
   ], { capA: 0.012, capB: 0.02 });
   const latTub = new Ellipsoid([-0.008, 0.241, 0.17], [0.016, 0.014, 0.018]);
   const medTub = new Ellipsoid([0.024, 0.238, 0.176], [0.011, 0.011, 0.012]);
@@ -326,8 +328,8 @@ const NC_CENTRE = along(NAV_DIST, U1, -R_NC);
 /* ---------- cuboid ---------- */
 {
   const F = frame(norm([-0.3, -0.12, 1]), UP);
-  const body = new SuperEllipsoid([-0.066, 0.158, 0.41], [0.062, 0.046, 0.041], 2.8, F);
-  const beak = new Ellipsoid([-0.046, 0.142, 0.372], [0.02, 0.022, 0.022]);
+  const body = new SuperEllipsoid([-0.068, 0.158, 0.41], [0.062, 0.046, 0.036], 2.8, F);
+  const beak = new Ellipsoid([-0.05, 0.142, 0.372], [0.018, 0.022, 0.022]);
   const tuber = new RoundCone([-0.106, 0.116, 0.418], [-0.048, 0.118, 0.446], 0.012, 0.01);
   const groove = new RoundCone([-0.122, 0.104, 0.442], [-0.032, 0.106, 0.476], 0.0085, 0.0085);
   // the distal facet for the fourth metatarsal: the medial distal corner is square, not rounded off
@@ -700,8 +702,8 @@ joint('intermetatarsal12', 'metatarsal1', 'metatarsal2', { type: 'plane', p: [0.
   { c: [0.058, 0.17, 0.53], r: 0.05 }, 0.012, 0.012);
 joint('intermetatarsal34', 'metatarsal3', 'metatarsal4', { type: 'plane', p: [-0.025, 0.148, 0.53], n: [-1, 0.15, 0.08] },
   { c: [-0.025, 0.148, 0.53], r: 0.042 }, 0.007);
-joint('intermetatarsal45', 'metatarsal4', 'metatarsal5', { type: 'plane', p: [-0.066, 0.115, 0.5], n: [-1, -0.25, 0.2] },
-  { c: [-0.066, 0.115, 0.5], r: 0.042 }, 0.007);
+joint('intermetatarsal45', 'metatarsal4', 'metatarsal5', { type: 'plane', p: [-0.066, 0.117, 0.487], n: [-1, -0.35, -0.1] },
+  { c: [-0.066, 0.117, 0.487], r: 0.032, planes: [[[0, 0, 0.515], [0, 0, 1]]] }, 0.007);
 
 // tarsometatarsal
 const metDir = (k) => norm(sub(MET[k].head, MET[k].base));

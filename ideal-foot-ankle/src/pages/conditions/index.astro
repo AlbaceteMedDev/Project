@@ -88,6 +88,13 @@ const offered = zones.filter((z) => conditions.some((s) => s.data.zones.includes
     display: none;
   }
 
+  /* The grids' gaps set the space below the heads. */
+  .cond > :global(.page-head),
+  .cond-area > :global(.section-head),
+  .cond-finder__inner > :global(.section-head) {
+    margin-block-end: 0;
+  }
+
   .cond-finder__inner {
     display: grid;
     gap: var(--s-6);

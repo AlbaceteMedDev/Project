@@ -148,7 +148,7 @@ export function pruneCache(keep = 4) {
   const vols = readdirSync(CACHE).filter((f) => /^vol-[0-9a-f]+\.bin$/.test(f))
     .map((f) => ({ f, t: statSync(join(CACHE, f)).mtimeMs })).sort((a, b) => b.t - a.t);
   for (const { f, t } of vols.slice(keep)) {
-    if (Date.now() - t < 3600e3) continue;
+    if (Date.now() - t < 600e3) continue; // a volume another run just wrote may still be about to be read
     for (const g of [f, f.replace(/\.bin$/, '.json')]) { try { unlinkSync(join(CACHE, g)); } catch { /* already gone */ } }
   }
 }

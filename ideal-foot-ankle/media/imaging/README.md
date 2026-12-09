@@ -43,7 +43,7 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
 - Layout per voxel: `labels | labels2 | frac (0-255) | tex`, 4 bytes.
 - Cache: `.cache/vol-<key>.bin/.json`, key = hash of state, voxel size, supersampling, bounds,
   layout and the source of `volume.mjs` plus every file in `phantom/`. Editing the phantom
-  invalidates the cache automatically. Old volumes beyond the newest four are pruned after an hour.
+  invalidates the cache automatically. Volumes beyond the newest four are pruned once they are ten minutes old.
 - `node media/imaging/volume.mjs [--voxel 0.5] [--ss 2] [--threads 3] [--force]` bakes alone.
 
 ### Radiographs (`modalities/xray.mjs`)
@@ -166,7 +166,7 @@ no browser is needed. Output is deterministic: noise and textures are seeded fro
 
 Measured on the build machine (3 worker threads), full atlas, while other jobs shared the
 machine. On an idle machine the same bake took 17.8 s; with the volume cached (`.cache/`) the
-bake is a 0.3 s read. Slice series are rendered in pairs (both windows or both sequences from one
+bake is a 0.7 s read. Slice series are rendered in pairs (both windows or both sequences from one
 pass), so a pair's time is listed once.
 
 | Stage | Time |

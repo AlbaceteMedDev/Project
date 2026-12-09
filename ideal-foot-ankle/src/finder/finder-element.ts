@@ -55,8 +55,11 @@ class IfaFinder extends HTMLElement {
       const id = link.dataset.zoneLink;
       if (!isZoneId(id)) continue;
       const button = document.createElement('button');
+      // keep the link's attributes (class, and the attribute the component's scoped styles match on)
+      for (const attr of link.attributes) {
+        if (attr.name !== 'href' && attr.name !== 'data-zone-link') button.setAttribute(attr.name, attr.value);
+      }
       button.type = 'button';
-      button.className = link.className;
       button.dataset.zone = id;
       button.setAttribute('aria-pressed', 'false');
       button.append(...link.childNodes);
@@ -160,14 +163,15 @@ class IfaFinder extends HTMLElement {
       if (s !== section && s.parentElement !== this.resultsBox) this.resultsBox.append(s);
     }
     if (!section || !this.zone) return;
-    const focusInside = section.contains(document.activeElement);
+    // moving a node drops focus from inside it; put it back where it was
+    const focused = section.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
     if (this.wide.matches) {
       if (section.parentElement !== this.resultsBox) this.resultsBox.append(section);
     } else {
       const item = this.items.get(this.zone);
       if (item && section.parentElement !== item) item.append(section);
     }
-    if (focusInside) section.focus({ preventScroll: true });
+    if (focused && document.activeElement !== focused) focused.focus({ preventScroll: true });
   }
 
   private updateRequest(zone: ZoneId): void {

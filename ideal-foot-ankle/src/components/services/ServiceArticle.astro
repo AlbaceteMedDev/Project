@@ -144,7 +144,7 @@ if (data.faqs.length > 0) {
 
 <Base title={data.title} description={data.summary} ogType="article" breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
   <div class="section svc-top">
-    <div class="wrap svc" data-service={slug} data-group={data.group}>
+    <div class:list={['wrap', 'svc', isWoundPage && !woundConfirmed && 'svc--note']} data-service={slug} data-group={data.group}>
       <PageHead class="svc__head" category={category} title={data.title} lead={data.summary} id="svc-title">
         <div slot="meta" class="cluster svc__tags">
           <KindTag group={data.group} />
@@ -368,15 +368,24 @@ if (data.faqs.length > 0) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'head'
-      'note'
       'aside'
       'figure'
       'article';
     row-gap: var(--s-6);
   }
 
+  .svc--note {
+    grid-template-areas:
+      'head'
+      'note'
+      'aside'
+      'figure'
+      'article';
+  }
+
   .svc > :global(.svc__head) {
     grid-area: head;
+    margin-block-end: 0;
   }
 
   .svc__note {
@@ -408,11 +417,18 @@ if (data.faqs.length > 0) {
       grid-template-columns: minmax(0, 1fr) minmax(19rem, 22rem);
       grid-template-areas:
         'head head'
-        'note note'
         'figure figure'
         'article aside';
       column-gap: clamp(3rem, 6vw, 6rem);
       row-gap: var(--s-7);
+    }
+
+    .svc--note {
+      grid-template-areas:
+        'head head'
+        'note note'
+        'figure figure'
+        'article aside';
     }
 
     .svc__aside {
@@ -683,14 +699,9 @@ if (data.faqs.length > 0) {
   .svc-urgent {
     display: grid;
     gap: var(--s-5);
+    max-width: calc(var(--measure) + 2 * var(--s-6));
     padding: var(--s-6);
     border-radius: var(--r-card);
-  }
-
-  @media (width >= 48rem) {
-    .svc-urgent {
-      padding: var(--s-7);
-    }
   }
 
   .svc-urgent__title {
@@ -765,5 +776,9 @@ if (data.faqs.length > 0) {
 
   .svc-related__stack {
     --stack-gap: var(--s-7);
+  }
+
+  .svc-related__stack > :global(.section-head) {
+    margin-block-end: 0;
   }
 </style>
