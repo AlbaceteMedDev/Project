@@ -53,8 +53,6 @@ const woundPagesExist = Object.keys(woundRoutes).length > 0;
 const woundConfirmed = practice.offers.woundCare === 'yes';
 const woundServices: Service[] = woundCareShown && woundPagesExist ? await getWoundCare() : [];
 
-/* The wound care hub lives at the folder itself (src/pages/wound-care/[...hub].astro). */
-const woundHref = (s: Service) => (s.id === 'wound-care' ? '/wound-care/' : servicePath(s));
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 const results = await Promise.all(
@@ -254,7 +252,7 @@ const noJsCss = zones
                     <ul class="finder__treatments" role="list">
                       {wounds.map((w) => (
                         <li>
-                          <a class="tag tag--boxed finder__treatment" href={woundHref(w)}>
+                          <a class="tag tag--boxed finder__treatment" href={servicePath(w)}>
                             {shortTitle(w)}
                           </a>
                         </li>

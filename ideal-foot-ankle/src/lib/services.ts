@@ -64,9 +64,13 @@ export function isCondition(s: Service): boolean {
   return s.data.group === 'condition';
 }
 
-/** Site path for a service: conditions under /conditions/, wound care under /wound-care/, the rest under /treatments/. */
+/**
+ * Site path for a service: conditions under /conditions/, wound care under /wound-care/, the rest under
+ * /treatments/. The wound care hub (id 'wound-care') is the folder itself: /wound-care/.
+ */
 export function servicePath(s: Service): string {
-  return `${groupMeta[s.data.group].base}${s.id}/`;
+  const base = groupMeta[s.data.group].base;
+  return s.id === 'wound-care' ? base : `${base}${s.id}/`;
 }
 
 export function shortTitle(s: Service): string {

@@ -36,8 +36,7 @@ async function areasOf(service: Service): Promise<string[]> {
 async function serviceItem(service: Service, g: SearchGroupId, detail?: string): Promise<SearchItem> {
   const { data } = service;
   const terms = [data.shortTitle && data.shortTitle !== data.title ? data.shortTitle : '', groupMeta[data.group].label, ...(await areasOf(service))];
-  // The wound care hub is served at /wound-care/ itself (src/pages/wound-care/[...hub].astro), not under its own id.
-  const u = g === 'wound' && service.id === 'wound-care' ? '/wound-care/' : servicePath(service);
+  const u = servicePath(service);
   return { g, t: data.title, u, d: detail ?? data.summary, k: terms.filter(Boolean).join(' ') };
 }
 
