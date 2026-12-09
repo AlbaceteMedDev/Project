@@ -1,0 +1,818 @@
+---
+/**
+ * FootGuide. "Tap where it hurts": the scan foot from five sides, with a marker on every spot in
+ * src/data/hotspots.ts. Choosing a marker opens its card: what you may feel, what it may be (most
+ * common first), what can help, how it may be checked, and the sign that means call the same day.
+ *
+ * Marker places come from src/finder/guide-views.ts (the finder bases' own projection), so a
+ * marker sits on the anatomy it names. Wound pages are linked only while woundCareShown is true.
+ *
+ * Without JavaScript  the inner-side view with its markers as links, and every card in a list.
+ * With JavaScript     a view switch, one card at a time, and a status line for screen readers.
+ *
+ * Props
+ *   only?    Hotspot ids to show (a service page passes the spots for its condition). Default: all.
+ *   title?   Section title.
+ *   lead?    Section lead.
+ *   start?   Hotspot id whose card opens first. Default: the first shown.
+ *   level?   Heading level of the section title. Default 2.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getEntry } from 'astro:content';
+import innerBase from '../../assets/media/finder-inner.webp';
+import outerBase from '../../assets/media/finder-outer.webp';
+import soleBase from '../../assets/media/finder-sole.webp';
+import topBase from '../../assets/media/finder-top.webp';
+import backBase from '../../assets/media/finder-back.webp';
+import { hotspots, linkSlug, shownSlugs, ILLUSTRATION_LINE, type Hotspot } from '../../data/hotspots';
+import { zones } from '../../data/zones';
+import { guideViews, guidePercent, type GuideView } from '../../finder/guide-views';
+import { servicePath, woundCareShown } from '../../lib/services';
+import Button from '../ui/Button.astro';
+import CallControl from '../ui/CallControl.astro';
+import SafetyNote from '../ui/SafetyNote.astro';
+
+interface Props {
+  only?: string[];
+  title?: string;
+  lead?: string;
+  start?: string;
+  level?: 2 | 3;
+}
+
+const {
+  only,
+  title = 'Tap where it hurts.',
+  lead = 'Each spot shows what you may feel there, what it may be, what can help, and when to call the same day.',
+  start,
+  level = 2,
+} = Astro.props;
+
+const spots: Hotspot[] = only ? hotspots.filter((h) => only.includes(h.id)) : hotspots;
+if (spots.length === 0) throw new Error('FootGuide: no hotspots to show');
+const first = spots.find((h) => h.id === start) ?? spots[0];
+
+const bases: Record<GuideView, ImageMetadata> = { inner: innerBase, outer: outerBase, sole: soleBase, top: topBase, back: backBase };
+const views = guideViews.filter((v) => spots.some((h) => h.views.includes(v.shows)));
+const firstView = views.find((v) => first.views.includes(v.shows)) ?? views[0];
+
+/* The base fills 4/3 of the box so its central 1500 px square (CROP) fills the box. */
+const pictures = await Promise.all(
+  views.map(async (v) => {
+    const widths = [640, 960, 1400, 2000];
+    const [avif, webp] = await Promise.all([
+      getImage({ src: bases[v.id], widths, format: 'avif' }),
+      getImage({ src: bases[v.id], widths, format: 'webp' }),
+    ]);
+    return { id: v.id, avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, src: webp.src };
+  }),
+);
+
+/* Resolve every slug a card names to a page link, or plain text when there is no page to show. */
+type Link = { title: string; href: string | null };
+const linkCache = new Map<string, Link>();
+async function linkFor(slug: string | null, fallback: string): Promise<Link> {
+  const shown = linkSlug(slug, woundCareShown);
+  if (!shown) return { title: fallback, href: null };
+  if (!linkCache.has(shown)) {
+    const entry = await getEntry('services', shown);
+    linkCache.set(shown, entry ? { title: entry.data.title, href: servicePath(entry) } : { title: fallback, href: null });
+  }
+  const hit = linkCache.get(shown)!;
+  return { title: fallback || hit.title, href: hit.href };
+}
+async function treatmentLinks(slugs: readonly string[]): Promise<Link[]> {
+  const out: Link[] = [];
+  for (const slug of shownSlugs(slugs, woundCareShown)) {
+    const entry = await getEntry('services', slug);
+    if (entry) out.push({ title: entry.data.title, href: servicePath(entry) });
+  }
+  return out;
+}
+
+const zoneLabel = (id: string) => zones.find((z) => z.id === id)?.label ?? '';
+const cards = await Promise.all(
+  spots.map(async (h) => ({
+    h,
+    zone: zoneLabel(h.zone),
+    mayBe: await Promise.all(h.mayBe.map(async (m) => ({ ...m, link: await linkFor(m.slug, m.name) }))),
+    helps: await treatmentLinks(h.helps),
+    checks: await treatmentLinks(h.checks ?? []),
+  })),
+);
+
+/* Markers per view. Labels open towards the middle of the picture. */
+const markers = views.map((v) => ({
+  view: v.id,
+  spots: spots
+    .filter((h) => h.views.includes(v.shows))
+    .map((h) => {
+      const [x, y] = guidePercent(v.id, h.anchor.at);
+      return { h, x, y, side: x > 62 ? 'start' : 'end', halo: Math.round(((h.radius * 1400) / 1500) * 320 * 100) / 100 };
+    }),
+}));
+
+const uid = `guide-${Math.random().toString(36).slice(2, 8)}`;
+const H = level === 2 ? 'h2' : 'h3';
+const Hc = level === 2 ? 'h3' : 'h4';
+const Hs = level === 2 ? 'h4' : 'h5';
+---
+
+<section class="guide stage" aria-labelledby={`${uid}-title`}>
+  <div class="wrap guide__in">
+    <header class="guide__head">
+      <H class="guide__title" id={`${uid}-title`}>{title}</H>
+      <p class="guide__lead">{lead}</p>
+    </header>
+
+    <ifa-guide class="guide__grid" data-start={first.id} data-view={firstView.id}>
+      <div class="guide__visual">
+        <div class="guide__views" role="group" aria-label="Side of the foot" data-views hidden>
+          {
+            views.map((v) => (
+              <button class="guide__view" type="button" data-view-btn={v.id} aria-pressed={v.id === firstView.id ? 'true' : 'false'}>
+                {v.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="guide__figure" data-figure>
+          {
+            pictures.map((p) => (
+              <picture class="guide__base" data-base={p.id} data-active={p.id === firstView.id ? '' : undefined}>
+                <source type="image/avif" srcset={p.avif} sizes="(min-width: 62rem) 46rem, 133vw" />
+                <img src={p.src} srcset={p.webp} sizes="(min-width: 62rem) 46rem, 133vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
+              </picture>
+            ))
+          }
+          {
+            markers.map((m) => (
+              <div class="guide__layer" data-layer={m.view} data-active={m.view === firstView.id ? '' : undefined}>
+                {m.spots.map(({ h, x, y, halo }) => (
+                  <span class="guide__halo" data-halo={h.id} data-active={h.id === first.id ? '' : undefined} style={`--x:${x}%;--y:${y}%;--halo:${halo}%`} aria-hidden="true" />
+                ))}
+                {m.spots.map(({ h, x, y, side }) => (
+                  <a
+                    class="guide__dot"
+                    href={`#${uid}-${h.id}`}
+                    data-dot={h.id}
+                    data-side={side}
+                    style={`--x:${x}%;--y:${y}%`}
+                    aria-current={h.id === first.id ? 'true' : undefined}
+                  >
+                    <span class="guide__core" aria-hidden="true" />
+                    <span class="guide__label">{h.label}</span>
+                  </a>
+                ))}
+              </div>
+            ))
+          }
+        </div>
+
+        <ul class="guide__chips" data-chips hidden>
+          {
+            markers.map((m) =>
+              m.spots.map(({ h }) => (
+                <li data-chip-view={m.view} hidden={m.view !== firstView.id}>
+                  <button class="guide__chip" type="button" data-chip={h.id} aria-pressed={h.id === first.id ? 'true' : 'false'}>
+                    {h.label}
+                  </button>
+                </li>
+              )),
+            )
+          }
+        </ul>
+        <p class="guide__note">{ILLUSTRATION_LINE}</p>
+      </div>
+
+      <div class="guide__cards">
+        {
+          cards.map(({ h, zone, mayBe, helps, checks }) => (
+            <article class="guide__card" id={`${uid}-${h.id}`} data-card={h.id} data-active={h.id === first.id ? '' : undefined} aria-labelledby={`${uid}-${h.id}-t`}>
+              <p class="guide__zone">{zone}</p>
+              <Hc class="guide__card-title" id={`${uid}-${h.id}-t`}>
+                {h.label}
+              </Hc>
+
+              <div class="guide__block">
+                <Hs class="guide__h">What you may feel</Hs>
+                <ul class="guide__feels">
+                  {h.feels.map((f) => (
+                    <li>{f}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="guide__block">
+                <Hs class="guide__h">What it may be</Hs>
+                <p class="guide__fine">Most common first.</p>
+                <ol class="guide__maybe">
+                  {mayBe.map((m) => (
+                    <li>
+                      <p class="guide__name">{m.link.href ? <a href={m.link.href}>{m.name}</a> : m.name}</p>
+                      <p>{m.what}</p>
+                      <p class="guide__tell">
+                        <span class="guide__tell-k">Sets it apart:</span> {m.tell}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              {(helps.length > 0 || checks.length > 0) && (
+                <div class="guide__block">
+                  {helps.length > 0 && (
+                    <>
+                      <Hs class="guide__h">What can help</Hs>
+                      <ul class="guide__links">
+                        {helps.map((l) => (
+                          <li>
+                            <a class="guide__pill" href={l.href}>
+                              {l.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {checks.length > 0 && (
+                    <p class="guide__checks">
+                      Your podiatrist may check it with{' '}
+                      {checks.map((l, i) => (
+                        <>
+                          {i > 0 && (i === checks.length - 1 ? ' or ' : ', ')}
+                          <a href={l.href}>{l.title.toLowerCase()}</a>
+                        </>
+                      ))}
+                      .
+                    </p>
+                  )}
+                  <p class="guide__fine">The right care depends on the cause. Your podiatrist will explain the options.</p>
+                </div>
+              )}
+
+              <div class:list={['guide__call', h.callNow.action === 'emergency' && 'is-emergency']}>
+                <Hs class="guide__h">{h.callNow.action === 'emergency' ? 'Call 911 or go to an emergency room if' : 'Call an office the same day if'}</Hs>
+                <p>{h.callNow.sign}</p>
+              </div>
+
+              <details class="guide__more">
+                <summary>What lies under this spot</summary>
+                <ul>
+                  {h.structures.map((s) => (
+                    <li>{s}</li>
+                  ))}
+                </ul>
+              </details>
+              <details class="guide__more">
+                <summary>Sources ({h.sources.length})</summary>
+                <ol class="guide__sources">
+                  {h.sources.map((s) => (
+                    <li>{s.url ? <a href={s.url} rel="noopener">{s.title}</a> : s.title}</li>
+                  ))}
+                </ol>
+              </details>
+
+              <div class="guide__actions">
+                <CallControl variant="onStage" label="Call an office" />
+                <Button href="/request-appointment/" variant="onStageSecondary" arrow={false}>
+                  Request an appointment
+                </Button>
+              </div>
+              <SafetyNote class="guide__safety" />
+            </article>
+          ))
+        }
+      </div>
+      <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
+    </ifa-guide>
+  </div>
+</section>
+
+<script>
+  /**
+   * <ifa-guide>: one view and one card at a time. Markers are links to their cards, so the guide still
+   * works as a list of links without this script.
+   */
+  class IfaGuide extends HTMLElement {
+    connectedCallback() {
+      this.classList.add('is-live');
+      this.querySelector<HTMLElement>('[data-views]')?.removeAttribute('hidden');
+      this.querySelector<HTMLElement>('[data-chips]')?.removeAttribute('hidden');
+      this.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        const viewBtn = target.closest<HTMLElement>('[data-view-btn]');
+        if (viewBtn) return this.setView(viewBtn.dataset.viewBtn!, true);
+        const dot = target.closest<HTMLElement>('[data-dot]');
+        const chip = target.closest<HTMLElement>('[data-chip]');
+        const id = dot?.dataset.dot ?? chip?.dataset.chip;
+        if (!id) return;
+        event.preventDefault();
+        this.select(id, true);
+      });
+      this.setView(this.dataset.view!, false);
+      this.select(this.dataset.start!, false);
+    }
+
+    private mark(selector: string, attr: string, match: (el: HTMLElement) => boolean) {
+      this.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+        if (attr === 'data-active') el.toggleAttribute('data-active', match(el));
+        else if (attr === 'aria-current') match(el) ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current');
+        else el.setAttribute(attr, String(match(el)));
+      });
+    }
+
+    setView(view: string, chooseFirst: boolean) {
+      this.dataset.view = view;
+      this.mark('[data-view-btn]', 'aria-pressed', (el) => el.dataset.viewBtn === view);
+      this.mark('[data-base]', 'data-active', (el) => el.dataset.base === view);
+      this.mark('[data-layer]', 'data-active', (el) => el.dataset.layer === view);
+      this.querySelectorAll<HTMLElement>('[data-chip-view]').forEach((li) => (li.hidden = li.dataset.chipView !== view));
+      if (!chooseFirst) return;
+      const layer = this.querySelector<HTMLElement>(`[data-layer="${view}"]`);
+      const current = this.dataset.spot && layer?.querySelector(`[data-dot="${this.dataset.spot}"]`);
+      if (!current) {
+        const firstDot = layer?.querySelector<HTMLElement>('[data-dot]');
+        if (firstDot) this.select(firstDot.dataset.dot!, false);
+      }
+      const label = this.querySelector<HTMLElement>(`[data-view-btn="${view}"]`)?.textContent?.trim();
+      this.status(`${label} view.`);
+    }
+
+    select(id: string, announce: boolean) {
+      this.dataset.spot = id;
+      this.mark('[data-dot]', 'aria-current', (el) => el.dataset.dot === id);
+      this.mark('[data-chip]', 'aria-pressed', (el) => el.dataset.chip === id);
+      this.mark('[data-card]', 'data-active', (el) => el.dataset.card === id);
+      this.mark('[data-halo]', 'data-active', (el) => el.dataset.halo === id);
+      if (!announce) return;
+      const card = this.querySelector<HTMLElement>(`[data-card="${id}"]`);
+      const name = card?.querySelector('.guide__card-title')?.textContent?.trim();
+      this.status(`Showing ${name}.`);
+      if (card && window.matchMedia('(width < 62rem)').matches) {
+        const box = card.getBoundingClientRect();
+        if (box.top > window.innerHeight * 0.8 || box.bottom < 0) {
+          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          card.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+        }
+      }
+    }
+
+    status(text: string) {
+      const el = this.querySelector<HTMLElement>('[data-status]');
+      if (el) el.textContent = text;
+    }
+  }
+  if (!customElements.get('ifa-guide')) customElements.define('ifa-guide', IfaGuide);
+</script>
+
+<style>
+  .guide__in {
+    display: grid;
+    gap: var(--s-6);
+    padding-block: var(--section);
+  }
+
+  .guide__head {
+    display: grid;
+    gap: var(--s-3);
+    max-width: var(--measure-lead, 40rem);
+  }
+
+  .guide__title {
+    color: var(--heading);
+    font-size: var(--t-h1);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+  }
+
+  .guide__lead {
+    color: var(--muted);
+    font-size: var(--t-lead);
+  }
+
+  .guide__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  @media (width >= 62rem) {
+    .guide__grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .guide__cards {
+      position: sticky;
+      top: calc(var(--header-h, 4rem) + var(--s-4));
+    }
+  }
+
+  /* ---- the picture ---- */
+
+  .guide__visual {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .guide__views,
+  .guide__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .guide__views[hidden],
+  .guide__chips[hidden] {
+    display: none;
+  }
+
+  .guide__view,
+  .guide__chip {
+    min-height: var(--target, 44px);
+    padding-inline: var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--t-small);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+
+  .guide__view:hover,
+  .guide__chip:hover {
+    border-color: var(--text);
+  }
+
+  .guide__view[aria-pressed='true'] {
+    background: var(--heading);
+    border-color: var(--heading);
+    color: var(--bg);
+  }
+
+  .guide__chip[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .guide__chip {
+    min-height: 2.5rem;
+    padding-inline: var(--s-3);
+  }
+
+  .guide__figure {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--r-tile);
+    background: var(--c-stage);
+    isolation: isolate;
+  }
+
+  .guide__base {
+    position: absolute;
+    inset: -16.6667%;
+    display: none;
+  }
+
+  .guide__base[data-active] {
+    display: block;
+  }
+
+  .guide__base img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Without the script only the first view shows, its markers working as links. */
+  .guide__layer {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+
+  .guide__layer[data-active] {
+    display: block;
+  }
+
+  .guide__dot {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    translate: -50% -50%;
+    border-radius: 50%;
+    color: var(--text);
+    text-decoration: none;
+    z-index: 1;
+  }
+
+  .guide__dot[aria-current='true'] {
+    z-index: 2;
+  }
+
+  /* The sore area: a warm glow on the chosen spot, sized from the hotspot's tap radius. */
+  .guide__halo {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--halo);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 120 90 / 0.6), rgb(255 120 90 / 0.2) 60%, transparent);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity var(--dur) var(--ease),
+      scale var(--dur) var(--ease);
+  }
+
+  .guide__halo[data-active] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .guide__core {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--c-white);
+    box-shadow:
+      0 0 0 3px rgb(59 164 255 / 0.45),
+      0 0 14px 2px rgb(59 164 255 / 0.8);
+    transition:
+      transform var(--dur-fast) var(--ease),
+      background var(--dur-fast) var(--ease);
+  }
+
+  .guide__dot:hover .guide__core,
+  .guide__dot:focus-visible .guide__core {
+    transform: scale(1.25);
+  }
+
+  .guide__dot[aria-current='true'] .guide__core {
+    background: rgb(255 150 120);
+    box-shadow:
+      0 0 0 4px rgb(255 255 255 / 0.9),
+      0 0 22px 6px rgb(255 120 90 / 0.75);
+    transform: scale(1.2);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .guide__dot:not([aria-current='true']) .guide__core {
+      animation: guide-pulse 2.8s var(--ease) infinite;
+    }
+  }
+
+  @keyframes guide-pulse {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 3px rgb(59 164 255 / 0.45),
+        0 0 14px 2px rgb(59 164 255 / 0.8);
+    }
+    50% {
+      box-shadow:
+        0 0 0 8px rgb(59 164 255 / 0),
+        0 0 18px 4px rgb(59 164 255 / 0.9);
+    }
+  }
+
+  .guide__label {
+    position: absolute;
+    top: 50%;
+    left: calc(100% - 0.5rem);
+    translate: 0 -50%;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: var(--r-pill);
+    background: rgb(5 7 11 / 0.82);
+    color: var(--c-white);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease);
+  }
+
+  .guide__dot[data-side='start'] .guide__label {
+    left: auto;
+    right: calc(100% - 0.5rem);
+  }
+
+  .guide__dot:hover .guide__label,
+  .guide__dot:focus-visible .guide__label,
+  .guide__dot[aria-current='true'] .guide__label {
+    opacity: 1;
+  }
+
+  .guide__note {
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+
+  /* ---- the cards ---- */
+
+  .guide__cards {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .guide__card {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
+    scroll-margin-top: calc(var(--header-h, 4rem) + var(--s-4));
+  }
+
+  .is-live .guide__card:not([data-active]) {
+    display: none;
+  }
+
+  .guide__zone {
+    color: var(--accent);
+    font-size: var(--t-label);
+    font-weight: var(--w-semibold);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+  }
+
+  .guide__card-title {
+    color: var(--heading);
+    margin-top: calc(var(--s-4) * -1);
+    font-size: var(--t-h2);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+  }
+
+  .guide__block {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .guide__h {
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+  }
+
+  .guide__fine {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .guide__feels {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .guide__feels li {
+    padding-inline-start: var(--s-4);
+    border-inline-start: 2px solid var(--accent);
+    color: var(--text);
+    font-style: italic;
+  }
+
+  .guide__maybe {
+    display: grid;
+    gap: var(--s-4);
+    counter-reset: maybe;
+  }
+
+  .guide__maybe > li {
+    position: relative;
+    display: grid;
+    gap: var(--s-1);
+    padding-inline-start: 2.25rem;
+    counter-increment: maybe;
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .guide__maybe > li::before {
+    content: counter(maybe);
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    color: var(--text);
+    font-size: var(--t-fine);
+    font-weight: var(--w-semibold);
+  }
+
+  .guide__name {
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+  }
+
+  .guide__tell-k {
+    color: var(--text);
+    font-weight: var(--w-medium);
+  }
+
+  .guide__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .guide__pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-inline: var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    color: var(--text);
+    font-size: var(--t-small);
+    font-weight: var(--w-medium);
+    text-decoration: none;
+  }
+
+  .guide__pill:hover {
+    border-color: var(--accent);
+  }
+
+  .guide__checks {
+    font-size: var(--t-small);
+  }
+
+  .guide__call {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-4);
+    border-radius: var(--r-card);
+    background: rgb(255 140 90 / 0.1);
+    border: 1px solid rgb(255 140 90 / 0.35);
+  }
+
+  .guide__call.is-emergency {
+    background: rgb(255 90 90 / 0.14);
+    border-color: rgb(255 90 90 / 0.5);
+  }
+
+  .guide__more {
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-3);
+    font-size: var(--t-small);
+  }
+
+  .guide__more summary {
+    min-height: var(--target, 44px);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: var(--w-semibold);
+  }
+
+  .guide__more ul,
+  .guide__more ol {
+    display: grid;
+    gap: var(--s-1);
+    padding-inline-start: var(--s-5);
+    color: var(--muted);
+    list-style: disc;
+  }
+
+  .guide__more ol {
+    list-style: decimal;
+  }
+
+  .guide__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  .guide__safety {
+    font-size: var(--t-small);
+  }
+</style>

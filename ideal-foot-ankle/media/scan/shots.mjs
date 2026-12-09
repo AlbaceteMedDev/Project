@@ -41,7 +41,7 @@ export const FINDER = {
   pxPerUnit: 1400,
   stage: [5 / 255, 7 / 255, 11 / 255],
   /* model point at the centre of the frame, per view */
-  centre: { inner: [0, 0.33, 0.5], back: [0, 0.33, 0.5], top: [0, 0.33, 0.5] },
+  centre: { inner: [0, 0.33, 0.5], outer: [0, 0.33, 0.5], back: [0, 0.33, 0.5], top: [0, 0.33, 0.5] },
 };
 const finder = {
   w: FINDER.size, h: FINDER.size, ortho: FINDER.size / 2 / FINDER.pxPerUnit, dist: 4,
@@ -69,6 +69,7 @@ export const STILLS = {
 
   /* ---- finder bases ---- */
   'finder-inner': { ...finder, az: 90, el: 0, target: FINDER.centre.inner },
+  'finder-outer': { ...finder, az: -90, el: 0, target: FINDER.centre.outer },
   'finder-back': { ...finder, az: 180, el: 0, target: FINDER.centre.back },
   'finder-top': { ...finder, az: 0, el: 90, up: [0, 0, 1], target: FINDER.centre.top, cutY: 0.42, fade0: 5, fade1: 6, capRim: 0.5, capRings: 0.55 },
 
