@@ -330,11 +330,14 @@ const NC_CENTRE = along(NAV_DIST, U1, -R_NC);
   const beak = new Ellipsoid([-0.046, 0.142, 0.372], [0.02, 0.022, 0.022]);
   const tuber = new RoundCone([-0.106, 0.116, 0.418], [-0.048, 0.118, 0.446], 0.012, 0.01);
   const groove = new RoundCone([-0.122, 0.104, 0.442], [-0.032, 0.106, 0.476], 0.0085, 0.0085);
+  // the distal facet for the fourth metatarsal: the medial distal corner is square, not rounded off
+  const m4facet = new Ellipsoid([-0.054, 0.14, 0.452], [0.018, 0.024, 0.016]);
   addBone({
     id: 'cuboid', name: 'Cuboid', group: 'tarsal', kind: 'short',
-    parts: [body, beak, tuber],
+    parts: [body, beak, tuber, m4facet],
     raw(x, y, z) {
       let d = body.d(x, y, z);
+      d = smin(d, m4facet.d(x, y, z), 0.014);
       d = smin(d, beak.d(x, y, z), 0.02);
       d = smin(d, tuber.d(x, y, z), 0.012);
       d = smax(d, -groove.d(x, y, z), 0.006);
@@ -665,7 +668,8 @@ joint('ankle', 'talus', 'tibia', { type: 'cyl', c: ANKLE_C, axis: ANKLE_AXIS, r:
   { c: add(ANKLE_C, [0, 0.04, 0]), r: 0.09, planes: [[[0, 0.262, 0], [0, -1, 0]], [[0, 0, 0.335], [0, 0, 1]]] }, 0.011, 0.0014,
   { regionA: { c: add(ANKLE_C, [0, 0.04, 0]), r: 0.078, planes: [[[0, 0.262, 0], [0, -1, 0]], [[0, 0, 0.3], [0, 0, 1]]] } });
 joint('ankleMedial', 'talus', 'tibia', { type: 'plane', p: [0.063, 0.29, 0.255], n: [1, -0.04, 0] },
-  { c: [0.07, 0.29, 0.256], r: 0.06, planes: [[[0, 0.334, 0], [0, 1, 0]], [[0.042, 0, 0], [-1, 0, 0]]] }, 0.009, 0.0014);
+  { c: [0.07, 0.29, 0.256], r: 0.06, planes: [[[0, 0.334, 0], [0, 1, 0]], [[0.042, 0, 0], [-1, 0, 0]]] }, 0.009, 0.0014,
+  { regionA: { c: [0.07, 0.29, 0.256], r: 0.05, planes: [[[0, 0.334, 0], [0, 1, 0]], [[0.042, 0, 0], [-1, 0, 0]], [[0, 0, 0.288], [0, 0, 1]], [[0, 0.25, 0], [0, -1, 0]]] } });
 joint('ankleLateral', 'talus', 'fibula', { type: 'plane', p: [-0.055, 0.272, 0.236], n: [-1, 0.33, 0.04] },
   { c: [-0.066, 0.27, 0.232], r: 0.06, planes: [[[-0.035, 0, 0], [1, 0, 0]]] }, 0.009, 0.0014);
 joint('tibiofibular', 'fibula', 'tibia', { type: 'plane', p: [-0.05, 0.37, 0.215], n: [1, 0, 0.3] },

@@ -26,10 +26,12 @@ const services = defineCollection({
     order: z.number(),
     /**
      * 'current-site': on idealpodiatry.com. 'legacy-domain': only seen on the older astoriapodiatrist.com.
-     * 'planned': a service the practice is considering and has not confirmed. Planned pages render only
-     * in preview builds until `practice.offers` in src/data/practice.ts confirms them (for wound care,
-     * `practice.offers.woundCare === 'yes'`). Their copy describes the care in general terms and never
-     * says the practice provides it.
+     * 'planned': a service the practice is considering and has not confirmed. Their copy describes the
+     * care in general terms and never says the practice provides it.
+     *
+     * The only code gate is by group, not by source: src/lib/services.ts leaves out group 'wound' pages
+     * unless `practice.preview` is true or `practice.offers.woundCare` is 'yes'. A planned page in any
+     * other group would go live, so scripts/validate-content.mjs rejects one.
      */
     source: z.enum(['current-site', 'legacy-domain', 'planned']),
     /** Conditions only: where on the foot this usually shows up. Drives the finder. */
@@ -54,6 +56,35 @@ const services = defineCollection({
       )
       .default([]),
     faqs: z.array(z.object({ q: z.string(), a: z.string() })).max(6).default([]),
+
+    /**
+     * Sources for the page's clinical claims, typical times and likelihoods, for a "Sources" disclosure
+     * on the page. Each names a PubMed ID, DOI or a professional-society or government URL, and says in
+     * `supports` the exact claim it supports. Required on planned pages (scripts/validate-content.mjs).
+     */
+    sources: z
+      .array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+          pmid: z.string().optional(),
+          doi: z.string().optional(),
+          url: z.string().optional(),
+          supports: z.string(),
+        }),
+      )
+      .default([]),
+    /**
+     * Clinical sign-off: the specific claims a clinician at the practice must confirm. Required on planned
+     * pages. scripts/validate-content.mjs fails while `practice.offers.woundCare` is 'yes' and a wound
+     * page's status is not 'approved'. Not rendered.
+     */
+    signoff: z
+      .object({
+        status: z.enum(['pending', 'approved']),
+        checklist: z.array(z.string()),
+      })
+      .optional(),
   }),
 });
 

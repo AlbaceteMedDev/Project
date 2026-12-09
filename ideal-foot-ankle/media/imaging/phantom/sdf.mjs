@@ -388,7 +388,12 @@ export class Loft {
     if (ds === 0) return (e - 1) * rm;
     const c = ds < 0 ? this.capA || rm : this.capB || rm;
     const q = ds / c;
-    if (c < rm) rm = c;
+    // the distance scale goes over from the section radius to the cap radius as the point leaves
+    // the end plane, so the value (not only its sign) is continuous there and blends stay smooth
+    if (c < rm) {
+      const aq = q < 0 ? -q : q;
+      rm += (c - rm) * (aq < 1 ? aq : 1);
+    }
     return (Math.sqrt(e * e + q * q) - 1) * rm;
   }
 }

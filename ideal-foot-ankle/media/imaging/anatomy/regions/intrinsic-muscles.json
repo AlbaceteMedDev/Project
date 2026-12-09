@@ -1192,7 +1192,7 @@
             "anchor": "phalanxDistal2.baseDorsal",
             "offsetMm": [
               0,
-              1,
+              0.5,
               -0.5
             ],
             "note": "terminal tendon inserts on the base of the distal phalanx"
@@ -1560,7 +1560,7 @@
             "anchor": "phalanxDistal4.baseDorsal",
             "offsetMm": [
               0,
-              1,
+              0.5,
               -0.5
             ],
             "note": "terminal tendon inserts on the base of the distal phalanx"
@@ -1987,11 +1987,15 @@
               "scale": 1
             },
             {
+              "at": 4,
+              "scale": 0.55
+            },
+            {
               "at": 5,
               "scale": 0.45
             }
           ],
-          "note": "flattened oval that hugs the medial border of the sole; broad face against the medial side; tapers into its tendon near the first metatarsal"
+          "note": "flattened oval that hugs the medial border of the sole; broad face against the medial side; thins under the medial cuneiform and tapers into its tendon near the first metatarsal"
         }
       },
       "origin": [
@@ -2590,11 +2594,11 @@
             "note": "leaves the belly"
           },
           {
-            "anchor": "metatarsal2.axisDistal",
+            "anchor": "metatarsal3.axisDistal",
             "offsetMm": [
-              -4,
-              -18,
-              -15
+              10.5,
+              -14.5,
+              -13
             ],
             "note": "runs forward under the second metatarsal"
           },
@@ -2602,16 +2606,16 @@
             "anchor": "metatarsalHeadPlantar2",
             "offsetMm": [
               -0.5,
-              -6,
+              -2.5,
               -7.5
             ],
-            "note": "under the second metatarsal head, plantar to the long flexor tendon"
+            "note": "under the second metatarsal head, plantar (superficial) to the long flexor tendon"
           },
           {
             "anchor": "phalanxProximal2.basePlantar",
             "offsetMm": [
               0,
-              -6,
+              -2.5,
               -4.5
             ],
             "note": "enters the fibrous flexor sheath"
@@ -2620,7 +2624,7 @@
             "anchor": "phalanxProximal2.axisProximal",
             "offsetMm": [
               0,
-              -10,
+              -6,
               -2.5
             ],
             "note": "splits around the long flexor tendon (chiasm)"
@@ -2629,7 +2633,7 @@
             "anchor": "phalanxProximal2.axisDistal",
             "offsetMm": [
               0,
-              -8.5,
+              -4,
               0
             ],
             "note": "halves reunite into a grooved channel"
@@ -2638,7 +2642,7 @@
             "anchor": "phalanxMiddle2.basePlantar",
             "offsetMm": [
               0,
-              -0.5,
+              1,
               2.5
             ],
             "note": "insertion: sides of the middle phalanx"
@@ -2767,11 +2771,11 @@
             "note": "leaves the belly"
           },
           {
-            "anchor": "metatarsal4.axisDistal",
+            "anchor": "metatarsal3.axisDistal",
             "offsetMm": [
-              14.5,
-              -14,
-              -6.5
+              0,
+              -14.5,
+              -13
             ],
             "note": "runs forward under the third metatarsal"
           },
@@ -2779,7 +2783,7 @@
             "anchor": "metatarsalHeadPlantar3",
             "offsetMm": [
               0,
-              -5.5,
+              -2.5,
               -6
             ],
             "note": "under the third metatarsal head"
@@ -2788,7 +2792,7 @@
             "anchor": "phalanxProximal3.basePlantar",
             "offsetMm": [
               0,
-              -5.5,
+              -2,
               -3.5
             ],
             "note": "enters the fibrous flexor sheath"
@@ -2797,7 +2801,7 @@
             "anchor": "phalanxProximal3.axisProximal",
             "offsetMm": [
               0,
-              -9.5,
+              -5.5,
               -2
             ],
             "note": "splits around the long flexor tendon"
@@ -2806,7 +2810,7 @@
             "anchor": "phalanxProximal3.axisDistal",
             "offsetMm": [
               0,
-              -8,
+              -3.5,
               -1
             ],
             "note": "halves reunite"
@@ -2815,7 +2819,7 @@
             "anchor": "phalanxMiddle3.basePlantar",
             "offsetMm": [
               0,
-              -0.5,
+              1.5,
               2
             ],
             "note": "insertion: sides of the middle phalanx"
@@ -2947,7 +2951,7 @@
             "anchor": "metatarsal4.axisDistal",
             "offsetMm": [
               6,
-              -14,
+              -12,
               -11.5
             ],
             "note": "runs forward and laterally"
@@ -2956,7 +2960,7 @@
             "anchor": "metatarsalHeadPlantar4",
             "offsetMm": [
               0.5,
-              -5,
+              -2,
               -6
             ],
             "note": "under the fourth metatarsal head"
@@ -2965,7 +2969,7 @@
             "anchor": "phalanxProximal4.basePlantar",
             "offsetMm": [
               0,
-              -4.5,
+              -1.5,
               -3.5
             ],
             "note": "enters the fibrous flexor sheath"
@@ -2974,7 +2978,7 @@
             "anchor": "phalanxProximal4.axisProximal",
             "offsetMm": [
               0,
-              -9,
+              -5,
               -1.5
             ],
             "note": "splits around the long flexor tendon"
@@ -2983,7 +2987,7 @@
             "anchor": "phalanxProximal4.axisDistal",
             "offsetMm": [
               0,
-              -8,
+              -3.5,
               -0.5
             ],
             "note": "halves reunite"
@@ -2992,7 +2996,7 @@
             "anchor": "phalanxMiddle4.basePlantar",
             "offsetMm": [
               0,
-              -0.5,
+              1.5,
               2
             ],
             "note": "insertion: sides of the middle phalanx"
@@ -3124,7 +3128,7 @@
             "anchor": "metatarsal5.axisDistal",
             "offsetMm": [
               12,
-              -12.5,
+              -10.5,
               -9
             ],
             "note": "runs obliquely to the little toe"
@@ -3133,7 +3137,7 @@
             "anchor": "metatarsalHeadPlantar5",
             "offsetMm": [
               1,
-              -5,
+              -2,
               -5.5
             ],
             "note": "under the fifth metatarsal head"
@@ -3142,7 +3146,7 @@
             "anchor": "phalanxProximal5.basePlantar",
             "offsetMm": [
               0,
-              -4.5,
+              -1,
               -2.5
             ],
             "note": "enters the fibrous flexor sheath"
@@ -3151,7 +3155,7 @@
             "anchor": "phalanxProximal5.axisProximal",
             "offsetMm": [
               0,
-              -8.5,
+              -5.5,
               0
             ],
             "note": "splits around the long flexor tendon"
@@ -3160,7 +3164,7 @@
             "anchor": "phalanxProximal5.axisDistal",
             "offsetMm": [
               0,
-              -8,
+              -3.5,
               0
             ],
             "note": "halves reunite"
@@ -3169,7 +3173,7 @@
             "anchor": "phalanxMiddle5.basePlantar",
             "offsetMm": [
               0,
-              0,
+              2,
               1.5
             ],
             "note": "insertion: sides of the middle phalanx"
