@@ -17,7 +17,7 @@
  */
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, basename } from 'node:path';
 
@@ -33,8 +33,7 @@ function stableStringify(v) {
 
 function phantomModulePath() {
   if (process.env.IMAGING_PHANTOM) return process.env.IMAGING_PHANTOM;
-  const real = join(HERE, 'phantom', 'index.mjs');
-  return existsSync(real) ? real : join(HERE, 'modalities', '_stub-phantom.mjs');
+  return join(HERE, 'phantom', 'index.mjs');
 }
 
 function hashFiles(h, dir) {
@@ -73,7 +72,7 @@ export async function bakeVolume(state = {}, opts = {}) {
   const dims = [0, 1, 2].map((i) => Math.max(2, Math.ceil((b.max[i] - b.min[i]) / h)));
   const origin = [0, 1, 2].map((i) => b.min[i] + h / 2); // centre of voxel 0
   const key = createHash('sha256')
-    .update(stableStringify({ state, voxelMm, ss, b, code: codeHash(modPath), stub: !!phantom.stub, layout: 'l,l2,f,tex' }))
+    .update(stableStringify({ state, voxelMm, ss, b, code: codeHash(modPath), layout: 'l,l2,f,tex' }))
     .digest('hex').slice(0, 20);
   const bin = join(CACHE, `vol-${key}.bin`);
   const meta = join(CACHE, `vol-${key}.json`);
@@ -83,7 +82,7 @@ export async function bakeVolume(state = {}, opts = {}) {
     const buf = readFileSync(bin);
     const ab = new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
     return finish({
-      dims, origin, h, hMm: voxelMm, key, stub: !!phantom.stub,
+      dims, origin, h, hMm: voxelMm, key,
       labels: ab.subarray(0, N), labels2: ab.subarray(N, 2 * N), frac: ab.subarray(2 * N, 3 * N), tex: ab.subarray(3 * N, 4 * N),
       occupied: m.occupied, stats: { ...m.stats, cached: true },
     });
@@ -137,9 +136,21 @@ export async function bakeVolume(state = {}, opts = {}) {
   if (opts.cache !== false) {
     mkdirSync(CACHE, { recursive: true });
     writeFileSync(bin, new Uint8Array(sab));
-    writeFileSync(meta, JSON.stringify({ dims, origin, h, voxelMm, ss, bounds: b, state, occupied: occ, stats, stub: !!phantom.stub }));
+    writeFileSync(meta, JSON.stringify({ dims, origin, h, voxelMm, ss, bounds: b, state, occupied: occ, stats }));
+    pruneCache();
   }
-  return finish({ dims, origin, h, hMm: voxelMm, key, stub: !!phantom.stub, labels, labels2, frac, tex, occupied: occ, stats });
+  return finish({ dims, origin, h, hMm: voxelMm, key, labels, labels2, frac, tex, occupied: occ, stats });
+}
+
+/** Keep the cache bounded: drop label volumes beyond the newest `keep` that are over an hour old. */
+export function pruneCache(keep = 4) {
+  if (!existsSync(CACHE)) return;
+  const vols = readdirSync(CACHE).filter((f) => /^vol-[0-9a-f]+\.bin$/.test(f))
+    .map((f) => ({ f, t: statSync(join(CACHE, f)).mtimeMs })).sort((a, b) => b.t - a.t);
+  for (const { f, t } of vols.slice(keep)) {
+    if (Date.now() - t < 3600e3) continue;
+    for (const g of [f, f.replace(/\.bin$/, '.json')]) { try { unlinkSync(join(CACHE, g)); } catch { /* already gone */ } }
+  }
 }
 
 function occupiedBounds(labels, dims) {

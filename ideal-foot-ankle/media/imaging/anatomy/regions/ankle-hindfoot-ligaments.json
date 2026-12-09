@@ -2409,45 +2409,36 @@
      {
       "anchor": "joint.tibiofibular",
       "offsetMm": [
-       -5.6,
+       0,
        -2,
-       1.3
+       2
       ],
       "note": "lower anterior edge, about 1 cm above the joint, above the synovial recess"
      },
      {
       "anchor": "joint.tibiofibular",
       "offsetMm": [
-       -6.5,
+       0,
        10,
-       1
+       2
       ],
       "note": "upper anterior edge, continuous with the interosseous membrane"
      },
      {
       "anchor": "joint.tibiofibular",
       "offsetMm": [
-       -7,
+       0,
        10,
-       -7
+       -6
       ],
       "note": "upper posterior edge"
      },
      {
       "anchor": "joint.tibiofibular",
       "offsetMm": [
-       -4.6,
-       4.9,
-       -8.3
-      ],
-      "note": "follows the surface of the fibula between the neighbouring points"
-     },
-     {
-      "anchor": "joint.tibiofibular",
-      "offsetMm": [
-       -4.8,
-       -1.9,
-       -7.9
+       0,
+       -2,
+       -6
       ],
       "note": "lower posterior edge"
      }
@@ -2532,83 +2523,56 @@
      {
       "anchor": "joint.tibiofibular",
       "offsetMm": [
-       -4.5,
-       6,
-       0
+       3.2,
+       6.5,
+       -0.2
       ],
-      "note": "lower edge at the tibia, continuous with the interosseous ligament"
+      "note": "lower edge at the tibia, continuous below with the interosseous ligament"
      },
      {
       "anchor": "tibia.axisDistal",
       "offsetMm": [
-       -18,
-       3,
-       -10
+       -10,
+       15,
+       -9
       ],
       "note": "tibial attachment on the interosseous border"
      },
      {
       "anchor": "tibia.axisProximal",
       "offsetMm": [
-       -19,
-       -6,
-       -10
+       -10.9,
+       -5,
+       -8.9
       ],
       "note": "tibial attachment near the top of the phantom"
      },
      {
       "anchor": "tibia.axisProximal",
       "offsetMm": [
-       -25.1,
-       -6,
-       -7.7
-      ],
-      "note": "follows the surface of the fibula between the neighbouring points"
-     },
-     {
-      "anchor": "tibia.axisProximal",
-      "offsetMm": [
-       -28.9,
-       -6,
-       -11.6
+       -19.2,
+       -5.1,
+       -12.2
       ],
       "note": "fibular attachment near the top of the phantom"
      },
      {
       "anchor": "tibia.axisDistal",
       "offsetMm": [
-       -29.5,
-       3.1,
-       -10.7
+       -18.8,
+       14.9,
+       -11.4
       ],
-      "note": "fibular attachment on the interosseous crest; fibres run down and outward"
+      "note": "fibular attachment on the interosseous crest; fibres run down and outward from tibia to fibula"
      },
      {
       "anchor": "joint.tibiofibular",
       "offsetMm": [
-       -14.2,
-       11.4,
-       0.4
+       -4.8,
+       6.2,
+       -1.9
       ],
-      "note": "follows the surface of the fibula between the neighbouring points"
-     },
-     {
-      "anchor": "joint.tibiofibular",
-      "offsetMm": [
-       -13.8,
-       9.1,
-       1.1
-      ],
-      "note": "follows the surface of the fibula between the neighbouring points"
-     },
-     {
-      "anchor": "joint.tibiofibular",
-      "offsetMm": [
-       -11.4,
-       7.6,
-       -1.4
-      ],
-      "note": "lower edge at the fibula; the perforating vessels pass through an opening near here"
+      "note": "lower edge at the fibula; the perforating vessels pass through an opening in the lowest part"
      }
     ]
    },
@@ -2708,27 +2672,27 @@
      {
       "anchor": "joint.tibiofibular",
       "offsetMm": [
-       -4.1,
-       -13.6,
-       -2.4
+       0,
+       -14,
+       -2
       ],
       "note": "opens from the lateral ankle joint between the plafond and the lateral malleolus"
      },
      {
       "anchor": "joint.tibiofibular",
       "offsetMm": [
-       -6,
+       -0.1,
        -8,
-       -3
+       -2
       ],
       "note": "rises between the tibia and fibula"
      },
      {
       "anchor": "joint.tibiofibular",
       "offsetMm": [
-       -4,
+       0,
        -3,
-       -2.7
+       -2
       ],
       "note": "blind upper end, below the interosseous ligament"
      }

@@ -423,10 +423,17 @@ function interior(f, s, step = 0.8 * MM) {
   return pts;
 }
 
-/** Angle between two bone shaft axes in a projection image. */
-function axisAngle(geom, sa, sb, id, label) {
-  const [a1, a2] = shaftAxis(sa).map(geom.project);
-  const [b1, b2] = shaftAxis(sb).map(geom.project);
+/** The phantom's own anatomical axis of a bone (landmarks `<bone>.axisProximal/axisDistal`), if any. */
+function landmarkAxis(ctx, bone) {
+  const lm = ctx.phantom.landmarks || {};
+  const a = lm[`${bone}.axisProximal`], b = lm[`${bone}.axisDistal`];
+  return a && b ? [a, b] : null;
+}
+
+/** Angle between two bone shaft axes in a projection image (landmark axes preferred). */
+function axisAngle(geom, sa, sb, id, label, axA = null, axB = null) {
+  const [a1, a2] = (axA || shaftAxis(sa)).map(geom.project);
+  const [b1, b2] = (axB || shaftAxis(sb)).map(geom.project);
   const value = angle2(a1, a2, b1, b2);
   const la = extend(a1, a2, 1.5), lb = extend(b1, b2, 1.5);
   return { id, label, kind: 'angle', value: r1(value), unit: 'deg', lines: [[...la[0], ...la[1]].map(r1), [...lb[0], ...lb[1]].map(r1)] };
@@ -435,34 +442,42 @@ function axisAngle(geom, sa, sb, id, label) {
 /** Hallux valgus angle (first metatarsal vs proximal phalanx), DP view. */
 export function hvAngle(ctx, survey, geom) {
   const mt1 = find(survey, BONE.mt1), pp1 = find(survey, BONE.pp1);
-  if (!mt1 || !pp1) return null;
-  return axisAngle(geom, mt1, pp1, 'hva', 'Hallux valgus angle');
+  const axA = landmarkAxis(ctx, 'metatarsal1'), axB = landmarkAxis(ctx, 'phalanxProximal1');
+  if ((!mt1 && !axA) || (!pp1 && !axB)) return null;
+  return axisAngle(geom, mt1, pp1, 'hva', 'Hallux valgus angle', axA, axB);
 }
 
 /** Intermetatarsal angle 1-2, DP view. */
 export function imAngle(ctx, survey, geom) {
   const mt1 = find(survey, BONE.mt1), mt2 = find(survey, BONE.mt2);
-  if (!mt1 || !mt2) return null;
-  return axisAngle(geom, mt1, mt2, 'ima', 'Intermetatarsal angle 1-2');
+  const axA = landmarkAxis(ctx, 'metatarsal1'), axB = landmarkAxis(ctx, 'metatarsal2');
+  if ((!mt1 && !axA) || (!mt2 && !axB)) return null;
+  return axisAngle(geom, mt1, mt2, 'ima', 'Intermetatarsal angle 1-2', axA, axB);
 }
 
 /** Meary's angle (talus - first metatarsal axis), lateral view. */
 export function mearyAngle(ctx, survey, geom) {
   const ta = find(survey, BONE.talus), mt1 = find(survey, BONE.mt1);
-  if (!ta || !mt1) return null;
-  // talar axis: from the centre of the body to the centre of the head (the anterior end along z)
-  const f = ctx.phantom.sdf[ta.id];
-  const pts = interior(f, ta, 1.0 * MM);
-  const zs = pts.map((p) => p[2]).sort((a, b) => a - b);
-  const zHead = zs[Math.floor(zs.length * 0.9)], zBody = zs[Math.floor(zs.length * 0.35)];
-  const mean = (arr) => arr.reduce((s, p) => v3.add(s, p), [0, 0, 0]).map((v) => v / arr.length);
-  const head = mean(pts.filter((p) => p[2] >= zHead));
-  const body = mean(pts.filter((p) => Math.abs(p[2] - zBody) < 2 * MM));
+  const lm = ctx.phantom.landmarks || {};
+  const axM = landmarkAxis(ctx, 'metatarsal1');
+  if ((!ta && !lm['talus.axisHead']) || (!mt1 && !axM)) return null;
+  // talar axis: the phantom's neck-to-head axis, else body centre to head centre
+  let body, head;
+  if (lm['talus.axisNeck'] && lm['talus.axisHead']) { body = lm['talus.axisNeck']; head = lm['talus.axisHead']; }
+  else {
+    const f = ctx.phantom.sdf[ta.id];
+    const pts = interior(f, ta, 1.0 * MM);
+    const zs = pts.map((p) => p[2]).sort((a, b) => a - b);
+    const zHead = zs[Math.floor(zs.length * 0.9)], zBody = zs[Math.floor(zs.length * 0.35)];
+    const mean = (arr) => arr.reduce((s, p) => v3.add(s, p), [0, 0, 0]).map((v) => v / arr.length);
+    head = mean(pts.filter((p) => p[2] >= zHead));
+    body = mean(pts.filter((p) => Math.abs(p[2] - zBody) < 2 * MM));
+  }
   const t1 = geom.project(body), t2 = geom.project(head);
-  const [m1, m2] = shaftAxis(mt1).map(geom.project);
+  const [m1, m2] = (axM || shaftAxis(mt1)).map(geom.project);
   const value = angle2(t1, t2, m1, m2);
-  const lt = extend(t1, t2, 2.2), lm = extend(m1, m2, 1.6);
-  return { id: 'meary', label: "Meary's angle (talus - first metatarsal)", kind: 'angle', value: r1(value), unit: 'deg', lines: [[...lt[0], ...lt[1]].map(r1), [...lm[0], ...lm[1]].map(r1)] };
+  const lt = extend(t1, t2, 2.2), lmt = extend(m1, m2, 1.6);
+  return { id: 'meary', label: "Meary's angle (talus - first metatarsal)", kind: 'angle', value: r1(value), unit: 'deg', lines: [[...lt[0], ...lt[1]].map(r1), [...lmt[0], ...lmt[1]].map(r1)] };
 }
 
 /** Calcaneal pitch: plantar tangent of the calcaneus against the floor, lateral view. */

@@ -16,9 +16,9 @@
 import { mkdirSync, writeFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadPhantom, writeGray, writeRGB, pad3, MM, L_MM, v3, ROOT } from './modalities/common.mjs';
+import { loadPhantom, writeGray, writeRGB, pad3, MM, L_MM, v3, ROOT, makePlane } from './modalities/common.mjs';
 import { bakeVolume } from './volume.mjs';
-import { renderXray, VIEWS, muVolume } from './modalities/xray.mjs';
+import { renderXray, viewProjector, VIEWS, muVolume } from './modalities/xray.mjs';
 import { renderCtStack, applyWindow, WINDOWS } from './modalities/ct.mjs';
 import { renderMriStack, SEQUENCES } from './modalities/mri.mjs';
 import { renderUS, PROBES } from './modalities/us.mjs';
@@ -62,7 +62,7 @@ async function main() {
   mkdirSync(out, { recursive: true });
   const timings = {};
   const ctx = await loadPhantom(C.state || {});
-  console.log(`phantom: ${ctx.path.replace(ROOT + '/', '')}${ctx.phantom.stub ? ' (STAND-IN)' : ''}; ${Object.keys(ctx.phantom.sdf || {}).length} structures`);
+  console.log(`phantom: ${ctx.path.replace(ROOT + '/', '')}; ${Object.keys(ctx.phantom.sdf || {}).length} structures`);
   let t1 = t();
   const survey = surveyStructures(ctx, C.state || {});
   timings.survey = t() - t1;
@@ -112,7 +112,7 @@ async function main() {
   if (opt.sheets) {
     t1 = t();
     await makeSheets(out, manifest);
-    await makeOverlayCheck(out, manifest);
+    await makeOverlayCheck(out, manifest, opt);
     timings.sheets = t() - t1;
   }
   timings.total = t() - T0;
@@ -308,37 +308,47 @@ async function makeSheets(out, manifest) {
   if (se.length) await contactSheet(join(out, 'sheet-section.jpg'), se, { cols: 3, title: 'Anatomical sections (atlas)' });
 }
 
-async function makeOverlayCheck(out, manifest) {
+async function makeOverlayCheck(out, manifest, opt = {}) {
   const pick = (id) => manifest.series.find((s) => s.id === id);
   const items = [];
   const ctxP = await loadPhantom({});
-  const add = (id, caption, extra = {}) => {
+  const L = ctxP.phantom.landmarks || {};
+  // demonstration regions, described as a case would describe them: a painful plantar heel
+  // around the fascia origin, and a treated (shockwave) zone along the proximal fascia
+  const heelPain = { landmark: L.medialCalcanealTubercle ? 'medialCalcanealTubercle' : null, center: L.medialCalcanealTubercle ? null : [0.02, 0.035, 0.09], radiusMm: 14, featherMm: 4 };
+  const mct = L.medialCalcanealTubercle || [0.02, 0.035, 0.09];
+  const treated = { shape: 'capsule', a: v3.add(mct, [0, -4 * MM, 4 * MM]), b: v3.add(mct, [0, -4 * MM, 26 * MM]), radiusMm: 7, featherMm: 3 };
+  const geomOf = (s) => {
+    if (s.modality === 'xray') {
+      const pr = viewProjector(ctxP.phantom, s.view, { draft: opt.draft });
+      return { kind: 'projection', w: pr.w, h: pr.h, project: pr.project, pixelMm: pr.pixelMm };
+    }
+    if (s.modality === 'us') {
+      const r = renderUS(ctxP, s.id.replace(/^us-/, ''), { draft: true });
+      return { kind: 'us', w: r.w, h: r.h, project: r.project, unproject: r.unproject, layout: r.layout };
+    }
+    const g = s.planeGeometry;
+    const plane = makePlane({ center: g.centres[s.keySlice], u: g.u, v: g.v, widthMm: g.fovMm, heightMm: g.fovMm, w: s.width, h: s.height });
+    return { kind: 'slice', w: s.width, h: s.height, plane };
+  };
+  const add = (id, caption, regions = {}) => {
     const s = pick(id);
     if (!s) return;
     const st = s.stages['normal/normal'];
-    const k = s.keySlice;
-    const file = join(out, s.id, pad3(k) + '.png');
-    items.push({ file, caption, overlays: { ...st.overlays, ...extra(s) } });
+    const file = join(out, s.id, pad3(s.keySlice) + '.png');
+    const extra = {};
+    for (const [k, region] of Object.entries(regions)) extra[k] = regionOverlay(ctxP, region, geomOf(s));
+    items.push({ file, caption, overlays: { ...st.overlays, ...extra } });
   };
-  // pain areas from region descriptions, to prove masks line up too
-  const heel = (s) => {
-    const L = ctxP.phantom.landmarks || {};
-    const c = L['plantar-fascia-origin'] || L['medial-calcaneal-tubercle'] || [0.02, 0.035, 0.09];
-    const region = { center: c, radiusMm: 12 };
-    if (s.modality === 'xray') {
-      return {};
-    }
-    return {};
-  };
-  add('xray-foot-dp', 'DP: bone labels, HVA, IMA, TN coverage', () => ({}));
-  add('xray-foot-lat', 'Lateral: labels, calcaneal pitch, Meary', () => ({}));
-  add('xray-ankle-mortise', 'Mortise: labels', () => ({}));
-  add('mri-sag-pdfs', 'MRI sagittal PD-FS: key-slice labels', heel);
-  add('ct-cor-soft', 'CT coronal soft: key-slice labels', () => ({}));
-  add('us-plantar-fascia-long', 'US plantar fascia: labels, thickness', () => ({}));
-  add('mri-ax-t1', 'MRI axial T1: key-slice labels', () => ({}));
-  add('us-interspace3-short', 'US 3rd interspace short axis: labels', () => ({}));
-  add('section-nail-transverse', 'Nail transverse section: layer labels', () => ({}));
+  add('xray-foot-dp', 'DP: bone labels, HVA, IMA, TN coverage');
+  add('xray-foot-lat', 'Lateral: labels, calcaneal pitch, Meary, heel pain area', { pain: heelPain });
+  add('xray-ankle-mortise', 'Mortise: labels');
+  add('mri-sag-pdfs', 'MRI sagittal PD-FS: labels, heel pain area', { pain: heelPain });
+  add('ct-cor-bone', 'CT coronal bone: key-slice labels');
+  add('us-plantar-fascia-long', 'US plantar heel: labels, pain and treated areas', { pain: heelPain, treated });
+  add('mri-ax-t1', 'MRI axial T1: key-slice labels');
+  add('us-interspace3-short', 'US 3rd interspace short axis: labels');
+  add('section-nail-transverse', 'Nail transverse section: layer labels');
   if (items.length) await overlayCheck(join(out, 'overlay-check.jpg'), items, { cols: 3 });
 }
 

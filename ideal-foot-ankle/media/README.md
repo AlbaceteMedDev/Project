@@ -38,7 +38,8 @@ node media/shoot.mjs --keep-frames        # reuse loop frames already in media/.
 Needs Node 22, `playwright` with its Chromium and `sharp` (both resolve from the site's
 `node_modules`; this folder adds no dependency), and `ffmpeg` with `libx264` and `libvpx-vp9` for the
 loops. The renderers use WebGL2 in headless Chromium. Software WebGL is slow and correct: a
-2400 x 1600 scan still takes one to two minutes, a hero loop twenty to forty.
+2400 x 1600 scan still takes one to two minutes, a hero loop five to fifteen with three jobs
+(the whole run, 30 stills and three loops, about 35 minutes on four cores).
 
 Output:
 
@@ -205,6 +206,7 @@ Per shot, the parameters that set the look are:
 | Where the discs sit | `bokehAt: [x, y]` in frame half-heights from the middle; `bokeh: false` | the same |
 | Light on a zone | `hi`, `hiScale`, `hiGain` | `spot` |
 | Toenail outlines | `nails` (0 to switch off) | not drawn |
+| Moving light | `sweep` (the sheet of light), `through` | `scan: [y, direction, trail, strength]` (the bar), `scanFall` (how far the bar reaches past the foot; 0.20, 0.07 in the relief hero loop so it stays out of the text side) |
 | Floor | `floor: false` (no floor), `ring`, `ringR`, `reflect`, `floorMirror`, `pool` | `mirror` (the terrain's image in the plate), `floorMirror`, `pool`, `gain.floor` |
 | Lens | `fov`, `aperture`, `focus`, `shift` (frame half-heights), `ortho` | `fov`, `aperture`, `focusAt`, `shift` (NDC), `ortho` |
 | Finish | `exposure`, `vignette`, `grain`, `stage` override (finder bases) | the same, and `bloom` (0.5 = the look's bloom) |

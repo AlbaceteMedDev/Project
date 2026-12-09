@@ -454,6 +454,13 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
   return out;
 }
 
+/** The projector (geometry and pixel layout) of a view, without rendering it. */
+export function viewProjector(phantom, viewId, { draft = false } = {}) {
+  const view = VIEWS[viewId];
+  const px = draft ? view.pixelMm * 1.6 : view.pixelMm;
+  return projector(fitField(phantom, view.geometry(phantom), view, px), view.fieldMm, px);
+}
+
 /**
  * Render one radiographic view. Returns { img, w, h, proj, view }.
  * @param vol label volume, @param ctx { phantom, tissues }
@@ -461,9 +468,8 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
 export async function renderXray(vol, ctx, viewId, opts = {}) {
   const view = VIEWS[viewId];
   if (!view) throw new Error(`unknown x-ray view ${viewId}`);
-  const px = opts.draft ? view.pixelMm * 1.6 : view.pixelMm;
-  const g = fitField(ctx.phantom, view.geometry(ctx.phantom), view, px);
-  const proj = projector(g, view.fieldMm, px);
+  const proj = viewProjector(ctx.phantom, viewId, opts);
+  const px = proj.pixelMm;
   const mu = muVolume(vol, ctx.tissues, ctx.phantom);
   const L = await lineIntegrals(vol, mu, proj, { threads: opts.threads ?? 3 });
   const img = detector(L, proj.w, proj.h, px, { seed: hashSeed('xray:' + viewId + (opts.seedSalt || '')), draft: opts.draft, look: { ...(view.look || {}), ...(opts.look || {}) } });

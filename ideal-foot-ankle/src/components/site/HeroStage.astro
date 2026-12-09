@@ -58,7 +58,9 @@ interface Chapter {
   poster: ImageMetadata;
   portrait: ImageMetadata;
   loop: string;
-  /** object-position of the poster (wide) and of the portrait still (narrow: it fills the top of the stage) */
+  /** object-position of the poster (wide) and of the portrait still (narrow: it fills the top of the stage).
+      The films and posters put the subject in the right half of the frame, so the wide value keeps that
+      half inside the media box, which starts a third of the way across the stage. */
   focus: [string, string];
   /** Narrow screens: height of the still's window within the top of the stage (default 100%). A still
       whose subject sits low gets a shorter window, so the subject rises clear of the words. */
@@ -75,7 +77,7 @@ const chapters: Chapter[] = [
     poster: scanPoster,
     portrait: scanPortrait,
     loop: 'hero-scan',
-    focus: ['50% 50%', '50% 90%'],
+    focus: ['95% 50%', '50% 90%'],
     narrowHeight: '76%',
   },
   {
@@ -87,7 +89,7 @@ const chapters: Chapter[] = [
     poster: reliefPoster,
     portrait: reliefPortrait,
     loop: 'hero-relief',
-    focus: ['62% 50%', '50% 15%'],
+    focus: ['95% 50%', '50% 15%'],
   },
   {
     name: bunions.data.title,
@@ -98,7 +100,7 @@ const chapters: Chapter[] = [
     poster: forefootPoster,
     portrait: forefootPortrait,
     loop: 'hero-forefoot',
-    focus: ['55% 50%', '50% 8%'],
+    focus: ['95% 50%', '50% 8%'],
   },
 ];
 

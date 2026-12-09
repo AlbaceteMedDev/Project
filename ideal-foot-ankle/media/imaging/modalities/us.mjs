@@ -37,7 +37,7 @@ export const PROBES = {
     label: 'Achilles tendon, long axis at the midportion',
     widthMm: 45, depthMm: 25, focusMm: 8,
     pose(P, lm) {
-      const ins = lm(['achilles-insertion', 'achilles-tendon-insertion'], [0.0, 0.075, 0.03]);
+      const ins = lm(['achilles-insertion', 'calcanealTuberosityMiddle'], [0.0, 0.075, 0.03]);
       return { target: [ins[0], ins[1] + 45 * MM, ins[2] + 8 * MM], beam: [0, 0, 1], lateral: [0, -1, 0], fibre: [0, 1, 0.05] };
     },
   },
@@ -58,8 +58,8 @@ export const PROBES = {
     label: 'Third intermetatarsal space, short axis (plantar approach)',
     widthMm: 40, depthMm: 30, focusMm: 14,
     pose(P, lm) {
-      const h3 = lm(['metatarsal-3-head', 'mt3-head'], [-0.015, 0.045, 0.715]);
-      const h4 = lm(['metatarsal-4-head', 'mt4-head'], [-0.075, 0.042, 0.69]);
+      const h3 = lm(['metatarsalHead3', 'metatarsal-3-head'], [-0.015, 0.045, 0.715]);
+      const h4 = lm(['metatarsalHead4', 'metatarsal-4-head'], [-0.075, 0.042, 0.69]);
       const c = v3.lerp(h3, h4, 0.5);
       return { target: [c[0], c[1], c[2] - 4 * MM], beam: [0, 1, 0], lateral: [1, 0, 0], fibre: [0, -0.1, 1] };
     },

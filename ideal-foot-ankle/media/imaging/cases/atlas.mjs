@@ -12,7 +12,7 @@ const lm = (P, names, fb) => {
 
 /** Ankle joint centre: landmark, else the top of the talus from the survey. */
 export function ankleCentre(P, survey) {
-  const a = lm(P, ['ankle-joint-centre', 'ankle-joint-center', 'talar-dome', 'talus-dome'], null);
+  const a = lm(P, ['joint.ankle', 'talarDomeTop', 'ankle-joint-centre'], null);
   if (a) return a;
   const t = survey && Object.values(survey).find((s) => /talus/i.test(s.id));
   if (t) return [t.centroid[0], t.bbox.max[1], t.centroid[2]];
@@ -43,7 +43,7 @@ export const atlas = {
     },
     {
       id: 'ct-ax', modality: 'ct', plane: 'axial', windows: ['bone', 'soft'], fovMm: 280, spacingMm: 4,
-      geometry: (P, S) => ({ centre: [-0.01, 0.2, 0.47], range: [0.53, 0.012], key: lm(P, ['navicular'], [0, 0.17, 0.39]) }),
+      geometry: (P, S) => ({ centre: [-0.01, 0.2, 0.47], range: [0.53, 0.012], key: lm(P, ['joint.talocalcaneonavicular', 'navicularTuberosity'], [0, 0.17, 0.39]) }),
     },
     {
       id: 'ct-cor', modality: 'ct', plane: 'coronal', windows: ['bone', 'soft'], fovMm: 160, spacingMm: 7,
@@ -75,7 +75,7 @@ export const atlas = {
     {
       id: 'mri-fore', modality: 'mri', plane: 'coronal', sequences: ['t1', 'pdfs'], fovMm: 140, spacingMm: 3.4, label: 'forefoot short axis',
       geometry: (P, S) => {
-        const h3 = lm(P, ['metatarsal-3-head', 'mt3-head'], [-0.015, 0.045, 0.715]);
+        const h3 = lm(P, ['metatarsalHead3', 'metatarsal-3-head'], [-0.015, 0.045, 0.715]);
         return { centre: [-0.005, 0.075, 0.7], range: [-0.46, -0.84], key: [0, 0, h3[2]] };
       },
     },

@@ -19,12 +19,12 @@ export const sharp = require('sharp');
 /* ---------- phantom ---------- */
 
 export const PHANTOM_REAL = join(ROOT, 'phantom', 'index.mjs');
-export const PHANTOM_STUB = join(HERE, '_stub-phantom.mjs');
 
-/** Path of the phantom module in use: the real one once it exists, else the stand-in. */
+/** Path of the phantom module (IMAGING_PHANTOM overrides it, e.g. for a test phantom). */
 export function phantomPath() {
   if (process.env.IMAGING_PHANTOM) return process.env.IMAGING_PHANTOM;
-  return existsSync(PHANTOM_REAL) ? PHANTOM_REAL : PHANTOM_STUB;
+  if (!existsSync(PHANTOM_REAL)) throw new Error(`phantom not found at ${PHANTOM_REAL}`);
+  return PHANTOM_REAL;
 }
 
 const phantomCache = new Map();
