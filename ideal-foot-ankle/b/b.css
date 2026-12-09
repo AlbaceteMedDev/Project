@@ -473,7 +473,7 @@ kbd { font: 500 .72rem/1 var(--sans); padding: 4px 6px; border-radius: 6px; bord
 .truth-go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 14px; color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(229, 196, 127, .6); text-underline-offset: 5px; }
 .truth-go:hover { color: var(--gold-lt); }
 .truth-go .arr { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.alltx-toggle, .swipe-hint { display: none; }
+.alltx-toggle, .swipe-hint, .ins-more { display: none; }
 @media (max-width: 1080px) { .truth-list { grid-template-columns: 1fr; } .truth, .truth-lead { grid-template-columns: 1fr; gap: 12px; } }
 @media (max-width: 720px) {
   .truth-list { margin-top: 36px; border-radius: 22px; }
@@ -496,6 +496,9 @@ kbd { font: 500 .72rem/1 var(--sans); padding: 4px 6px; border-radius: 6px; bord
   .doc-bio { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .visit-photo { display: none; }
   .off-map { display: none; }
+  .ins-more { display: inline-flex; margin-top: 14px; }
+  .ins:not(.all) .ins-chips li:nth-child(n+9):not(.hit) { display: none; }
+  .foot-offices { display: none; }
 }
 
 /* Responsive */

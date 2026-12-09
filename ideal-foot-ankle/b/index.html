@@ -318,7 +318,10 @@
       <input class="ins-input" id="insInput" type="text" placeholder="For example: Aetna, Medicare, 1199" autocomplete="off" aria-describedby="insResult">
       <p class="ins-result" id="insResult" role="status"></p>
     </div>
-    <ul class="ins-chips" id="insChips" aria-label="Accepted insurance plans"></ul>
+    <div>
+      <ul class="ins-chips" id="insChips" aria-label="Accepted insurance plans"></ul>
+      <button type="button" class="btn btn-line ins-more" id="insMore" aria-expanded="false" aria-controls="insChips">See all accepted plans</button>
+    </div>
   </div>
 </section>
 
@@ -369,7 +372,7 @@
       <img src="../assets/logo.png" alt="Ideal Foot &amp; Ankle Group" width="406" height="167" loading="lazy">
       <p class="muted">Podiatry and foot &amp; ankle surgery for Queens, Long Island and Manhattan.</p>
     </div>
-    <div><h2>Offices</h2><ul id="footOffices"></ul></div>
+    <div class="foot-offices"><h2>Offices</h2><ul id="footOffices"></ul></div>
     <div><h2>For patients</h2><ul>
       <li><a href="#insurance">Insurance</a></li>
       <li><a href="https://idealpodiatry.com/pay-now/" target="_blank" rel="noopener">Pay your bill<span class="sr"> (opens in a new tab)</span></a></li>

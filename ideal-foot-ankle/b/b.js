@@ -599,6 +599,14 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-doc]
 (function insurance() {
   const chips = $('#insChips'), input = $('#insInput'), out = $('#insResult');
   chips.innerHTML = INSURANCE.map(p => `<li>${esc(p)}</li>`).join('');
+  const more = $('#insMore'), insSec = $('#insurance');
+  more.textContent = `See all ${INSURANCE.length} accepted plans`;
+  more.addEventListener('click', () => {
+    const all = !insSec.classList.contains('all');
+    insSec.classList.toggle('all', all);
+    more.setAttribute('aria-expanded', String(all));
+    more.textContent = all ? 'Show fewer' : `See all ${INSURANCE.length} accepted plans`;
+  });
   const items = $$('li', chips);
   input.addEventListener('input', () => {
     const v = input.value.trim().toLowerCase();

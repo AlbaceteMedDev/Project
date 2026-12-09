@@ -39,7 +39,8 @@ forest green, sage and cream with the logo's gold as the accent; Instrument Seri
   (30.5%, close to cancer's 31%), lingering pain after a first ankle sprain, bunion prevalence, and
   frequent foot pain after 45. Change a number only together with its source.
 - **Phones**: service cards and doctor cards become swipe rows, the full treatment list sits behind
-  "Show all treatments", and the clinic photo, office map and background glow are hidden.
+  "Show all treatments", insurance shows 8 plans plus "See all", and the clinic photo, office map,
+  footer office list and background glow are hidden.
 - **Proof strip** with count-up numbers, **service cards** that open a detail sheet (`<dialog>`), and an
   index of every treatment.
 - **Care finder**: an anatomical sole of the right foot with three views. **Skin**; **Bones** (26 bones,
