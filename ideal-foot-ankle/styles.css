@@ -472,6 +472,45 @@ dialog::backdrop { background: rgba(10, 17, 32, .55); }
   .dock a { flex: 1; min-height: 3rem; display: flex; align-items: center; justify-content: center; gap: .45rem; border-radius: 999px; font-weight: 600; text-decoration: none; }
   .dock .dock-primary { flex: 1.6; background: var(--accent); color: var(--on-accent); }
 }
+
+/* ---------- Lifestyle photography ---------- */
+.photo-band { position: relative; isolation: isolate; overflow: clip; min-height: clamp(30rem, 62vw, 44rem); display: flex; align-items: center; color: #fff; background: #05080F; }
+.photo-band-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.photo-band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(5, 8, 15, .88) 0%, rgba(5, 8, 15, .62) 38%, rgba(5, 8, 15, 0) 70%); }
+.photo-band-right::before { background: linear-gradient(270deg, rgba(5, 8, 15, .9) 0%, rgba(5, 8, 15, .62) 40%, rgba(5, 8, 15, 0) 72%); }
+.photo-band-right .photo-band-copy { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.photo-band-right .photo-band-copy > * { max-width: 30rem; }
+.photo-band-copy { padding-block: clamp(3rem, 6vw, 5rem); }
+.photo-band-copy > * { max-width: 32rem; }
+.photo-band .kicker { color: #E2C27D; letter-spacing: .14em; text-transform: uppercase; font-size: .85rem; }
+.photo-band h2 { font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -0.035em; color: #fff; }
+.photo-band p:not(.kicker) { color: #DCE1EA; font-size: 1.15rem; margin: 1rem 0 1.75rem; }
+.photo-band .btn-primary { background: #FF7A45; color: #1A0E07; }
+
+.story-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 2rem); }
+.story figure { margin: 0 0 1.25rem; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 5; background: var(--soft); }
+.story img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.story:hover img { transform: scale(1.04); }
+.story h3 { font-size: 1.35rem; letter-spacing: -0.02em; }
+.story p { color: var(--ink-2); margin: .5rem 0 .9rem; }
+.story-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent); font-weight: 600; text-decoration: none; }
+.story-link::after { content: " →"; white-space: pre; }
+.story-link:hover { text-decoration: underline; }
+
+.visit-top { display: grid; grid-template-columns: 1fr minmax(0, 26rem); gap: clamp(2rem, 5vw, 4rem); align-items: center; margin-bottom: clamp(2rem, 4vw, 3rem); }
+.visit-top .sec-head { margin-bottom: 0; }
+.visit-photo { margin: 0; border-radius: var(--radius); overflow: hidden; aspect-ratio: 5 / 4; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9); }
+.visit-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+
+@media (max-width: 52rem) {
+  .story-grid { grid-template-columns: 1fr; }
+  .story figure { aspect-ratio: 16 / 11; }
+  .visit-top { grid-template-columns: 1fr; }
+  .photo-band { min-height: 0; align-items: flex-end; padding-top: 16rem; }
+  .photo-band::before, .photo-band-right::before { background: linear-gradient(180deg, rgba(5, 8, 15, 0) 0%, rgba(5, 8, 15, .55) 35%, rgba(5, 8, 15, .94) 70%); }
+  .photo-band-right .photo-band-copy { align-items: flex-start; text-align: left; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
   html { scroll-behavior: auto; }

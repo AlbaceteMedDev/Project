@@ -272,9 +272,11 @@ mobileMenu.addEventListener('click', e => { if (e.target.closest('a')) { mobileM
 const navLinks = $$('#subnavLinks a');
 const secObs = new IntersectionObserver(entries => entries.forEach(en => {
   if (!en.isIntersecting) return;
-  navLinks.forEach(a => { const on = a.getAttribute('href') === '#' + en.target.id; a.classList.toggle('active', on); if (on) { a.setAttribute('aria-current', 'true'); const box = a.parentElement; box.scrollTo({ left: a.offsetLeft - box.clientWidth / 2 + a.clientWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' }); } else a.removeAttribute('aria-current'); });
+  const key = en.target.dataset.nav || en.target.id;
+  navLinks.forEach(a => { const on = a.getAttribute('href') === '#' + key; a.classList.toggle('active', on); if (on) { a.setAttribute('aria-current', 'true'); const box = a.parentElement; box.scrollTo({ left: a.offsetLeft - box.clientWidth / 2 + a.clientWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' }); } else a.removeAttribute('aria-current'); });
 }), { rootMargin: '-45% 0px -50% 0px' });
 ['top', 'painmap', 'treatments', 'visit', 'doctors', 'reviews', 'insurance', 'locations', 'book'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
+$$('[data-nav]').forEach(el => secObs.observe(el));
 
 /* ----------------------------------------------------------
    Hero: walking pressure illustration (pausable)
