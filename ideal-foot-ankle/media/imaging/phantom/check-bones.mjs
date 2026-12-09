@@ -126,16 +126,15 @@ const NOT_NEIGHBOURS = new Set(['cuneiformIntermediate|metatarsal3', 'cuboid|met
 const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const neighbourSet = new Set(NEIGHBOURS.map(([a, b]) => pairKey(a, b)).filter((k) => !NOT_NEIGHBOURS.has(k)));
 
-/** Minimum over a grid of dA + dB: the gap between two surfaces (negative: overlap). */
-function pairGap(ia, ib, h = 0.0015) {
+/** Gap between two bone surfaces: the least distance to bone B from points on the surface of
+ * bone A and vice versa (negative: overlap). Coarse search, then refinement near the best cells. */
+function pairGap(ia, ib, h = 0.0006) {
   const A = boxes[ia], B = boxes[ib];
   const lo = [Math.max(A[0], B[0]) - 0.01, Math.max(A[1], B[1]) - 0.01, Math.max(A[2], B[2]) - 0.01];
   const hi = [Math.min(A[3], B[3]) + 0.01, Math.min(A[4], B[4]) + 0.01, Math.min(A[5], B[5]) + 0.01];
   if (lo[0] > hi[0] || lo[1] > hi[1] || lo[2] > hi[2]) return { gap: Infinity };
   const fa = ph.sdf[BONE_IDS[ia]], fb = ph.sdf[BONE_IDS[ib]];
-  let best = Infinity, at = null;
-  // coarse pass, then refine around the best few cells
-  const hc = 0.004;
+  const hc = 0.003;
   const cand = [];
   for (let x = lo[0]; x <= hi[0]; x += hc)
     for (let y = lo[1]; y <= hi[1]; y += hc)
@@ -144,19 +143,19 @@ function pairGap(ia, ib, h = 0.0015) {
         if (a > 0.03) continue;
         const b = fb(x, y, z);
         if (b > 0.03) continue;
-        cand.push([a + b, x, y, z]);
+        if (Math.abs(a) < hc) cand.push([b, x, y, z]);
+        if (Math.abs(b) < hc) cand.push([a, x, y, z]);
       }
   if (!cand.length) return { gap: Infinity };
   cand.sort((p, q) => p[0] - q[0]);
-  for (const [, cx, cy, cz] of cand.slice(0, 12)) {
+  let best = Infinity, at = null;
+  for (const [, cx, cy, cz] of cand.slice(0, 16)) {
     for (let x = cx - hc; x <= cx + hc; x += h)
       for (let y = cy - hc; y <= cy + hc; y += h)
         for (let z = cz - hc; z <= cz + hc; z += h) {
-          const s = fa(x, y, z) + fb(x, y, z);
-          if (s < best) {
-            best = s;
-            at = [x, y, z];
-          }
+          const a = fa(x, y, z), b = fb(x, y, z);
+          if (Math.abs(a) < h * 0.6 && b < best) { best = b; at = [x, y, z]; }
+          if (Math.abs(b) < h * 0.6 && a < best) { best = a; at = [x, y, z]; }
         }
   }
   return { gap: best, at };
@@ -179,7 +178,7 @@ for (let i = 0; i < BONE_IDS.length; i++)
     if (neighbourSet.has(k)) continue;
     const A = boxes[i], B = boxes[j];
     if (A[0] > B[3] || B[0] > A[3] || A[1] > B[4] || B[1] > A[4] || A[2] > B[5] || B[2] > A[5]) continue;
-    const g = pairGap(i, j, 0.002);
+    const g = pairGap(i, j, 0.001);
     if (g.gap < 0.004) {
       collisions.push({ a: BONE_IDS[i], b: BONE_IDS[j], gap: g.gap, at: g.at });
       check(false, `non-neighbours ${BONE_IDS[i]} and ${BONE_IDS[j]} are ${g.gap.toFixed(4)} L apart (< 0.004)`);
@@ -234,7 +233,7 @@ function boehler(P) {
     for (let k = 0; k < P.length; k += 3) if (P[k + 2] > z0 && P[k + 2] < z1 && (!best || P[k + 1] > best[1])) best = [P[k + 2], P[k + 1]];
     return best;
   };
-  const tub = top(0, 0.12), fac = top(0.14, 0.25), ant = top(0.29, 0.4);
+  const tub = top(0, 0.075), fac = top(0.14, 0.25), ant = top(0.29, 0.4);
   const a1 = Math.atan2(fac[1] - tub[1], fac[0] - tub[0]);
   const a2 = Math.atan2(fac[1] - ant[1], ant[0] - fac[0]);
   return { deg: deg(a1 + a2), tub, fac, ant };
@@ -252,7 +251,7 @@ function hva(L) {
   return dpDev(L['metatarsal1.axisProximal'], L['metatarsal1.axisDistal'], L['phalanxProximal1.axisProximal'], L['phalanxProximal1.axisDistal']);
 }
 function ima(L) {
-  return -dpDev(L['metatarsal1.axisProximal'], L['metatarsal1.axisDistal'], L['metatarsal2.axisProximal'], L['metatarsal2.axisDistal']);
+  return dpDev(L['metatarsal1.axisProximal'], L['metatarsal1.axisDistal'], L['metatarsal2.axisProximal'], L['metatarsal2.axisDistal']);
 }
 angles.hva = hva(Lm);
 angles.ima12 = ima(Lm);
