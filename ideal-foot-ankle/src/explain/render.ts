@@ -38,25 +38,28 @@ export function sceneSvg(scene: XScene, o: { uid: string; variant: 'feature' | '
 
   let extra = '';
   if (variant === 'feature') {
+    // Labels and markers keep one on-screen size whatever the crop: scale them with the view width.
+    const u = Math.round((scene.view[2] / 1100) * 1000) / 1000;
+    const r = (n: number) => Math.round(n * u * 10) / 10;
     const labels = scene.labels
       .map((l) => {
         const [ax, ay] = l.at;
         const [tx, ty] = l.to;
         const anchor = l.anchor ?? (tx < ax ? 'end' : 'start');
-        const gap = anchor === 'end' ? 8 : anchor === 'start' ? -8 : 0;
+        const gap = anchor === 'end' ? r(8) : anchor === 'start' ? -r(8) : 0;
         const st = l.state ? ` only-${l.state}` : '';
-        return `<g class="x-label${st}"><line x1="${ax}" y1="${ay}" x2="${tx + gap}" y2="${ty - 7}"/><circle cx="${ax}" cy="${ay}" r="4"/><text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(l.text)}</text></g>`;
+        return `<g class="x-label${st}"><line x1="${ax}" y1="${ay}" x2="${tx + gap}" y2="${ty - r(8)}" style="stroke-width:${r(1.3)}px"/><circle cx="${ax}" cy="${ay}" r="${r(4.5)}"/><text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(l.text)}</text></g>`;
       })
       .join('');
     const marks = (['a', 'b'] as XState[])
       .flatMap((s) =>
         pointsOf(scene, s).map(
           (p) =>
-            `<g class="x-mark only-${s}" style="transform-origin:${p.at[0]}px ${p.at[1]}px"><circle cx="${p.at[0]}" cy="${p.at[1]}" r="17"/><text x="${p.at[0]}" y="${p.at[1] + 6.5}" text-anchor="middle">${p.n}</text></g>`,
+            `<g class="x-mark only-${s}" style="transform-origin:${p.at[0]}px ${p.at[1]}px"><circle cx="${p.at[0]}" cy="${p.at[1]}" r="${r(18)}" style="stroke-width:${r(3)}px"/><text x="${p.at[0]}" y="${p.at[1] + r(7)}" text-anchor="middle" style="font-size:${r(20)}px">${p.n}</text></g>`,
         ),
       )
       .join('');
-    extra = `<g class="x-labels">${labels}</g><g class="x-marks">${marks}</g>`;
+    extra = `<g class="x-labels" style="font-size:${r(25)}px">${labels}</g><g class="x-marks">${marks}</g>`;
   }
   return `${head}${defs(uid)}<g class="x-art">${scene.art}</g>${extra}</svg>`;
 }

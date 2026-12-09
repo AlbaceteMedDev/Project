@@ -188,6 +188,20 @@ test.describe('service pages', () => {
       for (const card of await page.locator('.svc-cards__item[data-pic-kind="media"]').all()) {
         await expect(card.locator('.svc-cards__note')).toHaveText('Illustration, not patient data.');
       }
+      // Diagrams: the top diagram has its note, a two-way switch and sources; diagram cards carry their note.
+      if ((await top.getAttribute('data-pic-kind')) === 'diagram') {
+        await expect(top.locator('.xp__foot')).toContainText('Diagram: simplified and not to scale. Not a picture of your foot.');
+        const options = top.locator('.xp__opt');
+        await expect(options).toHaveCount(2);
+        await options.first().click();
+        await expect(options.first()).toHaveAttribute('aria-pressed', 'true');
+        await expect(top.locator('.xp')).toHaveAttribute('data-state', 'a');
+        await expect(top.locator('.xp__sources li').first()).toBeAttached();
+      }
+      for (const card of await page.locator('.svc-cards__item[data-pic-kind="diagram"]').all()) {
+        await expect(card.locator('.svc-cards__note')).toHaveText('Diagram, not to scale.');
+        await expect(card.locator('.story__art svg')).toHaveCount(1);
+      }
       expect(await repeatedPictures(page), 'pictures shown twice').toEqual([]);
       const lifestyleOnPage = await page.locator('main [data-pic-kind="lifestyle"]').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.pic!));
       if (s.group === 'wound') expect(lifestyleOnPage, 'lifestyle pictures on a wound page').toEqual([]);

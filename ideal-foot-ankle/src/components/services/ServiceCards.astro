@@ -6,7 +6,9 @@
  * Pictures come from service-media.ts. `arrangeGrid` gives every card its own picture (no picture twice
  * in the grid, none from `exclude`) and makes neighbours differ in subject, scale and tone at the
  * layout's column counts. Each item carries data-pic-* attributes so the tests can check that rule.
- * A card with a render carries "Illustration, not patient data." at its foot.
+ * A card with a render carries "Illustration, not patient data." at its foot. Where the arrangement
+ * picks a render and the service has an explainer diagram (src/explain), the card shows the diagram's
+ * crop instead, marked "Diagram, not to scale.".
  *
  * Props
  *   services       Service[]
@@ -62,7 +64,9 @@ const sizes =
   {
     services.map((s, i) => {
       const pic = pictures[i]!;
-      const art = tileArt(s.id, `xt-${id ?? layout}-${pageSlug ?? 'index'}-${s.id}`);
+      // A diagram replaces the shared scan or relief render; lifestyle pictures stay, so a grid mixes
+      // photographs and diagrams and no foot render repeats.
+      const art = pic.kind === 'media' ? tileArt(s.id, `xt-${id ?? layout}-${pageSlug ?? 'index'}-${s.id}`) : undefined;
       const render = !art && pic.kind === 'media' ? getMedia(pic.id) : null;
       return (
         <li
@@ -70,11 +74,10 @@ const sizes =
           data-service={s.id}
           data-zones={s.data.zones.join(' ')}
           data-pic={pic.id}
-          data-pic-kind={pic.kind}
+          data-pic-kind={art ? 'diagram' : pic.kind}
           data-pic-subject={pic.subject}
           data-pic-scale={pic.scale}
           data-pic-tone={pic.tone}
-          data-art={art ? 'diagram' : undefined}
         >
           {art ? (
             <StoryCard as="div" href={servicePath(s)} category={categoryOf(s.data.group)} title={s.data.title} text={s.data.summary} level={level} art={art} />

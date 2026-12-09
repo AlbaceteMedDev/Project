@@ -178,19 +178,18 @@
 /* Labels and numbered markers (feature view only). */
 .xp-svg .x-label line {
   stroke: rgb(197 202 211 / 0.55);
-  stroke-width: 1.2;
 }
 .xp-svg .x-label circle {
   fill: #e6e9ee;
 }
 .xp-svg .x-label text {
   fill: var(--x-label);
-  font-size: 24px;
+  font-size: inherit;
   font-weight: 500;
   letter-spacing: 0.01em;
   paint-order: stroke;
   stroke: var(--x-ink);
-  stroke-width: 5px;
+  stroke-width: 0.22em;
   stroke-linejoin: round;
 }
 .xp-svg .x-mark {
@@ -200,11 +199,9 @@
 .xp-svg .x-mark circle {
   fill: #ffffff;
   stroke: var(--x-ink);
-  stroke-width: 3;
 }
 .xp-svg .x-mark text {
   fill: var(--x-ink);
-  font-size: 19px;
   font-weight: 700;
 }
 
