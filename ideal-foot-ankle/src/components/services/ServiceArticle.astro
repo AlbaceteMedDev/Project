@@ -29,6 +29,8 @@ import Base from '../../layouts/Base.astro';
 import { absoluteUrl } from '../../lib/seo';
 import { getServices, groupMeta, servicePath, woundCareShown, type Service } from '../../lib/services';
 import ArchExplorer from '../finder/ArchExplorer.astro';
+import FootGuide from '../finder/FootGuide.astro';
+import { hotspots } from '../../data/hotspots';
 import Button from '../ui/Button.astro';
 import Callout from '../ui/Callout.astro';
 import Details from '../ui/Details.astro';
@@ -57,6 +59,24 @@ const { data } = service;
 const slug = service.id;
 const { Content } = await render(service);
 const all = await getServices();
+
+/* ---- where it hurts: the hotspots that name this page as a possible cause, or as care or a check ---- */
+const causeSpots = hotspots.filter((h) => h.mayBe.some((m) => m.slug === slug)).map((h) => h.id);
+const careSpots = hotspots.filter((h) => h.helps.includes(slug) || (h.checks ?? []).includes(slug)).map((h) => h.id);
+const guide =
+  causeSpots.length > 0
+    ? {
+        only: causeSpots,
+        title: `Where ${data.title.toLowerCase()} can hurt.`,
+        lead: 'Tap a spot to see what it may feel like, what else it may be, what can help, and when to call the same day.',
+      }
+    : careSpots.length > 0
+      ? {
+          only: careSpots,
+          title: `Where ${data.title.toLowerCase()} may help.`,
+          lead: 'The spots where the evidence supports it. Tap one to see the problems it may point to and when to call the same day.',
+        }
+      : null;
 
 /* ---- other packages' components: picked up when they exist, so this page builds before they land ---- */
 type Loose = Record<string, unknown>;
@@ -338,6 +358,8 @@ if (data.faqs.length > 0) {
       </section>
     )
   }
+
+  {guide && <FootGuide only={guide.only} title={guide.title} lead={guide.lead} />}
 
   <SeeInside>
     {ImagingViewer && caseId && <ImagingViewer caseId={caseId} />}

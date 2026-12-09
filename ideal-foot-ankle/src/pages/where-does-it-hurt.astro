@@ -5,6 +5,8 @@
  */
 import ArchExplorer from '../components/finder/ArchExplorer.astro';
 import Finder from '../components/finder/Finder.astro';
+import FootGuide from '../components/finder/FootGuide.astro';
+import PressureGuide from '../components/finder/PressureGuide.astro';
 import Button from '../components/ui/Button.astro';
 import Base from '../layouts/Base.astro';
 ---
@@ -15,6 +17,7 @@ import Base from '../layouts/Base.astro';
   breadcrumbs={[{ label: 'Where does it hurt?' }]}
 >
   <Finder headingLevel={1} />
+
 
   <section class="section section--tight guide" aria-labelledby="guide-title">
     <div class="wrap guide__grid">
@@ -40,6 +43,9 @@ import Base from '../layouts/Base.astro';
       </div>
     </div>
   </section>
+
+  <FootGuide title="Look closer: tap the spot." lead="Seventeen spots, each with what you may feel there, what it may be, what can help, and when to call the same day." />
+  <PressureGuide />
 
   <div class="section section--tight band-soft">
     <div class="wrap">

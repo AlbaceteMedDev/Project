@@ -120,29 +120,29 @@ const Hc = level === 2 ? 'h3' : 'h4';
 const Hs = level === 2 ? 'h4' : 'h5';
 ---
 
-<section class="guide stage" aria-labelledby={`${uid}-title`}>
-  <div class="wrap guide__in">
-    <header class="guide__head">
-      <H class="guide__title" id={`${uid}-title`}>{title}</H>
-      <p class="guide__lead">{lead}</p>
+<section class="tap stage" aria-labelledby={`${uid}-title`}>
+  <div class="wrap tap__in">
+    <header class="tap__head">
+      <H class="tap__title" id={`${uid}-title`}>{title}</H>
+      <p class="tap__lead">{lead}</p>
     </header>
 
-    <ifa-guide class="guide__grid" data-start={first.id} data-view={firstView.id}>
-      <div class="guide__visual">
-        <div class="guide__views" role="group" aria-label="Side of the foot" data-views hidden>
+    <ifa-guide class="tap__grid" data-start={first.id} data-view={firstView.id}>
+      <div class="tap__visual">
+        <div class="tap__views" role="group" aria-label="Side of the foot" data-views hidden>
           {
             views.map((v) => (
-              <button class="guide__view" type="button" data-view-btn={v.id} aria-pressed={v.id === firstView.id ? 'true' : 'false'}>
+              <button class="tap__view" type="button" data-view-btn={v.id} aria-pressed={v.id === firstView.id ? 'true' : 'false'}>
                 {v.label}
               </button>
             ))
           }
         </div>
 
-        <div class="guide__figure" data-figure>
+        <div class="tap__figure" data-figure>
           {
             pictures.map((p) => (
-              <picture class="guide__base" data-base={p.id} data-active={p.id === firstView.id ? '' : undefined} style={p.style}>
+              <picture class="tap__base" data-base={p.id} data-active={p.id === firstView.id ? '' : undefined} style={p.style}>
                 <source type="image/avif" srcset={p.avif} sizes="(min-width: 62rem) 60rem, 140vw" />
                 <img src={p.src} srcset={p.webp} sizes="(min-width: 62rem) 60rem, 140vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
               </picture>
@@ -150,21 +150,21 @@ const Hs = level === 2 ? 'h4' : 'h5';
           }
           {
             markers.map((m) => (
-              <div class="guide__layer" data-layer={m.view} data-active={m.view === firstView.id ? '' : undefined}>
+              <div class="tap__layer" data-layer={m.view} data-active={m.view === firstView.id ? '' : undefined}>
                 {m.spots.map(({ h, x, y, halo }) => (
-                  <span class="guide__halo" data-halo={h.id} data-active={h.id === first.id ? '' : undefined} style={`--x:${x}%;--y:${y}%;--halo:${halo}%`} aria-hidden="true" />
+                  <span class="tap__halo" data-halo={h.id} data-active={h.id === first.id ? '' : undefined} style={`--x:${x}%;--y:${y}%;--halo:${halo}%`} aria-hidden="true" />
                 ))}
                 {m.spots.map(({ h, x, y, side }) => (
                   <a
-                    class="guide__dot"
+                    class="tap__dot"
                     href={`#${uid}-${h.id}`}
                     data-dot={h.id}
                     data-side={side}
                     style={`--x:${x}%;--y:${y}%`}
                     aria-current={h.id === first.id ? 'true' : undefined}
                   >
-                    <span class="guide__core" aria-hidden="true" />
-                    <span class="guide__label">{h.label}</span>
+                    <span class="tap__core" aria-hidden="true" />
+                    <span class="tap__label">{h.label}</span>
                   </a>
                 ))}
               </div>
@@ -172,12 +172,12 @@ const Hs = level === 2 ? 'h4' : 'h5';
           }
         </div>
 
-        <ul class="guide__chips" data-chips hidden>
+        <ul class="tap__chips" data-chips hidden>
           {
             markers.map((m) =>
               m.spots.map(({ h }) => (
                 <li data-chip-view={m.view} hidden={m.view !== firstView.id}>
-                  <button class="guide__chip" type="button" data-chip={h.id} aria-pressed={h.id === first.id ? 'true' : 'false'}>
+                  <button class="tap__chip" type="button" data-chip={h.id} aria-pressed={h.id === first.id ? 'true' : 'false'}>
                     {h.label}
                   </button>
                 </li>
@@ -185,37 +185,37 @@ const Hs = level === 2 ? 'h4' : 'h5';
             )
           }
         </ul>
-        <p class="guide__note">{ILLUSTRATION_LINE}</p>
+        <p class="tap__note">{ILLUSTRATION_LINE}</p>
       </div>
 
-      <div class="guide__cards">
+      <div class="tap__cards">
         {
           cards.map(({ h, zone, mayBe, helps, checks }) => (
-            <article class="guide__card" id={`${uid}-${h.id}`} data-card={h.id} data-active={h.id === first.id ? '' : undefined} aria-labelledby={`${uid}-${h.id}-t`}>
-              <p class="guide__zone">{zone}</p>
-              <Hc class="guide__card-title" id={`${uid}-${h.id}-t`}>
+            <article class="tap__card" id={`${uid}-${h.id}`} data-card={h.id} data-active={h.id === first.id ? '' : undefined} aria-labelledby={`${uid}-${h.id}-t`}>
+              <p class="tap__zone">{zone}</p>
+              <Hc class="tap__card-title" id={`${uid}-${h.id}-t`}>
                 {h.label}
               </Hc>
 
-              <div class="guide__block">
-                <Hs class="guide__h">What you may feel</Hs>
-                <ul class="guide__feels">
+              <div class="tap__block">
+                <Hs class="tap__h">What you may feel</Hs>
+                <ul class="tap__feels">
                   {h.feels.map((f) => (
                     <li>{f}</li>
                   ))}
                 </ul>
               </div>
 
-              <div class="guide__block">
-                <Hs class="guide__h">What it may be</Hs>
-                <p class="guide__fine">Most common first.</p>
-                <ol class="guide__maybe">
+              <div class="tap__block">
+                <Hs class="tap__h">What it may be</Hs>
+                <p class="tap__fine">Most common first.</p>
+                <ol class="tap__maybe">
                   {mayBe.map((m) => (
                     <li>
-                      <p class="guide__name">{m.link.href ? <a href={m.link.href}>{m.name}</a> : m.name}</p>
+                      <p class="tap__name">{m.link.href ? <a href={m.link.href}>{m.name}</a> : m.name}</p>
                       <p>{m.what}</p>
-                      <p class="guide__tell">
-                        <span class="guide__tell-k">Sets it apart:</span> {m.tell}
+                      <p class="tap__tell">
+                        <span class="tap__tell-k">Sets it apart:</span> {m.tell}
                       </p>
                     </li>
                   ))}
@@ -223,14 +223,14 @@ const Hs = level === 2 ? 'h4' : 'h5';
               </div>
 
               {(helps.length > 0 || checks.length > 0) && (
-                <div class="guide__block">
+                <div class="tap__block">
                   {helps.length > 0 && (
                     <>
-                      <Hs class="guide__h">What can help</Hs>
-                      <ul class="guide__links">
+                      <Hs class="tap__h">What can help</Hs>
+                      <ul class="tap__links">
                         {helps.map((l) => (
                           <li>
-                            <a class="guide__pill" href={l.href}>
+                            <a class="tap__pill" href={l.href}>
                               {l.title}
                             </a>
                           </li>
@@ -239,7 +239,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
                     </>
                   )}
                   {checks.length > 0 && (
-                    <p class="guide__checks">
+                    <p class="tap__checks">
                       Your podiatrist may check it with{' '}
                       {checks.map((l, i) => (
                         <>
@@ -250,16 +250,16 @@ const Hs = level === 2 ? 'h4' : 'h5';
                       .
                     </p>
                   )}
-                  <p class="guide__fine">The right care depends on the cause. Your podiatrist will explain the options.</p>
+                  <p class="tap__fine">The right care depends on the cause. Your podiatrist will explain the options.</p>
                 </div>
               )}
 
-              <div class:list={['guide__call', h.callNow.action === 'emergency' && 'is-emergency']}>
-                <Hs class="guide__h">{h.callNow.action === 'emergency' ? 'Call 911 or go to an emergency room if' : 'Call an office the same day if'}</Hs>
+              <div class:list={['tap__call', h.callNow.action === 'emergency' && 'is-emergency']}>
+                <Hs class="tap__h">{h.callNow.action === 'emergency' ? 'Call 911 or go to an emergency room if' : 'Call an office the same day if'}</Hs>
                 <p>{h.callNow.sign}</p>
               </div>
 
-              <details class="guide__more">
+              <details class="tap__more">
                 <summary>What lies under this spot</summary>
                 <ul>
                   {h.structures.map((s) => (
@@ -267,22 +267,22 @@ const Hs = level === 2 ? 'h4' : 'h5';
                   ))}
                 </ul>
               </details>
-              <details class="guide__more">
+              <details class="tap__more">
                 <summary>Sources ({h.sources.length})</summary>
-                <ol class="guide__sources">
+                <ol class="tap__sources">
                   {h.sources.map((s) => (
                     <li>{s.url ? <a href={s.url} rel="noopener">{s.title}</a> : s.title}</li>
                   ))}
                 </ol>
               </details>
 
-              <div class="guide__actions">
+              <div class="tap__actions">
                 <CallControl variant="onStage" label="Call an office" />
                 <Button href="/request-appointment/" variant="onStageSecondary" arrow={false}>
                   Request an appointment
                 </Button>
               </div>
-              <SafetyNote class="guide__safety" />
+              <SafetyNote class="tap__safety" />
             </article>
           ))
         }
@@ -350,7 +350,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
       this.mark('[data-halo]', 'data-active', (el) => el.dataset.halo === id);
       if (!announce) return;
       const card = this.querySelector<HTMLElement>(`[data-card="${id}"]`);
-      const name = card?.querySelector('.guide__card-title')?.textContent?.trim();
+      const name = card?.querySelector('.tap__card-title')?.textContent?.trim();
       this.status(`Showing ${name}.`);
       if (card && window.matchMedia('(width < 62rem)').matches) {
         const box = card.getBoundingClientRect();
@@ -370,42 +370,42 @@ const Hs = level === 2 ? 'h4' : 'h5';
 </script>
 
 <style>
-  .guide__in {
+  .tap__in {
     display: grid;
     gap: var(--s-6);
     padding-block: var(--section);
   }
 
-  .guide__head {
+  .tap__head {
     display: grid;
     gap: var(--s-3);
     max-width: var(--measure-lead, 40rem);
   }
 
-  .guide__title {
+  .tap__title {
     color: var(--heading);
     font-size: var(--t-h1);
     line-height: var(--lh-heading);
     letter-spacing: var(--ls-heading);
   }
 
-  .guide__lead {
+  .tap__lead {
     color: var(--muted);
     font-size: var(--t-lead);
   }
 
-  .guide__grid {
+  .tap__grid {
     display: grid;
     gap: var(--s-6);
   }
 
   @media (width >= 62rem) {
-    .guide__grid {
+    .tap__grid {
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       align-items: start;
     }
 
-    .guide__visual {
+    .tap__visual {
       position: sticky;
       top: calc(var(--header-h, 4rem) + var(--s-4));
     }
@@ -413,26 +413,26 @@ const Hs = level === 2 ? 'h4' : 'h5';
 
   /* ---- the picture ---- */
 
-  .guide__visual {
+  .tap__visual {
     display: grid;
     gap: var(--s-4);
     align-content: start;
   }
 
-  .guide__views,
-  .guide__chips {
+  .tap__views,
+  .tap__chips {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
   }
 
-  .guide__views[hidden],
-  .guide__chips[hidden] {
+  .tap__views[hidden],
+  .tap__chips[hidden] {
     display: none;
   }
 
-  .guide__view,
-  .guide__chip {
+  .tap__view,
+  .tap__chip {
     min-height: var(--target, 44px);
     padding-inline: var(--s-4);
     border: 1px solid var(--line-strong);
@@ -449,29 +449,29 @@ const Hs = level === 2 ? 'h4' : 'h5';
       color var(--dur-fast) var(--ease);
   }
 
-  .guide__view:hover,
-  .guide__chip:hover {
+  .tap__view:hover,
+  .tap__chip:hover {
     border-color: var(--text);
   }
 
-  .guide__view[aria-pressed='true'] {
+  .tap__view[aria-pressed='true'] {
     background: var(--heading);
     border-color: var(--heading);
     color: var(--bg);
   }
 
-  .guide__chip[aria-pressed='true'] {
+  .tap__chip[aria-pressed='true'] {
     border-color: var(--accent);
     color: var(--text);
     box-shadow: inset 0 0 0 1px var(--accent);
   }
 
-  .guide__chip {
+  .tap__chip {
     min-height: 2.5rem;
     padding-inline: var(--s-3);
   }
 
-  .guide__figure {
+  .tap__figure {
     position: relative;
     aspect-ratio: 4 / 3;
     overflow: hidden;
@@ -480,7 +480,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
     isolation: isolate;
   }
 
-  .guide__base {
+  .tap__base {
     position: absolute;
     left: var(--l);
     top: var(--t);
@@ -489,28 +489,28 @@ const Hs = level === 2 ? 'h4' : 'h5';
     display: none;
   }
 
-  .guide__base[data-active] {
+  .tap__base[data-active] {
     display: block;
   }
 
-  .guide__base img {
+  .tap__base img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
   /* Without the script only the first view shows, its markers working as links. */
-  .guide__layer {
+  .tap__layer {
     position: absolute;
     inset: 0;
     display: none;
   }
 
-  .guide__layer[data-active] {
+  .tap__layer[data-active] {
     display: block;
   }
 
-  .guide__dot {
+  .tap__dot {
     position: absolute;
     left: var(--x);
     top: var(--y);
@@ -525,12 +525,12 @@ const Hs = level === 2 ? 'h4' : 'h5';
     z-index: 1;
   }
 
-  .guide__dot[aria-current='true'] {
+  .tap__dot[aria-current='true'] {
     z-index: 2;
   }
 
   /* The sore area: a warm glow on the chosen spot, sized from the hotspot's tap radius. */
-  .guide__halo {
+  .tap__halo {
     position: absolute;
     left: var(--x);
     top: var(--y);
@@ -548,12 +548,12 @@ const Hs = level === 2 ? 'h4' : 'h5';
       scale var(--dur) var(--ease);
   }
 
-  .guide__halo[data-active] {
+  .tap__halo[data-active] {
     opacity: 1;
     scale: 1;
   }
 
-  .guide__core {
+  .tap__core {
     width: 0.875rem;
     height: 0.875rem;
     border-radius: 50%;
@@ -566,12 +566,12 @@ const Hs = level === 2 ? 'h4' : 'h5';
       background var(--dur-fast) var(--ease);
   }
 
-  .guide__dot:hover .guide__core,
-  .guide__dot:focus-visible .guide__core {
+  .tap__dot:hover .tap__core,
+  .tap__dot:focus-visible .tap__core {
     transform: scale(1.25);
   }
 
-  .guide__dot[aria-current='true'] .guide__core {
+  .tap__dot[aria-current='true'] .tap__core {
     background: rgb(255 150 120);
     box-shadow:
       0 0 0 4px rgb(255 255 255 / 0.9),
@@ -580,7 +580,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .guide__dot:not([aria-current='true']) .guide__core {
+    .tap__dot:not([aria-current='true']) .tap__core {
       animation: guide-pulse 2.8s var(--ease) infinite;
     }
   }
@@ -599,7 +599,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
     }
   }
 
-  .guide__label {
+  .tap__label {
     position: absolute;
     top: 50%;
     left: calc(100% - 0.5rem);
@@ -618,30 +618,30 @@ const Hs = level === 2 ? 'h4' : 'h5';
     transition: opacity var(--dur-fast) var(--ease);
   }
 
-  .guide__dot[data-side='start'] .guide__label {
+  .tap__dot[data-side='start'] .tap__label {
     left: auto;
     right: calc(100% - 0.5rem);
   }
 
-  .guide__dot:hover .guide__label,
-  .guide__dot:focus-visible .guide__label,
-  .guide__dot[aria-current='true'] .guide__label {
+  .tap__dot:hover .tap__label,
+  .tap__dot:focus-visible .tap__label,
+  .tap__dot[aria-current='true'] .tap__label {
     opacity: 1;
   }
 
-  .guide__note {
+  .tap__note {
     color: var(--muted);
     font-size: var(--t-fine);
   }
 
   /* ---- the cards ---- */
 
-  .guide__cards {
+  .tap__cards {
     display: grid;
     gap: var(--s-5);
   }
 
-  .guide__card {
+  .tap__card {
     display: grid;
     gap: var(--s-5);
     padding: var(--s-6);
@@ -651,11 +651,11 @@ const Hs = level === 2 ? 'h4' : 'h5';
     scroll-margin-top: calc(var(--header-h, 4rem) + var(--s-4));
   }
 
-  .is-live .guide__card:not([data-active]) {
+  .is-live .tap__card:not([data-active]) {
     display: none;
   }
 
-  .guide__zone {
+  .tap__zone {
     color: var(--accent);
     font-size: var(--t-label);
     font-weight: var(--w-semibold);
@@ -663,7 +663,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
     text-transform: uppercase;
   }
 
-  .guide__card-title {
+  .tap__card-title {
     color: var(--heading);
     margin-top: calc(var(--s-4) * -1);
     font-size: var(--t-h2);
@@ -671,41 +671,41 @@ const Hs = level === 2 ? 'h4' : 'h5';
     letter-spacing: var(--ls-heading);
   }
 
-  .guide__block {
+  .tap__block {
     display: grid;
     gap: var(--s-2);
   }
 
-  .guide__h {
+  .tap__h {
     color: var(--heading);
     font-size: var(--t-body);
     font-weight: var(--w-semibold);
   }
 
-  .guide__fine {
+  .tap__fine {
     color: var(--muted);
     font-size: var(--t-small);
   }
 
-  .guide__feels {
+  .tap__feels {
     display: grid;
     gap: var(--s-2);
   }
 
-  .guide__feels li {
+  .tap__feels li {
     padding-inline-start: var(--s-4);
     border-inline-start: 2px solid var(--accent);
     color: var(--text);
     font-style: italic;
   }
 
-  .guide__maybe {
+  .tap__maybe {
     display: grid;
     gap: var(--s-4);
     counter-reset: maybe;
   }
 
-  .guide__maybe > li {
+  .tap__maybe > li {
     position: relative;
     display: grid;
     gap: var(--s-1);
@@ -715,7 +715,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
     font-size: var(--t-small);
   }
 
-  .guide__maybe > li::before {
+  .tap__maybe > li::before {
     content: counter(maybe);
     position: absolute;
     left: 0;
@@ -731,24 +731,24 @@ const Hs = level === 2 ? 'h4' : 'h5';
     font-weight: var(--w-semibold);
   }
 
-  .guide__name {
+  .tap__name {
     color: var(--heading);
     font-size: var(--t-body);
     font-weight: var(--w-semibold);
   }
 
-  .guide__tell-k {
+  .tap__tell-k {
     color: var(--text);
     font-weight: var(--w-medium);
   }
 
-  .guide__links {
+  .tap__links {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
   }
 
-  .guide__pill {
+  .tap__pill {
     display: inline-flex;
     align-items: center;
     min-height: 2.5rem;
@@ -761,15 +761,15 @@ const Hs = level === 2 ? 'h4' : 'h5';
     text-decoration: none;
   }
 
-  .guide__pill:hover {
+  .tap__pill:hover {
     border-color: var(--accent);
   }
 
-  .guide__checks {
+  .tap__checks {
     font-size: var(--t-small);
   }
 
-  .guide__call {
+  .tap__call {
     display: grid;
     gap: var(--s-1);
     padding: var(--s-4);
@@ -778,18 +778,18 @@ const Hs = level === 2 ? 'h4' : 'h5';
     border: 1px solid rgb(255 140 90 / 0.35);
   }
 
-  .guide__call.is-emergency {
+  .tap__call.is-emergency {
     background: rgb(255 90 90 / 0.14);
     border-color: rgb(255 90 90 / 0.5);
   }
 
-  .guide__more {
+  .tap__more {
     border-top: 1px solid var(--line);
     padding-top: var(--s-3);
     font-size: var(--t-small);
   }
 
-  .guide__more summary {
+  .tap__more summary {
     min-height: var(--target, 44px);
     display: flex;
     align-items: center;
@@ -797,8 +797,8 @@ const Hs = level === 2 ? 'h4' : 'h5';
     font-weight: var(--w-semibold);
   }
 
-  .guide__more ul,
-  .guide__more ol {
+  .tap__more ul,
+  .tap__more ol {
     display: grid;
     gap: var(--s-1);
     padding-inline-start: var(--s-5);
@@ -806,17 +806,17 @@ const Hs = level === 2 ? 'h4' : 'h5';
     list-style: disc;
   }
 
-  .guide__more ol {
+  .tap__more ol {
     list-style: decimal;
   }
 
-  .guide__actions {
+  .tap__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-3);
   }
 
-  .guide__safety {
+  .tap__safety {
     font-size: var(--t-small);
   }
 </style>
