@@ -134,15 +134,15 @@ function addBone(def) {
 
 /* ---------- distal fibula ---------- */
 {
-  const ax = new Loft([-0.09, 0.252, 0.206], [-0.07, 0.63, 0.212], FWD, [
+  const ax = new Loft([-0.083, 0.252, 0.206], [-0.065, 0.63, 0.212], FWD, [
     { t: 0, rv: 0.024, rw: 0.017 },
     { t: 0.07, rv: 0.032, rw: 0.023 },
     { t: 0.2, rv: 0.031, rw: 0.023 },
     { t: 0.36, rv: 0.024, rw: 0.02 },
     { t: 1, rv: 0.021, rw: 0.018 },
   ], { capA: 0.026 });
-  const fossa = new Ellipsoid([-0.066, 0.262, 0.184], [0.012, 0.018, 0.012]);
-  const groove = new RoundCone([-0.094, 0.36, 0.17], [-0.094, 0.25, 0.177], 0.0085, 0.008);
+  const fossa = new Ellipsoid([-0.059, 0.262, 0.184], [0.012, 0.018, 0.012]);
+  const groove = new RoundCone([-0.087, 0.36, 0.17], [-0.087, 0.25, 0.177], 0.0085, 0.008);
   const cut = new Plane([0, 0.572, 0], [0, 1, 0]);
   addBone({
     id: 'fibula', name: 'Distal fibula', group: 'leg', kind: 'long',
@@ -201,14 +201,14 @@ function addBone(def) {
 {
   const a = [-0.012, 0.128, 0.09], b = [-0.054, 0.174, 0.322];
   const Fc = frame(sub(b, a), UP);
-  const tuber = new SuperEllipsoid([-0.008, 0.119, 0.075], [0.044, 0.062, 0.05], 2.5, Fc);
+  const tuber = new SuperEllipsoid([-0.008, 0.118, 0.072], [0.044, 0.057, 0.05], 2.5, Fc);
   const body = new Loft(a, b, UP, [
-    { t: 0, rv: 0.054, rw: 0.05, cv: -0.006, n: 2.4 },
-    { t: 0.3, rv: 0.056, rw: 0.052, cv: 0.0, n: 2.4 },
+    { t: 0, rv: 0.05, rw: 0.05, cv: -0.009, n: 2.4 },
+    { t: 0.3, rv: 0.053, rw: 0.052, cv: -0.004, n: 2.4 },
     { t: 0.5, rv: 0.059, rw: 0.05, cv: 0.01, n: 2.4 },
     { t: 0.72, rv: 0.044, rw: 0.043, cv: -0.004, n: 2.6 },
-    { t: 0.88, rv: 0.035, rw: 0.036, cv: -0.003, n: 2.8 },
-    { t: 1, rv: 0.034, rw: 0.035, n: 3 },
+    { t: 0.88, rv: 0.033, rw: 0.036, cv: -0.009, n: 2.8 },
+    { t: 1, rv: 0.032, rw: 0.035, cv: -0.01, n: 3 },
   ], { capB: 0.028 });
   const facet = new Ellipsoid([-0.022, 0.194, 0.2], [0.042, 0.03, 0.058]);
   const sust = new ECapsule([0.025, 0.196, 0.284], [0.072, 0.193, 0.292], UP, 0.012, 0.022, 0.01, 0.018);
@@ -219,9 +219,12 @@ function addBone(def) {
   const sinus = new RoundCone([-0.095, 0.224, 0.29], [0.03, 0.22, 0.262], 0.02, 0.011);
   const fhlGroove = new RoundCone([0.07, 0.205, 0.22], [0.08, 0.17, 0.33], 0.011, 0.011);
   const medWall = new Ellipsoid([0.072, 0.125, 0.19], [0.024, 0.05, 0.09]);
+  // the concave superior border between the bursal projection and the posterior facet
+  const notch = new Ellipsoid([-0.015, 0.224, 0.108], [0.09, 0.054, 0.046]);
+  const bursal = new Ellipsoid([-0.014, 0.158, 0.046], [0.032, 0.016, 0.02]);
   addBone({
     id: 'calcaneus', name: 'Calcaneus', group: 'tarsal', kind: 'short',
-    parts: [tuber, body, facet, sust, medProc, latProc, antTub, perTub],
+    parts: [tuber, body, facet, sust, medProc, latProc, antTub, perTub, bursal],
     raw(x, y, z) {
       let d = smin(tuber.d(x, y, z), body.d(x, y, z), 0.04);
       d = smin(d, facet.d(x, y, z), 0.03);
@@ -233,6 +236,8 @@ function addBone(def) {
       d = smax(d, -sinus.d(x, y, z), 0.012);
       d = smax(d, -fhlGroove.d(x, y, z), 0.008);
       d = smax(d, -medWall.d(x, y, z), 0.03);
+      d = smax(d, -notch.d(x, y, z), 0.015);
+      d = smin(d, bursal.d(x, y, z), 0.012);
       return d;
     },
     cortex: { end: 0.0026 },
@@ -641,13 +646,13 @@ function joint(name, A, B, surface, region, G, g = 0.0012) {
 
 // ankle: dome (cylinder), medial and lateral facets, syndesmosis
 joint('ankle', 'talus', 'tibia', { type: 'cyl', c: ANKLE_C, axis: ANKLE_AXIS, r: R_DOME, h: 0.058 },
-  { c: add(ANKLE_C, [0, 0.04, 0]), r: 0.078, planes: [[[0, 0.262, 0], [0, -1, 0]]] }, 0.011, 0.0014);
+  { c: add(ANKLE_C, [0, 0.04, 0]), r: 0.09, planes: [[[0, 0.262, 0], [0, -1, 0]], [[0, 0, 0.335], [0, 0, 1]]] }, 0.011, 0.0014);
 joint('ankleMedial', 'talus', 'tibia', { type: 'plane', p: [0.063, 0.29, 0.255], n: [1, -0.04, 0] },
   { c: [0.07, 0.29, 0.256], r: 0.06, planes: [[[0, 0.334, 0], [0, 1, 0]], [[0.042, 0, 0], [-1, 0, 0]]] }, 0.009, 0.0014);
 joint('ankleLateral', 'talus', 'fibula', { type: 'plane', p: [-0.055, 0.272, 0.236], n: [-1, 0.33, 0.04] },
   { c: [-0.066, 0.27, 0.232], r: 0.06, planes: [[[-0.035, 0, 0], [1, 0, 0]]] }, 0.009, 0.0014);
-joint('tibiofibular', 'fibula', 'tibia', { type: 'sphere', c: [-0.083, 0.372, 0.208], r: 0.034 },
-  { c: [-0.058, 0.372, 0.222], r: 0.05, planes: [[[0, 0.326, 0], [0, -1, 0]]] }, 0.012, 0.012);
+joint('tibiofibular', 'fibula', 'tibia', { type: 'sphere', c: [-0.077, 0.372, 0.208], r: 0.034 },
+  { c: [-0.052, 0.372, 0.222], r: 0.05, planes: [[[0, 0.326, 0], [0, -1, 0]]] }, 0.012, 0.012);
 
 // subtalar and talocalcaneonavicular
 joint('subtalarPosterior', 'calcaneus', 'talus', { type: 'sphere', c: [-0.02, 0.122, 0.205], r: 0.1 },
@@ -661,7 +666,7 @@ joint('talocalcaneonavicular', 'talus', ['navicular', 'calcaneus'], { type: 'sph
 joint('calcaneocuboid', 'calcaneus', 'cuboid', { type: 'plane', p: [-0.054, 0.175, 0.349], n: [0.12, -0.16, 1] },
   { c: [-0.054, 0.175, 0.349], r: 0.065 }, 0.008);
 joint('naviculocuneiform', 'navicular', ['cuneiformMedial', 'cuneiformIntermediate', 'cuneiformLateral'], { type: 'sphere', c: NC_CENTRE, r: R_NC },
-  { c: along(NAV_DIST, U1, 0.008), r: 0.08, planes: [[NAV_PROX, scale(U1, -1)], [[0.114, 0, 0], [1, 0, 0]]] }, 0.007);
+  { c: along(NAV_DIST, U1, 0.008), r: 0.1, planes: [[NAV_PROX, scale(U1, -1)], [[0.114, 0, 0], [1, 0, 0]]] }, 0.007);
 joint('cuboideonavicular', 'navicular', 'cuboid', { type: 'plane', p: [-0.01, 0.19, 0.418], n: [-1, -0.1, 0.25] },
   { c: [-0.01, 0.19, 0.418], r: 0.03 }, 0.008, 0.008);
 joint('intercuneiform12', ['cuneiformMedial'], ['cuneiformIntermediate', 'metatarsal2'], { type: 'plane', p: [0.0585, 0.2, 0.48], n: [-1, 0.16, 0.04] },
@@ -868,13 +873,13 @@ function buildLandmarks() {
   lm('medialMalleolusTip', 'tibia', extremePoint('tibia', [0.06, 0.25, 0.22, 0.13, 0.31, 0.3], [0, -1, 0]));
   lm('lateralMalleolusTip', 'fibula', extremePoint('fibula', [-0.14, 0.2, 0.17, -0.06, 0.28, 0.26], [0, -1, 0]));
   lm('lateralMalleolusAnterior', 'fibula', extremePoint('fibula', [-0.14, 0.25, 0.18, -0.06, 0.28, 0.28], [0, 0, 1])); // ATFL origin
-  lm('lateralMalleolusPosterior', 'fibula', [-0.066, 0.262, 0.19]); // PTFL origin, malleolar fossa
-  lm('fibulaRetromalleolarGroove', 'fibula', [-0.094, 0.29, 0.174]);
+  lm('lateralMalleolusPosterior', 'fibula', [-0.059, 0.262, 0.19]); // PTFL origin, malleolar fossa
+  lm('fibulaRetromalleolarGroove', 'fibula', [-0.087, 0.29, 0.174]);
   lm('medialMalleolusAnterior', 'tibia', [0.098, 0.31, 0.282]);
   lm('medialMalleolusPosterior', 'tibia', [0.1, 0.3, 0.232]);
   lm('tibiaRetromalleolarGroove', 'tibia', [0.098, 0.31, 0.214]); // tibialis posterior
   lm('tibiaAnteriorTubercle', 'tibia', [-0.04, 0.35, 0.3]); // AITFL tibial attachment (Chaput)
-  lm('fibulaAnteriorTubercle', 'fibula', [-0.07, 0.33, 0.24]); // AITFL fibular attachment (Wagstaffe)
+  lm('fibulaAnteriorTubercle', 'fibula', [-0.063, 0.33, 0.24]); // AITFL fibular attachment (Wagstaffe)
   // talus
   lm('talarDomeTop', 'talus', extremePoint('talus', [-0.05, 0.3, 0.2, 0.06, 0.34, 0.3], [0, 1, 0]));
   lm('talarHead', 'talus', TALAR_HEAD);

@@ -13,7 +13,7 @@
  *
  * Output (default): /tmp/claude-0/s/884931219025/scratchpad/imaging/out/<case>/
  */
-import { mkdirSync, writeFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, rmSync, readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadPhantom, writeGray, writeRGB, pad3, MM, L_MM, v3, ROOT, makePlane } from './modalities/common.mjs';
@@ -97,7 +97,19 @@ async function main() {
   }
   // drop the big attenuation volume
   delete vol._mu;
-  writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 1));
+  // a partial run (--series) keeps the other series of an earlier run in the manifest
+  const mPath = join(out, 'manifest.json');
+  if (opt.series && existsSync(mPath)) {
+    try {
+      const old = JSON.parse(readFileSync(mPath, 'utf8'));
+      const fresh = new Map(manifest.series.map((e) => [e.id, e]));
+      const merged = [];
+      for (const e of old.series || []) merged.push(fresh.get(e.id) || e);
+      for (const e of manifest.series) if (!merged.some((q) => q.id === e.id)) merged.push(e);
+      manifest.series = merged;
+    } catch { /* unreadable: start a new manifest */ }
+  }
+  writeFileSync(mPath, JSON.stringify(manifest, null, 1));
 
   if (opt.export) {
     t1 = t();
@@ -118,7 +130,7 @@ async function main() {
   timings.total = t() - T0;
   const tj = {};
   for (const [k, v] of Object.entries(timings)) tj[k] = typeof v === 'number' ? Math.round(v) : v;
-  writeFileSync(join(out, 'timings.json'), JSON.stringify(tj, null, 1));
+  writeFileSync(join(out, opt.series ? 'timings-partial.json' : 'timings.json'), JSON.stringify(tj, null, 1));
   console.log(`total ${secs(timings.total)}`);
 }
 

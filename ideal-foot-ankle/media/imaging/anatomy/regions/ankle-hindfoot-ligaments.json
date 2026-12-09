@@ -202,7 +202,7 @@
   {
    "id": "tochigi1998",
    "pmid": "9840199",
-   "supports": "Arthroscopic or imaging study after inversion injury: lesions of the interosseous talocalcaneal ligament in 13 of 24 and of the cervical ligament in 12 of 24 ankles."
+   "supports": "Study of ankles after acute inversion injury: lesions of the interosseous talocalcaneal ligament in 13 of 24 and of the cervical ligament in 12 of 24 ankles."
   },
   {
    "id": "kim2023",
@@ -288,9 +288,9 @@
    "bone": "calcaneus",
    "description": "Upper surface of the calcaneus in the sinus tarsi, in front of the posterior facet: attachment of the cervical ligament (with the extensor digitorum brevis origin and the lateral root of the inferior extensor retinaculum nearby).",
    "approx": [
-    -0.0399,
-    0.2,
-    0.2741
+    -0.0403,
+    0.1959,
+    0.275
    ]
   },
   {
@@ -308,8 +308,8 @@
    "bone": "calcaneus",
    "description": "Sulcus calcanei, the groove on the upper calcaneus between the posterior and middle facets that floors the tarsal canal: lower attachment of the interosseous talocalcaneal ligament.",
    "approx": [
-    -0.0066,
-    0.2026,
+    -0.0067,
+    0.2025,
     0.259
    ]
   },
@@ -393,8 +393,8 @@
       "anchor": "lateralMalleolusAnterior",
       "offsetMm": [
        0,
-       -4.6,
-       -0.3
+       -4.5,
+       -0.5
       ],
       "note": "upper-band origin on the anterior border of the lateral malleolus, about 10 mm above the tip"
      },
@@ -437,13 +437,11 @@
     },
     {
      "type": "arises-from",
-     "target": "fibula",
-     "at": "lateralMalleolusAnterior"
+     "target": "lateralMalleolusAnterior"
     },
     {
      "type": "inserts-on",
-     "target": "talus",
-     "at": "talarNeckLateral"
+     "target": "talarNeckLateral"
     },
     {
      "type": "contained-in",
@@ -487,12 +485,12 @@
      ]
     }
    ],
-   "variation": "Usually two bands separated by small branches of the perforating peroneal artery; a single band in about half of ankles in one series and three bands in a few. The upper band lies inside the joint capsule, the lower band outside it and joined to the calcaneofibular ligament.",
+   "variation": "Usually two bands separated by small branches of the perforating peroneal artery; a single band in about half of ankles in one series. The upper band lies inside the joint capsule, the lower band outside it and joined to the calcaneofibular ligament.",
    "modalities": {
     "mri": "Thin dark (low-signal) band on all MRI sequences, seen on axial images at the level of the lateral malleolar fossa running from the fibula forward to the talus; about 2-3.6 mm thick in healthy ankles.",
-    "us": "Fibrillar, bright (hyperechoic) band between the fibular tip and the talus with the probe along the ligament; about 2 mm thick; it tightens visibly in an anterior drawer test.",
+    "us": "Fibrillar, bright (hyperechoic) band between the fibular tip and the talus with the probe along the ligament; about 2-2.4 mm thick in healthy ankles.",
     "ct": "Soft-tissue density, hard to separate from the capsule; CT shows avulsion flakes.",
-    "xray": "Not seen; an avulsion flake at the fibula or a talus that slides forward on a stress view are indirect signs."
+    "xray": "Not seen; a small avulsion flake at the fibular tip can be an indirect sign."
    },
    "whatYouSee": "A thin, dark strap running forward from the front of the outer ankle bone to the talus.",
    "sourceIds": [
@@ -507,7 +505,8 @@
     "kim2017",
     "kumai2002",
     "battaglia2015",
-    "gray1918"
+    "gray1918",
+    "doring2018"
    ]
   },
   {
@@ -564,8 +563,8 @@
       "anchor": "lateralMalleolusTip",
       "offsetMm": [
        -0.1,
-       4.8,
-       6.8
+       4.7,
+       7
       ],
       "note": "origin on the anterior border of the lateral malleolus, just above the tip, shared with the calcaneofibular ligament"
      },
@@ -604,12 +603,11 @@
     },
     {
      "type": "arises-from",
-     "target": "fibula",
-     "at": "lateralMalleolusTip"
+     "target": "lateralMalleolusTip"
     },
     {
      "type": "inserts-on",
-     "target": "talus"
+     "target": "talarLateralProcess"
     }
    ],
    "function": "Stays at an even length through ankle movement and works with the calcaneofibular ligament to hold the talus and calcaneus to the fibula.",
@@ -682,8 +680,8 @@
       "anchor": "lateralMalleolusTip",
       "offsetMm": [
        -0.3,
-       1.9,
-       5.4
+       1.7,
+       5.5
       ],
       "note": "origin on the anterior border of the lateral malleolus just above the tip"
      },
@@ -701,16 +699,16 @@
       "offsetMm": [
        -0.5,
        4.4,
-       4.8
+       4.9
       ],
       "note": "runs down and back on the lateral calcaneal wall, under the peroneal tendons"
      },
      {
       "anchor": "calcaneusLateralWallCFL",
       "offsetMm": [
-       0.6,
-       -0.1,
-       0.2
+       0.8,
+       -0.2,
+       0.3
       ],
       "note": "inserts on the tubercle on the posterior part of the lateral calcaneal wall"
      }
@@ -731,13 +729,11 @@
     },
     {
      "type": "arises-from",
-     "target": "fibula",
-     "at": "lateralMalleolusTip"
+     "target": "lateralMalleolusTip"
     },
     {
      "type": "inserts-on",
-     "target": "calcaneus",
-     "at": "calcaneusLateralWallCFL"
+     "target": "calcaneusLateralWallCFL"
     },
     {
      "type": "lateral-to",
@@ -752,7 +748,7 @@
    "function": "The only lateral ligament that spans both the ankle and the subtalar joint; it limits inward tilting of the heel and talus, most of all when the foot is pulled up.",
    "clinical": [
     {
-     "note": "Torn together with the ATFL in more severe inversion sprains (about one in five); combined tears make the ankle and subtalar joint feel unstable.",
+     "note": "Torn together with the ATFL in about one in five inversion sprains; because it spans both the ankle and the subtalar joint, a tear can loosen both.",
      "services": [
       "ankle-sprains",
       "sports-injuries",
@@ -763,7 +759,7 @@
      ]
     },
     {
-     "note": "The peroneal tendons run directly over it, so CFL injury and peroneal tendon problems are often found together.",
+     "note": "The peroneal tendons and their sheath run directly over it, so the two are examined together on ultrasound and MRI and lie side by side in surgery.",
      "services": [
       "tendon-injuries"
      ],
@@ -775,7 +771,7 @@
    "variation": "Single band in about half of ankles; Y-shaped, V-shaped or split into two or three bands in the rest; sometimes reinforced by a lateral talocalcaneal ligament.",
    "modalities": {
     "mri": "Thin dark (low-signal) band on all MRI sequences; usually shown on coronal and axial images as a cord deep to the peroneal tendons, below the fibular tip; often needs more than one slice because it runs obliquely.",
-    "us": "Bright fibrillar cord deep to the peroneal tendons; it lifts the tendons when the foot is pulled up.",
+    "us": "Bright fibrillar cord deep to the peroneal tendons, running from the fibular tip down and back to the calcaneus.",
     "ct": "Not separable from surrounding soft tissue.",
     "xray": "Not seen."
    },
@@ -788,7 +784,8 @@
     "pereira2020",
     "ruzik2024",
     "kim2017",
-    "gray1918"
+    "gray1918",
+    "doring2018"
    ]
   },
   {
@@ -881,13 +878,11 @@
     },
     {
      "type": "arises-from",
-     "target": "fibula",
-     "at": "lateralMalleolusPosterior"
+     "target": "lateralMalleolusPosterior"
     },
     {
      "type": "inserts-on",
-     "target": "talus",
-     "at": "talarPosteriorTubercleLateral"
+     "target": "talarPosteriorTubercleLateral"
     },
     {
      "type": "plantar-to",
@@ -910,7 +905,7 @@
    ],
    "variation": "Insertion can include an os trigonum or a long lateral tubercle (Stieda process); some fibres continue to the tunnel of the flexor hallucis longus tendon.",
    "modalities": {
-    "mri": "Thick striated band of mixed dark and intermediate signal with fat between its fascicles, almost horizontal on axial and coronal images behind the talus; the striation is normal.",
+    "mri": "Thick dark band, often striated because it is made of several fascicles, running almost horizontally behind the talus on axial and coronal images.",
     "us": "Deep behind the ankle; only partly seen with a posterior approach.",
     "ct": "Not separable; CT shows the os trigonum or posterior process it attaches to.",
     "xray": "Not seen."
@@ -966,7 +961,7 @@
       "anchor": "lateralMalleolusPosterior",
       "offsetMm": [
        -1,
-       0.6,
+       0.5,
        1.6
       ],
       "note": "origin in the malleolar fossa with the posterior talofibular ligament"
@@ -1019,8 +1014,11 @@
     },
     {
      "type": "arises-from",
-     "target": "fibula",
-     "at": "lateralMalleolusPosterior"
+     "target": "lateralMalleolusPosterior"
+    },
+    {
+     "type": "inserts-on",
+     "target": "medialMalleolusPosterior"
     }
    ],
    "function": "A small reinforcing band of the back of the ankle capsule between the two malleoli.",
@@ -1052,12 +1050,13 @@
   },
   {
    "id": "tibionavicular-ligament",
-   "name": "Tibionavicular ligament",
+   "name": "Tibionavicular part of deltoid ligament",
    "plainName": "Inner ankle ligament to the navicular bone",
    "aka": [
-    "tibionavicular part of the deltoid ligament",
+    "tibionavicular ligament",
     "TNL",
-    "pars tibionavicularis ligamenti medialis"
+    "tibionavicular part of medial ligament of ankle",
+    "pars tibionavicularis ligamenti collateralis medialis"
    ],
    "system": "ligament",
    "layer": 6,
@@ -1129,9 +1128,9 @@
      {
       "anchor": "navicularTuberosity",
       "offsetMm": [
-       -1.9,
-       16.1,
-       -2.2
+       -3.3,
+       14.4,
+       0
       ],
       "note": "inserts on the dorsomedial navicular above the tuberosity"
      }
@@ -1163,7 +1162,7 @@
      "target": "navicularTuberosity"
     }
    ],
-   "function": "Ties the medial malleolus to the navicular; it limits the foot turning outward and the talar head dropping inward, and adds to the inner support of the arch.",
+   "function": "Ties the medial malleolus to the navicular; with the other superficial bands it resists the foot and talus tipping outward and blends with the sling that holds up the talar head.",
    "clinical": [
     {
      "note": "Part of the superficial deltoid that is stretched or torn in eversion and external-rotation injuries, often with ankle fractures or syndesmotic injury.",
@@ -1201,7 +1200,8 @@
     "yammine2017",
     "lim2025",
     "golano2010",
-    "gray1918"
+    "gray1918",
+    "doring2018"
    ]
   },
   {
@@ -1336,17 +1336,19 @@
     "mengiardi2007",
     "yammine2017",
     "lim2025",
-    "mengiardi2016"
+    "mengiardi2016",
+    "doring2018"
    ]
   },
   {
    "id": "tibiocalcaneal-ligament",
-   "name": "Tibiocalcaneal ligament",
+   "name": "Tibiocalcaneal part of deltoid ligament",
    "plainName": "Inner ankle-to-heel ligament",
    "aka": [
-    "tibiocalcaneal part of the deltoid ligament",
+    "tibiocalcaneal ligament",
     "TCL",
-    "calcaneotibial ligament"
+    "calcaneotibial ligament",
+    "tibiocalcaneal part of medial ligament of ankle"
    ],
    "system": "ligament",
    "layer": 6,
@@ -1469,7 +1471,8 @@
     "yammine2017",
     "golano2010",
     "panchani2014",
-    "gray1918"
+    "gray1918",
+    "doring2018"
    ]
   },
   {
@@ -1591,12 +1594,13 @@
   },
   {
    "id": "deep-anterior-tibiotalar-ligament",
-   "name": "Deep anterior tibiotalar ligament",
+   "name": "Anterior tibiotalar part of deltoid ligament",
    "plainName": "Short deep inner ankle ligament (front part)",
    "aka": [
+    "deep anterior tibiotalar ligament",
     "anterior tibiotalar ligament",
     "ATTL",
-    "anterior talotibial ligament (Gray)"
+    "anterior talotibial ligament"
    ],
    "system": "ligament",
    "layer": 6,
@@ -1698,9 +1702,10 @@
   },
   {
    "id": "deep-posterior-tibiotalar-ligament",
-   "name": "Deep posterior tibiotalar ligament",
+   "name": "Posterior tibiotalar part of deltoid ligament",
    "plainName": "Thick deep inner ankle ligament",
    "aka": [
+    "deep posterior tibiotalar ligament",
     "posterior tibiotalar ligament",
     "PTTL",
     "deep deltoid ligament"
@@ -1797,15 +1802,14 @@
    "function": "The strongest deltoid band: it holds the talus against the medial malleolus and stops the talus tilting or shifting outward in the mortise.",
    "clinical": [
     {
-     "note": "Torn in more severe eversion and rotation injuries and with ankle fractures; injury lets the talus shift outward and narrows the joint contact.",
+     "note": "Torn in more severe eversion and rotation injuries, often with ankle fractures; losing it lets the talus shift outward in the ankle socket.",
      "services": [
       "fractures",
       "ankle-sprains",
       "ankle-arthroscopy"
      ],
      "sourceIds": [
-      "golano2010",
-      "hermans2010"
+      "golano2010"
      ]
     }
    ],
@@ -1895,7 +1899,7 @@
      {
       "anchor": "fibulaAnteriorTubercle",
       "offsetMm": [
-       -8,
+       -8.1,
        -8,
        -0.9
       ],
@@ -2031,7 +2035,7 @@
       "offsetMm": [
        -1.1,
        0,
-       0.3
+       0.4
       ],
       "note": "inserts on the anterior border of the lateral malleolus"
      }
@@ -2140,7 +2144,7 @@
       "anchor": "fibulaRetromalleolarGroove",
       "offsetMm": [
        0.9,
-       5,
+       4.9,
        1.3
       ],
       "note": "origin on the posterior border of the lateral malleolus"
@@ -2191,7 +2195,7 @@
      "target": "tibiaPosteriorTubercle"
     }
    ],
-   "function": "The strongest part of the syndesmosis: it binds the back of the fibula to the tibia and, with the transverse ligament, keeps the talus from sliding backward out of the mortise.",
+   "function": "A strong band that binds the back of the fibula to the tibia and, with the transverse ligament beneath it, keeps the talus from sliding backward out of the mortise.",
    "clinical": [
     {
      "note": "Torn in severe syndesmotic injuries; often the bone gives way first, pulling off the posterior tibial margin (posterior malleolus fracture).",
@@ -2550,27 +2554,72 @@
      {
       "anchor": "tibia.axisProximal",
       "offsetMm": [
-       -19.2,
-       -5.1,
-       -12.2
+       -18.7,
+       -1.1,
+       -12
+      ],
+      "note": "follows the surface of the fibula between the neighbouring points"
+     },
+     {
+      "anchor": "tibia.axisProximal",
+      "offsetMm": [
+       -21.5,
+       -1.6,
+       -13
       ],
       "note": "fibular attachment near the top of the phantom"
      },
      {
+      "anchor": "tibia.axisProximal",
+      "offsetMm": [
+       -20.8,
+       -1.1,
+       -12.8
+      ],
+      "note": "follows the surface of the fibula between the neighbouring points"
+     },
+     {
+      "anchor": "tibia.axisProximal",
+      "offsetMm": [
+       -19.3,
+       -1.1,
+       -11.8
+      ],
+      "note": "follows the surface of the fibula between the neighbouring points"
+     },
+     {
+      "anchor": "tibia.axisProximal",
+      "offsetMm": [
+       -17.7,
+       -4.4,
+       -10.9
+      ],
+      "note": "follows the surface of the fibula between the neighbouring points"
+     },
+     {
       "anchor": "tibia.axisDistal",
       "offsetMm": [
-       -18.8,
+       -17.7,
        14.9,
-       -11.4
+       -10.4
       ],
       "note": "fibular attachment on the interosseous crest; fibres run down and outward from tibia to fibula"
      },
      {
       "anchor": "joint.tibiofibular",
       "offsetMm": [
-       -4.8,
-       6.2,
-       -1.9
+       -2,
+       14.8,
+       -0.4
+      ],
+      "note": "follows the surface of the fibula between the neighbouring points"
+     },
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -4.4,
+       7,
+       -1.7
       ],
       "note": "lower edge at the fibula; the perforating vessels pass through an opening in the lowest part"
      }
@@ -2594,7 +2643,7 @@
      "target": "fibula"
     }
    ],
-   "function": "Joins the shafts of the tibia and fibula, spreads load between them and separates the front and back muscle compartments of the leg.",
+   "function": "Joins the shafts of the tibia and fibula and separates the muscles at the front of the leg from those at the back.",
    "clinical": [
     {
      "note": "Its lower part tears in severe syndesmotic injuries and in fractures of the fibula high above the ankle.",
@@ -2610,7 +2659,7 @@
    "variation": "Its lower part has an opening for the perforating (anterior peroneal) vessels.",
    "modalities": {
     "mri": "Thin dark line between the tibia and fibula on axial images.",
-    "us": "Thin bright line between the bones, between the front and back muscle groups.",
+    "us": "Thin bright line stretched between the two bones.",
     "ct": "Not separable.",
     "xray": "Not seen."
    },
@@ -2843,7 +2892,7 @@
      "target": "talusSulcusTali"
     }
    ],
-   "function": "Ties the talus to the calcaneus at the centre of subtalar movement; it limits the heel rolling inward and helps keep the subtalar joint stable.",
+   "function": "Ties the talus to the calcaneus inside the tarsal canal; it limits the heel rolling inward and helps keep the subtalar joint stable.",
    "clinical": [
     {
      "note": "Injured in about half of acute inversion sprains in one series and often torn in progressive collapsing foot deformity; injury can leave the subtalar joint unstable and is easily missed.",
@@ -2934,7 +2983,7 @@
       "offsetMm": [
        0,
        0.2,
-       0
+       0.1
       ],
       "note": "origin on the floor of the sinus tarsi"
      },
@@ -2988,7 +3037,7 @@
      "target": "talocalcaneonavicular-joint-capsule"
     }
    ],
-   "function": "The strongest ligament between the talus and calcaneus in the sinus tarsi; it limits the heel rolling inward and holds the talar neck to the calcaneus.",
+   "function": "The main ligament of the sinus tarsi; it holds the talar neck to the calcaneus and limits the heel rolling inward.",
    "clinical": [
     {
      "note": "Torn in inversion sprains and in sinus tarsi syndrome (pain on the outer side of the foot in front of the ankle), where MRI shows ligament tears, altered sinus fat and thickened joint lining.",
@@ -3015,7 +3064,7 @@
    "variation": "Single fan or several separate bundles; older texts call the ligament in this position the anterior talocalcaneal ligament.",
    "modalities": {
     "mri": "Fan- or band-shaped striated dark bundles crossing the sinus tarsi at about 45 degrees on sagittal and coronal images, outlined by bright fat on T1.",
-    "us": "Partly seen through the lateral sinus tarsi opening as a fibrillar band deep to the extensor digitorum brevis.",
+    "us": "Deep in the sinus tarsi; only partly seen.",
     "ct": "Not separable from sinus fat.",
     "xray": "Not seen."
    },
@@ -3241,10 +3290,9 @@
    "function": "Ties the lateral process of the talus to the calcaneus, reinforcing the outer side of the posterior subtalar joint.",
    "clinical": [
     {
-     "note": "May be injured with the calcaneofibular ligament in inversion sprains; fractures of the lateral talar process can involve its attachment.",
+     "note": "Lies just in front of and deep to the calcaneofibular ligament, often joined to it, so it can be injured with it in inversion sprains.",
      "services": [
-      "ankle-sprains",
-      "fractures"
+      "ankle-sprains"
      ],
      "sourceIds": [
       "golano2010"
@@ -3364,13 +3412,10 @@
    "function": "Ties the back of the talus to the shelf of the heel bone on the inner side and closes the inner side of the posterior subtalar joint.",
    "clinical": [
     {
-     "note": "Lies next to the flexor hallucis longus tunnel and can be involved in posteromedial ankle pain after injury.",
-     "services": [
-      "ankle-sprains",
-      "tendon-injuries"
-     ],
+     "note": "Lies next to the groove of the flexor hallucis longus tendon behind the inner ankle, so swelling here sits close to that tendon.",
+     "services": [],
      "sourceIds": [
-      "golano2010"
+      "gray1918"
      ]
     }
    ],
@@ -3444,9 +3489,9 @@
      {
       "anchor": "talarPosteriorTubercleLateral",
       "offsetMm": [
-       0.8,
-       -8.4,
-       -2.6
+       0.7,
+       -9.3,
+       -0.4
       ],
       "note": "inserts on the upper calcaneus behind the posterior facet"
      }
@@ -3477,7 +3522,7 @@
    "function": "Closes the back of the posterior subtalar joint between the talus and calcaneus.",
    "clinical": [
     {
-     "note": "Can be involved in posterior ankle impingement and lateral talar process or os trigonum injuries.",
+     "note": "Lies at the back of the subtalar joint next to the lateral talar tubercle, an area involved in posterior ankle impingement.",
      "services": [
       "ankle-arthroscopy",
       "sports-injuries"
@@ -3487,7 +3532,7 @@
      ]
     }
    ],
-   "variation": "Short and variable; partly forms the floor of the flexor hallucis longus groove.",
+   "variation": "A short band whose fibres fan out from their narrow talar attachment to the calcaneus.",
    "modalities": {
     "mri": "Short dark band behind the posterior subtalar joint on sagittal images.",
     "us": "Not reliably seen.",
@@ -3580,9 +3625,9 @@
      {
       "anchor": "navicularTuberosity",
       "offsetMm": [
-       -2.4,
-       13.3,
-       -3.4
+       -3.4,
+       12.6,
+       -1.2
       ],
       "note": "inserts on the superomedial navicular"
      }
@@ -3652,7 +3697,8 @@
     "patil2007",
     "taniguchi2003",
     "kim2023",
-    "gray1918"
+    "gray1918",
+    "doring2018"
    ]
   },
   {
@@ -3726,9 +3772,9 @@
      {
       "anchor": "navicularTuberosity",
       "offsetMm": [
-       -4,
-       0.2,
-       -3.7
+       -4.1,
+       0,
+       -3.6
       ],
       "note": "inserts on the plantar side of the navicular tuberosity"
      }
@@ -3920,7 +3966,7 @@
   },
   {
    "id": "bifurcate-ligament-calcaneonavicular-part",
-   "name": "Calcaneonavicular part of bifurcate ligament",
+   "name": "Calcaneonavicular ligament of bifurcate ligament",
    "plainName": "Y-ligament on top of the midfoot (branch to the navicular)",
    "aka": [
     "bifurcate ligament, calcaneonavicular limb",
@@ -3968,9 +4014,9 @@
      {
       "anchor": "calcaneusAnteriorProcess",
       "offsetMm": [
-       2.1,
-       5.1,
-       -5.9
+       2,
+       4,
+       -6
       ],
       "note": "common origin of the bifurcate ligament on the dorsal anterior calcaneus"
      },
@@ -4039,18 +4085,19 @@
     "mri": "Dark band on sagittal and axial images from the anterior process to the navicular, just dorsal to the talar head.",
     "us": "Fibrillar Y-shaped band seen with the probe over the anterior process on the dorsolateral foot; the anterior process is the bony landmark.",
     "ct": "Not separable; CT shows anterior process avulsion fractures.",
-    "xray": "Not seen; an avulsion fracture of the anterior process of the calcaneus on the oblique or lateral view is an indirect sign."
+    "xray": "Not seen; an avulsion fracture of the anterior process of the calcaneus is an indirect sign."
    },
    "whatYouSee": "The inner arm of a small Y-shaped ligament on top of the midfoot, running from the front of the heel bone to the navicular.",
    "sourceIds": [
     "kafka2019",
     "baumbach2022",
-    "gray1918"
+    "gray1918",
+    "doring2018"
    ]
   },
   {
    "id": "bifurcate-ligament-calcaneocuboid-part",
-   "name": "Calcaneocuboid part of bifurcate ligament",
+   "name": "Calcaneocuboid ligament of bifurcate ligament",
    "plainName": "Y-ligament on top of the midfoot (branch to the cuboid)",
    "aka": [
     "bifurcate ligament, calcaneocuboid limb",
@@ -4096,9 +4143,9 @@
      {
       "anchor": "calcaneusAnteriorProcess",
       "offsetMm": [
-       2.1,
-       5.1,
-       -5.9
+       2,
+       4,
+       -6
       ],
       "note": "common origin with the calcaneonavicular limb"
      },
@@ -4173,10 +4220,10 @@
   },
   {
    "id": "dorsal-talonavicular-ligament",
-   "name": "Dorsal talonavicular ligament",
+   "name": "Talonavicular ligament",
    "plainName": "Top ligament between the talus and navicular",
    "aka": [
-    "talonavicular ligament",
+    "dorsal talonavicular ligament",
     "ligamentum talonaviculare"
    ],
    "system": "ligament",
@@ -4222,10 +4269,19 @@
       "anchor": "talus.axisNeck",
       "offsetMm": [
        1,
-       10.4,
-       16.6
+       9.1,
+       15.1
       ],
       "note": "origin on the dorsal talar neck"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       -1.3,
+       16.4,
+       3.5
+      ],
+      "note": "follows the surface of the talus between the neighbouring points"
      },
      {
       "anchor": "talarHead",
@@ -4339,9 +4395,9 @@
      {
       "anchor": "calcaneusAnteriorProcess",
       "offsetMm": [
-       -6.5,
-       2.8,
-       -3.3
+       -6.1,
+       2.1,
+       -3.9
       ],
       "note": "origin on the dorsolateral anterior calcaneus"
      },
@@ -4460,17 +4516,17 @@
       "anchor": "medialCalcanealTubercle",
       "offsetMm": [
        -8.2,
-       4.3,
-       13.3
+       4.1,
+       13
       ],
       "note": "origin on the plantar calcaneus in front of the tubercles"
      },
      {
       "anchor": "calcaneusPlantarAnteriorTubercle",
       "offsetMm": [
-       3.2,
+       3.5,
        -13,
-       -23.5
+       -23.2
       ],
       "note": "runs forward along the plantar calcaneus"
      },
@@ -4478,8 +4534,8 @@
       "anchor": "calcaneusPlantarAnteriorTubercle",
       "offsetMm": [
        0.1,
-       -9.5,
-       -1.9
+       -10,
+       -1.8
       ],
       "note": "passes below the anterior tubercle, superficial to the short plantar ligament"
      },
@@ -4554,7 +4610,7 @@
    "variation": "Rectangular in about 12%, hourglass in about 62% and triangular in about 26% of feet.",
    "modalities": {
     "mri": "Long dark band under the calcaneus and cuboid on sagittal and coronal images, superficial to the short plantar ligament.",
-    "us": "Bright fibrillar band on the plantar calcaneus and cuboid, deep to the plantar muscles.",
+    "us": "Deep in the sole under the plantar muscles; only partly seen.",
     "ct": "Not separable.",
     "xray": "Not seen."
    },
@@ -4612,9 +4668,9 @@
      {
       "anchor": "calcaneusPlantarAnteriorTubercle",
       "offsetMm": [
-       2.2,
-       -4,
-       2.1
+       2.9,
+       -4.7,
+       1.9
       ],
       "note": "origin on the anterior tubercle of the calcaneus"
      },
@@ -4688,6 +4744,1001 @@
    "sourceIds": [
     "edama2021",
     "gray1918"
+   ]
+  },
+  {
+   "id": "ankle-joint-capsule",
+   "name": "Joint capsule of ankle joint",
+   "plainName": "Ankle joint lining and sleeve",
+   "aka": [
+    "talocrural joint capsule",
+    "capsula articularis articulationis talocruralis",
+    "ankle capsule"
+   ],
+   "system": "capsule",
+   "layer": 6,
+   "geometry": {
+    "kind": "sac",
+    "profile": "thin fibrous sleeve lined by synovium, thin in front and behind and reinforced at the sides by the collateral ligaments; path traces its outline around the joint line",
+    "thicknessMm": {
+     "value": 1,
+     "range": [
+      0.5,
+      2
+     ],
+     "sourceIds": [
+      "gray1918",
+      "lee2005"
+     ],
+     "note": "Estimate: capsule thickness is not measured in these sources; the classical description calls it thin and membranous."
+    },
+    "path": [
+     {
+      "anchor": "talarDomeTop",
+      "offsetMm": [
+       0,
+       0,
+       23
+      ],
+      "note": "anterior capsule in front of the joint, between the anterior tibial margin and the talar neck"
+     },
+     {
+      "anchor": "tibiaAnteriorTubercle",
+      "offsetMm": [
+       -3,
+       -9,
+       6
+      ],
+      "note": "anterolateral capsule, deep to the distal fascicle of the anterior tibiofibular ligament"
+     },
+     {
+      "anchor": "lateralMalleolusAnterior",
+      "offsetMm": [
+       4,
+       2,
+       4
+      ],
+      "note": "lateral gutter between the talus and lateral malleolus"
+     },
+     {
+      "anchor": "lateralMalleolusPosterior",
+      "offsetMm": [
+       1,
+       5.2,
+       6.4
+      ],
+      "note": "follows the surface of the fibula between the neighbouring points"
+     },
+     {
+      "anchor": "lateralMalleolusPosterior",
+      "offsetMm": [
+       1,
+       4,
+       -2
+      ],
+      "note": "posterolateral capsule at the malleolar fossa"
+     },
+     {
+      "anchor": "talarPosteriorTubercleLateral",
+      "offsetMm": [
+       3,
+       15,
+       2
+      ],
+      "note": "very thin posterior capsule behind the talar dome, blending with the transverse ligament"
+     },
+     {
+      "anchor": "talarPosteriorTubercleMedial",
+      "offsetMm": [
+       7,
+       14,
+       5
+      ],
+      "note": "posteromedial capsule"
+     },
+     {
+      "anchor": "medialMalleolusTip",
+      "offsetMm": [
+       -4,
+       5,
+       -6
+      ],
+      "note": "medial gutter between the talus and medial malleolus, under the deep deltoid"
+     },
+     {
+      "anchor": "medialMalleolusAnterior",
+      "offsetMm": [
+       -7.6,
+       -0.9,
+       6.7
+      ],
+      "note": "anteromedial capsule"
+     },
+     {
+      "anchor": "talarDomeTop",
+      "offsetMm": [
+       0,
+       0,
+       23
+      ],
+      "note": "closes the outline at the anterior capsule"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "tibiaAnteriorTubercle",
+    "note": "Tibia and both malleoli around the articular margins; in front it attaches about 5-27 mm above the anteroinferior tibial margin."
+   },
+   "insertion": {
+    "anchor": "talus.axisNeck",
+    "note": "Talus around its articular margins; in front on the dorsal talar neck in front of the trochlea."
+   },
+   "relations": [
+    {
+     "type": "wraps",
+     "target": "talus"
+    }
+   ],
+   "function": "Seals the ankle joint and holds its lubricating fluid; the collateral ligaments thicken its sides, while the front and back are thin so the ankle can move up and down.",
+   "clinical": [
+    {
+     "note": "Fills with fluid (effusion) after injury and with joint inflammation; the fluid collects first in the front pocket of the joint, where ultrasound shows it.",
+     "services": [
+      "ankle-sprains",
+      "arthritis",
+      "diagnostic-ultrasound"
+     ],
+     "sourceIds": [
+      "nazarian1995",
+      "battaglia2015"
+     ]
+    },
+    {
+     "note": "The thickened lining (synovitis) and scar tissue in the front and outer gutters can be pinched in ankle impingement and is reached by arthroscopy.",
+     "services": [
+      "ankle-arthroscopy",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "golano2010",
+      "battaglia2015"
+     ]
+    }
+   ],
+   "variation": "The height of its anterior attachment above the tibial margin varies (about 5-27 mm); it sends a small pocket up between the tibia and fibula.",
+   "modalities": {
+    "mri": "Thin dark line outlining the joint, seen clearly only when joint fluid distends it; fluid is bright on T2.",
+    "us": "Thin bright line over the anterior recess; fluid lifts it away from the talus.",
+    "ct": "Not separable unless outlined by contrast (CT arthrography).",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin sleeve wrapped around the ankle joint, sealing in the joint fluid.",
+   "sourceIds": [
+    "gray1918",
+    "lee2005",
+    "golano2010",
+    "nazarian1995",
+    "ogul2016",
+    "battaglia2015"
+   ]
+  },
+  {
+   "id": "ankle-joint-anterior-recess",
+   "name": "Anterior recess of ankle joint",
+   "plainName": "Front pocket of the ankle joint",
+   "aka": [
+    "anterior synovial recess of the ankle",
+    "anterior joint recess",
+    "anterior capsular recess"
+   ],
+   "system": "synovialRecess",
+   "layer": 6,
+   "geometry": {
+    "kind": "sac",
+    "profile": "pocket of synovium between the anterior capsule and the talar neck and distal tibia, extending up in front of the tibia",
+    "lengthMm": {
+     "value": 9.6,
+     "range": [
+      4.9,
+      27
+     ],
+     "sourceIds": [
+      "lee2005"
+     ],
+     "note": "How far the capsule and recess reach above the anteroinferior tibial margin."
+    },
+    "thicknessMm": {
+     "value": 2,
+     "range": [
+      0,
+      5
+     ],
+     "sourceIds": [
+      "nazarian1995"
+     ],
+     "note": "Estimate of the fluid depth; normally collapsed or holding a little fluid."
+    },
+    "path": [
+     {
+      "anchor": "tibiaAnteriorTubercle",
+      "offsetMm": [
+       1.9,
+       -8.1,
+       7.2
+      ],
+      "note": "lateral part of the pocket in front of the talar dome"
+     },
+     {
+      "anchor": "talarDomeTop",
+      "offsetMm": [
+       0,
+       -2,
+       23
+      ],
+      "note": "lowest part over the talar neck"
+     },
+     {
+      "anchor": "talarDomeTop",
+      "offsetMm": [
+       0,
+       7,
+       21
+      ],
+      "note": "upper extension in front of the distal tibia"
+     },
+     {
+      "anchor": "medialMalleolusAnterior",
+      "offsetMm": [
+       -10.9,
+       -0.6,
+       9.9
+      ],
+      "note": "medial part of the pocket"
+     }
+    ]
+   },
+   "relations": [
+    {
+     "type": "contained-in",
+     "target": "ankle-joint-capsule"
+    },
+    {
+     "type": "anterior-to",
+     "target": "talarDomeTop",
+     "at": "talarDomeTop"
+    }
+   ],
+   "function": "A slack fold of joint lining at the front of the ankle that lets the ankle pull up without pinching the capsule; joint fluid collects here first.",
+   "clinical": [
+    {
+     "note": "The usual place to see an ankle effusion on ultrasound or MRI; a small amount of fluid can be normal.",
+     "services": [
+      "diagnostic-ultrasound",
+      "arthritis",
+      "ankle-sprains"
+     ],
+     "sourceIds": [
+      "nazarian1995",
+      "battaglia2015"
+     ]
+    },
+    {
+     "note": "Thickened lining and scar here can cause anterior ankle impingement.",
+     "services": [
+      "ankle-arthroscopy",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "battaglia2015",
+      "golano2010"
+     ]
+    }
+   ],
+   "variation": "Small amounts of fluid were seen in about a third of normal ankles on ultrasound.",
+   "modalities": {
+    "mri": "Bright fluid pocket in front of the talar neck on sagittal T2 images when distended.",
+    "us": "Dark (anechoic) fluid pocket between the capsule and the talar neck on a sagittal anterior view.",
+    "ct": "Seen only with joint contrast.",
+    "xray": "Not seen directly."
+   },
+   "whatYouSee": "A thin pocket at the front of the ankle joint, in front of the neck of the talus, where joint fluid gathers.",
+   "sourceIds": [
+    "lee2005",
+    "nazarian1995",
+    "ogul2016",
+    "battaglia2015",
+    "golano2010"
+   ]
+  },
+  {
+   "id": "ankle-joint-posterior-recess",
+   "name": "Posterior recess of ankle joint",
+   "plainName": "Back pocket of the ankle joint",
+   "aka": [
+    "posterior synovial recess of the ankle",
+    "posterior capsular recess of the ankle"
+   ],
+   "system": "synovialRecess",
+   "layer": 6,
+   "geometry": {
+    "kind": "sac",
+    "profile": "pocket of synovium behind the talar dome, under the posterior tibial margin and transverse ligament",
+    "lengthMm": {
+     "value": 15,
+     "range": [
+      8,
+      25
+     ],
+     "sourceIds": [
+      "ogul2016",
+      "golano2010"
+     ],
+     "note": "Estimate: side-to-side extent; not measured in these sources."
+    },
+    "thicknessMm": {
+     "value": 2,
+     "range": [
+      0,
+      4
+     ],
+     "sourceIds": [
+      "nazarian1995"
+     ],
+     "note": "Estimate: normally collapsed."
+    },
+    "path": [
+     {
+      "anchor": "tibiaPosteriorPlafondMargin",
+      "offsetMm": [
+       -9,
+       -5,
+       -1
+      ],
+      "note": "lateral part behind the talar dome"
+     },
+     {
+      "anchor": "tibiaPosteriorPlafondMargin",
+      "offsetMm": [
+       0,
+       -5,
+       -2
+      ],
+      "note": "middle, under the posterior tibial margin"
+     },
+     {
+      "anchor": "tibiaPosteriorPlafondMargin",
+      "offsetMm": [
+       9,
+       -5,
+       0
+      ],
+      "note": "medial part"
+     }
+    ]
+   },
+   "relations": [
+    {
+     "type": "contained-in",
+     "target": "ankle-joint-capsule"
+    },
+    {
+     "type": "posterior-to",
+     "target": "talarDomeTop",
+     "at": "talarDomeTop"
+    },
+    {
+     "type": "plantar-to",
+     "target": "inferior-transverse-tibiofibular-ligament"
+    }
+   ],
+   "function": "A fold of joint lining at the back of the ankle that lets the ankle point down without pinching the capsule.",
+   "clinical": [
+    {
+     "note": "Fluid here is less common than in front; on MR arthrography contrast reaches the flexor hallucis longus tendon sheath in about a quarter of ankles.",
+     "services": [
+      "ankle-arthroscopy"
+     ],
+     "sourceIds": [
+      "nazarian1995",
+      "ogul2016"
+     ]
+    },
+    {
+     "note": "Thickened lining here can be pinched in posterior ankle impingement.",
+     "services": [
+      "ankle-arthroscopy",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "golano2010"
+     ]
+    }
+   ],
+   "variation": "Communicates with the flexor hallucis longus tendon sheath in about a quarter of ankles on arthrography.",
+   "modalities": {
+    "mri": "Bright fluid pocket behind the talar dome on sagittal T2 images when distended.",
+    "us": "Deep; fluid was not seen here in normal ankles.",
+    "ct": "Seen only with joint contrast.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin pocket at the back of the ankle joint, behind the top of the talus.",
+   "sourceIds": [
+    "nazarian1995",
+    "ogul2016",
+    "golano2010"
+   ]
+  },
+  {
+   "id": "subtalar-joint-capsule",
+   "name": "Joint capsule of subtalar joint",
+   "plainName": "Lining and sleeve of the main joint between the talus and heel bone",
+   "aka": [
+    "posterior talocalcaneal joint capsule",
+    "capsula articularis articulationis subtalaris",
+    "posterior subtalar joint capsule"
+   ],
+   "system": "capsule",
+   "layer": 6,
+   "geometry": {
+    "kind": "sac",
+    "profile": "thin capsule of short fibres around the posterior talocalcaneal facets; its front is the anterior capsular ligament in the tarsal canal",
+    "thicknessMm": {
+     "value": 1,
+     "range": [
+      0.5,
+      2
+     ],
+     "sourceIds": [
+      "gray1918",
+      "yamaguchi2018"
+     ],
+     "note": "Estimate: capsule thickness is not measured in these sources; the classical description calls it thin and membranous."
+    },
+    "path": [
+     {
+      "anchor": "talusSulcusTali",
+      "offsetMm": [
+       -5,
+       -3,
+       0
+      ],
+      "note": "front of the capsule at the anterior capsular ligament in the tarsal canal"
+     },
+     {
+      "anchor": "talarLateralProcess",
+      "offsetMm": [
+       3.3,
+       -1.3,
+       3.7
+      ],
+      "note": "follows the surface of the talus between the neighbouring points"
+     },
+     {
+      "anchor": "talarLateralProcess",
+      "offsetMm": [
+       0.5,
+       -0.5,
+       2.2
+      ],
+      "note": "anterolateral capsule at the sinus tarsi"
+     },
+     {
+      "anchor": "talarLateralProcess",
+      "offsetMm": [
+       -4,
+       0,
+       -10
+      ],
+      "note": "lateral capsule deep to the calcaneofibular ligament"
+     },
+     {
+      "anchor": "talarPosteriorTubercleLateral",
+      "offsetMm": [
+       -12,
+       -4,
+       0
+      ],
+      "note": "posterolateral capsule"
+     },
+     {
+      "anchor": "talarPosteriorTubercleLateral",
+      "offsetMm": [
+       -2,
+       -4,
+       -4
+      ],
+      "note": "posterior capsule"
+     },
+     {
+      "anchor": "talarPosteriorTubercleMedial",
+      "offsetMm": [
+       -3,
+       -4,
+       -1
+      ],
+      "note": "posteromedial capsule"
+     },
+     {
+      "anchor": "talarPosteriorTubercleMedial",
+      "offsetMm": [
+       -1,
+       -4,
+       9
+      ],
+      "note": "medial capsule"
+     },
+     {
+      "anchor": "talusSulcusTali",
+      "offsetMm": [
+       3.9,
+       -1.4,
+       -3
+      ],
+      "note": "anteromedial capsule at the tarsal canal"
+     },
+     {
+      "anchor": "talusSulcusTali",
+      "offsetMm": [
+       -5,
+       -3,
+       0
+      ],
+      "note": "closes the outline at the front of the capsule"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "talarLateralProcess",
+    "note": "Margins of the posterior facet of the talus."
+   },
+   "insertion": {
+    "anchor": "calcaneus",
+    "note": "Margins of the posterior facet of the calcaneus."
+   },
+   "relations": [
+    {
+     "type": "posterior-to",
+     "target": "interosseous-talocalcaneal-ligament"
+    },
+    {
+     "type": "medial-to",
+     "target": "calcaneofibular-ligament",
+     "at": "lateralMalleolusTip"
+    }
+   ],
+   "function": "Seals the posterior subtalar joint, the main joint that lets the heel roll in and out; it is separate from the joint of the talar head in front of the tarsal canal.",
+   "clinical": [
+    {
+     "note": "Its lining can thicken (synovitis) in sinus tarsi syndrome, seen on MRI together with tears of the sinus tarsi ligaments.",
+     "services": [
+      "ankle-sprains",
+      "arthritis"
+     ],
+     "sourceIds": [
+      "lee2008"
+     ]
+    }
+   ],
+   "variation": "Its front wall, the anterior capsular ligament, is present in about 95% of feet.",
+   "modalities": {
+    "mri": "Thin dark line around the posterior subtalar joint, seen when fluid distends it.",
+    "us": "Not usually seen unless fluid distends it.",
+    "ct": "Not separable without contrast.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin sleeve around the main joint between the talus and the heel bone.",
+   "sourceIds": [
+    "gray1918",
+    "yamaguchi2018",
+    "michels2023",
+    "golano2010",
+    "lee2008",
+    "jotoku2006"
+   ]
+  },
+  {
+   "id": "subtalar-joint-posterior-recess",
+   "name": "Posterior recess of subtalar joint",
+   "plainName": "Back pocket of the main subtalar joint",
+   "aka": [
+    "posterior capsular recess of the subtalar joint",
+    "posterior subtalar recess"
+   ],
+   "system": "synovialRecess",
+   "layer": 6,
+   "geometry": {
+    "kind": "sac",
+    "profile": "small synovial pocket behind the posterior talocalcaneal joint",
+    "lengthMm": {
+     "value": 8,
+     "range": [
+      4,
+      15
+     ],
+     "sourceIds": [
+      "golano2010"
+     ],
+     "note": "Estimate: the recess is shown in the source but not measured."
+    },
+    "thicknessMm": {
+     "value": 2,
+     "range": [
+      0,
+      4
+     ],
+     "sourceIds": [
+      "golano2010"
+     ],
+     "note": "Estimate: normally collapsed."
+    },
+    "path": [
+     {
+      "anchor": "talarPosteriorTubercleLateral",
+      "offsetMm": [
+       -2,
+       -5,
+       -3
+      ],
+      "note": "opens from the back of the posterior subtalar joint"
+     },
+     {
+      "anchor": "talarPosteriorTubercleLateral",
+      "offsetMm": [
+       -2,
+       -6,
+       -7
+      ],
+      "note": "blind end behind the joint, above the calcaneus"
+     }
+    ]
+   },
+   "relations": [
+    {
+     "type": "contained-in",
+     "target": "subtalar-joint-capsule"
+    },
+    {
+     "type": "posterior-to",
+     "target": "interosseous-talocalcaneal-ligament"
+    },
+    {
+     "type": "plantar-to",
+     "target": "posterior-talofibular-ligament"
+    }
+   ],
+   "function": "A small pocket of joint lining at the back of the posterior subtalar joint that gives the capsule room to move.",
+   "clinical": [
+    {
+     "note": "Lies among the posterior ankle structures described in posterior ankle impingement and seen during posterior ankle arthroscopy.",
+     "services": [
+      "ankle-arthroscopy"
+     ],
+     "sourceIds": [
+      "golano2010"
+     ]
+    }
+   ],
+   "variation": "Size varies; normally collapsed.",
+   "modalities": {
+    "mri": "Small bright fluid pocket behind the posterior subtalar joint on sagittal T2 images when distended.",
+    "us": "Not usually seen.",
+    "ct": "Seen only with joint contrast.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A small pocket at the back of the joint between the talus and the heel bone.",
+   "sourceIds": [
+    "golano2010"
+   ]
+  },
+  {
+   "id": "talocalcaneonavicular-joint-capsule",
+   "name": "Joint capsule of talocalcaneonavicular joint",
+   "plainName": "Lining and sleeve of the joint around the head of the talus",
+   "aka": [
+    "TCN joint capsule",
+    "talonavicular joint capsule",
+    "capsula articularis articulationis talocalcaneonavicularis"
+   ],
+   "system": "capsule",
+   "layer": 6,
+   "geometry": {
+    "kind": "sac",
+    "profile": "capsule around the talar head and the socket formed by the navicular, the anterior and middle calcaneal facets and the spring ligament; well formed only at the back",
+    "thicknessMm": {
+     "value": 1,
+     "range": [
+      0.5,
+      2
+     ],
+     "sourceIds": [
+      "gray1918",
+      "yamaguchi2018"
+     ],
+     "note": "Estimate: capsule thickness is not measured in these sources; the classical description calls it thin and membranous."
+    },
+    "path": [
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       0,
+       11,
+       11
+      ],
+      "note": "dorsal capsule over the talonavicular joint, under the dorsal talonavicular ligament"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       12,
+       6,
+       10
+      ],
+      "note": "dorsomedial capsule"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       16,
+       -4,
+       9
+      ],
+      "note": "medial capsule blending with the superomedial spring ligament"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       2,
+       -15,
+       6
+      ],
+      "note": "plantar part formed by the spring ligament"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       -13,
+       -11,
+       4
+      ],
+      "note": "plantar-lateral part at the anterior calcaneal facet, under the bifurcate ligament"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       -12.5,
+       -7.9,
+       -9.2
+      ],
+      "note": "posterior wall in the sinus tarsi, reinforced by the cervical ligament"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       -15.3,
+       -5,
+       2.7
+      ],
+      "note": "follows the surface of the talus between the neighbouring points"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       -14.2,
+       2,
+       9.4
+      ],
+      "note": "lateral capsule"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       -8,
+       9,
+       11
+      ],
+      "note": "dorsolateral capsule"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       0,
+       11,
+       11
+      ],
+      "note": "closes the outline at the dorsal capsule"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "talarHead",
+    "note": "Margins of the talar head and neck."
+   },
+   "insertion": {
+    "anchor": "navicularTuberosity",
+    "note": "Margins of the navicular, the anterior and middle calcaneal facets and the edges of the spring ligament."
+   },
+   "relations": [
+    {
+     "type": "wraps",
+     "target": "talarHead"
+    },
+    {
+     "type": "anterior-to",
+     "target": "interosseous-talocalcaneal-ligament"
+    }
+   ],
+   "function": "Seals the ball-and-socket joint around the talar head; its back wall forms the front of the tarsal canal and sinus, where the cervical ligament reinforces it, and the spring ligament and bifurcate ligament complete it.",
+   "clinical": [
+    {
+     "note": "In arch collapse the spring ligament part of its socket stretches or tears and the talar head sags inward and down.",
+     "services": [
+      "flat-feet-high-arches",
+      "custom-orthotics"
+     ],
+     "sourceIds": [
+      "mengiardi2016",
+      "kim2023"
+     ]
+    }
+   ],
+   "variation": "Imperfectly developed except at the back, where it forms part of the canal and sinus layers.",
+   "modalities": {
+    "mri": "Thin dark line around the talar head, seen when distended by fluid.",
+    "us": "Dorsal part seen over the talonavicular joint when distended.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A sleeve around the ball of the talus where it meets the navicular and the heel bone.",
+   "sourceIds": [
+    "gray1918",
+    "yamaguchi2018",
+    "mengiardi2016",
+    "michels2023",
+    "kim2023"
+   ]
+  },
+  {
+   "id": "calcaneocuboid-joint-capsule",
+   "name": "Joint capsule of calcaneocuboid joint",
+   "plainName": "Lining and sleeve of the joint between the heel bone and cuboid",
+   "aka": [
+    "CC joint capsule",
+    "capsula articularis articulationis calcaneocuboideae"
+   ],
+   "system": "capsule",
+   "layer": 6,
+   "geometry": {
+    "kind": "sac",
+    "profile": "thin capsule around the saddle-shaped calcaneocuboid joint, reinforced by the bifurcate, dorsal calcaneocuboid and plantar ligaments",
+    "thicknessMm": {
+     "value": 1,
+     "range": [
+      0.5,
+      2
+     ],
+     "sourceIds": [
+      "gray1918"
+     ],
+     "note": "Estimate: capsule thickness is not measured in these sources; the classical description calls it thin and membranous."
+    },
+    "path": [
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       0,
+       8,
+       0
+      ],
+      "note": "dorsal capsule"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       -9,
+       4,
+       0
+      ],
+      "note": "dorsolateral capsule"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       -12,
+       -4,
+       0
+      ],
+      "note": "lateral capsule"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       -6,
+       -13,
+       0
+      ],
+      "note": "plantar-lateral capsule"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       3,
+       -13,
+       -1
+      ],
+      "note": "plantar capsule, deep to the short plantar ligament"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       8,
+       -4,
+       0
+      ],
+      "note": "medial capsule"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       7,
+       5,
+       1
+      ],
+      "note": "dorsomedial capsule under the calcaneocuboid limb of the bifurcate ligament"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       0,
+       8,
+       0
+      ],
+      "note": "closes the outline at the dorsal capsule"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "calcaneusAnteriorProcess",
+    "note": "Margins of the anterior articular surface of the calcaneus."
+   },
+   "insertion": {
+    "anchor": "joint.calcaneocuboid",
+    "note": "Margins of the posterior articular surface of the cuboid."
+   },
+   "relations": [
+    {
+     "type": "wraps",
+     "target": "joint.calcaneocuboid"
+    },
+    {
+     "type": "dorsal-to",
+     "target": "long-plantar-ligament"
+    }
+   ],
+   "function": "Seals the joint between the heel bone and cuboid, the outer half of the midtarsal joint.",
+   "clinical": [
+    {
+     "note": "Its reinforcing ligaments (bifurcate, dorsal and plantar calcaneocuboid) are injured in midfoot inversion sprains, which can involve the capsule too.",
+     "services": [
+      "ankle-sprains"
+     ],
+     "sourceIds": [
+      "kafka2019",
+      "gray1918"
+     ]
+    }
+   ],
+   "variation": "Described as imperfect, with separate reinforcing ligaments on each side.",
+   "modalities": {
+    "mri": "Thin dark line around the joint, seen when distended.",
+    "us": "Dorsolateral part seen over the joint when distended.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin sleeve around the joint between the front of the heel bone and the cuboid.",
+   "sourceIds": [
+    "gray1918",
+    "kafka2019",
+    "baumbach2022"
    ]
   }
  ]

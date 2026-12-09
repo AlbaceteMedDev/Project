@@ -272,12 +272,13 @@ function calcanealInclination(P) {
 
 function boehler(P) {
   // highest points of: the tuberosity (z < 0.12), the posterior facet (0.14..0.25), the anterior process (> 0.29)
-  const top = (z0, z1) => {
+  // (the anterior-process search is limited to the lateral half, so the sustentaculum does not count)
+  const top = (z0, z1, xMax = 1) => {
     let best = null;
-    for (let k = 0; k < P.length; k += 3) if (P[k + 2] > z0 && P[k + 2] < z1 && (!best || P[k + 1] > best[1])) best = [P[k + 2], P[k + 1]];
+    for (let k = 0; k < P.length; k += 3) if (P[k + 2] > z0 && P[k + 2] < z1 && P[k] < xMax && (!best || P[k + 1] > best[1])) best = [P[k + 2], P[k + 1]];
     return best;
   };
-  const tub = top(0, 0.075), fac = top(0.14, 0.25), ant = top(0.29, 0.4);
+  const tub = top(0, 0.075), fac = top(0.14, 0.25), ant = top(0.29, 0.4, 0.0);
   const a1 = Math.atan2(fac[1] - tub[1], fac[0] - tub[0]);
   const a2 = Math.atan2(fac[1] - ant[1], ant[0] - fac[0]);
   return { deg: deg(a1 + a2), tub, fac, ant };

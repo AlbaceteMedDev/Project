@@ -432,9 +432,9 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
   const big = blur(D, w, h, (look.rangeMm ?? 20) / pixelMm);
   const small = blur(D, w, h, 1.2 / pixelMm);
   const us = look.unsharp ?? 0.7;
-  const Lmax = look.levelMax ?? 3.4, tau = look.levelTau ?? 2.2;
+  const Lmax = look.levelMax ?? 3.1, tau = look.levelTau ?? 2.6;
   const out = new Float32Array(N);
-  const D0 = look.d0 ?? 2.3, W = look.width ?? 1.4, detail = look.detail ?? 1.3;
+  const D0 = look.d0 ?? 2.7, W = look.width ?? 1.5, detail = look.detail ?? 1.3;
   const toe = 1 / (1 + Math.exp((D0 / W) * 2.2));
   for (let i = 0; i < N; i++) {
     // the large-scale level saturates (thin parts lifted, thick overlaps held below white) and the

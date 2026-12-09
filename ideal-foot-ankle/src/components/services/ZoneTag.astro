@@ -1,21 +1,28 @@
 ---
 /**
- * STUB: owned by package B
- *
- * ZoneTag. Names a foot zone and links to it in the finder.
+ * ZoneTag. Names a foot zone and opens the finder at that zone (/where-does-it-hurt/#zone-<id>).
+ * The words come from src/data/zones.ts. An unknown zone renders nothing.
  *
  * Props
- *   zone   ZoneId
+ *   zone    ZoneId
+ *   class?
  */
 import { zones, type ZoneId } from '../../data/zones';
 import Tag from '../ui/Tag.astro';
 
 interface Props {
   zone: ZoneId;
+  class?: string;
 }
 
-const { zone } = Astro.props;
+const { zone, class: className } = Astro.props;
 const record = zones.find((z) => z.id === zone);
 ---
 
-{record && <Tag boxed href={`/where-does-it-hurt/#zone-${record.id}`} data-zone={record.id}>{record.label}</Tag>}
+{
+  record && (
+    <Tag boxed href={`/where-does-it-hurt/#zone-${record.id}`} class={className} data-zone={record.id}>
+      {record.label}
+    </Tag>
+  )
+}

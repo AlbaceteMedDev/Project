@@ -1,23 +1,28 @@
 ---
 /**
- * STUB: owned by package B
- *
  * KindTag. Names the kind of service with a distinct marker: diagnostics an open ring, non-surgical care
- * a half-filled ring, surgical care a solid diamond, conditions a ring with a centre dot. Two of the four
- * differ by outline as well as by fill, so they can be told apart at reading size.
+ * a half-filled ring, surgical care a solid diamond, conditions a ring with a centre dot, wound care a
+ * solid disc. The diamond differs by outline as well as by fill, so the kinds can be told apart at
+ * reading size and without colour.
  *
  * Props
  *   group   ServiceGroup ('condition' | 'surgical' | 'nonsurgical' | 'diagnostic' | 'wound')
+ *   href?   Makes the tag a link (44px tall), for example to the group on the treatments page.
+ *   class?
  */
 import { groupMeta, type ServiceGroup } from '../../lib/services';
 import Tag from '../ui/Tag.astro';
 
 interface Props {
   group: ServiceGroup;
+  href?: string;
+  class?: string;
 }
 
-const { group } = Astro.props;
+const { group, href, class: className } = Astro.props;
+
+/** One marker per kind. Exported shapes are documented above; keep them distinct. */
 const markers = { condition: 'target', diagnostic: 'open', nonsurgical: 'half', surgical: 'square', wound: 'solid' } as const;
 ---
 
-<Tag marker={markers[group]} data-kind={group}>{groupMeta[group].label}</Tag>
+<Tag marker={markers[group]} href={href} class={className} data-kind={group}>{groupMeta[group].label}</Tag>

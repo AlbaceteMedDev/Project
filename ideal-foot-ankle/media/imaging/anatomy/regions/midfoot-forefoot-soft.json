@@ -535,9 +535,18 @@
      {
       "anchor": "joint.cuboideonavicular",
       "offsetMm": [
-       0.8,
-       13.9,
-       5.5
+       0.2,
+       15.8,
+       1.9
+      ],
+      "note": "routing point clear of bone"
+     },
+     {
+      "anchor": "joint.cuboideonavicular",
+      "offsetMm": [
+       1.1,
+       13.5,
+       4.8
       ],
       "note": "over the naviculocuneiform joint line"
      },
@@ -641,27 +650,27 @@
      {
       "anchor": "navicularTuberosity",
       "offsetMm": [
-       -6.1,
-       4.1,
-       4.8
+       -6.6,
+       -0.6,
+       5.9
       ],
       "note": "navicular, plantar surface"
      },
      {
-      "anchor": "navicularTuberosity",
+      "anchor": "navicularPlantar",
       "offsetMm": [
-       -6.7,
-       -3.6,
-       10
+       8.4,
+       -8.3,
+       7.2
       ],
       "note": "routing point clear of bone"
      },
      {
-      "anchor": "navicularTuberosity",
+      "anchor": "navicularPlantar",
       "offsetMm": [
-       -6.5,
-       -4.5,
-       12.6
+       8.6,
+       -9.2,
+       9.8
       ],
       "note": "under the naviculocuneiform joint"
      },
@@ -881,7 +890,7 @@
       "anchor": "joint.cuboideonavicular",
       "offsetMm": [
        2.1,
-       -1.6,
+       -1.4,
        -2.7
       ],
       "note": "navicular, plantar surface"
@@ -889,9 +898,9 @@
      {
       "anchor": "joint.cuboideonavicular",
       "offsetMm": [
-       4.1,
+       3.9,
        -1.6,
-       -1.3
+       -1.4
       ],
       "note": "routing point clear of bone"
      },
@@ -908,7 +917,7 @@
       "anchor": "joint.cuboideonavicular",
       "offsetMm": [
        3.1,
-       -10.7,
+       -10.6,
        3.7
       ],
       "note": "under the naviculocuneiform joint"
@@ -14303,9 +14312,9 @@
      {
       "anchor": "medialCalcanealTubercle",
       "offsetMm": [
-       -0.9,
-       -6.1,
-       23.2
+       -1.2,
+       -6.8,
+       23
       ],
       "note": "under the calcaneus, superficial to flexor digitorum brevis"
      },
@@ -14538,9 +14547,9 @@
      {
       "anchor": "medialCalcanealTubercle",
       "offsetMm": [
-       17.1,
-       -1,
-       13.2
+       16.8,
+       -1.7,
+       13
       ],
       "note": "posterior attachment toward the flexor retinaculum and medial calcaneus"
      },
@@ -14556,9 +14565,9 @@
      {
       "anchor": "navicularTuberosity",
       "offsetMm": [
-       -2.1,
-       -21.1,
-       -6.2
+       -2.6,
+       -25.8,
+       -5.1
       ],
       "note": "over abductor hallucis, medial arch"
      },
@@ -17074,7 +17083,7 @@
       "anchor": "calcaneusPlantarAnteriorTubercle",
       "offsetMm": [
        -4.9,
-       -20.3,
+       -20.6,
        -5.6
       ],
       "note": "mid-height of the septum"
@@ -17397,8 +17406,8 @@
       "anchor": "phalanxProximal1.axisProximal",
       "offsetMm": [
        4.1,
-       -4.8,
-       4.3
+       -5.1,
+       4.2
       ],
       "note": "medial attachment to the bone margin"
      },
@@ -17414,8 +17423,8 @@
      {
       "anchor": "phalanxProximal1.axisProximal",
       "offsetMm": [
-       -3.8,
-       -4.8,
+       -4,
+       -5.1,
        4.3
       ],
       "note": "lateral attachment to the bone margin"
@@ -17585,7 +17594,7 @@
       "anchor": "phalanxProximal2.axisProximal",
       "offsetMm": [
        0,
-       -6.2,
+       -6.3,
        3.7
       ],
       "note": "under the shaft of the proximal phalanx"
@@ -17701,7 +17710,7 @@
       "offsetMm": [
        1.7,
        -1.3,
-       -3.8
+       -4
       ],
       "note": "medial attachment to the bone margin"
      },
@@ -17801,7 +17810,7 @@
       "anchor": "phalanxProximal2.axisProximal",
       "offsetMm": [
        2.8,
-       -3.1,
+       -3.2,
        3.7
       ],
       "note": "medial attachment to the bone margin"
@@ -17818,8 +17827,8 @@
      {
       "anchor": "phalanxProximal2.axisProximal",
       "offsetMm": [
+       -3.1,
        -2.8,
-       -2.7,
        3.7
       ],
       "note": "lateral attachment to the bone margin"
@@ -17979,8 +17988,8 @@
      {
       "anchor": "phalanxMiddle2.axisProximal",
       "offsetMm": [
-       2.9,
-       -2.1,
+       3.1,
+       -2.3,
        -0.5
       ],
       "note": "medial attachment to the bone margin"
@@ -17997,8 +18006,8 @@
      {
       "anchor": "phalanxMiddle2.axisProximal",
       "offsetMm": [
-       -2.8,
-       -2.1,
+       -3.1,
+       -2.3,
        -0.5
       ],
       "note": "lateral attachment to the bone margin"
@@ -18283,7 +18292,7 @@
       "anchor": "phalanxProximal3.basePlantar",
       "offsetMm": [
        1.2,
-       -1,
+       -1.1,
        -3.9
       ],
       "note": "medial attachment to the bone margin"
@@ -18383,8 +18392,8 @@
      {
       "anchor": "phalanxProximal3.axisProximal",
       "offsetMm": [
-       2.7,
-       -2.4,
+       2.9,
+       -2.7,
        3.5
       ],
       "note": "medial attachment to the bone margin"
@@ -18401,8 +18410,8 @@
      {
       "anchor": "phalanxProximal3.axisProximal",
       "offsetMm": [
-       -2.9,
-       -2.5,
+       -3.1,
+       -2.7,
        3.5
       ],
       "note": "lateral attachment to the bone margin"
@@ -18562,8 +18571,8 @@
      {
       "anchor": "phalanxMiddle3.axisProximal",
       "offsetMm": [
-       2.6,
-       -2.2,
+       2.8,
+       -2.4,
        -0.4
       ],
       "note": "medial attachment to the bone margin"
@@ -18580,8 +18589,8 @@
      {
       "anchor": "phalanxMiddle3.axisProximal",
       "offsetMm": [
-       -2.7,
-       -2.1,
+       -2.9,
+       -2.3,
        -0.4
       ],
       "note": "lateral attachment to the bone margin"
@@ -18866,7 +18875,7 @@
       "anchor": "phalanxProximal4.basePlantar",
       "offsetMm": [
        1.6,
-       -0.8,
+       -0.9,
        -3.8
       ],
       "note": "medial attachment to the bone margin"
@@ -18966,9 +18975,9 @@
      {
       "anchor": "phalanxProximal4.axisProximal",
       "offsetMm": [
-       2.5,
-       -2.3,
-       3.3
+       2.8,
+       -2.4,
+       3.4
       ],
       "note": "medial attachment to the bone margin"
      },
@@ -18984,8 +18993,8 @@
      {
       "anchor": "phalanxProximal4.axisProximal",
       "offsetMm": [
-       -2.9,
-       -2.4,
+       -3.1,
+       -2.6,
        3.2
       ],
       "note": "lateral attachment to the bone margin"
@@ -19145,9 +19154,9 @@
      {
       "anchor": "phalanxMiddle4.axisProximal",
       "offsetMm": [
-       2.8,
-       -1.8,
-       -0.5
+       3.1,
+       -1.9,
+       -0.4
       ],
       "note": "medial attachment to the bone margin"
      },
@@ -19163,8 +19172,8 @@
      {
       "anchor": "phalanxMiddle4.axisProximal",
       "offsetMm": [
-       -2.6,
-       -1.9,
+       -2.9,
+       -2.1,
        -0.5
       ],
       "note": "lateral attachment to the bone margin"
@@ -19549,8 +19558,8 @@
      {
       "anchor": "phalanxProximal5.axisProximal",
       "offsetMm": [
-       2.3,
-       -2.4,
+       2.5,
+       -2.6,
        2.9
       ],
       "note": "medial attachment to the bone margin"
@@ -19728,9 +19737,9 @@
      {
       "anchor": "phalanxMiddle5.axisProximal",
       "offsetMm": [
-       2.8,
-       -1.7,
-       -0.6
+       2.9,
+       -1.9,
+       -0.5
       ],
       "note": "medial attachment to the bone margin"
      },
@@ -19746,8 +19755,8 @@
      {
       "anchor": "phalanxMiddle5.axisProximal",
       "offsetMm": [
-       -2.7,
-       -1.7,
+       -2.9,
+       -1.8,
        -0.6
       ],
       "note": "lateral attachment to the bone margin"

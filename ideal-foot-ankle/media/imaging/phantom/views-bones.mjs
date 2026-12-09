@@ -79,14 +79,16 @@ function hsl(h, s, l) {
 const VIEWS = {
   lateral: { d: [1, 0, 0], up: [0, 1, 0], title: 'Lateral (from the lateral side)' },
   medial: { d: [-1, 0, 0], up: [0, 1, 0], title: 'Medial (from the medial side)' },
-  dp: { d: [0, -1, 0], up: [0, 0, 1], title: 'Dorsoplantar (from above)' },
-  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below)' },
+  // the leg above the ankle is left out of the views along the leg, as a tilted beam would
+  dp: { d: [0, -1, 0], up: [0, 0, 1], title: 'Dorsoplantar (from above)', clipY: 0.4 },
+  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below)', clipY: 0.4 },
   ankleAP: { d: [0, 0, -1], up: [0, 1, 0], title: 'Ankle AP (from the front)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
-  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45° medial oblique' },
+  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45° medial oblique', clipY: 0.4 },
 };
 
-/** Orthographic ray-march through the label volume with trilinear mu. mode 'xr' | 'col'. */
-function project(vol, view, mode, scaleUp = 2) {
+/** Orthographic ray-march through the label volume with trilinear mu; one pass gives the
+ *  radiograph (bone, soft) and the colour-coded (r, g, b) accumulations. */
+function project(vol, view, scaleUp = 2) {
   const { nx, ny, nz, h, origin, codes } = vol;
   const d = norm(view.d);
   const up = norm(sub(view.up, scale(d, dot(view.up, d))));
@@ -107,8 +109,9 @@ function project(vol, view, mode, scaleUp = 2) {
   const W = Math.ceil((u1 - u0) / px), Hh = Math.ceil((v1 - v0) / px);
   const step = h * 0.7;
   const nT = Math.ceil((t1 - t0) / step);
-  const acc = new Float32Array(W * Hh * (mode === 'col' ? 3 : 2));
+  const acc = new Float32Array(W * Hh * 5);
   const ih = 1 / h;
+  const clipY = view.clipY ?? Infinity;
   for (let j = 0; j < Hh; j++) {
     const v = v1 - (j + 0.5) * px;
     for (let i = 0; i < W; i++) {
@@ -118,7 +121,9 @@ function project(vol, view, mode, scaleUp = 2) {
       for (let k = 0; k < nT; k++) {
         const t = t0 + (k + 0.5) * step;
         const fx = (bx + d[0] * t - origin[0]) * ih - 0.5;
-        const fy = (by + d[1] * t - origin[1]) * ih - 0.5;
+        const wy = by + d[1] * t;
+        if (wy > clipY) continue;
+        const fy = (wy - origin[1]) * ih - 0.5;
         const fz = (bz + d[2] * t - origin[2]) * ih - 0.5;
         if (fx < 0 || fy < 0 || fz < 0 || fx >= nx - 1 || fy >= ny - 1 || fz >= nz - 1) continue;
         const ix = fx | 0, iy = fy | 0, iz = fz | 0;
@@ -139,34 +144,29 @@ function project(vol, view, mode, scaleUp = 2) {
           soft += m * step;
         } else {
           bone += m * step;
-          if (mode === 'col') {
-            const col = bi >= 0 ? PALETTE[bi] : [0.9, 0.9, 0.95];
-            r += col[0] * m * step; g += col[1] * m * step; b += col[2] * m * step;
-          }
+          const col = bi >= 0 ? PALETTE[bi] : [0.9, 0.9, 0.95];
+          r += col[0] * m * step; g += col[1] * m * step; b += col[2] * m * step;
         }
       }
-      const p = j * W + i;
-      if (mode === 'col') {
-        acc[p * 3] = r + soft * 0.35; acc[p * 3 + 1] = g + soft * 0.35; acc[p * 3 + 2] = b + soft * 0.38;
-      } else {
-        acc[p * 2] = bone; acc[p * 2 + 1] = soft;
-      }
+      const p = (j * W + i) * 5;
+      acc[p] = bone; acc[p + 1] = soft;
+      acc[p + 2] = r + soft * 0.35; acc[p + 3] = g + soft * 0.35; acc[p + 4] = b + soft * 0.38;
     }
   }
-  return { W, H: Hh, acc, mode, px, u0, v1, right, up, d };
+  return { W, H: Hh, acc, px, u0, v1, right, up, d };
 }
 
 /** Film-like tone mapping to 8-bit. */
-function toImage(P, k = 1.5) {
-  const { W, H: Hh, acc, mode } = P;
+function toImage(P, mode, k = 1.5) {
+  const { W, H: Hh, acc } = P;
   if (mode === 'col') {
     const out = Buffer.alloc(W * Hh * 3);
-    for (let p = 0; p < W * Hh; p++) for (let c = 0; c < 3; c++) out[p * 3 + c] = Math.round(255 * Math.pow(1 - Math.exp(-acc[p * 3 + c] / (k * 0.55)), 0.9));
+    for (let p = 0; p < W * Hh; p++) for (let c = 0; c < 3; c++) out[p * 3 + c] = Math.round(255 * Math.pow(1 - Math.exp(-acc[p * 5 + 2 + c] / (k * 0.55)), 0.9));
     return { data: out, channels: 3 };
   }
   const out = Buffer.alloc(W * Hh);
   for (let p = 0; p < W * Hh; p++) {
-    const bone = acc[p * 2], soft = acc[p * 2 + 1];
+    const bone = acc[p * 5], soft = acc[p * 5 + 1];
     const v = 1 - Math.exp(-(bone + soft * 0.55) / k);
     out[p] = Math.round(255 * Math.pow(Math.min(1, v), 0.85));
   }
@@ -213,13 +213,14 @@ async function renderViews(vol, prefix, views, { labels = false } = {}) {
   const files = [];
   for (const name of views) {
     const V = VIEWS[name];
+    let P = null;
     for (const mode of ['xr', 'col']) {
       if (prefix !== '' && mode === 'col') continue;
       const tag = `${prefix}${mode}-${name}`;
       if (!want(tag) && !want(name)) continue;
       const t0 = Date.now();
-      const P = project(vol, V, mode);
-      const img = toImage(P);
+      if (!P) P = project(vol, V);
+      const img = toImage(P, mode);
       const file = join(OUT, `${tag}.png`);
       if (mode === 'col') {
         const legendW = 330;
