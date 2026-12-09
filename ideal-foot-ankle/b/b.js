@@ -145,6 +145,16 @@ $('#sheetClose').addEventListener('click', () => sheet.close());
 sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-close]')) sheet.close(); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-svc]'); if (b) openSvc(b.dataset.svc); });
 
+/* "Read" links in the research section open the care finder at that area */
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-goto-zone]'); if (!a) return;
+  e.preventDefault();
+  const f = document.getElementById('finder');
+  f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  window.__setZone(a.dataset.gotoZone);
+  history.replaceState(null, '', '#finder');
+});
+
 /* Treatment index with category filter --------------------- */
 (function allTx() {
   const grid = $('#allTxGrid'), filter = $('#txFilter');
@@ -162,6 +172,13 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-svc]
     render(b.dataset.cat);
   });
   render('');
+  const tog = $('#allTxToggle'), box = $('#allTx');
+  tog.addEventListener('click', () => {
+    const open = !box.classList.contains('open');
+    box.classList.toggle('open', open);
+    tog.setAttribute('aria-expanded', String(open));
+    tog.textContent = open ? 'Hide the list' : 'Show all treatments';
+  });
 })();
 
 /* Care finder: anatomical right foot (plantar view) -------- */

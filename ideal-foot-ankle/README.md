@@ -34,6 +34,12 @@ forest green, sage and cream with the logo's gold as the accent; Instrument Seri
 - **Hero**: four full-bleed living scenes (trail, couple, soccer, city) that advance every 8 s with
   progress bars, Pause/Play, Previous/Next and arrow keys. Pauses on hover or keyboard focus and off-screen;
   reduced motion shows still photos and never advances on its own.
+- **What the research says**: four findings, each with a published source in the footnotes (DOI links)
+  and a "Read" link that opens the care finder at that area: diabetic foot ulcer five-year mortality
+  (30.5%, close to cancer's 31%), lingering pain after a first ankle sprain, bunion prevalence, and
+  frequent foot pain after 45. Change a number only together with its source.
+- **Phones**: service cards and doctor cards become swipe rows, the full treatment list sits behind
+  "Show all treatments", and the clinic photo, office map and background glow are hidden.
 - **Proof strip** with count-up numbers, **service cards** that open a detail sheet (`<dialog>`), and an
   index of every treatment.
 - **Care finder**: an anatomical sole of the right foot with three views. **Skin**; **Bones** (26 bones,
