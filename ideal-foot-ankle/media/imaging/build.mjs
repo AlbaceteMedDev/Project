@@ -11,7 +11,8 @@
  * modality and an overlay check picture. --draft bakes at 1 mm without supersampling and uses
  * coarser simulation grids, for fast previews.
  *
- * Output (default): /tmp/claude-0/s/884931219025/scratchpad/imaging/out/<case>/
+ * Output: <out>/<case>/, where <out> is --out, else $IMAGING_OUT, else media/imaging/.cache/out
+ * (ignored by git).
  */
 import { mkdirSync, writeFileSync, existsSync, rmSync, readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -32,7 +33,7 @@ import { exportAll } from './export.mjs';
 import { contactSheet, overlayCheck } from './sheets.mjs';
 
 const NOTICE = "Illustration: computer-generated anatomy, not a patient's scan.";
-const DEFAULT_OUT = '/tmp/claude-0/s/884931219025/scratchpad/imaging/out';
+const DEFAULT_OUT = process.env.IMAGING_OUT || join(ROOT, '.cache', 'out');
 
 function args() {
   const a = process.argv.slice(2);

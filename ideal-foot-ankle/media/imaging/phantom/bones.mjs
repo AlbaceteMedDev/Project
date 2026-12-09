@@ -184,7 +184,7 @@ function addBone(def) {
   const neck = new Loft([0.018, 0.266, 0.29], [0.038, 0.257, 0.322], UP, [
     { t: 0, rv: 0.034, rw: 0.04 }, { t: 1, rv: 0.031, rw: 0.038 },
   ], { capA: 0.01, capB: 0.01 });
-  const head = new Ellipsoid(TALAR_HEAD, [0.056, 0.05, 0.054], frame(U1, UP));
+  const head = new Ellipsoid(TALAR_HEAD, [0.0495, 0.048, 0.051], frame(U1, UP)); // inside the articular sphere: the carve trims no step
   const fhl = new RoundCone([0.009, 0.3, 0.152], [0.012, 0.19, 0.19], 0.0075, 0.0075);
   const sulcus = new RoundCone([-0.075, 0.205, 0.29], [0.035, 0.212, 0.258], 0.016, 0.011);
   addBone({
@@ -671,7 +671,7 @@ joint('ankle', 'talus', 'tibia', { type: 'cyl', c: ANKLE_C, axis: ANKLE_AXIS, r:
   { regionA: { c: add(ANKLE_C, [0, 0.04, 0]), r: 0.078, planes: [[[0, 0.262, 0], [0, -1, 0]], [[0, 0, 0.3], [0, 0, 1]]] } });
 joint('ankleMedial', 'talus', 'tibia', { type: 'plane', p: [0.063, 0.29, 0.255], n: [1, -0.04, 0] },
   { c: [0.07, 0.29, 0.256], r: 0.06, planes: [[[0, 0.334, 0], [0, 1, 0]], [[0.042, 0, 0], [-1, 0, 0]]] }, 0.009, 0.0014,
-  { regionA: { c: [0.07, 0.29, 0.256], r: 0.05, planes: [[[0, 0.334, 0], [0, 1, 0]], [[0.042, 0, 0], [-1, 0, 0]], [[0, 0, 0.288], [0, 0, 1]], [[0, 0.25, 0], [0, -1, 0]]] } });
+  { regionA: { c: [0.07, 0.29, 0.25], r: 0.045, planes: [[[0, 0.334, 0], [0, 1, 0]], [[0.042, 0, 0], [-1, 0, 0]], [[0, 0, 0.272], [0, 0, 1]], [[0, 0.255, 0], [0, -1, 0]]] } });
 joint('ankleLateral', 'talus', 'fibula', { type: 'plane', p: [-0.055, 0.272, 0.236], n: [-1, 0.33, 0.04] },
   { c: [-0.066, 0.27, 0.232], r: 0.06, planes: [[[-0.035, 0, 0], [1, 0, 0]]] }, 0.009, 0.0014);
 joint('tibiofibular', 'fibula', 'tibia', { type: 'plane', p: [-0.05, 0.37, 0.215], n: [1, 0, 0.3] },

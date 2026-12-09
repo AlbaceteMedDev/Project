@@ -153,7 +153,8 @@ node media/imaging/build.mjs --no-export --no-sheets
 node media/imaging/build.mjs --out <dir> --format avif --threads 3
 ```
 
-Output: `<out>/<case>/<series>/000.png …` (grayscale masters; sections RGB), `series.json` per
+Output goes to `--out`, else `$IMAGING_OUT`, else `media/imaging/.cache/out` (ignored by git):
+`<out>/<case>/<series>/000.png …` (grayscale masters; sections RGB), `series.json` per
 series, `manifest.json`, `web/` with the exported images, `export-report-webp.json`,
 `sheet-xray.jpg`, `sheet-ct.jpg`, `sheet-mri.jpg`, `sheet-us.jpg`, `sheet-section.jpg` (review
 contact sheets, captions allowed), `overlay-check.jpg` (labels, masks and measurements drawn on
