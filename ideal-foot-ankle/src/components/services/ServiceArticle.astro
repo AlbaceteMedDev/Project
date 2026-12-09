@@ -193,14 +193,14 @@ if (data.faqs.length > 0) {
 
       {
         topRender ? (
-          <figure class="svc__figure">
+          <figure class="svc__figure" data-pic={top.id} data-pic-kind="media">
             <div class="svc__frame">
               <Media src={topRender.src} alt={topRender.alt} focus={topRender.focus} sizes={topSizes} loading="eager" fill />
             </div>
             <figcaption class="svc__caption">{illustrationNote}</figcaption>
           </figure>
         ) : (
-          <div class="svc__figure">
+          <div class="svc__figure" data-pic={top.id} data-pic-kind="lifestyle">
             <div class="svc__frame">
               <Lifestyle id={top.id} sizes={topSizes} loading="eager" fill />
             </div>

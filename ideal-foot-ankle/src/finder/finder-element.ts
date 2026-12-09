@@ -132,9 +132,14 @@ class IfaFinder extends HTMLElement {
     if (this.empty) this.empty.hidden = zone !== null;
     this.place();
 
-    if (zone && from !== 'foot') void this.setView(zoneHome[zone]);
     this.paintShapes();
     this.live?.setZone(zone);
+    if (zone && from !== 'foot' && zoneHome[zone] !== this.view) void this.setView(zoneHome[zone]);
+    else this.syncPrint();
+    // on a narrow screen a tap on the foot opens the result under its zone, below the picture
+    if (zone && from === 'foot' && !this.wide.matches) {
+      this.items.get(zone)?.scrollIntoView({ block: 'start', behavior: this.reduce.matches ? 'auto' : 'smooth' });
+    }
 
     if (store) setZone(zone);
     if (hash) {
@@ -151,10 +156,8 @@ class IfaFinder extends HTMLElement {
   /** A result shows beside the foot on wide screens and directly under its zone otherwise. */
   private place(): void {
     const section = this.zone ? this.results.get(this.zone) : null;
-    for (const [id, s] of this.results) {
-      if (s === section) continue;
-      if (s.parentElement !== this.resultsBox) this.resultsBox.append(s);
-      void id;
+    for (const s of this.results.values()) {
+      if (s !== section && s.parentElement !== this.resultsBox) this.resultsBox.append(s);
     }
     if (!section || !this.zone) {
       this.resultsBox.hidden = !this.wide.matches;
@@ -259,19 +262,21 @@ class IfaFinder extends HTMLElement {
     this.view = view;
     const token = ++this.turnToken;
     const live = this.live;
+    live?.showPrint(null);
     const animate = live?.ready && !this.reduce.matches && this.onScreen && !document.hidden;
-    if (!animate || !live) {
-      this.frame.classList.remove('is-turning');
-      live?.hide();
-      this.frame.dataset.view = view;
-      return;
+    if (animate && live) {
+      this.frame.classList.add('is-turning');
+      await live.turn(from, view, this.zone);
+      if (token !== this.turnToken) return; // a later switch took over
     }
-    this.frame.classList.add('is-turning');
-    await live.turn(from, view, this.zone);
-    if (token !== this.turnToken) return; // a later switch took over
     this.frame.dataset.view = view;
     this.frame.classList.remove('is-turning');
-    live.hide();
+    live?.hide();
+    this.syncPrint();
+  }
+
+  private syncPrint(): void {
+    this.live?.showPrint(this.view === 'sole' ? this.zone : null);
   }
 
   /* ---------- the live foot: loaded near the viewport, idle off it ---------- */
@@ -301,7 +306,7 @@ class IfaFinder extends HTMLElement {
       const { LiveFoot } = await import('./live-foot');
       this.live = await LiveFoot.create({ canvas, print, url, palette: this });
       this.live?.setZone(this.zone);
-      this.live?.showPrint(this.view === 'sole' ? this.zone : null);
+      this.syncPrint();
     } catch {
       this.live = null;
     }

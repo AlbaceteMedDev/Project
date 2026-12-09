@@ -5699,6 +5699,7 @@
    "sourceIds": [
     "uhl-pl92",
     "uhl-gillot2012",
+    "uhl-gillot2007",
     "caggiati2004"
    ]
   },
@@ -5801,6 +5802,7 @@
    "sourceIds": [
     "uhl-pl92",
     "uhl-gillot2012",
+    "uhl-gillot2007",
     "caggiati2004"
    ]
   },
@@ -5913,6 +5915,7 @@
    "sourceIds": [
     "uhl-pl92",
     "uhl-gillot2012",
+    "uhl-gillot2007",
     "caggiati2004"
    ]
   },
@@ -6036,9 +6039,10 @@
    "name": "Medial ankle perforator vein",
    "plainName": "Connecting vein behind the inner ankle bone",
    "aka": [
+    "retromalleolar perforator",
     "lower posterior tibial perforator",
     "Cockett I perforator",
-    "vena perforans tarsalis medialis"
+    "ankle perforator vein (Terminologia Anatomica group: venae perforantes tarsales)"
    ],
    "system": "vein",
    "layer": 2,
@@ -6108,7 +6112,7 @@
    "valvesSourceIds": [
     "hill-vanrij2022"
    ],
-   "function": "Links the posterior arch vein behind the inner ankle bone with the deep posterior tibial veins. It is the lowest of the medial perforators.",
+   "function": "Links the posterior arch vein behind the inner ankle bone with the deep posterior tibial veins. It is the lowest of the perforators on the inner side of the leg; the medial foot perforators lie below it.",
    "clinical": [
     {
      "note": "When its valves fail, deep-vein pressure is transmitted to the skin of the inner ankle, which can contribute to skin damage and venous ulcers there. Ultrasound can show the outward flow.",
@@ -7025,7 +7029,7 @@
    ],
    "flow": "From the outer border of the foot behind the outer ankle with the small saphenous vein to the popliteal nodes behind the knee.",
    "valves": "Lymph collectors have many valves that keep lymph moving toward the nodes; individual valves are not modelled.",
-   "function": "Carries lymph from the outer side of the foot and heel up behind the outer ankle with the small saphenous vein to the nodes behind the knee. It is the only group that drains there.",
+   "function": "Carries lymph from the outer side of the foot and heel up behind the outer ankle with the small saphenous vein to the nodes behind the knee. Of the four superficial lymphatic groups of the leg it is the only one that drains there.",
    "clinical": [
     {
      "note": "Defects in this group on lymphography mark more severe lymphedema.",
