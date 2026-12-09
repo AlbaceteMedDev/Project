@@ -15,7 +15,6 @@ const LINKS = {
   pay: 'https://idealpodiatry.com/pay-now/',
 };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = matchMedia('(pointer: fine)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,9 +23,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
    Content
 ---------------------------------------------------------- */
 const CATS = {
-  surgery: 'Surgery',
+  surgery: 'Surgery & procedures',
   heel: 'Heel pain',
-  mis: 'Minimally invasive',
   nails: 'Nails & skin',
   regen: 'Regenerative',
   therapy: 'Support & therapy',
@@ -71,7 +69,7 @@ const SERVICES = [
     facts: [['Diagnosis', 'Exam, ultrasound, X-ray'], ['Options', 'Orthotics → EPAT → surgery']],
     treats: ['Plantar fasciitis', 'Heel pain', 'Heel spurs', 'Arch pain'],
     steps: ['Diagnose the cause with exam and in-office imaging.', 'Conservative care: custom orthotics, taping, laser therapy.', 'Advanced options: shockwave (EPAT), regenerative injections.', 'Surgery for cases that don\'t respond.'] },
-  { id: 'tenex', cat: 'mis', size: 'wide', name: 'Tenex tendon repair',
+  { id: 'tenex', cat: 'surgery', size: 'wide', name: 'Tenex tendon repair',
     short: 'An ultrasonic microtip removes damaged tendon tissue and bone spurs through a tiny incision — under local anesthesia.',
     lead: 'The Tenex Health System treats chronic tendon pain by using ultrasonic energy to break up and remove damaged tissue and bone spurs, without disturbing the healthy tissue around them.',
     chips: ['30–60 min', 'Local anesthesia', 'Outpatient'],
@@ -175,7 +173,7 @@ const ZONES = [
   { id: 'nails', label: 'Toenails', x: 74, y: 62,
     desc: 'Thick, discolored or brittle nails — or a nail edge growing into the skin.',
     conditions: ['Ingrown toenail', 'Nail fungus', 'Thickened nails'], tx: ['ingrown', 'fungus-laser', 'laser'] },
-  { id: 'toes', label: 'Lesser toes', x: 136, y: 80,
+  { id: 'toes', label: 'Smaller toes', x: 136, y: 80,
     desc: 'Toes that curl, rub against shoes, or hurt after an injury.',
     conditions: ['Hammer toe', 'Fractures', 'Foot arthritis'], tx: ['hammertoe', 'xray', 'orthotics'] },
   { id: 'bunion', label: 'Big-toe joint', x: 50, y: 152,
@@ -249,54 +247,36 @@ const REVIEWS = [
 ];
 
 /* ----------------------------------------------------------
-   Theme (with circular view-transition reveal)
+   Display settings: theme + text size
 ---------------------------------------------------------- */
 const root = document.documentElement;
 root.classList.remove('no-js');
-const saved = localStorage.getItem('ifa-theme');
-root.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-$('#themeToggle').addEventListener('click', e => {
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+$('#themeToggle').addEventListener('click', () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  const apply = () => { root.dataset.theme = next; localStorage.setItem('ifa-theme', next); };
-  if (!document.startViewTransition || reduceMotion) return apply();
-  const r = e.currentTarget.getBoundingClientRect();
-  const x = r.left + r.width / 2, y = r.top + r.height / 2;
-  const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  document.startViewTransition(apply).ready.then(() => {
-    root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`] },
-      { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::view-transition-new(root)' });
-  });
+  root.dataset.theme = next; store.set('ifa-theme', next);
 });
+const sizeBtns = $$('[data-text-size]');
+const setSize = v => { root.dataset.text = v; store.set('ifa-text', v); sizeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.textSize === v))); };
+sizeBtns.forEach(b => b.addEventListener('click', () => setSize(b.dataset.textSize)));
+setSize(root.dataset.text || 'md');
 
 /* ----------------------------------------------------------
-   Nav: scroll state, progress, mobile menu, active link
+   Header
 ---------------------------------------------------------- */
 const nav = $('#nav');
-const onScroll = () => {
-  nav.classList.toggle('scrolled', scrollY > 20);
-  const max = document.documentElement.scrollHeight - innerHeight;
-  root.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
-};
-addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60), { passive: true });
 const menuBtn = $('#menuBtn'), mobileMenu = $('#mobileMenu');
-menuBtn.addEventListener('click', () => {
-  const open = mobileMenu.hidden;
-  mobileMenu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open));
-});
+menuBtn.addEventListener('click', () => { const open = mobileMenu.hidden; mobileMenu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); });
 mobileMenu.addEventListener('click', e => { if (e.target.closest('a')) { mobileMenu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); } });
-
 const navLinks = $$('.nav-links a');
-const secObs = new IntersectionObserver(entries => {
-  entries.forEach(en => {
-    if (!en.isIntersecting) return;
-    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
-  });
-}, { rootMargin: '-45% 0px -50% 0px' });
-['painmap', 'treatments', 'doctors', 'reviews', 'locations', 'insurance'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
+const secObs = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+['top', 'painmap', 'treatments', 'doctors', 'reviews', 'locations', 'insurance', 'book'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
 
 /* ----------------------------------------------------------
-   Hero gait simulation (plantar pressure mat)
+   Hero: walking pressure illustration (pausable)
 ---------------------------------------------------------- */
 (function gaitSim() {
   const canvas = $('#gait'); if (!canvas) return;
@@ -309,10 +289,8 @@ const secObs = new IntersectionObserver(entries => {
   const inside = (x, y) => probe.isPointInPath(sole, x, y) || toes.some(t => probe.isPointInPath(t, x, y));
   const [bx0, by0, bx1, by1] = FOOT.bbox;
   const cells = [];
-  for (let y = by0; y < by1; y += CELL) for (let x = bx0; x < bx1; x += CELL) {
-    const cx = x + CELL / 2, cy = y + CELL / 2; if (inside(cx, cy)) cells.push([cx, cy]);
-  }
-  // Pressure sources: x, y, sigma, stance window start/end, peak
+  for (let y = by0; y < by1; y += CELL) for (let x = bx0; x < bx1; x += CELL) { const cx = x + CELL / 2, cy = y + CELL / 2; if (inside(cx, cy)) cells.push([cx, cy]); }
+  // Pressure sources: x, y, spread, start, end (as a share of the step), strength
   const P = [
     [112, 396, 24, 0.00, 0.46, 1.00], [108, 362, 20, 0.05, 0.52, 0.55],
     [150, 292, 18, 0.15, 0.62, 0.42], [156, 232, 16, 0.25, 0.70, 0.42],
@@ -327,246 +305,163 @@ const secObs = new IntersectionObserver(entries => {
     return `rgb(${c0.map((c, j) => Math.round(c + (c1[j] - c) * f)).join(',')})`;
   });
   const env = (t, a, b) => (t <= a || t >= b) ? 0 : Math.pow(Math.sin(Math.PI * (t - a) / (b - a)), 1.3);
-  const STANCE = 0.62, PERIOD = 1500;
-  const phaseName = t => t < 0 ? 'Swing' : t < 0.15 ? 'Heel strike' : t < 0.45 ? 'Midstance' : t < 0.78 ? 'Terminal stance' : 'Toe-off';
+  const STANCE = 0.62, PERIOD = 2200; // slower than real walking so it is easy to follow
+  const phaseName = t => t < 0 ? 'In the air' : t < 0.15 ? 'Heel lands' : t < 0.45 ? 'Foot flat' : t < 0.78 ? 'Rolling forward' : 'Pushing off';
   const trails = [[], []];
-  const hud = { L: $('#phaseL'), R: $('#phaseR'), lb: $('#loadL'), rb: $('#loadR'), ln: $('#loadLn'), rn: $('#loadRn') };
-  let W = 0, H = 0, dpr = 1, s = 1, ox = [0, 0], oy = 0, running = false, raf = 0, last = 0;
+  const hud = { L: $('#phaseL'), R: $('#phaseR') };
+  const pauseBtn = $('#gaitPause');
+  let W = 0, H = 0, dpr = 1, s = 1, ox = [0, 0], oy = 0;
+  let visible = false, paused = reduceMotion, raf = 0, clock = PERIOD * 0.3, prev = 0, lastHud = -1e9;
 
   function resize() {
     const r = canvas.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
     W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr;
-    const bw = bx1 - bx0, bh = by1 - by0, gap = 26;
-    const top = 66, bottom = W < 480 ? 170 : 140;
-    s = Math.min((W * 0.86) / (2 * bw + gap), (H - top - bottom) / bh);
+    const bw = bx1 - bx0, bh = by1 - by0, gap = 30, pad = 18;
+    s = Math.min((W - pad * 2) / (2 * bw + gap), (H - pad * 2) / bh);
     const total = (2 * bw + gap) * s;
-    ox = [W / 2 - total / 2, W / 2 + gap * s / 2]; // left foot (mirrored), right foot
-    oy = top + ((H - top - bottom) - bh * s) / 2;
+    ox = [W / 2 - total / 2, W / 2 + gap * s / 2];
+    oy = (H - bh * s) / 2;
   }
   const toScreen = (foot, x, y) => [foot === 0 ? ox[0] + (bx1 - x) * s : ox[1] + (x - bx0) * s, oy + (y - by0) * s];
 
-  function frame(now) {
-    const g = ((now || 0) % PERIOD) / PERIOD;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    const local = [(g + 0.5) % 1, g].map(v => v < STANCE ? v / STANCE : -1); // [left, right]
-    const sums = [0, 0];
+  function draw() {
+    const g = (clock % PERIOD) / PERIOD;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const local = [(g + 0.5) % 1, g].map(v => v < STANCE ? v / STANCE : -1);
     const size = CELL * s;
     for (let f = 0; f < 2; f++) {
       const t = local[f];
       const act = P.map(p => t < 0 ? 0 : p[5] * env(t, p[3], p[4]));
       let sx = 0, sy = 0, sw = 0;
-      // soft glow underlay
-      ctx.globalCompositeOperation = 'lighter';
-      P.forEach((p, i) => {
-        if (act[i] < 0.05) return;
-        const [X, Y] = toScreen(f, p[0], p[1]); const R = p[2] * s * 2.6;
-        const grd = ctx.createRadialGradient(X, Y, 0, X, Y, R);
-        grd.addColorStop(0, `rgba(255,91,31,${0.22 * act[i]})`); grd.addColorStop(1, 'rgba(109,75,255,0)');
-        ctx.fillStyle = grd; ctx.fillRect(X - R, Y - R, R * 2, R * 2);
-      });
-      ctx.globalCompositeOperation = 'source-over';
       for (const [cx, cy] of cells) {
         let v = 0;
-        for (let i = 0; i < P.length; i++) {
-          if (act[i] === 0) continue;
-          const dx = cx - P[i][0], dy = cy - P[i][1];
-          v += act[i] * Math.exp(-(dx * dx + dy * dy) / (2 * P[i][2] * P[i][2]));
-        }
+        for (let i = 0; i < P.length; i++) { if (!act[i]) continue; const dx = cx - P[i][0], dy = cy - P[i][1]; v += act[i] * Math.exp(-(dx * dx + dy * dy) / (2 * P[i][2] * P[i][2])); }
         v = 1 - Math.exp(-1.7 * v);
         const [X, Y] = toScreen(f, cx, cy);
         if (v > 0.035) {
           ctx.fillStyle = LUT[Math.min(255, v * 255 | 0)];
           const q = size * (0.62 + 0.26 * v);
           ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X - q / 2, Y - q / 2, q, q, q * 0.28) : ctx.rect(X - q / 2, Y - q / 2, q, q); ctx.fill();
-          sx += cx * v; sy += cy * v; sw += v; sums[f] += v;
-        } else {
-          ctx.fillStyle = 'rgba(233,238,248,.10)';
-          ctx.fillRect(X - 0.9, Y - 0.9, 1.8, 1.8);
-        }
+          sx += cx * v; sy += cy * v; sw += v;
+        } else { ctx.fillStyle = 'rgba(233,238,248,.12)'; ctx.fillRect(X - 1, Y - 1, 2, 2); }
       }
-      // outline
       ctx.save();
-      if (f === 0) { ctx.translate(ox[0] + bx1 * s, oy - by0 * s); ctx.scale(-s, s); }
-      else { ctx.translate(ox[1] - bx0 * s, oy - by0 * s); ctx.scale(s, s); }
-      ctx.lineWidth = 1 / s; ctx.strokeStyle = 'rgba(233,238,248,.16)'; ctx.stroke(outline);
-      ctx.restore();
-      // centre-of-pressure trail
+      if (f === 0) { ctx.translate(ox[0] + bx1 * s, oy - by0 * s); ctx.scale(-s, s); } else { ctx.translate(ox[1] - bx0 * s, oy - by0 * s); ctx.scale(s, s); }
+      ctx.lineWidth = 1.2 / s; ctx.strokeStyle = 'rgba(233,238,248,.28)'; ctx.stroke(outline); ctx.restore();
       const tr = trails[f];
-      if (sw > 0.5) { tr.push([sx / sw, sy / sw]); if (tr.length > 46) tr.shift(); } else tr.length = 0;
+      if (sw > 0.5) { tr.push([sx / sw, sy / sw]); if (tr.length > 60) tr.shift(); } else tr.length = 0;
       if (tr.length > 1) {
-        ctx.beginPath();
-        tr.forEach(([x, y], i) => { const [X, Y] = toScreen(f, x, y); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
-        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); tr.forEach(([x, y], i) => { const [X, Y] = toScreen(f, x, y); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+        ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]);
         const [X, Y] = toScreen(f, ...tr[tr.length - 1]);
-        ctx.beginPath(); ctx.arc(X, Y, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.beginPath(); ctx.arc(X, Y, 9, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); ctx.arc(X, Y, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
       }
     }
-    // HUD (throttled)
-    if (!last || now - last > 120) {
-      last = now;
-      const tot = sums[0] + sums[1] || 1; const l = Math.round(sums[0] / tot * 100);
-      hud.L.textContent = phaseName(local[0]); hud.R.textContent = phaseName(local[1]);
-      hud.lb.style.width = l + '%'; hud.rb.style.width = (100 - l) + '%';
-      hud.ln.textContent = l; hud.rn.textContent = 100 - l;
-    }
+    if (clock - lastHud > 150 || clock < lastHud) { lastHud = clock; hud.L.textContent = phaseName(local[0]); hud.R.textContent = phaseName(local[1]); }
   }
-  const loop = now => { frame(now); if (running) raf = requestAnimationFrame(loop); };
-  resize();
-  new ResizeObserver(() => { resize(); if (!running) frame(PERIOD * 0.3); }).observe(canvas);
-  if (reduceMotion) { frame(PERIOD * 0.3); return; }
-  new IntersectionObserver(([en]) => {
-    if (en.isIntersecting && !running) { running = true; raf = requestAnimationFrame(loop); }
-    else if (!en.isIntersecting) { running = false; cancelAnimationFrame(raf); }
-  }).observe(canvas);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { running = false; cancelAnimationFrame(raf); } else if (!running) { running = true; raf = requestAnimationFrame(loop); } });
+  const loop = now => { if (prev) clock += Math.min(64, now - prev); prev = now; draw(); raf = requestAnimationFrame(loop); };
+  const sync = () => {
+    cancelAnimationFrame(raf); prev = 0;
+    if (visible && !paused && !document.hidden) raf = requestAnimationFrame(loop); else draw();
+    pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.querySelector('span').textContent = paused ? 'Play' : 'Pause';
+  };
+  pauseBtn.addEventListener('click', () => { paused = !paused; sync(); });
+  new ResizeObserver(() => { resize(); if (paused || !visible) draw(); }).observe(canvas);
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; sync(); }).observe(canvas);
+  document.addEventListener('visibilitychange', sync);
+  resize(); sync();
 })();
 
 /* ----------------------------------------------------------
-   Marquee
----------------------------------------------------------- */
-{
-  const items = CONDITIONS.map(c => `<span>${esc(c)}</span>`).join('');
-  $('#marquee').innerHTML = items + items.replace(/<span>/g, '<span aria-hidden="true">');
-}
-
-/* ----------------------------------------------------------
-   Pain map
+   Pain map: numbered points on the foot + a matching list
 ---------------------------------------------------------- */
 (function painMap() {
-  const svg = $('#pmSvg'), foot = $('#pmFoot'), panel = $('#pmPanel');
+  const svg = $('#pmSvg'), foot = $('#pmFoot'), list = $('#pmList'), panel = $('#pmPanel');
   const toesSvg = FOOT.toes.map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`).join('');
-  const contours = [0.84, 0.68, 0.52, 0.36, 0.2].map(k =>
-    `<path class="foot-contour" d="${FOOT.sole}" transform="translate(${112 * (1 - k)} ${280 * (1 - k)}) scale(${k})"/>`).join('');
-  const glows = ZONES.filter(z => z.x != null).map(z =>
-    `<circle class="foot-zone-glow" data-glow="${z.id}" cx="${z.x}" cy="${Math.min(z.y, 425)}" r="62" fill="url(#zoneGlow)"/>`).join('');
+  const spots = ZONES.filter(z => z.x != null);
   svg.innerHTML = `
     <defs>
-      <linearGradient id="footFill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style="stop-color:var(--paper)"/><stop offset="1" style="stop-color:var(--bg-2)"/>
-      </linearGradient>
-      <radialGradient id="zoneGlow">
-        <stop offset="0" stop-color="#FF5B1F" stop-opacity=".75"/><stop offset=".45" stop-color="#E0379A" stop-opacity=".35"/><stop offset="1" stop-color="#6D4BFF" stop-opacity="0"/>
-      </radialGradient>
+      <radialGradient id="zoneGlow"><stop offset="0" stop-color="#FF5B1F" stop-opacity=".7"/><stop offset=".5" stop-color="#E0379A" stop-opacity=".3"/><stop offset="1" stop-color="#6D4BFF" stop-opacity="0"/></radialGradient>
       <clipPath id="footClip"><path d="${FOOT.sole}"/>${toesSvg}</clipPath>
     </defs>
     <g class="foot-body"><path d="${FOOT.sole}"/>${toesSvg}</g>
-    <g clip-path="url(#footClip)">${contours}${glows}<rect class="foot-zone-glow" data-glow="skin" x="0" y="0" width="200" height="460" fill="url(#zoneGlow)" opacity="0"/></g>`;
-  // skin glow as whole-foot wash
-  const skinRect = svg.querySelector('[data-glow="skin"]'); skinRect.setAttribute('fill', 'rgba(255,91,31,.16)');
-
-  ZONES.filter(z => z.x != null).forEach((z, i) => {
+    <g clip-path="url(#footClip)">
+      ${spots.map(z => `<circle class="foot-zone-glow" data-glow="${z.id}" cx="${z.x}" cy="${Math.min(z.y, 425)}" r="64" fill="url(#zoneGlow)"/>`).join('')}
+      <rect class="foot-zone-glow" data-glow="skin" x="0" y="0" width="200" height="460" fill="rgba(255,91,31,.22)"/>
+    </g>`;
+  spots.forEach((z, i) => {
     const b = document.createElement('button');
     b.className = 'hotspot'; b.type = 'button'; b.dataset.zone = z.id;
     b.style.left = ((z.x + 30) / 260 * 100) + '%'; b.style.top = ((z.y - 20) / 440 * 100) + '%';
-    b.style.setProperty('--d', (i * 0.27) + 's');
-    b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', z.label);
-    b.innerHTML = `<span class="tip">${esc(z.label)}</span>`;
+    b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', `${i + 1}: ${z.label}`);
+    b.innerHTML = `<span aria-hidden="true">${i + 1}</span>`;
     foot.appendChild(b);
   });
-  $('#pmQuick').innerHTML = ZONES.map(z => `<button class="chip chip-sm" data-zone="${z.id}">${esc(z.label)}</button>`).join('');
+  list.innerHTML = ZONES.map((z, i) => `<button class="zone-btn" type="button" data-zone="${z.id}" aria-pressed="false"><i aria-hidden="true">${z.x != null ? i + 1 : '★'}</i>${esc(z.label)}</button>`).join('');
 
-  function select(id, scroll) {
+  function select(id, fromList) {
     const z = ZONES.find(z => z.id === id); if (!z) return;
-    $$('.hotspot, [data-zone]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.zone === id)));
-    $('#skinZoneBtn').classList.toggle('is-on', id === 'skin');
+    $$('[data-zone]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.zone === id)));
     $$('.foot-zone-glow', svg).forEach(g => g.classList.toggle('on', g.dataset.glow === id));
     panel.innerHTML = `
       <div class="zone-view">
-        <div>
-          <p class="mono zone-kicker"><i></i>Zone · ${esc(z.label)}</p>
-          <h3 class="zone-title">${esc(z.label)}</h3>
-          <p class="zone-desc">${esc(z.desc)}</p>
-        </div>
-        <div class="zone-block"><h4>Conditions we treat here</h4><div class="cond-chips">${z.conditions.map(c => `<span>${esc(c)}</span>`).join('')}</div></div>
-        <div class="zone-block"><h4>Treatments in our offices</h4><div class="tx-list">${z.tx.map(t => { const s = svc(t); return `<button class="tx" data-open="${s.id}"><span><b>${esc(s.name)}</b><small>${esc(CATS[s.cat])}</small></span><span class="arr" aria-hidden="true">→</span></button>`; }).join('')}</div></div>
+        <div><h3>${esc(z.label)}</h3><p>${esc(z.desc)}</p></div>
+        <div><h4>It could be</h4><div class="cond-chips">${z.conditions.map(c => `<span>${esc(c)}</span>`).join('')}</div></div>
+        <div><h4>How we treat it</h4><div class="tx-list">${z.tx.map(t => { const v = svc(t); return `<button class="tx-link" type="button" data-open="${v.id}">${esc(v.name)}<span aria-hidden="true">→</span></button>`; }).join('')}</div></div>
         <div class="zone-ctas">
-          <a class="btn btn-primary" href="${LINKS.calendar}" target="_blank" rel="noopener">Book an evaluation</a>
-          <button class="btn btn-ghost" data-ask="${esc(z.label)}">Ask a doctor about my ${esc(z.label.toLowerCase())}</button>
+          <a class="btn btn-primary" href="#book">Book an exam</a>
+          <button class="btn btn-outline" type="button" data-ask="${esc(z.label.toLowerCase())} pain">Ask the doctor about this</button>
         </div>
       </div>`;
-    if (scroll && innerWidth < 920) panel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    if (innerWidth < 1088) panel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
   }
-  document.addEventListener('click', e => {
-    const z = e.target.closest('[data-zone]');
-    if (z) select(z.dataset.zone, !e.target.closest('.hotspot'));
-  });
+  document.addEventListener('click', e => { const z = e.target.closest('[data-zone]'); if (z) select(z.dataset.zone); });
   window.__selectZone = select;
 })();
 
 /* ----------------------------------------------------------
-   Treatments bento + filters
+   Treatments, grouped by category
 ---------------------------------------------------------- */
-(function treatments() {
-  const bento = $('#bento'), filters = $('#filters');
-  const counts = SERVICES.reduce((m, s) => (m[s.cat] = (m[s.cat] || 0) + 1, m), {});
-  filters.innerHTML = `<button class="chip" aria-pressed="true" data-filter="all">All <span class="n">${SERVICES.length}</span></button>` +
-    Object.entries(CATS).map(([k, v]) => `<button class="chip" aria-pressed="false" data-filter="${k}">${esc(v)} <span class="n">${counts[k] || 0}</span></button>`).join('');
-  const rings = `<svg class="card-visual" viewBox="0 0 200 200" aria-hidden="true">${[20, 40, 60, 80, 100].map((r, i) =>
-    `<circle cx="100" cy="100" r="${r}" fill="none" stroke="#FF5B1F" stroke-opacity="${0.5 - i * 0.08}" stroke-width="1"><animate attributeName="r" from="${r}" to="${r + 20}" dur="2.4s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" from="${0.5 - i * 0.08}" to="${Math.max(0, 0.42 - i * 0.08)}" dur="2.4s" repeatCount="indefinite"/></circle>`).join('')}</svg>`;
-  bento.innerHTML = SERVICES.map((s, i) => `
-    <button class="card reveal ${s.size || ''}" data-open="${s.id}" data-cat="${s.cat}" style="--rd:${(i % 4) * 0.06}s">
-      ${s.id === 'epat' && !reduceMotion ? rings : ''}
-      <div class="card-top">
-        <span class="card-cat">${esc(CATS[s.cat])}</span>
-        <span class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[s.cat]}</svg></span>
-      </div>
-      <div>
-        <h3>${esc(s.name)}</h3>
-        <p>${esc(s.short)}</p>
-      </div>
-      <div class="card-top">
-        <div class="card-facts">${(s.chips || []).map(c => `<span>${esc(c)}</span>`).join('')}</div>
-        <span class="card-more">Details</span>
-      </div>
-    </button>`).join('');
-  filters.addEventListener('click', e => {
-    const b = e.target.closest('[data-filter]'); if (!b) return;
-    const f = b.dataset.filter;
-    $$('[data-filter]', filters).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    const apply = () => $$('.card', bento).forEach(c => c.classList.toggle('is-hidden', f !== 'all' && c.dataset.cat !== f));
-    document.startViewTransition && !reduceMotion ? document.startViewTransition(apply) : apply();
-  });
-  if (finePointer) bento.addEventListener('pointermove', e => {
-    const c = e.target.closest('.card'); if (!c) return;
-    const r = c.getBoundingClientRect();
-    c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-  });
-  $('#occList').innerHTML = OCCUPATIONS.map(o => `<li>${esc(o)}</li>`).join('');
-})();
+$('#txGroups').innerHTML = Object.entries(CATS).map(([k, label]) => `
+  <section class="tx-group reveal" aria-label="${esc(label)}">
+    <h3><span class="tx-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg></span>${esc(label)}</h3>
+    <div class="tx-cards">${SERVICES.filter(s => s.cat === k).map(s => `
+      <button class="card" type="button" data-open="${s.id}">
+        <strong>${esc(s.name)}</strong><span>${esc(s.short)}</span><span class="more">Learn more</span>
+      </button>`).join('')}</div>
+  </section>`).join('');
+$('#occList').innerHTML = OCCUPATIONS.map(o => `<li>${esc(o)}</li>`).join('');
 
 /* ----------------------------------------------------------
-   Drawer
+   Treatment detail panel
 ---------------------------------------------------------- */
 const drawer = $('#drawer');
 function openService(id) {
   const s = svc(id); if (!s) return;
   $('#drawerBody').innerHTML = `
-    <p class="mono dr-cat">${esc(CATS[s.cat])}</p>
+    <p class="dr-cat">${esc(CATS[s.cat])}</p>
     <h2 class="dr-title" id="drawerTitle">${esc(s.name)}</h2>
     <p class="dr-lead">${esc(s.lead)}</p>
-    ${s.facts?.length ? `<div class="dr-facts">${s.facts.map(([k, v]) => `<div class="dr-fact"><span class="mono">${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+    ${s.facts?.length ? `<dl class="dr-facts">${s.facts.map(([k, v]) => `<div class="dr-fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     <div class="dr-sec"><h3>Can help with</h3><ul>${s.treats.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
     <div class="dr-sec"><h3>What to expect</h3><ol class="dr-steps">${s.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
-    ${s.note ? `<p class="fine dr-note">${esc(s.note)}</p>` : ''}
+    ${s.note ? `<p class="note dr-note">${esc(s.note)}</p>` : ''}
     <div class="dr-ctas">
-      <a class="btn btn-primary" href="${LINKS.calendar}" target="_blank" rel="noopener">Book a visit</a>
-      <a class="btn btn-ghost" href="${LINKS.zocdoc}" target="_blank" rel="noopener">Zocdoc</a>
-      <button class="btn btn-ghost" data-ask="${esc(s.name)}">Ask about this</button>
+      <a class="btn btn-primary" href="${LINKS.calendar}" target="_blank" rel="noopener">Book a visit<span class="sr-only"> (opens in a new tab)</span></a>
+      <button class="btn btn-outline" type="button" data-ask="${esc(s.name)}">Ask a question</button>
     </div>
-    <p class="fine dr-note">Whether a treatment is right for you depends on an exam. Results vary by patient.</p>`;
+    <p class="note dr-note">An exam is needed to know whether a treatment is right for you. Results vary from person to person.</p>`;
   if (!drawer.open) drawer.showModal();
   drawer.querySelector('.drawer-inner').scrollTop = 0;
 }
 document.addEventListener('click', e => {
-  const o = e.target.closest('[data-open]'); if (o) { openService(o.dataset.open); return; }
+  const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); openService(o.dataset.open); return; }
   const a = e.target.closest('[data-ask]');
   if (a) {
     if (drawer.open) drawer.close();
-    const msg = $('#askMsg'); msg.value = `Question about ${a.dataset.ask}: `;
-    $('#book').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-    setTimeout(() => { msg.focus({ preventScroll: true }); msg.setSelectionRange(msg.value.length, msg.value.length); }, reduceMotion ? 0 : 700);
+    const msg = $('#askMsg'); msg.value = `I have a question about ${a.dataset.ask}: `;
+    $('#askForm').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    setTimeout(() => { msg.focus({ preventScroll: true }); msg.setSelectionRange(msg.value.length, msg.value.length); }, reduceMotion ? 0 : 600);
   }
 });
 drawer.addEventListener('click', e => { if (e.target === drawer || e.target.closest('[data-close]')) drawer.close(); });
@@ -575,38 +470,32 @@ drawer.addEventListener('click', e => { if (e.target === drawer || e.target.clos
    Doctors
 ---------------------------------------------------------- */
 $('#docGrid').innerHTML = DOCTORS.map((d, i) => `
-  <article class="doc reveal" style="--rd:${i * 0.08}s">
-    <div class="doc-portrait" style="--g1:${d.g1};--g2:${d.g2}">
-      <span class="doc-mono" aria-hidden="true">${d.initials}</span>
-      <span class="mono">${esc(d.cred)} · Podiatric medicine</span>
-    </div>
+  <article class="doc reveal">
+    <div class="doc-portrait" style="--g1:${d.g1};--g2:${d.g2}"><span class="doc-mono" aria-hidden="true">${d.initials}</span></div>
     <div class="doc-body">
-      <h3>Dr. ${esc(d.name)}<small>${esc(d.cred)}</small></h3>
-      <div class="doc-tags">${d.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      <h3>Dr. ${esc(d.name)}, ${esc(d.cred)}</h3>
+      <ul class="doc-tags">${d.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       <p class="doc-bio">${esc(d.bio)}</p>
       <div class="doc-bio-full" id="bio-${i}"><div>${d.full.map(p => `<p>${esc(p)}</p>`).join('')}</div></div>
       <div class="doc-actions">
-        <button class="btn btn-ghost" data-bio="${i}" aria-expanded="false" aria-controls="bio-${i}">Full bio</button>
-        <a class="btn btn-primary" href="${LINKS.zocdoc}" target="_blank" rel="noopener">Book</a>
+        <button class="btn btn-outline" type="button" data-bio="${i}" aria-expanded="false" aria-controls="bio-${i}">Read more</button>
+        <a class="btn btn-primary" href="${LINKS.zocdoc}" target="_blank" rel="noopener">Book<span class="sr-only"> with Dr. ${esc(d.name)} (opens in a new tab)</span></a>
       </div>
     </div>
   </article>`).join('');
 $('#docGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-bio]'); if (!b) return;
-  const card = b.closest('.doc'); const open = card.classList.toggle('open');
-  b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Less' : 'Full bio';
+  const open = b.closest('.doc').classList.toggle('open');
+  b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Show less' : 'Read more';
 });
 
 /* ----------------------------------------------------------
-   Reviews wall
+   Reviews (no auto-scrolling)
 ---------------------------------------------------------- */
 {
-  const card = r => `<figure class="review"><span class="stars" aria-label="5 out of 5 stars">★★★★★</span><blockquote>“${esc(r.q)}”</blockquote><figcaption><i aria-hidden="true">${esc(r.n.split(' ').map(w => w[0]).join('').slice(0, 2))}</i><span>${esc(r.n)}<small>GOOGLE REVIEW</small></span></figcaption></figure>`;
-  const cols = [[], [], []]; REVIEWS.forEach((r, i) => cols[i % 3].push(r));
-  $('#reviewWall').innerHTML = cols.map((c, i) => {
-    const html = c.map(card).join('');
-    return `<div class="rcol" style="--dur:${46 + i * 8}s">${html}<div aria-hidden="true" style="display:contents">${html}</div></div>`;
-  }).join('');
+  const FIRST = 6, grid = $('#reviewGrid'), more = $('#moreReviews');
+  grid.innerHTML = REVIEWS.map((r, i) => `<figure class="review"${i >= FIRST ? ' hidden' : ''}><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><blockquote>“${esc(r.q)}”</blockquote><figcaption>${esc(r.n)} <small>· Google review</small></figcaption></figure>`).join('');
+  more.addEventListener('click', () => { $$('.review[hidden]', grid).forEach(el => el.hidden = false); more.hidden = true; });
 }
 
 /* ----------------------------------------------------------
@@ -637,15 +526,16 @@ $('#docGrid').addEventListener('click', e => {
   const list = $('#locList'), map = $('#locMap'), note = $('#nearestNote');
   let current = LOCATIONS[0].id, mapReady = false;
   const addr = l => `${l.street}, ${l.city}`;
+  const tel = l => 'tel:+1' + l.phone.replace(/-/g, '');
   const render = (order = LOCATIONS, dist = {}) => {
     list.innerHTML = order.map((l, i) => `
-      <div class="loc reveal in" role="option" tabindex="0" aria-selected="${l.id === current}" data-loc="${l.id}">
-        <h3>${esc(l.name)} <span class="mono">${esc(l.tag)}</span>${i === 0 && dist[l.id] != null ? ' <span class="mono" style="color:var(--teal)">Nearest</span>' : ''}</h3>
-        ${dist[l.id] != null ? `<span class="dist">${dist[l.id].toFixed(1)} mi</span>` : ''}
+      <div class="loc" role="option" tabindex="0" aria-selected="${l.id === current}" data-loc="${l.id}">
+        <h3>${esc(l.name)} <small>${esc(l.tag)}</small>${i === 0 && dist[l.id] != null ? ' <span class="badge">Nearest to you</span>' : ''}</h3>
+        ${dist[l.id] != null ? `<span class="dist">${dist[l.id].toFixed(1)} miles</span>` : ''}
         <address>${esc(l.street)}<br>${esc(l.city)}</address>
         <div class="loc-actions">
-          <a href="tel:+1${l.phone.replace(/-/g, '')}">☏ ${esc(l.phone)}</a>
-          <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Ideal Foot & Ankle Group, ' + addr(l))}" target="_blank" rel="noopener">Directions ↗</a>
+          <a class="btn btn-outline" href="${tel(l)}">Call ${esc(l.phone)}</a>
+          <a class="btn btn-quiet" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Ideal Foot & Ankle Group, ' + addr(l))}" target="_blank" rel="noopener">Get directions<span class="sr-only"> (opens in a new tab)</span></a>
         </div>
       </div>`).join('');
   };
@@ -653,22 +543,22 @@ $('#docGrid').addEventListener('click', e => {
   const choose = id => { current = id; $$('.loc', list).forEach(el => el.setAttribute('aria-selected', String(el.dataset.loc === id))); if (mapReady) setMap(); };
   render();
   list.addEventListener('click', e => { if (e.target.closest('a')) return; const el = e.target.closest('.loc'); if (el) choose(el.dataset.loc); });
-  list.addEventListener('keydown', e => { const el = e.target.closest('.loc'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(el.dataset.loc); } });
+  list.addEventListener('keydown', e => { if (e.target.matches('.loc') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(e.target.dataset.loc); } });
   new IntersectionObserver(([en], o) => { if (en.isIntersecting) { mapReady = true; setMap(); o.disconnect(); } }, { rootMargin: '400px' }).observe(map);
   const hav = (a, b, c, d) => { const R = 3958.8, r = Math.PI / 180; const x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
   $('#nearestBtn').addEventListener('click', () => {
-    if (!navigator.geolocation) { note.textContent = 'Location isn\'t available in this browser.'; return; }
-    note.textContent = 'Locating…';
+    if (!navigator.geolocation) { note.textContent = 'Your browser can\'t share a location. Please pick an office from the list.'; return; }
+    note.textContent = 'Finding your location…';
     navigator.geolocation.getCurrentPosition(p => {
       const { latitude: la, longitude: lo } = p.coords; const dist = {};
       LOCATIONS.forEach(l => dist[l.id] = hav(la, lo, l.lat, l.lng));
       const order = [...LOCATIONS].sort((a, b) => dist[a.id] - dist[b.id]);
       current = order[0].id; render(order, dist); if (mapReady) setMap();
-      note.textContent = 'Straight-line distance. Your location stays on your device.';
-    }, () => { note.textContent = 'Location permission denied — pick an office below.'; }, { timeout: 10000, maximumAge: 600000 });
+      note.textContent = `Nearest: ${order[0].name}. Distances are straight-line. Your location is not saved or sent to us.`;
+    }, () => { note.textContent = 'We couldn\'t get your location. Please pick an office from the list.'; }, { timeout: 10000, maximumAge: 600000 });
   });
   $('#officeSelect').innerHTML = LOCATIONS.map(l => `<option value="${l.id}">${esc(l.name)} — ${esc(l.street)}</option>`).join('');
-  $('#footOffices').innerHTML = LOCATIONS.map(l => `<li><a href="tel:+1${l.phone.replace(/-/g, '')}">${esc(l.name)} · ${esc(l.phone)}</a><small>${esc(l.street)}, ${esc(l.city)}</small></li>`).join('');
+  $('#footOffices').innerHTML = LOCATIONS.map(l => `<li><a href="${tel(l)}">${esc(l.name)}: ${esc(l.phone)}</a><small>${esc(l.street)}, ${esc(l.city)}</small></li>`).join('');
   $('#footServices').innerHTML = SERVICES.map(s => `<li><a href="#treatments" data-open="${s.id}">${esc(s.name)}</a></li>`).join('');
 })();
 
@@ -703,44 +593,43 @@ $('#docGrid').addEventListener('click', e => {
 })();
 
 /* ----------------------------------------------------------
-   Command palette (⌘K / Ctrl+K / "/")
+   Search (button, "/" or Ctrl/⌘+K)
 ---------------------------------------------------------- */
-(function palette() {
+(function search() {
   const dlg = $('#palette'), input = $('#palInput'), list = $('#palList');
-  const go = id => { dlg.close(); const el = document.getElementById(id); el?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); };
+  const go = id => { dlg.close(); document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); };
+  const areaName = l => l.area === 'Queens' ? 'Queens' : l.area === 'Nassau' ? 'Long Island' : 'Manhattan';
   const ITEMS = [
     ...SERVICES.map(s => ({ t: s.name, sub: CATS[s.cat], k: 'Treatment', q: [s.name, s.short, ...s.treats].join(' '), run: () => { dlg.close(); openService(s.id); } })),
-    ...ZONES.map(z => ({ t: `Pain: ${z.label}`, sub: z.conditions.join(', '), k: 'Pain map', q: [z.label, ...z.conditions].join(' '), run: () => { go('painmap'); window.__selectZone(z.id); } })),
+    ...ZONES.map(z => ({ t: `${z.label} pain`, sub: z.conditions.join(', '), k: 'Where it hurts', q: [z.label, ...z.conditions].join(' '), run: () => { go('painmap'); window.__selectZone(z.id); } })),
     ...DOCTORS.map(d => ({ t: `Dr. ${d.name}, ${d.cred}`, sub: d.tags.join(' · '), k: 'Doctor', q: d.name + ' ' + d.tags.join(' '), run: () => go('doctors') })),
-    ...LOCATIONS.map(l => ({ t: `${l.name} office`, sub: `${l.street}, ${l.city}`, k: 'Location', q: [l.name, l.area, l.street, l.city, l.tag].join(' '), run: () => { go('locations'); $(`.loc[data-loc="${l.id}"]`)?.click(); } })),
-    { t: 'Check my insurance', sub: INSURANCE.slice(0, 6).join(', ') + '…', k: 'Action', q: 'insurance coverage plan ' + INSURANCE.join(' '), run: () => { go('insurance'); setTimeout(() => $('#insInput').focus({ preventScroll: true }), 500); } },
-    { t: 'Book on the live calendar', sub: 'bookedin.com', k: 'Action', q: 'book appointment schedule calendar', run: () => open(LINKS.calendar, '_blank', 'noopener') },
-    { t: 'Book on Zocdoc', sub: 'zocdoc.com', k: 'Action', q: 'book zocdoc appointment', run: () => open(LINKS.zocdoc, '_blank', 'noopener') },
-    { t: 'Pay a bill', sub: 'Online payment', k: 'Action', q: 'pay bill payment', run: () => open(LINKS.pay, '_blank', 'noopener') },
-    ...LOCATIONS.filter((l, i, a) => a.findIndex(x => x.phone.slice(0, 3) === l.phone.slice(0, 3)) === i).map(l => ({ t: `Call ${l.area === 'Queens' ? 'Queens' : l.area === 'Nassau' ? 'Long Island' : 'East Side'} · ${l.phone}`, sub: l.street, k: 'Call', q: 'call phone ' + l.name + ' ' + l.area, run: () => { location.href = 'tel:+1' + l.phone.replace(/-/g, ''); } })),
-    { t: 'Toggle dark mode', sub: 'Theme', k: 'Action', q: 'dark light theme mode', run: () => { dlg.close(); $('#themeToggle').click(); } },
+    ...LOCATIONS.map(l => ({ t: `${l.name} office`, sub: `${l.street}, ${l.city}`, k: 'Office', q: [l.name, l.area, areaName(l), l.street, l.city, l.tag].join(' '), run: () => { go('locations'); $(`.loc[data-loc="${l.id}"]`)?.click(); } })),
+    { t: 'Check my insurance', sub: 'See whether your plan is accepted', k: 'Insurance', q: 'insurance coverage plan ' + INSURANCE.join(' '), run: () => { go('insurance'); setTimeout(() => $('#insInput').focus({ preventScroll: true }), 500); } },
+    { t: 'Book an appointment', sub: 'Online, by phone, or ask a question', k: 'Booking', q: 'book appointment schedule calendar zocdoc visit', run: () => go('book') },
+    { t: 'Pay a bill', sub: 'Online payment', k: 'Billing', q: 'pay bill payment', run: () => open(LINKS.pay, '_blank', 'noopener') },
   ];
   let shown = [], sel = 0;
   const score = (it, q) => {
     if (!q) return 1;
     const t = it.t.toLowerCase(), all = it.q.toLowerCase();
     if (t.startsWith(q)) return 100; if (t.includes(q)) return 60;
-    const words = q.split(/\s+/); if (words.every(w => all.includes(w))) return 30;
-    let i = 0; for (const ch of t) if (ch === q[i]) i++; return i === q.length ? 10 : 0;
+    return q.split(/\s+/).every(w => all.includes(w)) ? 30 : 0;
   };
   const draw = () => {
     const q = input.value.trim().toLowerCase();
-    shown = ITEMS.map(it => [it, score(it, q)]).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).slice(0, 9).map(([it]) => it);
+    shown = ITEMS.map(it => [it, score(it, q)]).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([it]) => it);
     sel = Math.min(sel, Math.max(0, shown.length - 1));
-    list.innerHTML = shown.length ? shown.map((it, i) => `<li role="option" id="pal-${i}" aria-selected="${i === sel}" data-i="${i}"><span class="t">${esc(it.t)}<small>${esc(it.sub)}</small></span><span class="mono">${esc(it.k)}</span></li>`).join('')
-      : '<li class="empty">No matches. Try "heel", "bunion" or "Medicare".</li>';
+    list.innerHTML = shown.length ? shown.map((it, i) => `<li role="option" id="pal-${i}" aria-selected="${i === sel}" data-i="${i}"><span class="t">${esc(it.t)}<small>${esc(it.sub)}</small></span><span class="k">${esc(it.k)}</span></li>`).join('')
+      : '<li class="empty">Nothing found. Try "heel", "bunion" or "Medicare" — or call 718-626-3338.</li>';
     input.setAttribute('aria-activedescendant', shown.length ? `pal-${sel}` : '');
     list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   };
   const openPal = () => { if (dlg.open) return; input.value = ''; sel = 0; draw(); dlg.showModal(); input.focus(); };
   $('#openPalette').addEventListener('click', openPal);
+  $('#palClose').addEventListener('click', () => dlg.close());
   document.addEventListener('keydown', e => {
-    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName) && !dlg.open)) { e.preventDefault(); openPal(); }
+    const typing = /input|textarea|select/i.test(document.activeElement.tagName);
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !dlg.open)) { e.preventDefault(); openPal(); }
   });
   input.addEventListener('input', () => { sel = 0; draw(); });
   input.addEventListener('keydown', e => {
@@ -749,32 +638,16 @@ $('#docGrid').addEventListener('click', e => {
     else if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); shown[sel].run(); }
   });
   list.addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (li) shown[+li.dataset.i].run(); });
-  list.addEventListener('pointermove', e => { const li = e.target.closest('[data-i]'); if (li && +li.dataset.i !== sel) { sel = +li.dataset.i; draw(); } });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 })();
 
 /* ----------------------------------------------------------
-   Reveal, count-up, magnetic buttons
+   Gentle fade-in on scroll
 ---------------------------------------------------------- */
 const revealObs = new IntersectionObserver(entries => entries.forEach(en => {
   if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); }
-}), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-$$('.reveal, .step').forEach(el => revealObs.observe(el));
-
-const countObs = new IntersectionObserver(entries => entries.forEach(en => {
-  if (!en.isIntersecting) return; countObs.unobserve(en.target);
-  const el = en.target, to = +el.dataset.to;
-  if (reduceMotion) { el.textContent = to; return; }
-  const t0 = performance.now(), dur = 1600;
-  const tick = now => { const p = Math.min(1, (now - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
-}), { threshold: 0.6 });
-$$('.count').forEach(el => countObs.observe(el));
-
-if (finePointer && !reduceMotion) $$('.magnetic').forEach(b => {
-  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.setProperty('--bx', ((e.clientX - r.left - r.width / 2) * 0.18) + 'px'); b.style.setProperty('--by', ((e.clientY - r.top - r.height / 2) * 0.3) + 'px'); });
-  b.addEventListener('pointerleave', () => { b.style.setProperty('--bx', '0px'); b.style.setProperty('--by', '0px'); });
-});
+}), { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+$$('.reveal').forEach(el => revealObs.observe(el));
 
 $('#year').textContent = new Date().getFullYear();
 })();

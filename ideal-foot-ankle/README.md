@@ -5,14 +5,15 @@ Static site (HTML + CSS + vanilla JS, no build step). Open `index.html` or serve
 Content (services, doctors, offices, phone numbers, insurance list, reviews) comes from the live site
 idealfootcare.com → idealpodiatry.com as of December 2026.
 
-## What's new
-- **Live gait simulation** (hero): canvas plantar-pressure map with phase readout, load split and centre-of-pressure trace. Labelled as illustrative.
-- **Pain map**: tap a zone on the foot → conditions treated there, linked treatments, booking and a prefilled question.
-- **Treatment bento + drawers**: all 17 services, filterable, each with facts, "can help with" and step-by-step expectations.
-- **Command palette** (⌘K / Ctrl+K / `/`): search treatments, conditions, doctors, offices, insurance, actions.
-- **Insurance checker** with aliases (BCBS, UHC, Emblem, 1199SEIU…).
-- **Nearest office**: on-device geolocation ranks the four offices; map loads only when scrolled near.
-- Dark mode with circular view-transition reveal, reduced-motion support, mobile action dock, schema.org markup.
+## Design rules
+One linear page, one accent colour, plain-language headings, 18px base type, 48px touch targets, AA contrast, and no motion that can't be paused.
+
+## Features
+- **Walking-pressure illustration** (hero): animated footprints with a Pause button; starts paused when the visitor's device asks for reduced motion.
+- **Where does it hurt?**: numbered points on a foot plus a matching list of buttons → possible conditions, treatments, booking.
+- **Treatments** grouped under plain category headings; each opens a detail panel.
+- **Text size** (A / A / A) and dark mode in the top bar; choices are remembered.
+- **Search** button (also `/` or Ctrl/⌘+K), insurance checker, nearest-office finder, mobile Call / Book bar.
 
 ## Before launch
 1. **Form endpoint** — set `FORM_ENDPOINT` in `app.js`. Until then the form tells patients to call. Use a HIPAA-appropriate intake service if messages may contain health information.
