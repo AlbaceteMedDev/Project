@@ -79,11 +79,11 @@ function hsl(h, s, l) {
 const VIEWS = {
   lateral: { d: [1, 0, 0], up: [0, 1, 0], title: 'Lateral (from the lateral side)' },
   medial: { d: [-1, 0, 0], up: [0, 1, 0], title: 'Medial (from the medial side)' },
-  // the leg above the ankle is left out of the views along the leg, as a tilted beam would
-  dp: { d: [0, -1, 0], up: [0, 0, 1], title: 'Dorsoplantar (from above)', clipY: 0.4 },
-  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below)', clipY: 0.4 },
+  // the leg above the malleoli is left out of the views along the leg, as a tilted beam would
+  dp: { d: [0, -1, 0], up: [0, 0, 1], title: 'Dorsoplantar (from above)', clipY: 0.34 },
+  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below)', clipY: 0.34 },
   ankleAP: { d: [0, 0, -1], up: [0, 1, 0], title: 'Ankle AP (from the front)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
-  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45° medial oblique', clipY: 0.4 },
+  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45° medial oblique', clipY: 0.34 },
 };
 
 /** Orthographic ray-march through the label volume with trilinear mu; one pass gives the

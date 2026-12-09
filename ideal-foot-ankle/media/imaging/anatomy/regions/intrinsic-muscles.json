@@ -248,17 +248,17 @@
           {
             "anchor": "calcaneusAnteriorProcess",
             "offsetMm": [
-              -4,
-              2,
-              -9
+              -7.5,
+              7.5,
+              -8
             ],
             "note": "origin: front of the upper and lateral surfaces of the calcaneus, in front of the groove for fibularis brevis, the lateral talocalcanean ligament and the stem of the inferior extensor retinaculum"
           },
           {
             "anchor": "calcaneusAnteriorProcess",
             "offsetMm": [
-              1,
-              3,
+              0.5,
+              11,
               5
             ],
             "note": "broad thin belly over the cuboid, the soft bulge felt on the outer top of the foot"
@@ -266,18 +266,18 @@
           {
             "anchor": "joint.cuboideonavicular",
             "offsetMm": [
-              -8,
-              7.5,
-              5.5
+              -10,
+              10.5,
+              -0.5
             ],
             "note": "crosses obliquely toward the toes, deep to the long extensor tendons"
           },
           {
             "anchor": "joint.cuneocuboid",
             "offsetMm": [
-              1,
-              10,
-              4.5
+              -1,
+              10.5,
+              2.5
             ],
             "note": "divides into fleshy slips that become the tendons to the second, third and fourth toes"
           }
@@ -362,8 +362,9 @@
       "relations": [
         {
           "type": "dorsal-to",
-          "target": "cuboid",
-          "at": "joint.cuneocuboid"
+          "target": "joint.calcaneocuboid",
+          "at": "joint.calcaneocuboid",
+          "note": "lies on the dorsolateral tarsus over the calcaneocuboid joint and cuboid"
         },
         {
           "type": "lateral-to",
@@ -540,7 +541,7 @@
         },
         {
           "type": "dorsal-to",
-          "target": "metatarsal2",
+          "target": "metatarsalHead2",
           "at": "metatarsalHead2"
         },
         {
@@ -670,7 +671,7 @@
         },
         {
           "type": "dorsal-to",
-          "target": "metatarsal3",
+          "target": "metatarsalHead3",
           "at": "metatarsalHead3"
         },
         {
@@ -800,7 +801,7 @@
         },
         {
           "type": "dorsal-to",
-          "target": "metatarsal4",
+          "target": "metatarsalHead4",
           "at": "metatarsalHead4"
         },
         {
@@ -859,8 +860,8 @@
           {
             "anchor": "calcaneusAnteriorProcess",
             "offsetMm": [
-              -1,
-              4,
+              -2.5,
+              6.5,
               -5
             ],
             "note": "origin: shared with extensor digitorum brevis on the front of the upper calcaneus"
@@ -886,9 +887,9 @@
           {
             "anchor": "joint.intercuneiform12",
             "offsetMm": [
-              -5,
-              9,
-              2
+              -3,
+              11.5,
+              1.5
             ],
             "note": "belly ends; tendon begins over the medial cuneiform"
           }
@@ -952,8 +953,9 @@
         },
         {
           "type": "dorsal-to",
-          "target": "cuneiformIntermediate",
-          "at": "joint.intercuneiform23"
+          "target": "joint.intercuneiform23",
+          "at": "joint.intercuneiform23",
+          "note": "crosses the dorsum of the lateral and intermediate cuneiforms"
         },
         {
           "type": "arises-from",
@@ -1015,9 +1017,9 @@
           {
             "anchor": "joint.intercuneiform12",
             "offsetMm": [
-              -4,
-              9,
-              1
+              -2,
+              10.5,
+              3
             ],
             "note": "leaves the belly over the medial cuneiform"
           },
@@ -1088,7 +1090,7 @@
         },
         {
           "type": "dorsal-to",
-          "target": "metatarsal1",
+          "target": "metatarsalHead1",
           "at": "metatarsalHead1"
         },
         {
@@ -1374,7 +1376,7 @@
             "anchor": "phalanxDistal3.baseDorsal",
             "offsetMm": [
               0,
-              1.5,
+              0.5,
               -0.5
             ],
             "note": "terminal tendon inserts on the base of the distal phalanx"
@@ -1742,7 +1744,7 @@
             "anchor": "phalanxDistal5.baseDorsal",
             "offsetMm": [
               0,
-              1.5,
+              0.5,
               -0.5
             ],
             "note": "terminal tendon inserts on the base of the distal phalanx"
@@ -1876,9 +1878,9 @@
           {
             "anchor": "medialCalcanealTubercle",
             "offsetMm": [
-              7,
-              1.5,
-              3.5
+              8.5,
+              -1.5,
+              4
             ],
             "note": "origin: medial process of the calcaneal tuberosity, flexor retinaculum and plantar aponeurosis"
           },
@@ -1903,8 +1905,8 @@
           {
             "anchor": "navicularTuberosity",
             "offsetMm": [
-              -2,
-              -13.5,
+              -4.5,
+              -13,
               0
             ],
             "note": "thickest part, 1-2 cm behind the navicular tuberosity"
@@ -1912,8 +1914,8 @@
           {
             "anchor": "medialCuneiformPlantarMedial",
             "offsetMm": [
-              1,
-              -6,
+              -1.5,
+              -4.5,
               -5.5
             ],
             "note": "along the medial border under the medial cuneiform"
@@ -1921,9 +1923,9 @@
           {
             "anchor": "metatarsalBase1PlantarLateral",
             "offsetMm": [
-              14,
-              -9.5,
-              0.5
+              12.5,
+              -6,
+              -0.5
             ],
             "note": "musculotendinous junction near the first metatarsal base"
           }
@@ -2126,6 +2128,24 @@
           "sourceIds": [
             "kumar2023"
           ]
+        },
+        {
+          "note": "Where the medial plantar nerve passes between the navicular tuberosity and this muscle, at the knot of Henry, it can be trapped in runners (jogger's foot), giving pain along the inner arch.",
+          "services": [
+            "sports-injuries"
+          ],
+          "sourceIds": [
+            "kumar2023"
+          ]
+        },
+        {
+          "note": "The first branch of the lateral plantar nerve (Baxter nerve) can be compressed against the deep fascia of a large abductor hallucis, a recognised nerve cause of heel pain.",
+          "services": [
+            "heel-pain"
+          ],
+          "sourceIds": [
+            "kumar2023"
+          ]
         }
       ],
       "variation": "A slip may pass to the base of the proximal phalanx of the second toe (gray1918). Its segments and fibre architecture vary between people (tosovic2012).",
@@ -2166,8 +2186,8 @@
           {
             "anchor": "medialCuneiformPlantarMedial",
             "offsetMm": [
-              3,
-              -10,
+              0.5,
+              -7.5,
               12.5
             ],
             "note": "leaves the belly near the first metatarsal base"
@@ -2175,8 +2195,8 @@
           {
             "anchor": "metatarsal1.axisDistal",
             "offsetMm": [
-              4.5,
-              -11.5,
+              3,
+              -10.5,
               -11
             ],
             "note": "along the plantar-medial side of the first metatarsal"
@@ -2193,8 +2213,8 @@
           {
             "anchor": "phalanxProximal1.basePlantar",
             "offsetMm": [
-              4.5,
-              1,
+              5,
+              -0.5,
               -0.5
             ],
             "note": "insertion: plantar-medial base of the proximal phalanx"
@@ -3281,9 +3301,9 @@
           {
             "anchor": "lateralCalcanealTubercle",
             "offsetMm": [
-              -3,
-              -5.5,
-              4
+              -6,
+              -4.5,
+              5.5
             ],
             "note": "origin: lateral process of the calcaneal tuberosity, the bone between the processes and the front of the medial process"
           },
@@ -3981,7 +4001,7 @@
       "function": "Forms most of the pull of quadratus plantae on the long toe-flexor tendon.",
       "clinical": [
         {
-          "note": "The first branch of the lateral plantar nerve passes between abductor hallucis and this head, one of the places it can be compressed in heel pain.",
+          "note": "The first branch of the lateral plantar nerve turns from a vertical to a horizontal course at the inner edge of quadratus plantae, between it and abductor hallucis, one of the places it can be compressed in heel pain.",
           "services": [
             "heel-pain"
           ],
@@ -4024,9 +4044,9 @@
           {
             "anchor": "lateralCalcanealTubercle",
             "offsetMm": [
-              -4,
-              2.5,
-              15
+              -2.5,
+              4,
+              15.5
             ],
             "note": "origin: lateral border of the under surface of the calcaneus in front of the lateral process, and the long plantar ligament"
           },
@@ -4034,7 +4054,7 @@
             "anchor": "joint.subtalarPosterior",
             "offsetMm": [
               -3.5,
-              -8,
+              -10,
               -4.5
             ],
             "note": "flat, tendinous head"
@@ -4182,25 +4202,7 @@
               -10,
               -6.5
             ],
-            "note": "tendon plantar to the deep transverse metatarsal ligament, medial to the second MTP joint"
-          },
-          {
-            "anchor": "phalanxProximal2.base",
-            "offsetMm": [
-              5.5,
-              -3,
-              -3.5
-            ],
-            "note": "turns up the medial side of the second toe"
-          },
-          {
-            "anchor": "phalanxProximal2.baseDorsal",
-            "offsetMm": [
-              4,
-              -2.5,
-              1.5
-            ],
-            "note": "insertion: medial edge of the extensor expansion"
+            "note": "belly ends; the tendon passes plantar to the deep transverse metatarsal ligament, medial to the second MTP joint"
           }
         ],
         "diameterMm": {
@@ -4216,15 +4218,16 @@
           "note": "estimate: about 0.4 cm3 per lumbrical (1.5 cm3 for all four in franettovich2021; smallest volume 0.4 cc in kura1997) spread over a belly about 4-5 cm long"
         },
         "lengthMm": {
-          "value": 45,
+          "value": 35,
           "range": [
-            35,
-            60
+            25,
+            45
           ],
           "sourceIds": [
-            "kura1997"
+            "kura1997",
+            "gray1918"
           ],
-          "note": "estimate including its tendon; kura1997 reports foot intrinsic muscle lengths between 24.8 and 115.8 mm without a per-lumbrical value in the abstract"
+          "note": "estimate for the fleshy belly alone; kura1997 reports foot intrinsic muscle lengths between 24.8 and 115.8 mm without a per-lumbrical value in the abstract"
         },
         "profile": {
           "stations": [
@@ -4239,13 +4242,9 @@
             {
               "at": 2,
               "scale": 0.45
-            },
-            {
-              "at": 4,
-              "scale": 0.3
             }
           ],
-          "note": "small fleshy belly on the long flexor tendon, thin tendon from the web space to the extensor expansion"
+          "note": "small fleshy belly on the long flexor tendon, ending in its tendon at the web space"
         }
       },
       "origin": [
@@ -4256,8 +4255,8 @@
       ],
       "insertion": [
         {
-          "anchor": "extensor-expansion-2",
-          "note": "medial side of the dorsal digital expansion over the proximal phalanx of the second toe"
+          "anchor": "lumbrical-1-tendon",
+          "note": "through its tendon into the medial side of the dorsal digital expansion over the proximal phalanx of the second toe"
         }
       ],
       "nerve": "medial plantar nerve",
@@ -4266,11 +4265,6 @@
           "type": "plantar-to",
           "target": "dorsal-interosseous-1",
           "at": "joint.mtp2"
-        },
-        {
-          "type": "medial-to",
-          "target": "phalanxProximal2",
-          "at": "phalanxProximal2.base"
         },
         {
           "type": "superficial-to",
@@ -4323,12 +4317,13 @@
           ]
         },
         {
-          "note": "Its tendon runs in the same web-space gap as the plantar digital nerve, the region where a Morton neuroma forms.",
+          "note": "Its tendon runs in the same web-space gap as the plantar digital nerve, which can be trapped beneath the deep transverse metatarsal ligament; this is where a Morton neuroma forms.",
           "services": [
             "mortons-neuroma"
           ],
           "sourceIds": [
-            "gray1918"
+            "gray1918",
+            "kumar2023"
           ]
         }
       ],
@@ -4349,6 +4344,148 @@
         "franettovich2021",
         "kura1997",
         "chakravarthi2025"
+      ]
+    },
+    {
+      "id": "lumbrical-1-tendon",
+      "name": "Tendon of first lumbrical of foot",
+      "plainName": "First lumbrical tendon",
+      "aka": [
+        "lumbrical 1 tendon",
+        "tendon of lumbricalis pedis 1"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 2,
+      "parent": "lumbrical-1",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead2",
+            "offsetMm": [
+              7.5,
+              -10,
+              -6.5
+            ],
+            "note": "belly ends; the tendon passes plantar to the deep transverse metatarsal ligament, medial to the second MTP joint"
+          },
+          {
+            "anchor": "phalanxProximal2.base",
+            "offsetMm": [
+              5.5,
+              -3,
+              -3.5
+            ],
+            "note": "turns up the medial side of the second toe"
+          },
+          {
+            "anchor": "phalanxProximal2.baseDorsal",
+            "offsetMm": [
+              4,
+              -2.5,
+              1.5
+            ],
+            "note": "insertion: medial edge of the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 1.2,
+          "range": [
+            0.8,
+            2
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; slender tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 20,
+          "range": [
+            14,
+            28
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the web space round the inner side of the toe base to the extensor expansion, as described in gray1918"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "lumbrical-1"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "extensor-expansion-2",
+          "note": "medial side of the dorsal digital expansion over the proximal phalanx of the second toe"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "lumbrical-1"
+        },
+        {
+          "type": "medial-to",
+          "target": "phalanxProximal2",
+          "at": "phalanxProximal2.base"
+        },
+        {
+          "type": "plantar-to",
+          "target": "dorsal-interosseous-1-tendon",
+          "at": "metatarsalHead2"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-2"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "plantar-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes forward plantar to the deep transverse metatarsal ligament, then turns up the inner side of the toe"
+        },
+        {
+          "type": "accompanies",
+          "target": "common-plantar-digital-nerve",
+          "targetName": "Common plantar digital nerve",
+          "assumedRegion": "nerves",
+          "note": "lies beside the plantar digital nerve in the web space"
+        }
+      ],
+      "function": "Carries the lumbrical pull from below the ball of the foot up the inner side of the second toe into the extensor expansion, so the muscle can bend the toe at its base and straighten its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "Insertion may be partly or wholly into the proximal phalanx instead of the expansion (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too thin to follow on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A thread-like tendon curling round the inner side of the base of the second toe to its upper surface.",
+      "sourceIds": [
+        "gray1918"
       ]
     },
     {
@@ -4391,25 +4528,7 @@
               -9.5,
               -5
             ],
-            "note": "tendon plantar to the deep transverse metatarsal ligament"
-          },
-          {
-            "anchor": "phalanxProximal3.base",
-            "offsetMm": [
-              6,
-              -3,
-              -2.5
-            ],
-            "note": "turns up the medial side of the third toe"
-          },
-          {
-            "anchor": "phalanxProximal3.baseDorsal",
-            "offsetMm": [
-              5,
-              -2.5,
-              2
-            ],
-            "note": "insertion: medial edge of the extensor expansion"
+            "note": "belly ends; the tendon passes plantar to the deep transverse metatarsal ligament"
           }
         ],
         "diameterMm": {
@@ -4425,15 +4544,16 @@
           "note": "estimate: about 0.4 cm3 per lumbrical (1.5 cm3 for all four in franettovich2021; smallest volume 0.4 cc in kura1997) spread over a belly about 4-5 cm long"
         },
         "lengthMm": {
-          "value": 45,
+          "value": 35,
           "range": [
-            35,
-            60
+            25,
+            45
           ],
           "sourceIds": [
-            "kura1997"
+            "kura1997",
+            "gray1918"
           ],
-          "note": "estimate including its tendon; kura1997 reports foot intrinsic muscle lengths between 24.8 and 115.8 mm without a per-lumbrical value in the abstract"
+          "note": "estimate for the fleshy belly alone; kura1997 reports foot intrinsic muscle lengths between 24.8 and 115.8 mm without a per-lumbrical value in the abstract"
         },
         "profile": {
           "stations": [
@@ -4448,13 +4568,9 @@
             {
               "at": 2,
               "scale": 0.45
-            },
-            {
-              "at": 4,
-              "scale": 0.3
             }
           ],
-          "note": "small fleshy belly on the long flexor tendon, thin tendon from the web space to the extensor expansion"
+          "note": "small fleshy belly on the long flexor tendon, ending in its tendon at the web space"
         }
       },
       "origin": [
@@ -4465,8 +4581,8 @@
       ],
       "insertion": [
         {
-          "anchor": "extensor-expansion-3",
-          "note": "medial side of the dorsal digital expansion over the proximal phalanx of the third toe"
+          "anchor": "lumbrical-2-tendon",
+          "note": "through its tendon into the medial side of the dorsal digital expansion over the proximal phalanx of the third toe"
         }
       ],
       "nerve": "lateral plantar nerve (deep branch)",
@@ -4475,11 +4591,6 @@
           "type": "plantar-to",
           "target": "dorsal-interosseous-2",
           "at": "joint.mtp3"
-        },
-        {
-          "type": "medial-to",
-          "target": "phalanxProximal3",
-          "at": "phalanxProximal3.base"
         },
         {
           "type": "superficial-to",
@@ -4532,12 +4643,13 @@
           ]
         },
         {
-          "note": "Its tendon runs in the same web-space gap as the plantar digital nerve, the region where a Morton neuroma forms.",
+          "note": "Its tendon runs in the same web-space gap as the plantar digital nerve, which can be trapped beneath the deep transverse metatarsal ligament; this is where a Morton neuroma forms.",
           "services": [
             "mortons-neuroma"
           ],
           "sourceIds": [
-            "gray1918"
+            "gray1918",
+            "kumar2023"
           ]
         }
       ],
@@ -4558,6 +4670,148 @@
         "franettovich2021",
         "kura1997",
         "chakravarthi2025"
+      ]
+    },
+    {
+      "id": "lumbrical-2-tendon",
+      "name": "Tendon of second lumbrical of foot",
+      "plainName": "Second lumbrical tendon",
+      "aka": [
+        "lumbrical 2 tendon",
+        "tendon of lumbricalis pedis 2"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 2,
+      "parent": "lumbrical-2",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead3",
+            "offsetMm": [
+              8,
+              -9.5,
+              -5
+            ],
+            "note": "belly ends; the tendon passes plantar to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "phalanxProximal3.base",
+            "offsetMm": [
+              6,
+              -3,
+              -2.5
+            ],
+            "note": "turns up the medial side of the third toe"
+          },
+          {
+            "anchor": "phalanxProximal3.baseDorsal",
+            "offsetMm": [
+              5,
+              -2.5,
+              2
+            ],
+            "note": "insertion: medial edge of the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 1.2,
+          "range": [
+            0.8,
+            2
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; slender tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 20,
+          "range": [
+            14,
+            28
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the web space round the inner side of the toe base to the extensor expansion, as described in gray1918"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "lumbrical-2"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "extensor-expansion-3",
+          "note": "medial side of the dorsal digital expansion over the proximal phalanx of the third toe"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "lumbrical-2"
+        },
+        {
+          "type": "medial-to",
+          "target": "phalanxProximal3",
+          "at": "phalanxProximal3.base"
+        },
+        {
+          "type": "plantar-to",
+          "target": "plantar-interosseous-1-tendon",
+          "at": "metatarsalHead3"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-3"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "plantar-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes forward plantar to the deep transverse metatarsal ligament, then turns up the inner side of the toe"
+        },
+        {
+          "type": "accompanies",
+          "target": "common-plantar-digital-nerve",
+          "targetName": "Common plantar digital nerve",
+          "assumedRegion": "nerves",
+          "note": "lies beside the plantar digital nerve in the web space"
+        }
+      ],
+      "function": "Carries the lumbrical pull from below the ball of the foot up the inner side of the third toe into the extensor expansion, so the muscle can bend the toe at its base and straighten its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "Insertion may be partly or wholly into the proximal phalanx instead of the expansion (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too thin to follow on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A thread-like tendon curling round the inner side of the base of the third toe to its upper surface.",
+      "sourceIds": [
+        "gray1918"
       ]
     },
     {
@@ -4600,25 +4854,7 @@
               -9.5,
               -4
             ],
-            "note": "tendon plantar to the deep transverse metatarsal ligament"
-          },
-          {
-            "anchor": "phalanxProximal4.base",
-            "offsetMm": [
-              5.5,
-              -3,
-              -2.5
-            ],
-            "note": "turns up the medial side of the fourth toe"
-          },
-          {
-            "anchor": "phalanxProximal4.baseDorsal",
-            "offsetMm": [
-              4.5,
-              -2.5,
-              2.5
-            ],
-            "note": "insertion: medial edge of the extensor expansion"
+            "note": "belly ends; the tendon passes plantar to the deep transverse metatarsal ligament"
           }
         ],
         "diameterMm": {
@@ -4634,15 +4870,16 @@
           "note": "estimate: about 0.4 cm3 per lumbrical (1.5 cm3 for all four in franettovich2021; smallest volume 0.4 cc in kura1997) spread over a belly about 4-5 cm long"
         },
         "lengthMm": {
-          "value": 45,
+          "value": 35,
           "range": [
-            35,
-            60
+            25,
+            45
           ],
           "sourceIds": [
-            "kura1997"
+            "kura1997",
+            "gray1918"
           ],
-          "note": "estimate including its tendon; kura1997 reports foot intrinsic muscle lengths between 24.8 and 115.8 mm without a per-lumbrical value in the abstract"
+          "note": "estimate for the fleshy belly alone; kura1997 reports foot intrinsic muscle lengths between 24.8 and 115.8 mm without a per-lumbrical value in the abstract"
         },
         "profile": {
           "stations": [
@@ -4657,13 +4894,9 @@
             {
               "at": 2,
               "scale": 0.45
-            },
-            {
-              "at": 4,
-              "scale": 0.3
             }
           ],
-          "note": "small fleshy belly on the long flexor tendon, thin tendon from the web space to the extensor expansion"
+          "note": "small fleshy belly on the long flexor tendon, ending in its tendon at the web space"
         }
       },
       "origin": [
@@ -4674,8 +4907,8 @@
       ],
       "insertion": [
         {
-          "anchor": "extensor-expansion-4",
-          "note": "medial side of the dorsal digital expansion over the proximal phalanx of the fourth toe"
+          "anchor": "lumbrical-3-tendon",
+          "note": "through its tendon into the medial side of the dorsal digital expansion over the proximal phalanx of the fourth toe"
         }
       ],
       "nerve": "lateral plantar nerve (deep branch)",
@@ -4684,11 +4917,6 @@
           "type": "plantar-to",
           "target": "dorsal-interosseous-3",
           "at": "joint.mtp4"
-        },
-        {
-          "type": "medial-to",
-          "target": "phalanxProximal4",
-          "at": "phalanxProximal4.base"
         },
         {
           "type": "superficial-to",
@@ -4741,12 +4969,13 @@
           ]
         },
         {
-          "note": "Its tendon runs in the same web-space gap as the plantar digital nerve, the region where a Morton neuroma forms.",
+          "note": "Its tendon runs in the same web-space gap as the plantar digital nerve, which can be trapped beneath the deep transverse metatarsal ligament; this is where a Morton neuroma forms.",
           "services": [
             "mortons-neuroma"
           ],
           "sourceIds": [
-            "gray1918"
+            "gray1918",
+            "kumar2023"
           ]
         }
       ],
@@ -4767,6 +4996,148 @@
         "franettovich2021",
         "kura1997",
         "chakravarthi2025"
+      ]
+    },
+    {
+      "id": "lumbrical-3-tendon",
+      "name": "Tendon of third lumbrical of foot",
+      "plainName": "Third lumbrical tendon",
+      "aka": [
+        "lumbrical 3 tendon",
+        "tendon of lumbricalis pedis 3"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 2,
+      "parent": "lumbrical-3",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead4",
+            "offsetMm": [
+              8,
+              -9.5,
+              -4
+            ],
+            "note": "belly ends; the tendon passes plantar to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "phalanxProximal4.base",
+            "offsetMm": [
+              5.5,
+              -3,
+              -2.5
+            ],
+            "note": "turns up the medial side of the fourth toe"
+          },
+          {
+            "anchor": "phalanxProximal4.baseDorsal",
+            "offsetMm": [
+              4.5,
+              -2.5,
+              2.5
+            ],
+            "note": "insertion: medial edge of the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 1.2,
+          "range": [
+            0.8,
+            2
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; slender tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 20,
+          "range": [
+            14,
+            28
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the web space round the inner side of the toe base to the extensor expansion, as described in gray1918"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "lumbrical-3"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "extensor-expansion-4",
+          "note": "medial side of the dorsal digital expansion over the proximal phalanx of the fourth toe"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "lumbrical-3"
+        },
+        {
+          "type": "medial-to",
+          "target": "phalanxProximal4",
+          "at": "phalanxProximal4.base"
+        },
+        {
+          "type": "plantar-to",
+          "target": "plantar-interosseous-2-tendon",
+          "at": "metatarsalHead4"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-4"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "plantar-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes forward plantar to the deep transverse metatarsal ligament, then turns up the inner side of the toe"
+        },
+        {
+          "type": "accompanies",
+          "target": "common-plantar-digital-nerve",
+          "targetName": "Common plantar digital nerve",
+          "assumedRegion": "nerves",
+          "note": "lies beside the plantar digital nerve in the web space"
+        }
+      ],
+      "function": "Carries the lumbrical pull from below the ball of the foot up the inner side of the fourth toe into the extensor expansion, so the muscle can bend the toe at its base and straighten its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "Insertion may be partly or wholly into the proximal phalanx instead of the expansion (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too thin to follow on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A thread-like tendon curling round the inner side of the base of the fourth toe to its upper surface.",
+      "sourceIds": [
+        "gray1918"
       ]
     },
     {
@@ -4809,25 +5180,7 @@
               -9,
               -2
             ],
-            "note": "tendon plantar to the deep transverse metatarsal ligament"
-          },
-          {
-            "anchor": "phalanxProximal5.base",
-            "offsetMm": [
-              5,
-              -3,
-              -1.5
-            ],
-            "note": "turns up the medial side of the little toe"
-          },
-          {
-            "anchor": "phalanxProximal5.baseDorsal",
-            "offsetMm": [
-              4.5,
-              -3,
-              2.5
-            ],
-            "note": "insertion: medial edge of the extensor expansion"
+            "note": "belly ends; the tendon passes plantar to the deep transverse metatarsal ligament"
           }
         ],
         "diameterMm": {
@@ -4843,15 +5196,16 @@
           "note": "estimate: about 0.4 cm3 per lumbrical (1.5 cm3 for all four in franettovich2021; smallest volume 0.4 cc in kura1997) spread over a belly about 4-5 cm long"
         },
         "lengthMm": {
-          "value": 45,
+          "value": 35,
           "range": [
-            35,
-            60
+            25,
+            45
           ],
           "sourceIds": [
-            "kura1997"
+            "kura1997",
+            "gray1918"
           ],
-          "note": "estimate including its tendon; kura1997 reports foot intrinsic muscle lengths between 24.8 and 115.8 mm without a per-lumbrical value in the abstract"
+          "note": "estimate for the fleshy belly alone; kura1997 reports foot intrinsic muscle lengths between 24.8 and 115.8 mm without a per-lumbrical value in the abstract"
         },
         "profile": {
           "stations": [
@@ -4866,13 +5220,9 @@
             {
               "at": 2,
               "scale": 0.45
-            },
-            {
-              "at": 4,
-              "scale": 0.3
             }
           ],
-          "note": "small fleshy belly on the long flexor tendon, thin tendon from the web space to the extensor expansion"
+          "note": "small fleshy belly on the long flexor tendon, ending in its tendon at the web space"
         }
       },
       "origin": [
@@ -4883,8 +5233,8 @@
       ],
       "insertion": [
         {
-          "anchor": "extensor-expansion-5",
-          "note": "medial side of the dorsal digital expansion over the proximal phalanx of the fifth toe"
+          "anchor": "lumbrical-4-tendon",
+          "note": "through its tendon into the medial side of the dorsal digital expansion over the proximal phalanx of the fifth toe"
         }
       ],
       "nerve": "lateral plantar nerve (deep branch)",
@@ -4893,11 +5243,6 @@
           "type": "plantar-to",
           "target": "dorsal-interosseous-4",
           "at": "joint.mtp5"
-        },
-        {
-          "type": "medial-to",
-          "target": "phalanxProximal5",
-          "at": "phalanxProximal5.base"
         },
         {
           "type": "superficial-to",
@@ -4950,12 +5295,13 @@
           ]
         },
         {
-          "note": "Its tendon runs in the same web-space gap as the plantar digital nerve, the region where a Morton neuroma forms.",
+          "note": "Its tendon runs in the same web-space gap as the plantar digital nerve, which can be trapped beneath the deep transverse metatarsal ligament; this is where a Morton neuroma forms.",
           "services": [
             "mortons-neuroma"
           ],
           "sourceIds": [
-            "gray1918"
+            "gray1918",
+            "kumar2023"
           ]
         }
       ],
@@ -4979,6 +5325,148 @@
       ]
     },
     {
+      "id": "lumbrical-4-tendon",
+      "name": "Tendon of fourth lumbrical of foot",
+      "plainName": "Fourth lumbrical tendon",
+      "aka": [
+        "lumbrical 4 tendon",
+        "tendon of lumbricalis pedis 4"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 2,
+      "parent": "lumbrical-4",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead5",
+            "offsetMm": [
+              7.5,
+              -9,
+              -2
+            ],
+            "note": "belly ends; the tendon passes plantar to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "phalanxProximal5.base",
+            "offsetMm": [
+              5,
+              -3,
+              -1.5
+            ],
+            "note": "turns up the medial side of the little toe"
+          },
+          {
+            "anchor": "phalanxProximal5.baseDorsal",
+            "offsetMm": [
+              4.5,
+              -3,
+              2.5
+            ],
+            "note": "insertion: medial edge of the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 1.2,
+          "range": [
+            0.8,
+            2
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; slender tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 20,
+          "range": [
+            14,
+            28
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the web space round the inner side of the toe base to the extensor expansion, as described in gray1918"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "lumbrical-4"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "extensor-expansion-5",
+          "note": "medial side of the dorsal digital expansion over the proximal phalanx of the fifth toe"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "lumbrical-4"
+        },
+        {
+          "type": "medial-to",
+          "target": "phalanxProximal5",
+          "at": "phalanxProximal5.base"
+        },
+        {
+          "type": "plantar-to",
+          "target": "plantar-interosseous-3-tendon",
+          "at": "metatarsalHead5"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-5"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "plantar-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes forward plantar to the deep transverse metatarsal ligament, then turns up the inner side of the toe"
+        },
+        {
+          "type": "accompanies",
+          "target": "common-plantar-digital-nerve",
+          "targetName": "Common plantar digital nerve",
+          "assumedRegion": "nerves",
+          "note": "lies beside the plantar digital nerve in the web space"
+        }
+      ],
+      "function": "Carries the lumbrical pull from below the ball of the foot up the inner side of the fifth toe into the extensor expansion, so the muscle can bend the toe at its base and straighten its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "Insertion may be partly or wholly into the proximal phalanx instead of the expansion (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too thin to follow on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A thread-like tendon curling round the inner side of the base of the fifth toe to its upper surface.",
+      "sourceIds": [
+        "gray1918"
+      ]
+    },
+    {
       "id": "flexor-hallucis-brevis",
       "name": "Flexor hallucis brevis",
       "plainName": "Short big-toe bending muscle",
@@ -4996,9 +5484,9 @@
           {
             "anchor": "cuboidPeronealGrooveMedial",
             "offsetMm": [
-              5,
-              -4.5,
-              3
+              6.5,
+              -8,
+              3.5
             ],
             "note": "origin: pointed tendinous process from the medial under surface of the cuboid and the adjoining lateral cuneiform, and slips of the tibialis posterior tendon"
           },
@@ -5557,8 +6045,8 @@
           {
             "anchor": "metatarsalBase4",
             "offsetMm": [
-              4,
-              -11.5,
+              3,
+              -15.5,
               5
             ],
             "note": "origin: bases of the second to fourth metatarsals and the sheath of the fibularis longus tendon"
@@ -6128,20 +6616,11 @@
           {
             "anchor": "metatarsalHead5",
             "offsetMm": [
-              -1.5,
-              -4,
-              -3
+              1.5,
+              -6,
+              -9
             ],
-            "note": "tendon under the fifth MTP joint"
-          },
-          {
-            "anchor": "phalanxProximal5.base",
-            "offsetMm": [
-              -3.5,
-              -2,
-              -1.5
-            ],
-            "note": "insertion: lateral side of the base of the proximal phalanx, with abductor digiti minimi"
+            "note": "belly ends; its short tendon begins under the fifth metatarsal neck"
           }
         ],
         "thicknessMm": {
@@ -6156,15 +6635,15 @@
           "note": "estimate: about 4.4 cm3 on single-subject 7 T MRI (franettovich2021, labelled as a second flexor digitorum brevis row in that table) over a belly about 5 cm long"
         },
         "lengthMm": {
-          "value": 55,
+          "value": 40,
           "range": [
-            45,
-            65
+            32,
+            50
           ],
           "sourceIds": [
             "gray1918"
           ],
-          "note": "estimate: from the fifth metatarsal base to the proximal phalanx base as described in gray1918"
+          "note": "estimate: fleshy belly from the fifth metatarsal base to the metatarsal neck, as described in gray1918"
         },
         "profile": {
           "stations": [
@@ -6177,15 +6656,15 @@
               "scale": 1
             },
             {
-              "at": 3,
-              "scale": 0.4
+              "at": 2,
+              "scale": 0.8
             },
             {
-              "at": 4,
-              "scale": 0.3
+              "at": 3,
+              "scale": 0.4
             }
           ],
-          "note": "belly with its tendon included"
+          "note": "belly under the fifth metatarsal, ending in a short tendon at the neck"
         }
       },
       "origin": [
@@ -6200,8 +6679,8 @@
       ],
       "insertion": [
         {
-          "anchor": "phalanxProximal5.base",
-          "note": "lateral side of the base of the proximal phalanx of the little toe"
+          "anchor": "flexor-digiti-minimi-brevis-tendon",
+          "note": "through its short tendon into the lateral side of the base of the proximal phalanx of the little toe"
         }
       ],
       "nerve": "lateral plantar nerve (superficial branch)",
@@ -6257,6 +6736,119 @@
       ]
     },
     {
+      "id": "flexor-digiti-minimi-brevis-tendon",
+      "name": "Tendon of flexor digiti minimi brevis of foot",
+      "plainName": "Short little-toe flexor tendon",
+      "aka": [
+        "flexor digiti quinti brevis tendon",
+        "FDMB tendon"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 3,
+      "parent": "flexor-digiti-minimi-brevis",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead5",
+            "offsetMm": [
+              1.5,
+              -6,
+              -9
+            ],
+            "note": "leaves the belly under the fifth metatarsal neck"
+          },
+          {
+            "anchor": "metatarsalHeadPlantar5",
+            "offsetMm": [
+              -2.5,
+              0,
+              0
+            ],
+            "note": "under the outer part of the fifth metatarsal head, medial to the abductor digiti minimi tendon"
+          },
+          {
+            "anchor": "phalanxProximal5.base",
+            "offsetMm": [
+              -4.5,
+              -1.5,
+              -0.5
+            ],
+            "note": "insertion: lateral side of the base of the proximal phalanx, blended with abductor digiti minimi"
+          }
+        ],
+        "diameterMm": {
+          "value": 2.5,
+          "range": [
+            1.5,
+            3.5
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; short tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 18,
+          "range": [
+            12,
+            25
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the metatarsal neck to the base of the proximal phalanx"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "flexor-digiti-minimi-brevis"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "phalanxProximal5.base",
+          "note": "lateral side of the base of the proximal phalanx of the little toe, with abductor digiti minimi"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "flexor-digiti-minimi-brevis"
+        },
+        {
+          "type": "medial-to",
+          "target": "abductor-digiti-minimi-tendon",
+          "at": "metatarsalHead5"
+        },
+        {
+          "type": "plantar-to",
+          "target": "metatarsalHead5",
+          "at": "metatarsalHead5"
+        },
+        {
+          "type": "inserts-on",
+          "target": "phalanxProximal5.base"
+        }
+      ],
+      "function": "Carries the pull of the short flexor to the base of the little toe, bending it at the ball of the foot.",
+      "variation": "Deeper fibres may run to the end of the fifth metatarsal instead, as a separate opponens digiti minimi (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Short and often merged with the abductor digiti minimi tendon on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy).",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A short tendon under the outer side of the little-toe joint, merging with the abductor tendon.",
+      "sourceIds": [
+        "gray1918"
+      ]
+    },
+    {
       "id": "dorsal-interosseous-1",
       "name": "First dorsal interosseous of foot",
       "plainName": "First dorsal muscle between the metatarsals",
@@ -6272,19 +6864,19 @@
         "kind": "volume",
         "path": [
           {
-            "anchor": "metatarsalBase1PlantarLateral",
+            "anchor": "metatarsal2.axisProximal",
             "offsetMm": [
-              -4,
-              0.5,
-              2.5
+              5,
+              2,
+              8.5
             ],
-            "note": "origin: two heads from the facing sides of the first and second metatarsals; the deep plantar artery passes between the heads near the bases"
+            "note": "origin: two heads from the facing sides of the first and second metatarsals; the deep plantar artery passes between the heads at the back of the space"
           },
           {
             "anchor": "metatarsal1.axisProximal",
             "offsetMm": [
-              -7,
-              -5.5,
+              -7.5,
+              -1.5,
               10.5
             ],
             "note": "bipennate belly filling the first intermetatarsal space"
@@ -6293,28 +6885,19 @@
             "anchor": "metatarsal2.axisDistal",
             "offsetMm": [
               7,
-              1,
-              0
+              4,
+              -3
             ],
-            "note": "between the metatarsal necks, dorsal to the deep transverse metatarsal ligament"
+            "note": "between the metatarsal necks"
           },
           {
-            "anchor": "metatarsalHead2",
+            "anchor": "metatarsal2.axisDistal",
             "offsetMm": [
-              7.5,
-              0.5,
-              -1.5
+              8,
+              -4,
+              7
             ],
-            "note": "tendon beside the second MTP joint"
-          },
-          {
-            "anchor": "phalanxProximal2.base",
-            "offsetMm": [
-              5.5,
-              1.5,
-              -2
-            ],
-            "note": "insertion: medial side of the base of the proximal phalanx of the second toe and the extensor expansion"
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
           }
         ],
         "diameterMm": {
@@ -6329,15 +6912,15 @@
           "note": "estimate: 4.0 cm3 on single-subject 7 T MRI (franettovich2021) over a belly about 5-6 cm long"
         },
         "lengthMm": {
-          "value": 55,
+          "value": 40,
           "range": [
-            45,
-            65
+            30,
+            50
           ],
           "sourceIds": [
             "gray1918"
           ],
-          "note": "estimate: from the metatarsal bases to the proximal phalanx base as described in gray1918"
+          "note": "estimate: fleshy belly from the metatarsal bases to the necks, as described in gray1918; the tendon is a separate structure"
         },
         "profile": {
           "stations": [
@@ -6355,14 +6938,10 @@
             },
             {
               "at": 3,
-              "scale": 0.35
-            },
-            {
-              "at": 4,
-              "scale": 0.3
+              "scale": 0.4
             }
           ],
-          "note": "bipennate: two heads from the facing sides of adjacent metatarsals converge on a central tendon; the tendon passes dorsal to the deep transverse metatarsal ligament"
+          "note": "bipennate: two heads from the facing sides of adjacent metatarsals converge on a central tendon that begins at the metatarsal necks"
         }
       },
       "origin": [
@@ -6377,15 +6956,11 @@
       ],
       "insertion": [
         {
-          "anchor": "phalanxProximal2.base",
-          "note": "medial side of the base of the proximal phalanx of the second toe"
-        },
-        {
-          "anchor": "extensor-expansion-2",
-          "note": "fibrous expansion into the dorsal digital expansion"
+          "anchor": "dorsal-interosseous-1-tendon",
+          "note": "through its tendon into the medial side of the base of the proximal phalanx of the second toe and the extensor expansion"
         }
       ],
-      "nerve": "lateral plantar nerve (deep branch); may receive a twig from the deep fibular nerve",
+      "nerve": "lateral plantar nerve (deep branch); frequently also a filament from the medial branch of the deep fibular nerve",
       "relations": [
         {
           "type": "lateral-to",
@@ -6401,10 +6976,6 @@
           "type": "between",
           "target": "metatarsal1",
           "and": "metatarsal2"
-        },
-        {
-          "type": "inserts-on",
-          "target": "phalanxProximal2.base"
         },
         {
           "type": "contained-in",
@@ -6449,7 +7020,7 @@
           ]
         },
         {
-          "note": "Intrinsic foot muscles waste with diabetic neuropathy; the first-interspace muscles measure about 40 mm on ultrasound in controls and about 30 mm in people with diabetes.",
+          "note": "Intrinsic foot muscles waste with diabetic neuropathy; the combined first-interspace muscles had a reported ultrasound thickness of about 40 mm in controls against about 30 mm in people with diabetes.",
           "services": [
             "diabetic-foot-care"
           ],
@@ -6468,7 +7039,7 @@
           ]
         }
       ],
-      "variation": "The first dorsal interosseous is the largest interosseous and the only one separable on 7 T MRI in one study (franettovich2021); it may receive a twig from the deep fibular nerve (gray1918).",
+      "variation": "The first dorsal interosseous is the largest interosseous and the only one separable on 7 T MRI in one study (franettovich2021); it frequently receives an extra filament from the deep fibular nerve (gray1918).",
       "variationSourceIds": [
         "franettovich2021",
         "gray1918"
@@ -6501,49 +7072,40 @@
         "kind": "volume",
         "path": [
           {
-            "anchor": "metatarsalBase3",
+            "anchor": "metatarsal2.axisProximal",
             "offsetMm": [
-              4.5,
-              -6.5,
-              8.5
+              -5,
+              -9,
+              5.5
             ],
             "note": "origin: facing sides of the second and third metatarsals; a perforating artery passes between its heads"
           },
           {
-            "anchor": "metatarsal2.axisDistal",
+            "anchor": "metatarsal3.axisProximal",
             "offsetMm": [
-              -8,
-              5,
-              -18
+              5.5,
+              -7.5,
+              14
             ],
             "note": "bipennate belly in the second intermetatarsal space"
           },
           {
             "anchor": "metatarsal3.axisDistal",
             "offsetMm": [
-              7.5,
+              7,
               -0.5,
-              1
+              -1
             ],
             "note": "between the metatarsal necks"
           },
           {
             "anchor": "metatarsalHead3",
             "offsetMm": [
-              9.5,
-              0.5,
-              -2
+              8,
+              3.5,
+              -6.5
             ],
-            "note": "tendon beside the second MTP joint, lateral side"
-          },
-          {
-            "anchor": "phalanxProximal2.base",
-            "offsetMm": [
-              -4.5,
-              0,
-              -2
-            ],
-            "note": "insertion: lateral side of the base of the proximal phalanx of the second toe and the extensor expansion"
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
           }
         ],
         "diameterMm": {
@@ -6558,15 +7120,15 @@
           "note": "estimate: the other six interossei together measured 19.8 cm3 on single-subject 7 T MRI (franettovich2021), about 3.3 cm3 each, over a belly about 5-6 cm long"
         },
         "lengthMm": {
-          "value": 55,
+          "value": 40,
           "range": [
-            45,
-            65
+            30,
+            50
           ],
           "sourceIds": [
             "gray1918"
           ],
-          "note": "estimate: from the metatarsal bases to the proximal phalanx base as described in gray1918"
+          "note": "estimate: fleshy belly from the metatarsal bases to the necks, as described in gray1918; the tendon is a separate structure"
         },
         "profile": {
           "stations": [
@@ -6584,14 +7146,10 @@
             },
             {
               "at": 3,
-              "scale": 0.35
-            },
-            {
-              "at": 4,
-              "scale": 0.3
+              "scale": 0.4
             }
           ],
-          "note": "bipennate: two heads from the facing sides of adjacent metatarsals converge on a central tendon; the tendon passes dorsal to the deep transverse metatarsal ligament"
+          "note": "bipennate: two heads from the facing sides of adjacent metatarsals converge on a central tendon that begins at the metatarsal necks"
         }
       },
       "origin": [
@@ -6606,15 +7164,11 @@
       ],
       "insertion": [
         {
-          "anchor": "phalanxProximal2.base",
-          "note": "lateral side of the base of the proximal phalanx of the second toe"
-        },
-        {
-          "anchor": "extensor-expansion-2",
-          "note": "fibrous expansion into the dorsal digital expansion"
+          "anchor": "dorsal-interosseous-2-tendon",
+          "note": "through its tendon into the lateral side of the base of the proximal phalanx of the second toe and the extensor expansion"
         }
       ],
-      "nerve": "lateral plantar nerve (deep branch); may receive a twig from the deep fibular nerve",
+      "nerve": "lateral plantar nerve (deep branch); may receive a twig from the lateral branch of the deep fibular nerve",
       "relations": [
         {
           "type": "lateral-to",
@@ -6630,10 +7184,6 @@
           "type": "between",
           "target": "metatarsal2",
           "and": "metatarsal3"
-        },
-        {
-          "type": "inserts-on",
-          "target": "phalanxProximal2.base"
         },
         {
           "type": "contained-in",
@@ -6736,47 +7286,38 @@
           {
             "anchor": "metatarsalBase4",
             "offsetMm": [
-              5,
-              -3.5,
-              12
+              4.5,
+              -5,
+              19.5
             ],
             "note": "origin: facing sides of the third and fourth metatarsals; a perforating artery passes between its heads"
           },
           {
-            "anchor": "metatarsal4.axisDistal",
+            "anchor": "metatarsal4.axisProximal",
             "offsetMm": [
-              7.5,
-              6.5,
-              -11.5
+              5.5,
+              -4.5,
+              17
             ],
             "note": "bipennate belly in the third intermetatarsal space"
           },
           {
             "anchor": "metatarsal3.axisDistal",
             "offsetMm": [
-              -8.5,
-              -2.5,
-              -2
+              -7,
+              -3,
+              -3
             ],
             "note": "between the metatarsal necks"
           },
           {
             "anchor": "metatarsalHead3",
             "offsetMm": [
-              -7.5,
-              -0.5,
-              -5
+              -7,
+              -1,
+              -8
             ],
-            "note": "tendon beside the third MTP joint, lateral side"
-          },
-          {
-            "anchor": "phalanxProximal3.base",
-            "offsetMm": [
-              -4.5,
-              0,
-              -0.5
-            ],
-            "note": "insertion: lateral side of the base of the proximal phalanx of the third toe and the extensor expansion"
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
           }
         ],
         "diameterMm": {
@@ -6791,15 +7332,15 @@
           "note": "estimate: the other six interossei together measured 19.8 cm3 on single-subject 7 T MRI (franettovich2021), about 3.3 cm3 each, over a belly about 5-6 cm long"
         },
         "lengthMm": {
-          "value": 55,
+          "value": 40,
           "range": [
-            45,
-            65
+            30,
+            50
           ],
           "sourceIds": [
             "gray1918"
           ],
-          "note": "estimate: from the metatarsal bases to the proximal phalanx base as described in gray1918"
+          "note": "estimate: fleshy belly from the metatarsal bases to the necks, as described in gray1918; the tendon is a separate structure"
         },
         "profile": {
           "stations": [
@@ -6817,14 +7358,10 @@
             },
             {
               "at": 3,
-              "scale": 0.35
-            },
-            {
-              "at": 4,
-              "scale": 0.3
+              "scale": 0.4
             }
           ],
-          "note": "bipennate: two heads from the facing sides of adjacent metatarsals converge on a central tendon; the tendon passes dorsal to the deep transverse metatarsal ligament"
+          "note": "bipennate: two heads from the facing sides of adjacent metatarsals converge on a central tendon that begins at the metatarsal necks"
         }
       },
       "origin": [
@@ -6839,12 +7376,8 @@
       ],
       "insertion": [
         {
-          "anchor": "phalanxProximal3.base",
-          "note": "lateral side of the base of the proximal phalanx of the third toe"
-        },
-        {
-          "anchor": "extensor-expansion-3",
-          "note": "fibrous expansion into the dorsal digital expansion"
+          "anchor": "dorsal-interosseous-3-tendon",
+          "note": "through its tendon into the lateral side of the base of the proximal phalanx of the third toe and the extensor expansion"
         }
       ],
       "nerve": "lateral plantar nerve (deep branch)",
@@ -6863,10 +7396,6 @@
           "type": "between",
           "target": "metatarsal3",
           "and": "metatarsal4"
-        },
-        {
-          "type": "inserts-on",
-          "target": "phalanxProximal3.base"
         },
         {
           "type": "contained-in",
@@ -6969,47 +7498,38 @@
           {
             "anchor": "metatarsalBase5",
             "offsetMm": [
-              5,
-              -2,
-              13
+              1.5,
+              1.5,
+              17.5
             ],
             "note": "origin: facing sides of the fourth and fifth metatarsals; a perforating artery passes between its heads"
           },
           {
-            "anchor": "metatarsal4.axisDistal",
+            "anchor": "metatarsal4.axisProximal",
             "offsetMm": [
-              -4,
-              2.5,
-              -16.5
+              -7,
+              -8.5,
+              9
             ],
             "note": "bipennate belly in the fourth intermetatarsal space"
           },
           {
             "anchor": "metatarsal5.axisDistal",
             "offsetMm": [
-              5.5,
-              -0.5,
-              9
+              7,
+              -2.5,
+              6.5
             ],
             "note": "between the metatarsal necks"
           },
           {
             "anchor": "metatarsalHead4",
             "offsetMm": [
-              -6.5,
-              -1.5,
-              -4
+              -5.5,
+              -2.5,
+              -10
             ],
-            "note": "tendon beside the fourth MTP joint, lateral side"
-          },
-          {
-            "anchor": "phalanxProximal4.base",
-            "offsetMm": [
-              -4.5,
-              -0.5,
-              -0.5
-            ],
-            "note": "insertion: lateral side of the base of the proximal phalanx of the fourth toe and the extensor expansion"
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
           }
         ],
         "diameterMm": {
@@ -7024,15 +7544,15 @@
           "note": "estimate: the other six interossei together measured 19.8 cm3 on single-subject 7 T MRI (franettovich2021), about 3.3 cm3 each, over a belly about 5-6 cm long"
         },
         "lengthMm": {
-          "value": 55,
+          "value": 40,
           "range": [
-            45,
-            65
+            30,
+            50
           ],
           "sourceIds": [
             "gray1918"
           ],
-          "note": "estimate: from the metatarsal bases to the proximal phalanx base as described in gray1918"
+          "note": "estimate: fleshy belly from the metatarsal bases to the necks, as described in gray1918; the tendon is a separate structure"
         },
         "profile": {
           "stations": [
@@ -7050,14 +7570,10 @@
             },
             {
               "at": 3,
-              "scale": 0.35
-            },
-            {
-              "at": 4,
-              "scale": 0.3
+              "scale": 0.4
             }
           ],
-          "note": "bipennate: two heads from the facing sides of adjacent metatarsals converge on a central tendon; the tendon passes dorsal to the deep transverse metatarsal ligament"
+          "note": "bipennate: two heads from the facing sides of adjacent metatarsals converge on a central tendon that begins at the metatarsal necks"
         }
       },
       "origin": [
@@ -7072,12 +7588,8 @@
       ],
       "insertion": [
         {
-          "anchor": "phalanxProximal4.base",
-          "note": "lateral side of the base of the proximal phalanx of the fourth toe"
-        },
-        {
-          "anchor": "extensor-expansion-4",
-          "note": "fibrous expansion into the dorsal digital expansion"
+          "anchor": "dorsal-interosseous-4-tendon",
+          "note": "through its tendon into the lateral side of the base of the proximal phalanx of the fourth toe and the extensor expansion"
         }
       ],
       "nerve": "lateral plantar nerve (superficial branch)",
@@ -7096,10 +7608,6 @@
           "type": "between",
           "target": "metatarsal4",
           "and": "metatarsal5"
-        },
-        {
-          "type": "inserts-on",
-          "target": "phalanxProximal4.base"
         },
         {
           "type": "contained-in",
@@ -7197,47 +7705,38 @@
           {
             "anchor": "metatarsalBase3",
             "offsetMm": [
-              1,
+              1.5,
               -14.5,
-              9.5
+              11
             ],
             "note": "origin: base and medial side of the third metatarsal"
           },
           {
-            "anchor": "metatarsal3.axisDistal",
+            "anchor": "metatarsal3.axisProximal",
             "offsetMm": [
-              2.5,
-              0.5,
-              -16
+              1,
+              -13.5,
+              13
             ],
             "note": "belly plantar-medial to the third metatarsal, beneath rather than between the bones"
           },
           {
             "anchor": "metatarsal3.axisDistal",
             "offsetMm": [
-              3.5,
-              -6.5,
-              2
+              4,
+              -7,
+              0
             ],
             "note": "toward the third MTP joint"
           },
           {
             "anchor": "metatarsalHead3",
             "offsetMm": [
-              5.5,
-              -2.5,
-              -2
+              6,
+              -3.5,
+              -7
             ],
-            "note": "tendon passes dorsal to the deep transverse metatarsal ligament"
-          },
-          {
-            "anchor": "phalanxProximal3.base",
-            "offsetMm": [
-              5,
-              -0.5,
-              -0.5
-            ],
-            "note": "insertion: medial side of the base of the proximal phalanx of the third toe and the extensor expansion"
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
           }
         ],
         "diameterMm": {
@@ -7253,15 +7752,15 @@
           "note": "estimate: share of the 19.8 cm3 measured for the interossei other than the first (franettovich2021); unipennate with short fibres, the first plantar interosseous having the shortest fibres of all intrinsic muscles, 13.6 mm (kura1997)"
         },
         "lengthMm": {
-          "value": 50,
+          "value": 38,
           "range": [
-            40,
-            60
+            28,
+            48
           ],
           "sourceIds": [
             "gray1918"
           ],
-          "note": "estimate: from the metatarsal base to the proximal phalanx base as described in gray1918"
+          "note": "estimate: fleshy belly from the metatarsal base to the neck, as described in gray1918; the tendon is a separate structure"
         },
         "profile": {
           "stations": [
@@ -7279,14 +7778,10 @@
             },
             {
               "at": 3,
-              "scale": 0.35
-            },
-            {
-              "at": 4,
-              "scale": 0.3
+              "scale": 0.4
             }
           ],
-          "note": "unipennate belly from one metatarsal; tendon passes dorsal to the deep transverse metatarsal ligament"
+          "note": "unipennate belly from one metatarsal, ending in a tendon at the metatarsal neck"
         }
       },
       "origin": [
@@ -7297,12 +7792,8 @@
       ],
       "insertion": [
         {
-          "anchor": "phalanxProximal3.base",
-          "note": "medial side of the base of the proximal phalanx of the third toe"
-        },
-        {
-          "anchor": "extensor-expansion-3",
-          "note": "fibrous expansion into the dorsal digital expansion"
+          "anchor": "plantar-interosseous-1-tendon",
+          "note": "through its tendon into the medial side of the base of the proximal phalanx of the third toe and the extensor expansion"
         }
       ],
       "nerve": "lateral plantar nerve (deep branch)",
@@ -7315,10 +7806,6 @@
         {
           "type": "arises-from",
           "target": "metatarsalBase3"
-        },
-        {
-          "type": "inserts-on",
-          "target": "phalanxProximal3.base"
         },
         {
           "type": "dorsal-to",
@@ -7362,7 +7849,7 @@
           ]
         }
       ],
-      "variation": "Hard to image: not reliably seen on routine ultrasound (mickle2013) and not separable from the other interossei even on 7 T MRI (franettovich2021).",
+      "variation": "No variation data specific to the plantar interossei were found in the cited sources; they could not be separated from the other interossei even on 7 T MRI (franettovich2021) and are not reliably seen on routine ultrasound (mickle2013).",
       "variationSourceIds": [
         "mickle2013",
         "franettovich2021"
@@ -7398,47 +7885,38 @@
           {
             "anchor": "metatarsalBase4",
             "offsetMm": [
-              1,
-              -9.5,
-              12
+              1.5,
+              -11.5,
+              11.5
             ],
             "note": "origin: base and medial side of the fourth metatarsal"
           },
           {
-            "anchor": "metatarsal4.axisDistal",
+            "anchor": "metatarsal4.axisProximal",
             "offsetMm": [
-              4,
-              -0.5,
-              -11.5
+              1,
+              -11.5,
+              15
             ],
             "note": "belly plantar-medial to the fourth metatarsal"
           },
           {
             "anchor": "metatarsal4.axisDistal",
             "offsetMm": [
-              2.5,
-              -5.5,
-              4.5
+              4,
+              -7.5,
+              0.5
             ],
             "note": "toward the fourth MTP joint"
           },
           {
             "anchor": "metatarsalHead4",
             "offsetMm": [
-              5,
-              -3.5,
-              0
+              6,
+              -5,
+              -6
             ],
-            "note": "tendon passes dorsal to the deep transverse metatarsal ligament"
-          },
-          {
-            "anchor": "phalanxProximal4.base",
-            "offsetMm": [
-              4.5,
-              -0.5,
-              0
-            ],
-            "note": "insertion: medial side of the base of the proximal phalanx of the fourth toe and the extensor expansion"
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
           }
         ],
         "diameterMm": {
@@ -7454,15 +7932,15 @@
           "note": "estimate: share of the 19.8 cm3 measured for the interossei other than the first (franettovich2021); unipennate with short fibres, the first plantar interosseous having the shortest fibres of all intrinsic muscles, 13.6 mm (kura1997)"
         },
         "lengthMm": {
-          "value": 50,
+          "value": 38,
           "range": [
-            40,
-            60
+            28,
+            48
           ],
           "sourceIds": [
             "gray1918"
           ],
-          "note": "estimate: from the metatarsal base to the proximal phalanx base as described in gray1918"
+          "note": "estimate: fleshy belly from the metatarsal base to the neck, as described in gray1918; the tendon is a separate structure"
         },
         "profile": {
           "stations": [
@@ -7480,14 +7958,10 @@
             },
             {
               "at": 3,
-              "scale": 0.35
-            },
-            {
-              "at": 4,
-              "scale": 0.3
+              "scale": 0.4
             }
           ],
-          "note": "unipennate belly from one metatarsal; tendon passes dorsal to the deep transverse metatarsal ligament"
+          "note": "unipennate belly from one metatarsal, ending in a tendon at the metatarsal neck"
         }
       },
       "origin": [
@@ -7498,12 +7972,8 @@
       ],
       "insertion": [
         {
-          "anchor": "phalanxProximal4.base",
-          "note": "medial side of the base of the proximal phalanx of the fourth toe"
-        },
-        {
-          "anchor": "extensor-expansion-4",
-          "note": "fibrous expansion into the dorsal digital expansion"
+          "anchor": "plantar-interosseous-2-tendon",
+          "note": "through its tendon into the medial side of the base of the proximal phalanx of the fourth toe and the extensor expansion"
         }
       ],
       "nerve": "lateral plantar nerve (deep branch)",
@@ -7516,10 +7986,6 @@
         {
           "type": "arises-from",
           "target": "metatarsalBase4"
-        },
-        {
-          "type": "inserts-on",
-          "target": "phalanxProximal4.base"
         },
         {
           "type": "dorsal-to",
@@ -7563,7 +8029,7 @@
           ]
         }
       ],
-      "variation": "Hard to image: not reliably seen on routine ultrasound (mickle2013) and not separable from the other interossei even on 7 T MRI (franettovich2021).",
+      "variation": "No variation data specific to the plantar interossei were found in the cited sources; they could not be separated from the other interossei even on 7 T MRI (franettovich2021) and are not reliably seen on routine ultrasound (mickle2013).",
       "variationSourceIds": [
         "mickle2013",
         "franettovich2021"
@@ -7600,8 +8066,8 @@
             "anchor": "metatarsalBase5",
             "offsetMm": [
               1,
-              -11,
-              11
+              -12,
+              10.5
             ],
             "note": "origin: base and medial side of the fifth metatarsal"
           },
@@ -7609,37 +8075,28 @@
             "anchor": "metatarsal5.axisProximal",
             "offsetMm": [
               -0.5,
-              -10,
-              15
+              -11.5,
+              14.5
             ],
             "note": "belly plantar-medial to the fifth metatarsal"
           },
           {
             "anchor": "metatarsal5.axisDistal",
             "offsetMm": [
-              2.5,
-              -6,
-              4
+              4,
+              -8,
+              1.5
             ],
             "note": "toward the fifth MTP joint"
           },
           {
             "anchor": "metatarsalHead5",
             "offsetMm": [
-              4,
-              -3.5,
-              1
+              6,
+              -5.5,
+              -5
             ],
-            "note": "tendon passes dorsal to the deep transverse metatarsal ligament"
-          },
-          {
-            "anchor": "phalanxProximal5.base",
-            "offsetMm": [
-              4,
-              -0.5,
-              0
-            ],
-            "note": "insertion: medial side of the base of the proximal phalanx of the little toe and the extensor expansion"
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
           }
         ],
         "diameterMm": {
@@ -7655,15 +8112,15 @@
           "note": "estimate: share of the 19.8 cm3 measured for the interossei other than the first (franettovich2021); unipennate with short fibres, the first plantar interosseous having the shortest fibres of all intrinsic muscles, 13.6 mm (kura1997)"
         },
         "lengthMm": {
-          "value": 50,
+          "value": 38,
           "range": [
-            40,
-            60
+            28,
+            48
           ],
           "sourceIds": [
             "gray1918"
           ],
-          "note": "estimate: from the metatarsal base to the proximal phalanx base as described in gray1918"
+          "note": "estimate: fleshy belly from the metatarsal base to the neck, as described in gray1918; the tendon is a separate structure"
         },
         "profile": {
           "stations": [
@@ -7681,14 +8138,10 @@
             },
             {
               "at": 3,
-              "scale": 0.35
-            },
-            {
-              "at": 4,
-              "scale": 0.3
+              "scale": 0.4
             }
           ],
-          "note": "unipennate belly from one metatarsal; tendon passes dorsal to the deep transverse metatarsal ligament"
+          "note": "unipennate belly from one metatarsal, ending in a tendon at the metatarsal neck"
         }
       },
       "origin": [
@@ -7699,12 +8152,8 @@
       ],
       "insertion": [
         {
-          "anchor": "phalanxProximal5.base",
-          "note": "medial side of the base of the proximal phalanx of the fifth toe"
-        },
-        {
-          "anchor": "extensor-expansion-5",
-          "note": "fibrous expansion into the dorsal digital expansion"
+          "anchor": "plantar-interosseous-3-tendon",
+          "note": "through its tendon into the medial side of the base of the proximal phalanx of the fifth toe and the extensor expansion"
         }
       ],
       "nerve": "lateral plantar nerve (superficial branch)",
@@ -7717,10 +8166,6 @@
         {
           "type": "arises-from",
           "target": "metatarsalBase5"
-        },
-        {
-          "type": "inserts-on",
-          "target": "phalanxProximal5.base"
         },
         {
           "type": "dorsal-to",
@@ -7764,7 +8209,7 @@
           ]
         }
       ],
-      "variation": "Hard to image: not reliably seen on routine ultrasound (mickle2013) and not separable from the other interossei even on 7 T MRI (franettovich2021).",
+      "variation": "No variation data specific to the plantar interossei were found in the cited sources; they could not be separated from the other interossei even on 7 T MRI (franettovich2021) and are not reliably seen on routine ultrasound (mickle2013).",
       "variationSourceIds": [
         "mickle2013",
         "franettovich2021"
@@ -7780,6 +8225,972 @@
         "gray1918",
         "franettovich2021",
         "kura1997"
+      ]
+    },
+    {
+      "id": "dorsal-interosseous-1-tendon",
+      "name": "Tendon of first dorsal interosseous of foot",
+      "plainName": "First dorsal interosseous tendon",
+      "aka": [
+        "DI1 tendon",
+        "tendon of interosseus dorsalis pedis 1"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 4,
+      "parent": "dorsal-interosseous-1",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsal2.axisDistal",
+            "offsetMm": [
+              8,
+              -4,
+              7
+            ],
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "metatarsalHead2",
+            "offsetMm": [
+              6.5,
+              1.5,
+              -0.5
+            ],
+            "note": "beside the medial side of the second MTP joint, dorsal to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "phalanxProximal2.base",
+            "offsetMm": [
+              4,
+              0.5,
+              -2
+            ],
+            "note": "insertion: medial side of the base of the proximal phalanx of the second toe and the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 2,
+          "range": [
+            1.5,
+            3
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 18,
+          "range": [
+            12,
+            25
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the metatarsal neck to the base of the proximal phalanx"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "dorsal-interosseous-1"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "phalanxProximal2.base",
+          "note": "medial side of the base of the proximal phalanx of the second toe"
+        },
+        {
+          "anchor": "extensor-expansion-2",
+          "note": "fibrous slip into the dorsal digital expansion"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "dorsal-interosseous-1"
+        },
+        {
+          "type": "medial-to",
+          "target": "metatarsalHead2",
+          "at": "metatarsalHead2"
+        },
+        {
+          "type": "inserts-on",
+          "target": "phalanxProximal2.base"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-2"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "dorsal-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes dorsal to the deep transverse metatarsal ligament, unlike the lumbrical tendon which passes plantar to it"
+        }
+      ],
+      "function": "Carries the pull of the first dorsal interosseous to the medial side of the second toe base, where it draws the toe toward the big toe, and into the extensor expansion, which bends the toe at its base and straightens its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "No tendon-specific variation was found in the cited sources; the share of each tendon going to bone and to the expansion is not quantified there (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too small to follow individually on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A slender tendon running beside the medial side of the second toe joint at the ball of the foot.",
+      "sourceIds": [
+        "gray1918"
+      ]
+    },
+    {
+      "id": "dorsal-interosseous-2-tendon",
+      "name": "Tendon of second dorsal interosseous of foot",
+      "plainName": "Second dorsal interosseous tendon",
+      "aka": [
+        "DI2 tendon",
+        "tendon of interosseus dorsalis pedis 2"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 4,
+      "parent": "dorsal-interosseous-2",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead3",
+            "offsetMm": [
+              8,
+              3.5,
+              -6.5
+            ],
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "metatarsalHead2",
+            "offsetMm": [
+              -7,
+              0.5,
+              -0.5
+            ],
+            "note": "beside the lateral side of the second MTP joint"
+          },
+          {
+            "anchor": "phalanxProximal2.base",
+            "offsetMm": [
+              -5,
+              0,
+              -1
+            ],
+            "note": "insertion: lateral side of the base of the proximal phalanx of the second toe and the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 1.5,
+          "range": [
+            1,
+            2.5
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 18,
+          "range": [
+            12,
+            25
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the metatarsal neck to the base of the proximal phalanx"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "dorsal-interosseous-2"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "phalanxProximal2.base",
+          "note": "lateral side of the base of the proximal phalanx of the second toe"
+        },
+        {
+          "anchor": "extensor-expansion-2",
+          "note": "fibrous slip into the dorsal digital expansion"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "dorsal-interosseous-2"
+        },
+        {
+          "type": "lateral-to",
+          "target": "metatarsalHead2",
+          "at": "metatarsalHead2"
+        },
+        {
+          "type": "inserts-on",
+          "target": "phalanxProximal2.base"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-2"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "dorsal-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes dorsal to the deep transverse metatarsal ligament, unlike the lumbrical tendon which passes plantar to it"
+        }
+      ],
+      "function": "Carries the pull of the second dorsal interosseous to the lateral side of the second toe base, where it draws the toe away from the second-toe line, and into the extensor expansion, which bends the toe at its base and straightens its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "No tendon-specific variation was found in the cited sources; the share of each tendon going to bone and to the expansion is not quantified there (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too small to follow individually on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A slender tendon running beside the lateral side of the second toe joint at the ball of the foot.",
+      "sourceIds": [
+        "gray1918"
+      ]
+    },
+    {
+      "id": "dorsal-interosseous-3-tendon",
+      "name": "Tendon of third dorsal interosseous of foot",
+      "plainName": "Third dorsal interosseous tendon",
+      "aka": [
+        "DI3 tendon",
+        "tendon of interosseus dorsalis pedis 3"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 4,
+      "parent": "dorsal-interosseous-3",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead3",
+            "offsetMm": [
+              -7,
+              -1,
+              -8
+            ],
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "metatarsalHead3",
+            "offsetMm": [
+              -6.5,
+              -1,
+              0
+            ],
+            "note": "beside the lateral side of the third MTP joint"
+          },
+          {
+            "anchor": "phalanxProximal3.base",
+            "offsetMm": [
+              -5,
+              0,
+              0
+            ],
+            "note": "insertion: lateral side of the base of the proximal phalanx of the third toe and the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 1.5,
+          "range": [
+            1,
+            2.5
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 18,
+          "range": [
+            12,
+            25
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the metatarsal neck to the base of the proximal phalanx"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "dorsal-interosseous-3"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "phalanxProximal3.base",
+          "note": "lateral side of the base of the proximal phalanx of the third toe"
+        },
+        {
+          "anchor": "extensor-expansion-3",
+          "note": "fibrous slip into the dorsal digital expansion"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "dorsal-interosseous-3"
+        },
+        {
+          "type": "lateral-to",
+          "target": "metatarsalHead3",
+          "at": "metatarsalHead3"
+        },
+        {
+          "type": "inserts-on",
+          "target": "phalanxProximal3.base"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-3"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "dorsal-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes dorsal to the deep transverse metatarsal ligament, unlike the lumbrical tendon which passes plantar to it"
+        }
+      ],
+      "function": "Carries the pull of the third dorsal interosseous to the lateral side of the third toe base, where it draws the toe away from the second-toe line, and into the extensor expansion, which bends the toe at its base and straightens its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "No tendon-specific variation was found in the cited sources; the share of each tendon going to bone and to the expansion is not quantified there (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too small to follow individually on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A slender tendon running beside the lateral side of the third toe joint at the ball of the foot.",
+      "sourceIds": [
+        "gray1918"
+      ]
+    },
+    {
+      "id": "dorsal-interosseous-4-tendon",
+      "name": "Tendon of fourth dorsal interosseous of foot",
+      "plainName": "Fourth dorsal interosseous tendon",
+      "aka": [
+        "DI4 tendon",
+        "tendon of interosseus dorsalis pedis 4"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 4,
+      "parent": "dorsal-interosseous-4",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead4",
+            "offsetMm": [
+              -5.5,
+              -2.5,
+              -10
+            ],
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "metatarsalHead4",
+            "offsetMm": [
+              -6,
+              -1.5,
+              0
+            ],
+            "note": "beside the lateral side of the fourth MTP joint"
+          },
+          {
+            "anchor": "phalanxProximal4.base",
+            "offsetMm": [
+              -4.5,
+              0,
+              -1
+            ],
+            "note": "insertion: lateral side of the base of the proximal phalanx of the fourth toe and the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 1.5,
+          "range": [
+            1,
+            2.5
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 18,
+          "range": [
+            12,
+            25
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the metatarsal neck to the base of the proximal phalanx"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "dorsal-interosseous-4"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "phalanxProximal4.base",
+          "note": "lateral side of the base of the proximal phalanx of the fourth toe"
+        },
+        {
+          "anchor": "extensor-expansion-4",
+          "note": "fibrous slip into the dorsal digital expansion"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "dorsal-interosseous-4"
+        },
+        {
+          "type": "lateral-to",
+          "target": "metatarsalHead4",
+          "at": "metatarsalHead4"
+        },
+        {
+          "type": "inserts-on",
+          "target": "phalanxProximal4.base"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-4"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "dorsal-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes dorsal to the deep transverse metatarsal ligament, unlike the lumbrical tendon which passes plantar to it"
+        }
+      ],
+      "function": "Carries the pull of the fourth dorsal interosseous to the lateral side of the fourth toe base, where it draws the toe away from the second-toe line, and into the extensor expansion, which bends the toe at its base and straightens its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "No tendon-specific variation was found in the cited sources; the share of each tendon going to bone and to the expansion is not quantified there (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too small to follow individually on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A slender tendon running beside the lateral side of the fourth toe joint at the ball of the foot.",
+      "sourceIds": [
+        "gray1918"
+      ]
+    },
+    {
+      "id": "plantar-interosseous-1-tendon",
+      "name": "Tendon of first plantar interosseous of foot",
+      "plainName": "First plantar interosseous tendon",
+      "aka": [
+        "PI1 tendon",
+        "tendon of interosseus plantaris pedis 1"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 4,
+      "parent": "plantar-interosseous-1",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead3",
+            "offsetMm": [
+              6,
+              -3.5,
+              -7
+            ],
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "metatarsalHead3",
+            "offsetMm": [
+              5.5,
+              -3.5,
+              0
+            ],
+            "note": "beside the medial side of the third MTP joint"
+          },
+          {
+            "anchor": "phalanxProximal3.base",
+            "offsetMm": [
+              4.5,
+              -1,
+              0
+            ],
+            "note": "insertion: medial side of the base of the proximal phalanx of the third toe and the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 1.5,
+          "range": [
+            1,
+            2.5
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 18,
+          "range": [
+            12,
+            25
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the metatarsal neck to the base of the proximal phalanx"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "plantar-interosseous-1"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "phalanxProximal3.base",
+          "note": "medial side of the base of the proximal phalanx of the third toe"
+        },
+        {
+          "anchor": "extensor-expansion-3",
+          "note": "fibrous slip into the dorsal digital expansion"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "plantar-interosseous-1"
+        },
+        {
+          "type": "medial-to",
+          "target": "metatarsalHead3",
+          "at": "metatarsalHead3"
+        },
+        {
+          "type": "inserts-on",
+          "target": "phalanxProximal3.base"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-3"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "dorsal-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes dorsal to the deep transverse metatarsal ligament, unlike the lumbrical tendon which passes plantar to it"
+        }
+      ],
+      "function": "Carries the pull of the first plantar interosseous to the medial side of the third toe base, where it draws the toe toward the second toe, and into the extensor expansion, which bends the toe at its base and straightens its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "No tendon-specific variation was found in the cited sources; the share of each tendon going to bone and to the expansion is not quantified there (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too small to follow individually on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A slender tendon running beside the medial side of the third toe joint at the ball of the foot.",
+      "sourceIds": [
+        "gray1918"
+      ]
+    },
+    {
+      "id": "plantar-interosseous-2-tendon",
+      "name": "Tendon of second plantar interosseous of foot",
+      "plainName": "Second plantar interosseous tendon",
+      "aka": [
+        "PI2 tendon",
+        "tendon of interosseus plantaris pedis 2"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 4,
+      "parent": "plantar-interosseous-2",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead4",
+            "offsetMm": [
+              6,
+              -5,
+              -6
+            ],
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "metatarsalHead4",
+            "offsetMm": [
+              5.5,
+              -3.5,
+              0.5
+            ],
+            "note": "beside the medial side of the fourth MTP joint"
+          },
+          {
+            "anchor": "phalanxProximal4.base",
+            "offsetMm": [
+              5,
+              -0.5,
+              0
+            ],
+            "note": "insertion: medial side of the base of the proximal phalanx of the fourth toe and the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 1.5,
+          "range": [
+            1,
+            2.5
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 18,
+          "range": [
+            12,
+            25
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the metatarsal neck to the base of the proximal phalanx"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "plantar-interosseous-2"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "phalanxProximal4.base",
+          "note": "medial side of the base of the proximal phalanx of the fourth toe"
+        },
+        {
+          "anchor": "extensor-expansion-4",
+          "note": "fibrous slip into the dorsal digital expansion"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "plantar-interosseous-2"
+        },
+        {
+          "type": "medial-to",
+          "target": "metatarsalHead4",
+          "at": "metatarsalHead4"
+        },
+        {
+          "type": "inserts-on",
+          "target": "phalanxProximal4.base"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-4"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "dorsal-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes dorsal to the deep transverse metatarsal ligament, unlike the lumbrical tendon which passes plantar to it"
+        }
+      ],
+      "function": "Carries the pull of the second plantar interosseous to the medial side of the fourth toe base, where it draws the toe toward the second toe, and into the extensor expansion, which bends the toe at its base and straightens its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "No tendon-specific variation was found in the cited sources; the share of each tendon going to bone and to the expansion is not quantified there (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too small to follow individually on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A slender tendon running beside the medial side of the fourth toe joint at the ball of the foot.",
+      "sourceIds": [
+        "gray1918"
+      ]
+    },
+    {
+      "id": "plantar-interosseous-3-tendon",
+      "name": "Tendon of third plantar interosseous of foot",
+      "plainName": "Third plantar interosseous tendon",
+      "aka": [
+        "PI3 tendon",
+        "tendon of interosseus plantaris pedis 3"
+      ],
+      "system": "tendon",
+      "layer": 4,
+      "plantarLayer": 4,
+      "parent": "plantar-interosseous-3",
+      "geometry": {
+        "kind": "tube",
+        "path": [
+          {
+            "anchor": "metatarsalHead5",
+            "offsetMm": [
+              6,
+              -5.5,
+              -5
+            ],
+            "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "metatarsalHead5",
+            "offsetMm": [
+              4.5,
+              -3.5,
+              1.5
+            ],
+            "note": "beside the medial side of the fifth MTP joint"
+          },
+          {
+            "anchor": "phalanxProximal5.base",
+            "offsetMm": [
+              4,
+              -0.5,
+              0
+            ],
+            "note": "insertion: medial side of the base of the proximal phalanx of the little toe and the extensor expansion"
+          }
+        ],
+        "diameterMm": {
+          "value": 1.5,
+          "range": [
+            1,
+            2.5
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: no sourced diameter found; tendon described in gray1918"
+        },
+        "lengthMm": {
+          "value": 18,
+          "range": [
+            12,
+            25
+          ],
+          "sourceIds": [
+            "gray1918"
+          ],
+          "note": "estimate: from the metatarsal neck to the base of the proximal phalanx"
+        }
+      },
+      "origin": [
+        {
+          "anchor": "plantar-interosseous-3"
+        }
+      ],
+      "insertion": [
+        {
+          "anchor": "phalanxProximal5.base",
+          "note": "medial side of the base of the proximal phalanx of the fifth toe"
+        },
+        {
+          "anchor": "extensor-expansion-5",
+          "note": "fibrous slip into the dorsal digital expansion"
+        }
+      ],
+      "relations": [
+        {
+          "type": "branches-from",
+          "target": "plantar-interosseous-3"
+        },
+        {
+          "type": "medial-to",
+          "target": "metatarsalHead5",
+          "at": "metatarsalHead5"
+        },
+        {
+          "type": "inserts-on",
+          "target": "phalanxProximal5.base"
+        },
+        {
+          "type": "inserts-on",
+          "target": "extensor-expansion-5"
+        }
+      ],
+      "externalRelations": [
+        {
+          "type": "dorsal-to",
+          "target": "deep-transverse-metatarsal-ligament",
+          "targetName": "Deep transverse metatarsal ligament",
+          "assumedRegion": "midfoot-forefoot-soft",
+          "note": "passes dorsal to the deep transverse metatarsal ligament, unlike the lumbrical tendon which passes plantar to it"
+        }
+      ],
+      "function": "Carries the pull of the third plantar interosseous to the medial side of the fifth toe base, where it draws the toe toward the second toe, and into the extensor expansion, which bends the toe at its base and straightens its middle and end joints.",
+      "clinical": [
+        {
+          "note": "Part of the small-muscle balance at the toe base whose loss is one cause of claw and hammer toes.",
+          "services": [
+            "hammertoes",
+            "hammertoe-surgery"
+          ],
+          "sourceIds": [
+            "shirzad2011",
+            "soysa2012"
+          ]
+        }
+      ],
+      "variation": "No tendon-specific variation was found in the cited sources; the share of each tendon going to bone and to the expansion is not quantified there (gray1918).",
+      "variationSourceIds": [
+        "gray1918"
+      ],
+      "modalities": {
+        "mri": "Dark (low signal) on all sequences; can look falsely grey where it curves at about 55 degrees to the main magnetic field (magic-angle effect). Too small to follow individually on routine images.",
+        "ct": "Slightly denser than muscle; small tendons blend with neighbouring soft tissue.",
+        "us": "Bright band with a fine parallel (fibrillar) pattern along its length; it looks darker when the probe is tilted (anisotropy). Rarely seen as a separate structure.",
+        "xray": "Not visible."
+      },
+      "whatYouSee": "A slender tendon running beside the medial side of the fifth toe joint at the ball of the foot.",
+      "sourceIds": [
+        "gray1918"
       ]
     },
     {
@@ -7818,9 +9229,9 @@
           {
             "anchor": "navicularTuberosity",
             "offsetMm": [
-              -4,
-              -15.5,
-              5
+              -7.5,
+              -18,
+              0
             ],
             "note": "abductor hallucis, flexor hallucis brevis origin region"
           },
@@ -7966,8 +9377,8 @@
           {
             "anchor": "cuboidPeronealGrooveMedial",
             "offsetMm": [
-              9,
-              -10.5,
+              8,
+              -12.5,
               2
             ],
             "note": "lumbrical origins and the oblique adductor head"
@@ -7975,7 +9386,7 @@
           {
             "anchor": "metatarsal2.axisDistal",
             "offsetMm": [
-              -8,
+              -6,
               -11,
               -15
             ],
@@ -7984,9 +9395,9 @@
           {
             "anchor": "metatarsalHead3",
             "offsetMm": [
-              4.5,
-              -6.5,
-              -11
+              6.5,
+              -7.5,
+              -12
             ],
             "note": "ends at the transverse head of adductor hallucis behind the MTP joints"
           }
@@ -8140,11 +9551,11 @@
           {
             "anchor": "metatarsalHeadPlantar5",
             "offsetMm": [
+              -3,
               -2.5,
-              1,
-              -0.5
+              -5
             ],
-            "note": "ends at the fifth MTP joint"
+            "note": "ends under the fifth metatarsal neck, short of the MTP joint"
           }
         ],
         "thicknessMm": {
@@ -8246,29 +9657,38 @@
         "render": "labelled region, not a tissue; do not fill. Draw as an outline or translucent overlay around the listed muscles, bounded by the plantar aponeurosis, the intermuscular septa and the bones.",
         "path": [
           {
-            "anchor": "metatarsalBase3",
+            "anchor": "metatarsalBase4",
             "offsetMm": [
-              3,
-              -8.5,
-              6.5
+              5,
+              -6,
+              19.5
             ],
-            "note": "between the metatarsal bases"
+            "note": "centreline drawn along the third intermetatarsal space; the region spans all four spaces between the metatarsal bases"
           },
           {
-            "anchor": "metatarsal3.axisDistal",
+            "anchor": "metatarsal4.axisProximal",
             "offsetMm": [
-              1.5,
-              3.5,
-              -16
+              5.5,
+              -6,
+              17
             ],
             "note": "interossei between and beneath the metatarsal shafts"
           },
           {
+            "anchor": "metatarsal4.axisDistal",
+            "offsetMm": [
+              7.5,
+              -1.5,
+              3.5
+            ],
+            "note": "toward the metatarsal necks"
+          },
+          {
             "anchor": "metatarsalHead3",
             "offsetMm": [
-              0.5,
-              2.5,
-              -11
+              -6,
+              -2,
+              -10
             ],
             "note": "ends at the deep transverse metatarsal ligament"
           }

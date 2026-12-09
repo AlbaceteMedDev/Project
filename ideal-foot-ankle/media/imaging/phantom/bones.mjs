@@ -88,7 +88,14 @@ function addBone(def) {
   // trabecular systems: two directions with orthonormal companions
   const t1 = norm(def.trab?.[0] || def.axisU || UP);
   const t2 = norm(def.trab?.[1] || cross(t1, Math.abs(t1[1]) > 0.9 ? FWD : UP));
-  def.trabF = [t1, t2].map((d) => frame(d, Math.abs(d[1]) > 0.9 ? FWD : UP));
+  // the across-streak axes are turned about each direction by a per-bone angle, so the noise lattice
+  // never lines up with the axes of a view (no moire in projections)
+  def.trabF = [t1, t2].map((d, k) => {
+    const F = frame(d, Math.abs(d[1]) > 0.9 ? FWD : UP);
+    const a = 0.35 + 0.9 * (((def.index * 0.618034 + k * 0.381966) % 1));
+    const c = Math.cos(a), sn = Math.sin(a);
+    return { u: F.u, v: add(scale(F.v, c), scale(F.w, sn)), w: add(scale(F.w, c), scale(F.v, -sn)) };
+  });
   BONES.push(def);
   byId[def.id] = def;
   return def;
@@ -776,23 +783,30 @@ function axialS(b, x, y, z) {
   return ((x - a[0]) * u[0] + (y - a[1]) * u[1] + (z - a[2]) * u[2]) / b.axisLen;
 }
 
+/** Gain of a noise component of frequency f (per L) sampled with step h: detail finer than about
+ * two samples is faded towards its mean, so a coarse volume shows no aliasing. */
+const band = (f, h) => (h > 0 ? Math.min(1, Math.max(0, 1.6 - 2.6 * f * h)) : 1);
+
 /** Trabecular texture 0..1 at a rest point: two families of streaks, each long along one of the
  * bone's main trabecular directions and about a millimetre apart across it, over a fine grain.
- * Deterministic (seeded per bone). */
-function trabecular(b, x, y, z) {
+ * h (optional): the sampling step of the caller, for band limiting. Deterministic (seeded per bone). */
+function trabecular(b, x, y, z, h = 0) {
   const s = b.seed;
   const F1 = b.trabF[0], F2 = b.trabF[1];
-  const n1 = vnoise(
-    (x * F1.u[0] + y * F1.u[1] + z * F1.u[2]) * 40,
-    (x * F1.v[0] + y * F1.v[1] + z * F1.v[2]) * 230,
-    (x * F1.w[0] + y * F1.w[1] + z * F1.w[2]) * 230, s);
-  const n2 = vnoise(
-    (x * F2.u[0] + y * F2.u[1] + z * F2.u[2]) * 40,
-    (x * F2.v[0] + y * F2.v[1] + z * F2.v[2]) * 230,
-    (x * F2.w[0] + y * F2.w[1] + z * F2.w[2]) * 230, s + 1);
-  const g = vnoise(x * 420, y * 420, z * 420, s + 2);
-  const lo = vnoise(x * 30, y * 30, z * 30, s + 3);
-  const v = 0.5 + 0.5 * n1 + 0.36 * n2 + 0.24 * g + 0.08 * lo;
+  const kS = band(230, h), kG = band(420, h);
+  let v = 0.5 + 0.08 * vnoise(x * 30, y * 30, z * 30, s + 3);
+  if (kS > 0) {
+    const n1 = vnoise(
+      (x * F1.u[0] + y * F1.u[1] + z * F1.u[2]) * 40,
+      (x * F1.v[0] + y * F1.v[1] + z * F1.v[2]) * 230,
+      (x * F1.w[0] + y * F1.w[1] + z * F1.w[2]) * 230, s);
+    const n2 = vnoise(
+      (x * F2.u[0] + y * F2.u[1] + z * F2.u[2]) * 40,
+      (x * F2.v[0] + y * F2.v[1] + z * F2.v[2]) * 230,
+      (x * F2.w[0] + y * F2.w[1] + z * F2.w[2]) * 230, s + 1);
+    v += kS * (0.5 * n1 + 0.36 * n2);
+  }
+  if (kG > 0) v += kG * 0.24 * vnoise(x * 420, y * 420, z * 420, s + 2);
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
@@ -810,18 +824,21 @@ function insideTissue(b, x, y, z, dB, out) {
     t = b.cortex.end + (b.cortex.mid - b.cortex.end) * wdia;
   } else {
     t = b.cortex.end;
-    if (b.id === 'calcaneus' && (y < 0.1 || z < 0.055)) t = 0.0045;
+    // thicker cortex under the weight-bearing tuberosity and at the Achilles insertion
+    if (b.id === 'calcaneus') t += 0.0019 * Math.max(smoothstep(0.12, 0.085, y), smoothstep(0.075, 0.04, z));
   }
   if (SCR.carved && t < 0.0036) t = 0.0036; // subchondral plate
   if (depth < t) {
     out.tex = 1;
     return TISSUES.cortical;
   }
-  const tex = trabecular(b, x, y, z);
+  const tex = trabecular(b, x, y, z, out.h || 0);
   if (b.kind === 'long' && wdia > 0.02) {
-    // trabeculae thin out into the medullary canal; a few persist along the endosteum
+    // trabeculae thin out into the medullary canal; a few persist along the endosteum. The canal
+    // ends in a rounded, ragged dome: deep points clear first.
     const rim = smoothstep(t + 0.006, t, depth);
-    const f = 1 - wdia * (1 - 0.6 * rim);
+    const deep = 0.75 + 0.25 * smoothstep(t + 0.002, t + 0.02, depth);
+    const f = 1 - wdia * deep * (1 - 0.6 * rim) + 0.12 * (tex - 0.5);
     if (f < 0.22) {
       out.tex = 0;
       return TISSUES.marrow;

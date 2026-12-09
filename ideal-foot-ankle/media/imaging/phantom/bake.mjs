@@ -74,7 +74,7 @@ async function workerMain() {
   const { state, h, origin, nx, ny, nz, k, n, sab } = workerData;
   const codes = new Uint16Array(sab);
   const ph = makePhantom(state);
-  const out = { tissue: 0, bone: -1, tex: 0 };
+  const out = { tissue: 0, bone: -1, tex: 0, h }; // h: band limit for the trabecular texture
   const B = 8;
   const R = (B / 2) * h * Math.sqrt(3);
   const bones = ph.bones;

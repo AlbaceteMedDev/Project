@@ -12,7 +12,7 @@
  *   id?             id of the section. Default "arch".
  */
 import { illustrationNote } from '../../data/media';
-import { ARCH_LEVELS, ARCH_SHAPES, ARCH_VIEWBOX, archPaths } from '../../finder/arch';
+import { ARCH_SHAPES, ARCH_VIEWBOX, archPaths } from '../../finder/arch';
 import SafetyNote from '../ui/SafetyNote.astro';
 
 interface Props {
@@ -36,8 +36,8 @@ const neutral = figures[1]!;
   </div>
 
   <ifa-arch class="arch__panel stage">
-    <!-- with scripting: one figure and the slider -->
-    <div class="arch__live js-only" data-live hidden>
+    {/* with scripting: one figure and the slider */}
+    <div class="arch__live js-only" data-live>
       <figure class="arch__figure">
         <svg class="arch__print" viewBox={ARCH_VIEWBOX} role="img" aria-labelledby={`${id}-name`} data-print>
           <path class="arch__sole" d={neutral.paths.sole} vector-effect="non-scaling-stroke" />
@@ -66,8 +66,8 @@ const neutral = figures[1]!;
       </div>
     </div>
 
-    <!-- without scripting: the three shapes -->
-    <ul class="arch__stills" role="list" data-stills>
+    {/* without scripting: the three shapes */}
+    <ul class="arch__stills no-js-only" role="list">
       {
         figures.map((shape) => (
           <li>
@@ -89,7 +89,6 @@ const neutral = figures[1]!;
     <p class="arch__note">{illustrationNote}</p>
   </ifa-arch>
   <SafetyNote class="arch__safety" />
-  <p class="visually-hidden">Pressure bands, lightest to brightest: {ARCH_LEVELS.length} levels.</p>
 </section>
 
 <script>
@@ -101,15 +100,11 @@ const neutral = figures[1]!;
     connectedCallback(): void {
       if (this.dataset.ready !== undefined) return;
       this.dataset.ready = '';
-      const live = this.querySelector<HTMLElement>('[data-live]');
-      const stills = this.querySelector<HTMLElement>('[data-stills]');
       const range = this.querySelector<HTMLInputElement>('[data-range]');
       const name = this.querySelector<HTMLElement>('[data-name]');
       const text = this.querySelector<HTMLElement>('[data-text]');
       const bands = [...this.querySelectorAll<SVGPathElement>('[data-band]')];
-      if (!live || !stills || !range || !name || !text) return;
-      live.hidden = false;
-      stills.hidden = true;
+      if (!range || !name || !text) return;
 
       const draw = () => {
         this.frame = 0;
@@ -165,11 +160,6 @@ const neutral = figures[1]!;
     align-items: center;
   }
 
-  .arch__live[hidden],
-  .arch__stills[hidden] {
-    display: none;
-  }
-
   @media (min-width: 48rem) {
     .arch__live {
       grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
@@ -219,8 +209,8 @@ const neutral = figures[1]!;
   }
 
   .arch__band--4 {
-    fill: var(--c-azure-200);
-    fill-opacity: 0.9;
+    fill: var(--heading);
+    fill-opacity: 0.85;
   }
 
   .arch__controls {

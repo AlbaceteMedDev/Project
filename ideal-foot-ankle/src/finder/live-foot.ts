@@ -126,21 +126,21 @@ interface Palette {
   hot: RGB;
 }
 
+/** The stage's accent and link colours, read from the stylesheet; deep is the accent at half strength. */
 function readPalette(el: Element): Palette {
   const style = getComputedStyle(el);
   const ctx = document.createElement('canvas').getContext('2d');
-  const read = (name: string, fallback: string): RGB => {
-    const raw = style.getPropertyValue(name).trim() || fallback;
-    if (!ctx) return [0.2, 0.6, 1];
+  const read = (name: string): RGB | null => {
+    const raw = style.getPropertyValue(name).trim();
+    if (!ctx || !raw) return null;
     ctx.fillStyle = '#000';
     ctx.fillStyle = raw;
-    const hex = String(ctx.fillStyle);
-    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
-    if (!m) return [0.2, 0.6, 1];
-    return [parseInt(m[1]!, 16) / 255, parseInt(m[2]!, 16) / 255, parseInt(m[3]!, 16) / 255];
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(ctx.fillStyle));
+    return m ? [parseInt(m[1]!, 16) / 255, parseInt(m[2]!, 16) / 255, parseInt(m[3]!, 16) / 255] : null;
   };
-  // the fallbacks only matter if the tokens are missing; they repeat the token values
-  return { deep: read('--c-azure-600', '#0b6fd3'), mid: read('--c-azure-400', '#3ba4ff'), hot: read('--c-azure-200', '#b9deff') };
+  const mid = read('--accent') ?? [0.23, 0.64, 1];
+  const hot = read('--link') ?? mid;
+  return { deep: [mid[0] * 0.45, mid[1] * 0.45, mid[2] * 0.6], mid, hot };
 }
 
 function program(gl: GL, vert: string, frag: string): WebGLProgram | null {

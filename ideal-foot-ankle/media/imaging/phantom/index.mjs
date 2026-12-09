@@ -4,6 +4,7 @@
  *   const ph = makePhantom({});            // normal anatomy
  *   ph.tissueAt(x, y, z)                   // -> tissue id (TISSUES.cortical, ...)
  *   ph.query(x, y, z, out)                 // -> tissue id; out = { tissue, bone, tex, structure }
+ *                                          // set out.h to the sampling step to band-limit tex
  *   ph.sdf.calcaneus(x, y, z)              // signed distance to a structure (negative inside)
  *   ph.landmarks['medialMalleolusTip']     // [x, y, z]
  *   ph.structures                          // [{ id, name, tissue, group }]

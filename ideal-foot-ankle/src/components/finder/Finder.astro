@@ -439,7 +439,7 @@ const noJsCss = zones
     overflow: hidden;
     aspect-ratio: 1;
     border-radius: var(--r-card);
-    background: var(--c-stage);
+    background: var(--bg);
     isolation: isolate;
   }
 
@@ -512,7 +512,7 @@ const noJsCss = zones
   }
 
   .finder__veil {
-    fill: var(--c-stage);
+    fill: var(--bg);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--dur) var(--ease);
@@ -637,6 +637,13 @@ const noJsCss = zones
   }
 
   /* ---------- results ---------- */
+
+  /* On narrow screens a result opens under its zone, so the prompt beside the foot is not needed. */
+  @media (max-width: 74.99rem) {
+    :global(html.js) .finder__empty {
+      display: none;
+    }
+  }
 
   .finder__empty {
     padding: var(--s-5);

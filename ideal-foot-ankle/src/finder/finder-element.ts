@@ -159,18 +159,13 @@ class IfaFinder extends HTMLElement {
     for (const s of this.results.values()) {
       if (s !== section && s.parentElement !== this.resultsBox) this.resultsBox.append(s);
     }
-    if (!section || !this.zone) {
-      this.resultsBox.hidden = !this.wide.matches;
-      return;
-    }
+    if (!section || !this.zone) return;
     const focusInside = section.contains(document.activeElement);
     if (this.wide.matches) {
       if (section.parentElement !== this.resultsBox) this.resultsBox.append(section);
-      this.resultsBox.hidden = false;
     } else {
       const item = this.items.get(this.zone);
       if (item && section.parentElement !== item) item.append(section);
-      this.resultsBox.hidden = true;
     }
     if (focusInside) section.focus({ preventScroll: true });
   }
