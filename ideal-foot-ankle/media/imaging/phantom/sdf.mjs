@@ -1,0 +1,318 @@
+/* Signed-distance primitives, small vector and rigid-transform helpers, and deterministic noise
+ * for the imaging phantom. No dependencies; runs in Node and in the browser.
+ *
+ * Units: foot length L = 1 (260 mm). Axes as media/scan/foot-sdf.mjs: x medial (+) / lateral (-),
+ * y up from the floor, z from the back of the heel (0) to the tip of the big toe (1).
+ *
+ * Every primitive is a small class with d(x, y, z) -> signed distance (negative inside) and
+ * box = [minX, minY, minZ, maxX, maxY, maxZ], a conservative bounding box. Distances are exact
+ * for spheres, planes and boxes, and first-order approximations elsewhere, which is what the
+ * phantom needs: correct sign everywhere, near-correct distance within a few millimetres.
+ */
+
+export const L_MM = 260;
+export const MM = 1 / L_MM;
+
+/* ---------- smooth booleans (same polynomial blend as the skin model) ---------- */
+
+export const smin = (a, b, k) => {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - h * h * k * 0.25;
+};
+export const smax = (a, b, k) => {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.max(a, b) + h * h * k * 0.25;
+};
+export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const smoothstep = (a, b, v) => {
+  const t = clamp((v - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+/* ---------- vectors (allocation is fine: used at build time) ---------- */
+
+export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const len = (a) => Math.hypot(a[0], a[1], a[2]);
+export const norm = (a) => {
+  const l = len(a) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+export const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+/** Point at distance s from p along unit direction u. */
+export const along = (p, u, s) => [p[0] + u[0] * s, p[1] + u[1] * s, p[2] + u[2] * s];
+
+/** Orthonormal frame with u along `dir` and v as close as possible to `upHint`; w = u x v. */
+export function frame(dir, upHint = [0, 1, 0]) {
+  const u = norm(dir);
+  let v = sub(upHint, scale(u, dot(upHint, u)));
+  if (len(v) < 1e-6) v = sub([1, 0, 0], scale(u, u[0]));
+  v = norm(v);
+  const w = cross(u, v);
+  return { u, v, w };
+}
+
+/* ---------- rotations and rigid transforms ---------- */
+// A rigid transform is { R: [9] row-major, t: [3] }, mapping p -> R p + t.
+
+export const IDENTITY = Object.freeze({ R: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] });
+
+/** Rotation matrix about unit-normalised `axis` by `deg` degrees (right-hand rule). */
+export function axisAngle(axis, deg) {
+  const [x, y, z] = norm(axis);
+  const a = (deg * Math.PI) / 180;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  const C = 1 - c;
+  return [
+    c + x * x * C, x * y * C - z * s, x * z * C + y * s,
+    y * x * C + z * s, c + y * y * C, y * z * C - x * s,
+    z * x * C - y * s, z * y * C + x * s, c + z * z * C,
+  ];
+}
+export const matVec = (R, p) => [
+  R[0] * p[0] + R[1] * p[1] + R[2] * p[2],
+  R[3] * p[0] + R[4] * p[1] + R[5] * p[2],
+  R[6] * p[0] + R[7] * p[1] + R[8] * p[2],
+];
+export function matMul(A, B) {
+  const o = new Array(9);
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j < 3; j++) o[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
+  return o;
+}
+export const transpose = (R) => [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]];
+export const xform = (T, p) => add(matVec(T.R, p), T.t);
+/** a then b: p -> b(a(p)). */
+export const compose = (b, a) => ({ R: matMul(b.R, a.R), t: add(matVec(b.R, a.t), b.t) });
+export function invert(T) {
+  const Rt = transpose(T.R);
+  return { R: Rt, t: scale(matVec(Rt, T.t), -1) };
+}
+/** Rotation by R about pivot c, then translation d. */
+export function rotateAbout(R, c, d = [0, 0, 0]) {
+  return { R, t: add(sub(c, matVec(R, c)), d) };
+}
+export const isIdentity = (T) =>
+  T.t[0] === 0 && T.t[1] === 0 && T.t[2] === 0 && T.R[0] === 1 && T.R[4] === 1 && T.R[8] === 1 && T.R[1] === 0 && T.R[2] === 0 && T.R[3] === 0 && T.R[5] === 0 && T.R[6] === 0 && T.R[7] === 0;
+
+/* ---------- primitives ---------- */
+
+function boxAround(c, r) {
+  return [c[0] - r, c[1] - r, c[2] - r, c[0] + r, c[1] + r, c[2] + r];
+}
+function boxUnion(a, b) {
+  return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])];
+}
+export { boxUnion };
+
+export class Sphere {
+  constructor(c, r) {
+    this.cx = c[0]; this.cy = c[1]; this.cz = c[2]; this.r = r;
+    this.box = boxAround(c, r);
+  }
+  d(x, y, z) {
+    const dx = x - this.cx, dy = y - this.cy, dz = z - this.cz;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz) - this.r;
+  }
+}
+
+/** Ellipsoid with radii r = [ru, rv, rw] along frame axes F = {u, v, w} (default world x, y, z). */
+export class Ellipsoid {
+  constructor(c, r, F = null) {
+    this.cx = c[0]; this.cy = c[1]; this.cz = c[2];
+    this.a = r[0]; this.b = r[1]; this.c = r[2];
+    const f = F || { u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
+    this.ux = f.u[0]; this.uy = f.u[1]; this.uz = f.u[2];
+    this.vx = f.v[0]; this.vy = f.v[1]; this.vz = f.v[2];
+    this.wx = f.w[0]; this.wy = f.w[1]; this.wz = f.w[2];
+    this.box = boxAround(c, Math.max(r[0], r[1], r[2]));
+    this.rmin = Math.min(r[0], r[1], r[2]);
+  }
+  d(x, y, z) {
+    const px = x - this.cx, py = y - this.cy, pz = z - this.cz;
+    const lx = (px * this.ux + py * this.uy + pz * this.uz) / this.a;
+    const ly = (px * this.vx + py * this.vy + pz * this.vz) / this.b;
+    const lz = (px * this.wx + py * this.wy + pz * this.wz) / this.c;
+    const k0 = Math.sqrt(lx * lx + ly * ly + lz * lz);
+    const x2 = lx / this.a, y2 = ly / this.b, z2 = lz / this.c;
+    const k1 = Math.sqrt(x2 * x2 + y2 * y2 + z2 * z2);
+    return k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -this.rmin;
+  }
+}
+
+/** Round cone (tapered capsule) from a (radius ra) to b (radius rb). Exact. */
+export class RoundCone {
+  constructor(a, b, ra, rb) {
+    this.ax = a[0]; this.ay = a[1]; this.az = a[2];
+    const ba = sub(b, a);
+    this.bx = ba[0]; this.by = ba[1]; this.bz = ba[2];
+    this.l2 = dot(ba, ba);
+    this.rr = ra - rb;
+    this.a2 = this.l2 - this.rr * this.rr;
+    this.il2 = 1 / this.l2;
+    this.ra = ra; this.rb = rb;
+    this.box = boxUnion(boxAround(a, ra), boxAround(b, rb));
+  }
+  d(x, y, z) {
+    const px = x - this.ax, py = y - this.ay, pz = z - this.az;
+    const pdb = px * this.bx + py * this.by + pz * this.bz;
+    const y0 = pdb;
+    const z0 = y0 - this.l2;
+    const qx = px * this.l2 - this.bx * y0, qy = py * this.l2 - this.by * y0, qz = pz * this.l2 - this.bz * y0;
+    const x2 = qx * qx + qy * qy + qz * qz;
+    const y2 = y0 * y0 * this.l2;
+    const z2 = z0 * z0 * this.l2;
+    const k = Math.sign(this.rr) * this.rr * this.rr * x2;
+    if (Math.sign(z0) * this.a2 * z2 > k) return Math.sqrt(x2 + z2) * this.il2 - this.rb;
+    if (Math.sign(y0) * this.a2 * y2 < k) return Math.sqrt(x2 + y2) * this.il2 - this.ra;
+    return (Math.sqrt(x2 * this.a2 * this.il2) + y0 * this.rr) * this.il2 - this.ra;
+  }
+}
+
+/** Elliptic tapered capsule along a->b. Cross-section radii (rv, rw) on axes v (closest to `up`) and
+ * w = u x v, varying linearly from (rv0, rw0) at a to (rv1, rw1) at b; the ends are rounded. */
+export class ECapsule {
+  constructor(a, b, up, rv0, rw0, rv1, rw1) {
+    const F = frame(sub(b, a), up);
+    this.ax = a[0]; this.ay = a[1]; this.az = a[2];
+    this.ux = F.u[0]; this.uy = F.u[1]; this.uz = F.u[2];
+    this.vx = F.v[0]; this.vy = F.v[1]; this.vz = F.v[2];
+    this.wx = F.w[0]; this.wy = F.w[1]; this.wz = F.w[2];
+    this.len = len(sub(b, a));
+    this.rv0 = rv0; this.rw0 = rw0; this.rv1 = rv1; this.rw1 = rw1;
+    const m = Math.max(rv0, rw0, rv1, rw1);
+    this.box = boxUnion(boxAround(a, m), boxAround(b, m));
+  }
+  d(x, y, z) {
+    const px = x - this.ax, py = y - this.ay, pz = z - this.az;
+    const s = px * this.ux + py * this.uy + pz * this.uz;
+    const pv = px * this.vx + py * this.vy + pz * this.vz;
+    const pw = px * this.wx + py * this.wy + pz * this.wz;
+    let t = s / this.len;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const rv = this.rv0 + (this.rv1 - this.rv0) * t;
+    const rw = this.rw0 + (this.rw1 - this.rw0) * t;
+    const ds = s - t * this.len;
+    const rm = rv < rw ? rv : rw;
+    const e = Math.sqrt((pv / rv) * (pv / rv) + (pw / rw) * (pw / rw) + (ds / rm) * (ds / rm));
+    return (e - 1) * rm;
+  }
+}
+
+/** Oriented rounded box: half extents h = [hu, hv, hw] on frame F, edge radius `round`.
+ * `taper` widens w dorsally (+) or plantarly (-): hw' = hw (1 + taper * clamp(v / hv)). */
+export class Box {
+  constructor(c, F, h, round = 0, taper = 0) {
+    this.cx = c[0]; this.cy = c[1]; this.cz = c[2];
+    this.ux = F.u[0]; this.uy = F.u[1]; this.uz = F.u[2];
+    this.vx = F.v[0]; this.vy = F.v[1]; this.vz = F.v[2];
+    this.wx = F.w[0]; this.wy = F.w[1]; this.wz = F.w[2];
+    this.hu = h[0] - round; this.hv = h[1] - round; this.hw = h[2] - round;
+    this.hv0 = h[1];
+    this.round = round;
+    this.taper = taper;
+    this.box = boxAround(c, Math.hypot(h[0], h[1], h[2] * (1 + Math.abs(taper))));
+  }
+  d(x, y, z) {
+    const px = x - this.cx, py = y - this.cy, pz = z - this.cz;
+    const lu = px * this.ux + py * this.uy + pz * this.uz;
+    const lv = px * this.vx + py * this.vy + pz * this.vz;
+    const lw = px * this.wx + py * this.wy + pz * this.wz;
+    let hw = this.hw;
+    if (this.taper !== 0) {
+      let k = lv / this.hv0;
+      k = k < -1 ? -1 : k > 1 ? 1 : k;
+      hw = (this.hw + this.round) * (1 + this.taper * k) - this.round;
+      if (hw < 0.0005) hw = 0.0005;
+    }
+    const qx = Math.abs(lu) - this.hu, qy = Math.abs(lv) - this.hv, qz = Math.abs(lw) - hw;
+    const ox = qx > 0 ? qx : 0, oy = qy > 0 ? qy : 0, oz = qz > 0 ? qz : 0;
+    const inside = Math.min(Math.max(qx, qy, qz), 0);
+    return Math.sqrt(ox * ox + oy * oy + oz * oz) + inside - this.round;
+  }
+}
+
+/** Capped cylinder: centre c, unit axis a, radius r, half length h. */
+export class Cylinder {
+  constructor(c, axis, r, h) {
+    const a = norm(axis);
+    this.cx = c[0]; this.cy = c[1]; this.cz = c[2];
+    this.ax = a[0]; this.ay = a[1]; this.az = a[2];
+    this.r = r; this.h = h;
+    this.box = boxAround(c, Math.hypot(r, h));
+  }
+  d(x, y, z) {
+    const px = x - this.cx, py = y - this.cy, pz = z - this.cz;
+    const s = px * this.ax + py * this.ay + pz * this.az;
+    const qx = px - this.ax * s, qy = py - this.ay * s, qz = pz - this.az * s;
+    const dr = Math.sqrt(qx * qx + qy * qy + qz * qz) - this.r;
+    const dh = Math.abs(s) - this.h;
+    const ox = dr > 0 ? dr : 0, oh = dh > 0 ? dh : 0;
+    return Math.sqrt(ox * ox + oh * oh) + Math.min(Math.max(dr, dh), 0);
+  }
+}
+
+/** Half-space: negative on the side opposite the unit normal n. */
+export class Plane {
+  constructor(p, n) {
+    const u = norm(n);
+    this.nx = u[0]; this.ny = u[1]; this.nz = u[2];
+    this.k = -dot(u, p);
+    this.box = [-1e3, -1e3, -1e3, 1e3, 1e3, 1e3];
+  }
+  d(x, y, z) {
+    return x * this.nx + y * this.ny + z * this.nz + this.k;
+  }
+}
+
+/* ---------- deterministic noise ---------- */
+
+function hash3(i, j, k, seed) {
+  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177) + Math.imul(seed, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return ((h & 0xffff) / 32767.5) - 1;
+}
+
+/** Trilinear value noise in [-1, 1], deterministic for a given integer seed. */
+export function vnoise(x, y, z, seed = 0) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+  const a = hash3(xi, yi, zi, seed), b = hash3(xi + 1, yi, zi, seed);
+  const c = hash3(xi, yi + 1, zi, seed), d = hash3(xi + 1, yi + 1, zi, seed);
+  const e = hash3(xi, yi, zi + 1, seed), f = hash3(xi + 1, yi, zi + 1, seed);
+  const g = hash3(xi, yi + 1, zi + 1, seed), h = hash3(xi + 1, yi + 1, zi + 1, seed);
+  const x0 = a + (b - a) * u, x1 = c + (d - c) * u, x2 = e + (f - e) * u, x3 = g + (h - g) * u;
+  const y0 = x0 + (x1 - x0) * v, y1 = x2 + (x3 - x2) * v;
+  return y0 + (y1 - y0) * w;
+}
+
+/** Fractal value noise, `oct` octaves, in about [-1, 1]. */
+export function fbm(x, y, z, oct = 3, seed = 0) {
+  let s = 0, a = 0.5, f = 1, n = 0;
+  for (let i = 0; i < oct; i++) {
+    s += a * vnoise(x * f, y * f, z * f, seed + i * 17);
+    n += a;
+    a *= 0.5;
+    f *= 2.03;
+  }
+  return s / n;
+}
+
+/** Small deterministic PRNG (mulberry32) for anything that needs random draws. */
+export function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}

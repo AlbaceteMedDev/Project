@@ -1,0 +1,297 @@
+/* Ultrasound B-mode simulator: a linear-array image cut through the analytic phantom.
+ *
+ * Probe: linear, 15 MHz centre frequency, 38-50 mm footprint, 20-40 mm depth. The image plane is
+ * spanned by the footprint (lateral) and the beam (axial) directions. On a fine grid (0.04 mm
+ * axial x 0.08 mm lateral) the phantom gives a tissue per point; each tissue has a scatter
+ * strength, an attenuation and an acoustic impedance and a texture:
+ *   tendon, ligament, fascia: hyperechoic and fibrillar along the fibre axis
+ *   fat: hypoechoic with echogenic septa; heel fat pad: lobules in a septal honeycomb
+ *   muscle: hypoechoic with echogenic perimysial lines
+ *   bone: bright cortical line (specular reflection) with posterior acoustic shadow
+ *   cartilage: thin anechoic band; fluid: anechoic with posterior enhancement
+ *   nerve: fascicular; neuroma: hypoechoic ovoid; tendinosis: hypoechoic, fibrils lost
+ * Speckle: a complex Gaussian scatterer field weighted by the scatter strength, convolved with
+ * an axial-lateral Gaussian point spread function whose lateral width follows the focal zone,
+ * envelope-detected. Specular echoes come from impedance steps along the beam. Round-trip
+ * attenuation, time-gain compensation, a focal gain and log compression follow. Depth tick marks
+ * on the right edge are part of the image format.
+ */
+import {
+  US, MM, L_MM, v3, clamp, mulberry32, gaussian, hashSeed, vnoise3, worley3, smoothstep, resize, blur,
+} from './common.mjs';
+
+export const F_MHZ = 15;
+
+/** Atlas probe poses. target: point the image centres on (model units); beam: into the tissue;
+ *  lateral: along the footprint (left of the image -> right); fibre: default fibre axis. */
+export const PROBES = {
+  'plantar-fascia-long': {
+    label: 'Plantar fascia, long axis at the calcaneal insertion',
+    widthMm: 40, depthMm: 25, focusMm: 10,
+    pose(P, lm) {
+      const t = lm(['plantar-fascia-origin', 'medial-calcaneal-tubercle', 'calcaneus-tuberosity-plantar'], [0.02, 0.035, 0.09]);
+      return { target: [t[0], t[1], t[2] + 12 * MM], beam: [0, 1, 0], lateral: [0, 0, 1], fibre: [0, 0.25, 1] };
+    },
+  },
+  'achilles-long': {
+    label: 'Achilles tendon, long axis at the midportion',
+    widthMm: 45, depthMm: 25, focusMm: 8,
+    pose(P, lm) {
+      const ins = lm(['achilles-insertion', 'achilles-tendon-insertion'], [0.0, 0.075, 0.03]);
+      return { target: [ins[0], ins[1] + 45 * MM, ins[2] + 8 * MM], beam: [0, 0, 1], lateral: [0, -1, 0], fibre: [0, 1, 0.05] };
+    },
+  },
+  'atfl-long': {
+    label: 'Anterior talofibular ligament, long axis',
+    widthMm: 38, depthMm: 20, focusMm: 7,
+    pose(P, lm) {
+      const f = lm(['atfl-fibular', 'atfl-origin', 'lateral-malleolus-anterior', 'lateral-malleolus-tip'], [-0.075, 0.215, 0.255]);
+      const t = lm(['atfl-talar', 'atfl-insertion', 'talar-neck-lateral'], [-0.05, 0.215, 0.33]);
+      const lat = v3.norm(v3.sub(t, f));
+      // beam into the ankle, perpendicular to the ligament, roughly medial
+      let beam = v3.norm(v3.sub([0.05, 0.215, 0.28], v3.lerp(f, t, 0.5)));
+      beam = v3.norm(v3.sub(beam, v3.mul(lat, v3.dot(beam, lat))));
+      return { target: v3.lerp(f, t, 0.5), beam, lateral: lat, fibre: lat };
+    },
+  },
+  'interspace3-short': {
+    label: 'Third intermetatarsal space, short axis (plantar approach)',
+    widthMm: 40, depthMm: 30, focusMm: 14,
+    pose(P, lm) {
+      const h3 = lm(['metatarsal-3-head', 'mt3-head'], [-0.015, 0.045, 0.715]);
+      const h4 = lm(['metatarsal-4-head', 'mt4-head'], [-0.075, 0.042, 0.69]);
+      const c = v3.lerp(h3, h4, 0.5);
+      return { target: [c[0], c[1], c[2] - 4 * MM], beam: [0, 1, 0], lateral: [1, 0, 0], fibre: [0, -0.1, 1] };
+    },
+  },
+};
+
+/** Build the probe frame: skin contact point, beam, lateral, normal; image-to-model mapping. */
+export function probeFrame(phantom, pose, widthMm, depthMm) {
+  const beam = v3.norm(pose.beam);
+  let lat = v3.norm(v3.sub(pose.lateral, v3.mul(beam, v3.dot(pose.lateral, beam))));
+  const skin = skinFn(phantom);
+  // walk from the target back along the beam to the skin surface
+  let p = pose.target.slice();
+  for (let i = 0; i < 2000 && skin(p[0], p[1], p[2]) < 0; i++) p = v3.sub(p, v3.mul(beam, 0.05 * MM));
+  const origin = v3.sub(p, v3.mul(beam, 1.0 * MM)); // probe face 1 mm above the skin (gel)
+  return {
+    origin, beam, lat, normal: v3.cross(lat, beam), widthMm, depthMm,
+    /** model point for lateral position a (mm, centred) and depth d (mm) */
+    at(a, d) { return v3.add(origin, v3.add(v3.mul(lat, a * MM), v3.mul(beam, d * MM))); },
+    /** image-plane coordinates (mm) of a model point: [lateral, depth, out of plane] */
+    toPlane(q) { const r = v3.sub(q, origin); return [v3.dot(r, lat) / MM, v3.dot(r, beam) / MM, v3.dot(r, this.normal) / MM]; },
+  };
+}
+
+function skinFn(phantom) {
+  const s = phantom.sdf || {};
+  const key = Object.keys(s).find((k) => /^skin$|skin-?outer|^body$|surface/i.test(k)) || Object.keys(s).find((k) => /skin/i.test(k));
+  if (key) return s[key];
+  return (x, y, z) => (phantom.tissueAt(x, y, z) === 0 ? 1 : -1);
+}
+
+/** Echogenicity texture per kind at a 3D point (mm coordinates), fibre axis f. */
+function texture(kind, X, Y, Z, f, seed) {
+  switch (kind) {
+    case 'fibrillar': {
+      // coordinates in a frame aligned with the fibres: long correlation along f
+      const a = X * f[0] + Y * f[1] + Z * f[2];
+      const n = vnoise3((X - f[0] * a) / 0.13, (Y - f[1] * a) / 0.13 + 3.1, (Z - f[2] * a) / 0.13 + a / 4.5, seed);
+      const fib = Math.max(0, n + 0.15);
+      return 0.25 + 1.6 * fib * fib;
+    }
+    case 'tendinosis': {
+      const a = X * f[0] + Y * f[1] + Z * f[2];
+      const n = vnoise3((X - f[0] * a) / 0.25, (Y - f[1] * a) / 0.25, (Z - f[2] * a) / 0.25 + a / 1.2, seed);
+      return 0.6 + 0.5 * Math.max(0, n);
+    }
+    case 'muscle': {
+      const a = X * f[0] + Y * f[1] + Z * f[2];
+      const n = vnoise3((X - f[0] * a) / 0.35, (Y - f[1] * a) / 0.35 + 7.7, (Z - f[2] * a) / 0.35 + a / 9, seed + 3);
+      return 0.55 + 4.5 * Math.max(0, n - 0.42);
+    }
+    case 'fat': {
+      const [d1, d2] = worley3(X / 2.6, Y / 1.4, Z / 2.6, seed + 7);
+      const wall = 1 - smoothstep(0.0, 0.1, d2 - d1);
+      return 0.55 + 6.5 * wall;
+    }
+    case 'fatpad': {
+      const [d1, d2] = worley3(X / 3.2, Y / 2.6, Z / 3.2, seed + 9);
+      const wall = 1 - smoothstep(0.0, 0.08, d2 - d1);
+      return 0.6 + 4.8 * wall;
+    }
+    case 'nerve': {
+      const a = X * f[0] + Y * f[1] + Z * f[2];
+      const [d1, d2] = worley3((X - f[0] * a) / 0.45, (Y - f[1] * a) / 0.45, (Z - f[2] * a) / 0.45 + a / 6, seed + 13);
+      return 0.35 + 2.2 * (1 - smoothstep(0, 0.15, d2 - d1));
+    }
+    case 'skin': return 1.0;
+    default: return 1.0;
+  }
+}
+
+/**
+ * Render a B-mode image. Returns { img (Float32, 640x480 in [0,1]), w, h, frame, layout }.
+ * layout maps image pixels to probe-plane millimetres for overlays.
+ */
+export function renderUS(ctx, probeId, opts = {}) {
+  const spec = { ...PROBES[probeId], ...(opts.probe || {}) };
+  const { phantom, tissues } = ctx;
+  const lmk = (names, fb) => {
+    const L = phantom.landmarks || {};
+    for (const n of names) if (L[n]) return L[n];
+    const keys = Object.keys(L);
+    for (const n of names) { const re = new RegExp(n.replace(/[-_ ]/g, '.?'), 'i'); const k = keys.find((kk) => re.test(kk)); if (k) return L[k]; }
+    return fb;
+  };
+  const pose = opts.pose || spec.pose(phantom, lmk);
+  const W = spec.widthMm, D = spec.depthMm;
+  const frame = probeFrame(phantom, pose, W, D);
+  const draft = !!opts.draft;
+  const da = draft ? 0.06 : 0.04, dl = draft ? 0.12 : 0.08; // grid spacing, mm
+  const nA = Math.round(D / da), nL = Math.round(W / dl);
+  const seed = hashSeed('us:' + probeId + (opts.seedSalt || ''));
+  const cls = tissues.cls;
+  const fibre = v3.norm(pose.fibre || pose.lateral);
+  // tissue map
+  const tis = new Uint8Array(nA * nL);
+  const amp = new Float32Array(nA * nL);
+  const att = new Float32Array(nA * nL);
+  const imp = new Float32Array(nA * nL);
+  const tAt = phantom.tissueAt;
+  for (let r = 0; r < nA; r++) {
+    const d = (r + 0.5) * da;
+    for (let c = 0; c < nL; c++) {
+      const a = (c + 0.5) * dl - W / 2;
+      const p = frame.at(a, d);
+      const t = tAt(p[0], p[1], p[2]);
+      const i = r * nL + c;
+      tis[i] = t;
+      const k = cls[t] || 'muscle';
+      const prop = US[k] || US.muscle;
+      const X = p[0] * L_MM, Y = p[1] * L_MM, Z = p[2] * L_MM;
+      // gel above the skin is anechoic; air beyond the skin would be a total reflector, but the
+      // probe sits on gel so above-skin points are gel
+      if (t === 0) { amp[i] = 0; att[i] = 0.02; imp[i] = 1.5; continue; }
+      const tex = texture(prop[3], X, Y, Z, fibre, seed);
+      amp[i] = prop[0] * tex;
+      att[i] = prop[1];
+      imp[i] = prop[2];
+    }
+  }
+  // scatterers: complex Gaussian weighted by sqrt(scatter strength)
+  const g = gaussian(mulberry32(seed));
+  let re = new Float32Array(nA * nL), im = new Float32Array(nA * nL);
+  for (let i = 0; i < re.length; i++) { const s = Math.sqrt(amp[i]); re[i] = s * g(); im[i] = s * g(); }
+  // specular echoes: impedance steps along the beam (coherent, so added as a real echo)
+  const spec2 = new Float32Array(nA * nL);
+  for (let r = 1; r < nA; r++) for (let c = 0; c < nL; c++) {
+    const i = r * nL + c;
+    const z1 = imp[i - nL], z2 = imp[i];
+    if (z1 === z2) continue;
+    const R = (z2 - z1) / (z2 + z1);
+    // specular strength depends on how flat the interface is to the beam: compare with lateral step
+    const zl = c > 0 ? imp[i - 1] : z2, zr = c < nL - 1 ? imp[i + 1] : z2;
+    const latStep = Math.abs(zr - zl) * 0.5;
+    const ax = Math.abs(z2 - z1);
+    const flat = ax / (ax + latStep + 1e-6);
+    spec2[i] = R * R * flat * 900;
+  }
+  // PSF: axial sigma ~0.07 mm; lateral sigma narrowest at the focus
+  const sa = 0.07 / da;
+  re = axialBlur(re, nL, nA, sa);
+  im = axialBlur(im, nL, nA, sa);
+  const sp = axialBlur(spec2, nL, nA, sa * 1.2);
+  const focus = spec.focusMm ?? D * 0.45;
+  for (let r = 0; r < nA; r++) {
+    const d = (r + 0.5) * da;
+    const sl = (0.16 * Math.sqrt(1 + ((d - focus) / 6) ** 2)) / dl;
+    lateralBlurRow(re, r, nL, sl);
+    lateralBlurRow(im, r, nL, sl);
+    lateralBlurRow(sp, r, nL, sl * 0.8);
+  }
+  // envelope, attenuation (round trip), TGC, focal gain
+  const env = new Float32Array(nA * nL);
+  const npPerMm = (F_MHZ / 8.686) / 10; // per (dB/cm/MHz) -> Np/mm
+  const tgcAlpha = 0.75 * npPerMm; // compensates average soft tissue
+  for (let c = 0; c < nL; c++) {
+    let A = 0;
+    for (let r = 0; r < nA; r++) {
+      const i = r * nL + c;
+      const d = (r + 0.5) * da;
+      const e = Math.hypot(re[i], im[i]) + sp[i];
+      const gain = Math.exp(-2 * A + 2 * tgcAlpha * d) * (1 + 0.25 * Math.exp(-(((d - focus) / 5) ** 2)));
+      env[i] = e * gain;
+      A += att[i] * npPerMm * da;
+    }
+  }
+  // near-field reverberation just under the probe face and the skin entry echo
+  const rr = gaussian(mulberry32(seed + 77));
+  for (let r = 0; r < Math.min(nA, Math.round(1.2 / da)); r++) for (let c = 0; c < nL; c++) env[r * nL + c] += Math.abs(rr()) * 0.02 * (1 - r * da / 1.2);
+  // log compression, dynamic range 55 dB
+  const ref = percentileOf(env, 0.995);
+  const DR = 55;
+  const bm = new Float32Array(nA * nL);
+  for (let i = 0; i < bm.length; i++) {
+    const db = 20 * Math.log10(env[i] / ref + 1e-6);
+    bm[i] = clamp((db + DR) / DR, 0, 1);
+  }
+  // gray map: gentle S curve
+  for (let i = 0; i < bm.length; i++) { const v = bm[i]; bm[i] = clamp(v * v * (2.2 - 1.2 * v) * 1.02, 0, 1); }
+  // layout on a 640 x 480 canvas: image area centred, ticks on the right
+  const CW = 640, CH = 480;
+  const scale = Math.min((CW - 110) / W, (CH - 50) / D); // px per mm
+  const iw = Math.round(W * scale), ih = Math.round(D * scale);
+  const x0 = Math.round((CW - 40 - iw) / 2), y0 = 24;
+  const small = resize(bm, nL, nA, iw, ih);
+  const img = new Float32Array(CW * CH);
+  for (let y = 0; y < ih; y++) for (let x = 0; x < iw; x++) img[(y0 + y) * CW + x0 + x] = small[y * iw + x];
+  // depth ticks: every 5 mm, longer every 10 mm, right of the image
+  const tx = x0 + iw + 10;
+  for (let mm = 0; mm <= D + 1e-6; mm += 5) {
+    const y = Math.round(y0 + mm * scale);
+    const len = mm % 10 === 0 ? 9 : 5;
+    for (let k = 0; k < len; k++) for (let t = -1; t <= 0; t++) { const yy = y + t; if (yy >= 0 && yy < CH) img[yy * CW + tx + k] = mm % 10 === 0 ? 0.85 : 0.6; }
+  }
+  const layout = { x0, y0, scale, iw, ih, widthMm: W, depthMm: D };
+  /** model point -> canvas pixel (and out-of-plane distance in mm) */
+  const project = (q) => { const [a, d, n] = frame.toPlane(q); return [x0 + (a + W / 2) * scale - 0.5, y0 + d * scale - 0.5, n]; };
+  const unproject = (px, py) => frame.at((px + 0.5 - x0) / scale - W / 2, (py + 0.5 - y0) / scale);
+  return { img, w: CW, h: CH, frame, layout, project, unproject, pose, spec, grid: { tis, nA, nL, da, dl } };
+}
+
+function axialBlur(a, nL, nA, s) {
+  const r = Math.max(1, Math.ceil(3 * s));
+  const k = [];
+  let sum = 0;
+  for (let i = -r; i <= r; i++) { const v = Math.exp(-(i * i) / (2 * s * s)); k.push(v); sum += v; }
+  const out = new Float32Array(a.length);
+  for (let c = 0; c < nL; c++) for (let rr = 0; rr < nA; rr++) {
+    let acc = 0;
+    for (let i = -r; i <= r; i++) { const q = rr + i; if (q < 0 || q >= nA) continue; acc += a[q * nL + c] * k[i + r]; }
+    out[rr * nL + c] = acc / sum;
+  }
+  return out;
+}
+
+function lateralBlurRow(a, r, nL, s) {
+  const rad = Math.max(1, Math.ceil(3 * s));
+  const k = [];
+  let sum = 0;
+  for (let i = -rad; i <= rad; i++) { const v = Math.exp(-(i * i) / (2 * s * s)); k.push(v); sum += v; }
+  const row = a.slice(r * nL, (r + 1) * nL);
+  for (let c = 0; c < nL; c++) {
+    let acc = 0;
+    for (let i = -rad; i <= rad; i++) { const q = c + i; if (q < 0 || q >= nL) continue; acc += row[q] * k[i + rad]; }
+    a[r * nL + c] = acc / sum;
+  }
+}
+
+function percentileOf(a, p) {
+  const step = Math.max(1, Math.floor(a.length / 200000));
+  const v = [];
+  for (let i = 0; i < a.length; i += step) v.push(a[i]);
+  v.sort((x, y) => x - y);
+  return v[Math.floor(p * (v.length - 1))] || 1;
+}
