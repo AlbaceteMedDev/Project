@@ -9,11 +9,13 @@
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..700;1,400..700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0..100,0..1;1,9..144,300..600,0..100,0..1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="b.css">
+<script>try{var s=localStorage.getItem('ifa-b-size');if(s)document.documentElement.dataset.size=s}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <header class="top" id="top">
   <div class="wrap top-row">
@@ -26,19 +28,21 @@
       <a href="#offices">Offices</a>
     </nav>
     <div class="top-actions">
-      <a class="top-phone" href="tel:+17186263338">718-626-3338</a>
+      <button class="icon-btn" id="searchBtn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Search the site</span><kbd aria-hidden="true">/</kbd></button>
+      <button class="icon-btn size-btn" id="sizeBtn" type="button"><span aria-hidden="true">A<small>A</small></span><span class="sr" id="sizeLbl">Text size: standard</span></button>
       <a class="btn btn-ink" href="#book">Book a visit <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
-      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav"><span class="sr">Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav"><span class="sr">Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
   </div>
   <nav class="mnav" id="mnav" aria-label="Mobile" hidden>
     <a href="#services">Services</a><a href="#finder">Where it hurts</a><a href="#team">Doctors</a><a href="#reviews">Reviews</a><a href="#offices">Offices</a><a href="#book">Book a visit</a>
   </nav>
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
 </header>
 
 <main id="main">
 
-<!-- Hero: four living scenes -->
+<!-- Hero: living scenes + personal guide -->
 <section class="hero" aria-roledescription="carousel" aria-label="Life on your feet">
   <div class="hero-slides" id="heroSlides">
     <figure class="scene is-on" data-label="Movement &amp; mobility">
@@ -60,16 +64,33 @@
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
 
-  <div class="wrap hero-copy">
-    <p class="eyebrow eyebrow-light">Foot &amp; ankle specialists</p>
-    <div class="hero-lines" id="heroLines">
-      <h1 class="hero-title"><span class="ln">Move better.</span> <em class="ln">Live fully.</em></h1>
+  <div class="wrap hero-main">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-light">Foot &amp; ankle specialists · Queens · Long Island · Manhattan</p>
+      <div class="hero-lines" id="heroLines">
+        <h1 class="hero-title"><span class="ln">Move better.</span> <em class="ln">Live fully.</em></h1>
+      </div>
+
+      <form class="ask" id="askForm" role="search" autocomplete="off">
+        <label class="ask-label" for="askInput">What brings you in today?</label>
+        <div class="ask-field">
+          <svg class="ask-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+          <input id="askInput" type="text" role="combobox" aria-expanded="false" aria-controls="askList" aria-autocomplete="list" placeholder="Heel pain, bunion, Medicare…">
+          <button class="ask-go" type="submit"><span class="sr">Show my guide</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        </div>
+        <ul class="ask-list" id="askList" role="listbox" aria-label="Suggestions" hidden></ul>
+      </form>
+      <div class="intents" id="intents" role="group" aria-label="Common reasons for a visit">
+        <button type="button" data-intent="heel">Heel pain</button>
+        <button type="button" data-intent="bunion">Bunion</button>
+        <button type="button" data-intent="nails">Ingrown or thick nails</button>
+        <button type="button" data-intent="ankle">Sprain or sports injury</button>
+        <button type="button" data-intent="ball">Ball-of-foot pain</button>
+        <button type="button" data-intent="skin">Diabetic &amp; nerve care</button>
+      </div>
     </div>
-    <p class="hero-lede">Personal podiatry for every step of life, from first steps to marathon miles. Four offices across Queens, Long Island and Manhattan.</p>
-    <div class="hero-ctas">
-      <a class="btn btn-gold btn-lg" href="#book">Book a visit <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
-      <a class="btn btn-glass btn-lg" href="#finder"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Find my care</a>
-    </div>
+
+    <aside class="guide" id="guide" aria-labelledby="guideTitle" hidden></aside>
   </div>
 
   <div class="wrap hero-bar">
@@ -99,7 +120,7 @@
     <div class="sec-head">
       <div>
         <p class="eyebrow">Our specialties</p>
-        <h2 id="svcTitle" class="h-display">Care for every step<span class="dot">.</span></h2>
+        <h2 id="svcTitle" class="h-display" data-split>Care for every <em>step</em><span class="dot">.</span></h2>
       </div>
       <a class="link-arrow" href="#allTx">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
     </div>
@@ -135,21 +156,24 @@
     </ul>
 
     <div class="alltx" id="allTx">
-      <h3 class="h-sub">Every treatment we offer</h3>
+      <div class="alltx-head">
+        <h3 class="h-sub">Every treatment we offer</h3>
+        <div class="tx-filter" id="txFilter" role="group" aria-label="Filter treatments"></div>
+      </div>
       <div class="alltx-grid" id="allTxGrid"></div>
     </div>
   </div>
 </section>
 
 <!-- Care finder -->
-<section class="sec finder" id="finder" aria-labelledby="finderTitle">
+<section class="sec finder bg-photo" id="finder" aria-labelledby="finderTitle" style="--img:url(../assets/photos/couple.jpg)">
   <div class="wrap">
     <div class="finder-head">
       <span class="finder-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span>
       <div>
         <p class="eyebrow">Care finder</p>
-        <h2 id="finderTitle" class="h-display">Where does it hurt?</h2>
-        <p class="muted">Tap a spot on the foot or choose from the list to see what it could be and how we treat it. A guide, not a diagnosis.</p>
+        <h2 id="finderTitle" class="h-display" data-split>Where does it <em>hurt?</em></h2>
+        <p class="muted">Tap a glowing spot on the foot or choose from the list. You'll see what it could be and how we treat it. A guide, not a diagnosis.</p>
       </div>
     </div>
     <div class="finder-grid">
@@ -172,7 +196,7 @@
   <div class="wrap visit-grid">
     <div class="visit-copy">
       <p class="eyebrow eyebrow-light">Your visit</p>
-      <h2 id="visitTitle" class="h-display">Answers at the first appointment<span class="dot">.</span></h2>
+      <h2 id="visitTitle" class="h-display" data-split>Answers at the <em>first</em> appointment<span class="dot">.</span></h2>
       <ol class="steps">
         <li><span class="n">01</span><div><h3>We listen and examine</h3><p>Your podiatrist asks about your pain, activity and goals, then looks at how you walk.</p></div></li>
         <li><span class="n">02</span><div><h3>Imaging in the office</h3><p>Digital X-ray and ultrasound on site, so a fracture or tendon tear can be confirmed the same day.</p></div></li>
@@ -185,11 +209,11 @@
 </section>
 
 <!-- Team -->
-<section class="sec" id="team" aria-labelledby="teamTitle">
+<section class="sec team bg-photo bg-side" id="team" aria-labelledby="teamTitle" style="--img:url(../assets/photos/nurse.jpg)">
   <div class="wrap team-grid">
     <div>
       <p class="eyebrow">Our practice</p>
-      <h2 id="teamTitle" class="h-display">Meet your<br><em>care team.</em></h2>
+      <h2 id="teamTitle" class="h-display" data-split>Meet your <em>care team.</em></h2>
       <p class="muted team-lede">Four podiatrists trained at the New York College of Podiatric Medicine, with residencies at NewYork-Presbyterian and Lenox Hill hospitals.</p>
     </div>
     <ul class="docs" id="docs"></ul>
@@ -197,12 +221,12 @@
 </section>
 
 <!-- Reviews -->
-<section class="sec reviews" id="reviews" aria-labelledby="revTitle">
+<section class="sec reviews bg-photo" id="reviews" aria-labelledby="revTitle" style="--img:url(../assets/photos/beach.jpg)">
   <div class="wrap">
     <div class="sec-head">
       <div>
         <p class="eyebrow">Patient stories</p>
-        <h2 id="revTitle" class="h-display">In their words<span class="dot">.</span></h2>
+        <h2 id="revTitle" class="h-display" data-split>In their <em>words.</em></h2>
       </div>
       <p class="stars-line"><span class="stars" aria-hidden="true">★★★★★</span> More than 325 five-star reviews<sup><a href="#fn1">1</a></sup></p>
     </div>
@@ -223,7 +247,7 @@
   <div class="wrap ins-grid">
     <div>
       <p class="eyebrow">Insurance</p>
-      <h2 id="insTitle" class="h-display">Is my plan accepted?</h2>
+      <h2 id="insTitle" class="h-display" data-split>Is my plan <em>accepted?</em></h2>
       <label class="ins-label" for="insInput">Type your insurance plan</label>
       <input class="ins-input" id="insInput" type="text" placeholder="For example: Aetna, Medicare, 1199" autocomplete="off" aria-describedby="insResult">
       <p class="ins-result" id="insResult" role="status"></p>
@@ -233,10 +257,18 @@
 </section>
 
 <!-- Offices -->
-<section class="sec offices" id="offices" aria-labelledby="offTitle">
+<section class="sec offices bg-photo" id="offices" aria-labelledby="offTitle" style="--img:url(../assets/photos/city.jpg)">
   <div class="wrap">
-    <p class="eyebrow">Visit us</p>
-    <h2 id="offTitle" class="h-display">Four New York offices<span class="dot">.</span></h2>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Visit us</p>
+        <h2 id="offTitle" class="h-display" data-split>Four New York <em>offices.</em></h2>
+      </div>
+      <div class="near">
+        <button class="btn btn-line" id="nearBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/></svg>Find the office nearest me</button>
+        <p class="near-note" id="nearNote" role="status"></p>
+      </div>
+    </div>
     <div class="off-grid">
       <ul class="off-list" id="offList"></ul>
       <div class="off-map"><iframe id="offMap" title="Map of the selected office" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
@@ -249,7 +281,7 @@
   <img class="book-bg" src="../assets/photos/beach.jpg" alt="" width="896" height="1120" loading="lazy">
   <div class="wrap book-inner">
     <p class="eyebrow eyebrow-light">Book a visit</p>
-    <h2 id="bookTitle" class="h-display">Take the next step<br><em>with us.</em></h2>
+    <h2 id="bookTitle" class="h-display" data-split>Take the next step <em>with us.</em></h2>
     <p class="book-lede">Choose a time online, or call the office nearest you.</p>
     <div class="hero-ctas">
       <a class="btn btn-gold btn-lg" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
@@ -287,11 +319,28 @@
   </ol>
 </footer>
 
+<nav class="dock" aria-label="Quick actions">
+  <a href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</a>
+  <a href="#finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Find care</a>
+  <a class="dock-book" href="#book">Book a visit</a>
+</nav>
+
 <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
   <div class="sheet-inner">
     <button class="round round-ink sheet-x" id="sheetClose" type="button"><span class="sr">Close</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div id="sheetBody"></div>
   </div>
+</dialog>
+
+<dialog class="palette" id="palette" aria-label="Search the site">
+  <form class="pal-form" method="dialog" id="palForm" autocomplete="off">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <label class="sr" for="palInput">Search symptoms, treatments, doctors, offices or insurance</label>
+    <input id="palInput" type="text" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list" placeholder="Search symptoms, treatments, doctors, offices…">
+    <kbd>Esc</kbd>
+  </form>
+  <ul class="pal-list" id="palList" role="listbox" aria-label="Results"></ul>
+  <p class="pal-foot">↑ ↓ to move · Enter to open · Esc to close</p>
 </dialog>
 
 <script src="../data.js" defer></script>
