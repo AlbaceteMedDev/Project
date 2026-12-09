@@ -553,3 +553,84 @@ export function thicknessAcross(ctx, structureId, geom, at, dir, { id, label } =
   const mm = (last - first + 0.25) * pxMm;
   return { id: id || `${structureId}-thickness`, label: label || 'Thickness', kind: 'length', value: r1(mm), unit: 'mm', lines: [[...p1, ...p2].map(r1)] };
 }
+
+/** Model-space bounding box of the state's lesions of a tissue (for projection measurements). */
+export function lesionBox(ctx, tissueName) {
+  const S = ctx.phantom.state || {};
+  const lm = ctx.phantom.landmarks || {};
+  const pt = (v) => (typeof v === 'string' ? lm[v] : v);
+  const rad = (p, k) => {
+    const v = p[k] ?? (p[`${k}Mm`] !== undefined ? (Array.isArray(p[`${k}Mm`]) ? p[`${k}Mm`].map((q) => q * MM) : p[`${k}Mm`] * MM) : 0);
+    return Array.isArray(v) ? Math.max(...v) : v;
+  };
+  let lo = null, hi = null;
+  for (const L of S.lesions || []) {
+    if (L.tissue !== tissueName) continue;
+    const p = L.params || {};
+    const pts = L.primitive === 'capsule' ? [pt(p.a), pt(p.b)] : [pt(p.c)];
+    const r = Math.max(rad(p, 'r'), rad(p, 'ra'), rad(p, 'rb'), rad(p, 'h') * 1.8) + 1 * MM;
+    for (const q of pts) {
+      if (!q) continue;
+      lo = lo ? lo.map((v, i) => Math.min(v, q[i] - r)) : q.map((v) => v - r);
+      hi = hi ? hi.map((v, i) => Math.max(v, q[i] + r)) : q.map((v) => v + r);
+    }
+  }
+  return lo ? { min: lo, max: hi } : null;
+}
+
+/**
+ * Size of a tissue region in an image (neuroma size, fracture gap): the pixels showing the
+ * tissue (slice and ultrasound: in-plane test; projection: projected interior points of the
+ * lesion box) are reduced to their principal axes. `value` is the long axis for kind 'size' and
+ * the short axis (gap width) for kind 'gap'; both axes are drawn.
+ */
+export function tissueExtent(ctx, tissueNames, geom, { id, label, kind = 'size', bbox = null } = {}) {
+  const T = ctx.tissues;
+  const want = new Uint8Array(256);
+  for (let i = 0; i < T.names.length; i++) if (tissueNames.includes(T.names[i]) || tissueNames.includes(T.cls[i])) want[i] = 1;
+  const tAt = ctx.phantom.tissueAt;
+  const pts = [];
+  let pxMm;
+  if (geom.kind === 'projection') {
+    const box = bbox || (tissueNames.map((n) => lesionBox(ctx, n)).find(Boolean));
+    if (!box) return null;
+    const step = 0.4 * MM;
+    let mag = 0, nm = 0;
+    for (let z = box.min[2]; z <= box.max[2]; z += step) for (let y = box.min[1]; y <= box.max[1]; y += step) for (let x = box.min[0]; x <= box.max[0]; x += step) {
+      if (!want[tAt(x, y, z)]) continue;
+      pts.push(geom.project([x, y, z]));
+      if (geom.magnification) { mag += geom.magnification([x, y, z]); nm++; }
+    }
+    pxMm = (geom.pixelMm || 0.25) / (nm ? mag / nm : 1);
+  } else {
+    const toModel = geom.kind === 'us' ? (x, y) => geom.unproject(x, y) : (x, y) => geom.plane.pixelToModel(x, y, 0);
+    pxMm = geom.kind === 'us' ? 1 / geom.layout.scale : geom.plane.pixelMm;
+    const step = Math.max(0.5, 0.1 / pxMm);
+    const L = geom.layout;
+    const x0 = L ? L.x0 : 0, y0 = L ? L.y0 : 0, x1 = L ? L.x0 + L.iw : geom.w, y1 = L ? L.y0 + L.ih : geom.h;
+    for (let y = y0; y < y1; y += step) for (let x = x0; x < x1; x += step) {
+      const p = toModel(x, y);
+      if (want[tAt(p[0], p[1], p[2])]) pts.push([x, y]);
+    }
+  }
+  if (pts.length < 3) return null;
+  const n = pts.length;
+  const mx = pts.reduce((s, p) => s + p[0], 0) / n, my = pts.reduce((s, p) => s + p[1], 0) / n;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const [x, y] of pts) { sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }
+  const th = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+  const e1 = [Math.cos(th), Math.sin(th)], e2 = [-Math.sin(th), Math.cos(th)];
+  const span = (e) => {
+    let a = Infinity, b = -Infinity;
+    for (const [x, y] of pts) { const t = (x - mx) * e[0] + (y - my) * e[1]; if (t < a) a = t; if (t > b) b = t; }
+    return [a, b];
+  };
+  const [a1, b1] = span(e1), [a2, b2] = span(e2);
+  const seg = (e, a, b) => [mx + e[0] * a, my + e[1] * a, mx + e[0] * b, my + e[1] * b].map(r1);
+  const major = (b1 - a1) * pxMm, minor = (b2 - a2) * pxMm;
+  return {
+    id: id || `${tissueNames[0]}-${kind}`, label: label || (kind === 'gap' ? 'Gap' : 'Size'), kind: kind === 'gap' ? 'length' : 'size',
+    value: r1(kind === 'gap' ? minor : major), unit: 'mm', ...(kind === 'gap' ? {} : { minor: r1(minor) }),
+    lines: [seg(e1, a1, b1), seg(e2, a2, b2)],
+  };
+}
