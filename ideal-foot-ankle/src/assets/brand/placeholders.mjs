@@ -66,7 +66,7 @@ cmap = font.getBestCmap()
 glyphs = font.getGlyphSet()
 upm = font["head"].unitsPerEm
 cap = getattr(font["OS/2"], "sCapHeight", 0) or int(upm * 0.7)
-pen = SVGPathPen(glyphs)
+pen = SVGPathPen(glyphs, ntos=lambda n: ("%.1f" % n).rstrip("0").rstrip("."))
 x = 0
 for ch in sys.argv[2]:
     name = cmap[ord(ch)]

@@ -65,7 +65,26 @@ export function resolveLook(json) {
   };
 }
 
-/* The room, in GLSL. Needs uRight, uUp, uFwd0 (camera axes in world space) and uTanHalf declared by
+/* The accent ramp, in GLSL: u = 0 dim azure, 1 = the near-white core. Both renderers colour every
+ * line with it, so the two media share one hue. */
+export const ACCENT_GLSL = `
+uniform vec3 uDeep, uGlow, uCore;
+vec3 accent(float u){
+  vec3 c0 = uDeep * 0.75, c1 = uGlow, c2 = mix(uGlow, uCore, 0.30), c3 = uCore;
+  if (u < 0.30) return mix(c0, c1, u / 0.30);
+  if (u < 0.62) return mix(c1, c2, (u - 0.30) / 0.32);
+  return mix(c2, c3, clamp((u - 0.62) / 0.38, 0.0, 1.0));
+}
+`;
+
+/** Set the accent uniforms (any program that includes ACCENT_GLSL). */
+export function setAccent(gl, u, look) {
+  if (u.uDeep) gl.uniform3fv(u.uDeep, look.deep);
+  if (u.uGlow) gl.uniform3fv(u.uGlow, look.glow);
+  if (u.uCore) gl.uniform3fv(u.uCore, look.core);
+}
+
+/* The room, in GLSL. Include ACCENT_GLSL first. Needs uRight, uUp, uFwd0 (camera axes in world space) and uTanHalf declared by
  * the including shader. World up is uWorldUp: (0, 1, 0) for the scan, (0, 0, 1) for the relief. */
 export const BACKDROP_GLSL = `
 uniform vec4 uBk[12];      // disc centre (frame half-heights, unshifted camera), radius, gain
@@ -101,13 +120,6 @@ vec3 floorRoom(vec3 rd, float q){
   c += (sky(rr) * fr * 0.8 + bokeh(rr) * (0.12 + 0.45 * fr)) * uMirror;
   return c;
 }
-/* the accent ramp: u = 0 dim azure, 1 = the near-white core */
-vec3 accent(float u){
-  vec3 c0 = uDeep * 0.75, c1 = uGlow, c2 = mix(uGlow, uCore, 0.30), c3 = uCore;
-  if (u < 0.30) return mix(c0, c1, u / 0.30);
-  if (u < 0.62) return mix(c1, c2, (u - 0.30) / 0.32);
-  return mix(c2, c3, clamp((u - 0.62) / 0.38, 0.0, 1.0));
-}
 `;
 
 /**
@@ -137,9 +149,7 @@ export function setBackdrop(gl, u, look, o) {
   gl.uniform3fv(u.uPoolCol, look.poolCol.map((v) => v * (o.pool ?? 1)));
   gl.uniform1f(u.uPoolR, look.floor.poolRadius);
   gl.uniform1f(u.uMirror, (o.mirror ?? 1) * look.floor.reflection);
-  gl.uniform3fv(u.uDeep, look.deep);
-  gl.uniform3fv(u.uGlow, look.glow);
-  gl.uniform3fv(u.uCore, look.core);
+  setAccent(gl, u, look);
 }
 
 /** The finishing pass's numbers for a shot: one bloom, one vignette, one grain for both media. */

@@ -7,7 +7,7 @@
  * bloom, stage colour, vignette, tone curve, grain.
  */
 import { createPost } from '../lib/post.js';
-import { resolveLook, setBackdrop, finish, linePx, BACKDROP_GLSL } from '../lib/look.js';
+import { resolveLook, setBackdrop, finish, linePx, ACCENT_GLSL, BACKDROP_GLSL } from '../lib/look.js';
 
 const VERT = `#version 300 es
 in vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
@@ -36,10 +36,10 @@ out vec4 o;
 /* One accent light. uDeep, uGlow and uCore come from look.json: the dim end of the azure, the glow
  * itself, and the near-white core of the hottest lines. The room (haze, discs, floor mirror, pool)
  * and the accent ramp come from lib/look.js, shared with the relief renderer. */
-uniform vec3 uDeep, uGlow, uCore;
 uniform float uLinePx;     // line weight in output pixels
 uniform float uReflect;    // strength of the subject's mirror image in the floor
 uniform vec3 uFwd0;
+${ACCENT_GLSL}
 ${BACKDROP_GLSL}
 #define COBALT (uDeep * 1.25)
 #define CYAN   (mix(uGlow, uCore, 0.30))
