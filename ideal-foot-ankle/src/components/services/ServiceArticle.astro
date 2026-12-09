@@ -365,7 +365,11 @@ if (data.faqs.length > 0) {
     )
   }
 
-  {guide && <FootGuide only={guide.only} title={guide.title} lead={guide.lead} />}
+  {
+    /* The tap guide repeats the same scan foot on every page; a page with its own diagram leaves it to
+       the home page and the finder page. */
+    guide && !hasScene(slug) && <FootGuide only={guide.only} title={guide.title} lead={guide.lead} />
+  }
 
   <SeeInside>
     {ImagingViewer && caseId && <ImagingViewer caseId={caseId} />}
