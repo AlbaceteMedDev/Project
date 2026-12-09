@@ -126,36 +126,80 @@ const NOT_NEIGHBOURS = new Set(['cuneiformIntermediate|metatarsal3', 'cuboid|met
 const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const neighbourSet = new Set(NEIGHBOURS.map(([a, b]) => pairKey(a, b)).filter((k) => !NOT_NEIGHBOURS.has(k)));
 
-/** Gap between two bone surfaces: the least distance to bone B from points on the surface of
- * bone A and vice versa (negative: overlap). Coarse search, then refinement near the best cells. */
-function pairGap(ia, ib, h = 0.0006) {
+/** Gap between two bone surfaces, Euclidean and independent of how exact the distance functions
+ * are: surface points of each bone (midpoints of sign changes on a fine grid, in the cells where
+ * both bones are near) and the least distance between the two point sets. Overlap gives a negative
+ * value (minus the depth of the deepest shared point). */
+function pairGap(ia, ib, h = 0.0008) {
   const A = boxes[ia], B = boxes[ib];
   const lo = [Math.max(A[0], B[0]) - 0.01, Math.max(A[1], B[1]) - 0.01, Math.max(A[2], B[2]) - 0.01];
   const hi = [Math.min(A[3], B[3]) + 0.01, Math.min(A[4], B[4]) + 0.01, Math.min(A[5], B[5]) + 0.01];
   if (lo[0] > hi[0] || lo[1] > hi[1] || lo[2] > hi[2]) return { gap: Infinity };
   const fa = ph.sdf[BONE_IDS[ia]], fb = ph.sdf[BONE_IDS[ib]];
-  const hc = 0.003;
-  const cand = [];
+  const hc = 0.004;
+  const sa = [], sb = [];
+  let overlap = 0, overlapAt = null;
+  const n = Math.round(hc / h);
+  const va = new Float64Array((n + 2) ** 3), vb = new Float64Array((n + 2) ** 3);
+  const id = (i, j, k) => (i * (n + 2) + j) * (n + 2) + k;
   for (let x = lo[0]; x <= hi[0]; x += hc)
     for (let y = lo[1]; y <= hi[1]; y += hc)
       for (let z = lo[2]; z <= hi[2]; z += hc) {
-        const a = fa(x, y, z);
-        if (a > 0.03) continue;
-        const b = fb(x, y, z);
-        if (b > 0.03) continue;
-        if (Math.abs(a) < hc) cand.push([b, x, y, z]);
-        if (Math.abs(b) < hc) cand.push([a, x, y, z]);
+        const cx = x + hc / 2, cy = y + hc / 2, cz = z + hc / 2;
+        if (fa(cx, cy, cz) > 0.015 || fb(cx, cy, cz) > 0.015) continue;
+        for (let i = 0; i < n + 2; i++)
+          for (let j = 0; j < n + 2; j++)
+            for (let k = 0; k < n + 2; k++) {
+              const px = x + (i - 0.5) * h, py = y + (j - 0.5) * h, pz = z + (k - 0.5) * h;
+              const a = fa(px, py, pz), b = fb(px, py, pz);
+              va[id(i, j, k)] = a;
+              vb[id(i, j, k)] = b;
+              if (a < 0 && b < 0 && i > 0 && j > 0 && k > 0 && i <= n && j <= n && k <= n) {
+                const dpt = Math.min(-a, -b);
+                if (dpt > overlap) { overlap = dpt; overlapAt = [px, py, pz]; }
+              }
+            }
+        for (let i = 1; i <= n; i++)
+          for (let j = 1; j <= n; j++)
+            for (let k = 1; k <= n; k++) {
+              const px = x + (i - 0.5) * h, py = y + (j - 0.5) * h, pz = z + (k - 0.5) * h;
+              for (const [V, out] of [[va, sa], [vb, sb]]) {
+                const v0 = V[id(i, j, k)];
+                for (const [di, dj, dk] of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) {
+                  const v1 = V[id(i + di, j + dj, k + dk)];
+                  if ((v0 < 0) !== (v1 < 0)) {
+                    const t = v0 / (v0 - v1);
+                    out.push(px + di * h * t, py + dj * h * t, pz + dk * h * t);
+                  }
+                }
+              }
+            }
       }
-  if (!cand.length) return { gap: Infinity };
-  cand.sort((p, q) => p[0] - q[0]);
+  if (overlap > 0) return { gap: -overlap, at: overlapAt };
+  if (!sa.length || !sb.length) return { gap: Infinity };
+  // spatial hash of B's surface points
+  const cell = 0.004;
+  const key = (x, y, z) => `${Math.floor(x / cell)},${Math.floor(y / cell)},${Math.floor(z / cell)}`;
+  const grid = new Map();
+  for (let q = 0; q < sb.length; q += 3) {
+    const k = key(sb[q], sb[q + 1], sb[q + 2]);
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push(q);
+  }
   let best = Infinity, at = null;
-  for (const [, cx, cy, cz] of cand.slice(0, 16)) {
-    for (let x = cx - hc; x <= cx + hc; x += h)
-      for (let y = cy - hc; y <= cy + hc; y += h)
-        for (let z = cz - hc; z <= cz + hc; z += h) {
-          const a = fa(x, y, z), b = fb(x, y, z);
-          if (Math.abs(a) < h * 0.6 && b < best) { best = b; at = [x, y, z]; }
-          if (Math.abs(b) < h * 0.6 && a < best) { best = a; at = [x, y, z]; }
+  const R = 6; // search radius in cells (0.024 L)
+  for (let p = 0; p < sa.length; p += 3) {
+    const gx = Math.floor(sa[p] / cell), gy = Math.floor(sa[p + 1] / cell), gz = Math.floor(sa[p + 2] / cell);
+    const rr = Math.min(R, Math.ceil(best / cell) + 1);
+    for (let dx = -rr; dx <= rr; dx++)
+      for (let dy = -rr; dy <= rr; dy++)
+        for (let dz = -rr; dz <= rr; dz++) {
+          const L2 = grid.get(`${gx + dx},${gy + dy},${gz + dz}`);
+          if (!L2) continue;
+          for (const q of L2) {
+            const d = Math.hypot(sa[p] - sb[q], sa[p + 1] - sb[q + 1], sa[p + 2] - sb[q + 2]);
+            if (d < best) { best = d; at = [(sa[p] + sb[q]) / 2, (sa[p + 1] + sb[q + 1]) / 2, (sa[p + 2] + sb[q + 2]) / 2]; }
+          }
         }
   }
   return { gap: best, at };

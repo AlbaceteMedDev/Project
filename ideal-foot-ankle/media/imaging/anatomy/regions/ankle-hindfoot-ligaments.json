@@ -1049,6 +1049,781 @@
     "oh2006",
     "golano2010"
    ]
+  },
+  {
+   "id": "tibionavicular-ligament",
+   "name": "Tibionavicular ligament",
+   "plainName": "Inner ankle ligament to the navicular bone",
+   "aka": [
+    "tibionavicular part of the deltoid ligament",
+    "TNL",
+    "pars tibionavicularis ligamenti medialis"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "long thin fan-shaped band, the most anterior superficial deltoid band",
+    "thicknessMm": {
+     "value": 1.6,
+     "range": [
+      1,
+      2
+     ],
+     "sourceIds": [
+      "mengiardi2007"
+     ]
+    },
+    "lengthMm": {
+     "value": 38.5,
+     "range": [
+      32,
+      44
+     ],
+     "sourceIds": [
+      "lim2025",
+      "yammine2017"
+     ],
+     "note": "Value is the pooled mean; the range is an estimate around it."
+    },
+    "widthMm": {
+     "value": 6,
+     "range": [
+      4,
+      10
+     ],
+     "sourceIds": [
+      "lim2025",
+      "campbell2014"
+     ],
+     "note": "Estimate: the sources give the width of the whole superficial layer (about 15-20 mm), not of this band."
+    },
+    "path": [
+     {
+      "anchor": "medialMalleolusAnterior",
+      "offsetMm": [
+       -1,
+       -0.8,
+       -0.2
+      ],
+      "note": "origin on the front of the anterior colliculus"
+     },
+     {
+      "anchor": "medialMalleolusAnterior",
+      "offsetMm": [
+       3,
+       -8,
+       8
+      ],
+      "note": "runs forward and down over the medial talar neck, superficial to the deep bands"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       17,
+       0,
+       4
+      ],
+      "note": "crosses the medial side of the talar head"
+     },
+     {
+      "anchor": "navicularTuberosity",
+      "offsetMm": [
+       -1.9,
+       16.1,
+       -2.2
+      ],
+      "note": "inserts on the dorsomedial navicular above the tuberosity"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "medialMalleolusAnterior",
+    "note": "Front of the anterior colliculus of the medial malleolus, about 16 mm from the intercollicular groove."
+   },
+   "insertion": {
+    "anchor": "navicularTuberosity",
+    "note": "Dorsomedial navicular, about 10 mm above and behind the navicular tuberosity, blending with the superomedial spring ligament."
+   },
+   "relations": [
+    {
+     "type": "anterior-to",
+     "target": "tibiospring-ligament"
+    },
+    {
+     "type": "superficial-to",
+     "target": "deep-anterior-tibiotalar-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "medialMalleolusAnterior"
+    },
+    {
+     "type": "inserts-on",
+     "target": "navicularTuberosity"
+    }
+   ],
+   "function": "Ties the medial malleolus to the navicular; it limits the foot turning outward and the talar head dropping inward, and adds to the inner support of the arch.",
+   "clinical": [
+    {
+     "note": "Part of the superficial deltoid that is stretched or torn in eversion and external-rotation injuries, often with ankle fractures or syndesmotic injury.",
+     "services": [
+      "ankle-sprains",
+      "fractures",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "golano2010",
+      "campbell2014"
+     ]
+    },
+    {
+     "note": "Stretched along with the spring ligament when the arch collapses (progressive collapsing foot deformity).",
+     "services": [
+      "flat-feet-high-arches"
+     ],
+     "sourceIds": [
+      "mengiardi2016"
+     ]
+    }
+   ],
+   "variation": "Present in about 90% of ankles; the longest and thinnest deltoid band; seen on MRI in about half of normal ankles.",
+   "modalities": {
+    "mri": "Thin dark band from the anterior colliculus to the navicular on coronal and axial images; often too thin to see.",
+    "us": "Thin bright fibrillar band under the tibialis posterior tendon on a coronal-oblique view below the medial malleolus; the superficial bands are hard to tell apart on ultrasound.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A long, thin strap running forward from the inner ankle bone to the navicular bone on the inner side of the foot.",
+   "sourceIds": [
+    "campbell2014",
+    "mengiardi2007",
+    "yammine2017",
+    "lim2025",
+    "golano2010",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "tibiospring-ligament",
+   "name": "Tibiospring ligament",
+   "plainName": "Inner ankle ligament to the spring ligament",
+   "aka": [
+    "tibiospring part of the deltoid ligament",
+    "TSL",
+    "tibio-calcaneonavicular ligament"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "flat band fanning into the superomedial spring ligament",
+    "thicknessMm": {
+     "value": 2,
+     "range": [
+      1,
+      4
+     ],
+     "sourceIds": [
+      "mengiardi2007"
+     ]
+    },
+    "lengthMm": {
+     "value": 25,
+     "range": [
+      18,
+      32
+     ],
+     "sourceIds": [
+      "campbell2014",
+      "lim2025"
+     ],
+     "note": "Estimate: the sources locate its origin (about 13 mm from the intercollicular groove) and insertion (35% along the spring ligament) but do not give a length."
+    },
+    "widthMm": {
+     "value": 8,
+     "range": [
+      5,
+      12
+     ],
+     "sourceIds": [
+      "lim2025",
+      "campbell2014"
+     ],
+     "note": "Estimate: only the whole superficial layer width (about 15-20 mm) is given."
+    },
+    "path": [
+     {
+      "anchor": "medialMalleolusAnterior",
+      "offsetMm": [
+       0,
+       -5,
+       -1
+      ],
+      "note": "origin on the anterior colliculus behind the tibionavicular band"
+     },
+     {
+      "anchor": "medialMalleolusTip",
+      "offsetMm": [
+       6,
+       -5,
+       10
+      ],
+      "note": "descends over the medial talar neck"
+     },
+     {
+      "anchor": "sustentaculumTali",
+      "offsetMm": [
+       7,
+       6,
+       10
+      ],
+      "note": "fans into the upper border of the superomedial spring ligament"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "medialMalleolusAnterior",
+    "note": "Anterior colliculus, about 13 mm from the intercollicular groove, just behind the tibionavicular origin."
+   },
+   "insertion": {
+    "anchor": "sustentaculumTali",
+    "note": "Superior border of the superomedial calcaneonavicular (spring) ligament, about one third of the way from its back to its front."
+   },
+   "relations": [
+    {
+     "type": "inserts-on",
+     "target": "superomedial-calcaneonavicular-ligament"
+    },
+    {
+     "type": "posterior-to",
+     "target": "tibionavicular-ligament"
+    },
+    {
+     "type": "superficial-to",
+     "target": "deep-posterior-tibiotalar-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "medialMalleolusAnterior"
+    }
+   ],
+   "function": "Links the medial malleolus to the spring ligament sling, so the deltoid and spring ligament together hold the talar head up and resist the ankle tipping outward.",
+   "clinical": [
+    {
+     "note": "Often injured with the spring ligament in arch collapse and in eversion ankle injuries.",
+     "services": [
+      "flat-feet-high-arches",
+      "ankle-sprains",
+      "tendon-injuries"
+     ],
+     "sourceIds": [
+      "mengiardi2016",
+      "campbell2014"
+     ]
+    }
+   ],
+   "variation": "Present in about 94% of ankles; one of the three constant deltoid bands in a quantitative study.",
+   "modalities": {
+    "mri": "Dark band seen in all normal ankles on coronal images, running from the anterior colliculus down to blend with the spring ligament.",
+    "us": "Thin bright fibrillar band under the tibialis posterior tendon on a coronal-oblique view below the medial malleolus; the superficial bands are hard to tell apart on ultrasound.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A flat band running down from the inner ankle bone into the sling under the talar head.",
+   "sourceIds": [
+    "campbell2014",
+    "mengiardi2007",
+    "yammine2017",
+    "lim2025",
+    "mengiardi2016"
+   ]
+  },
+  {
+   "id": "tibiocalcaneal-ligament",
+   "name": "Tibiocalcaneal ligament",
+   "plainName": "Inner ankle-to-heel ligament",
+   "aka": [
+    "tibiocalcaneal part of the deltoid ligament",
+    "TCL",
+    "calcaneotibial ligament"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "flat band, nearly vertical",
+    "thicknessMm": {
+     "value": 1.2,
+     "range": [
+      1,
+      3
+     ],
+     "sourceIds": [
+      "mengiardi2007"
+     ]
+    },
+    "lengthMm": {
+     "value": 30,
+     "range": [
+      25,
+      35
+     ],
+     "sourceIds": [
+      "lim2025"
+     ],
+     "note": "Values from the pooled (29.7 mm) and cadaver (34.3 mm) means; the range is an estimate around them."
+    },
+    "widthMm": {
+     "value": 7,
+     "range": [
+      4,
+      10
+     ],
+     "sourceIds": [
+      "lim2025"
+     ],
+     "note": "Estimate: only the whole superficial layer width is given."
+    },
+    "path": [
+     {
+      "anchor": "medialMalleolusTip",
+      "offsetMm": [
+       1.5,
+       -0.4,
+       1.6
+      ],
+      "note": "origin on the anterior colliculus near the tip"
+     },
+     {
+      "anchor": "medialMalleolusTip",
+      "offsetMm": [
+       0,
+       -10,
+       4
+      ],
+      "note": "descends over the medial talus"
+     },
+     {
+      "anchor": "sustentaculumTali",
+      "offsetMm": [
+       0.7,
+       0.8,
+       -1
+      ],
+      "note": "inserts on the medial border of the sustentaculum tali"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "medialMalleolusTip",
+    "note": "Anterior colliculus near its tip."
+   },
+   "insertion": {
+    "anchor": "sustentaculumTali",
+    "note": "Medial border of the sustentaculum tali."
+   },
+   "relations": [
+    {
+     "type": "superficial-to",
+     "target": "deep-posterior-tibiotalar-ligament"
+    },
+    {
+     "type": "posterior-to",
+     "target": "tibiospring-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "medialMalleolusTip"
+    },
+    {
+     "type": "inserts-on",
+     "target": "sustentaculumTali"
+    }
+   ],
+   "function": "Ties the medial malleolus straight down to the sustentaculum tali, crossing the ankle and subtalar joints; it limits the heel tipping outward.",
+   "clinical": [
+    {
+     "note": "Torn in eversion injuries and in medial ankle instability; may be absent in some people.",
+     "services": [
+      "ankle-sprains",
+      "fractures"
+     ],
+     "sourceIds": [
+      "golano2010",
+      "yammine2017"
+     ]
+    }
+   ],
+   "variation": "Present in about 85% of ankles; one of the variable deltoid bands.",
+   "modalities": {
+    "mri": "Thin dark band from the colliculus down to the sustentaculum on coronal images; seen in about 88% of normal ankles.",
+    "us": "Thin bright fibrillar band under the tibialis posterior tendon on a coronal-oblique view below the medial malleolus; the superficial bands are hard to tell apart on ultrasound.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin, almost vertical strap from the inner ankle bone down to the shelf of the heel bone.",
+   "sourceIds": [
+    "mengiardi2007",
+    "lim2025",
+    "yammine2017",
+    "golano2010",
+    "panchani2014",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "superficial-posterior-tibiotalar-ligament",
+   "name": "Superficial posterior tibiotalar ligament",
+   "plainName": "Inner ankle ligament to the back of the talus (outer layer)",
+   "aka": [
+    "superficial posterior tibiotalar part of the deltoid ligament",
+    "STTL"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "thin band over the deep posterior tibiotalar ligament",
+    "thicknessMm": {
+     "value": 2,
+     "range": [
+      1,
+      3
+     ],
+     "sourceIds": [
+      "golano2010",
+      "yammine2017"
+     ],
+     "note": "Estimate: the sources describe this band but give no measured thickness."
+    },
+    "lengthMm": {
+     "value": 20,
+     "range": [
+      15,
+      28
+     ],
+     "sourceIds": [
+      "golano2010",
+      "gray1918"
+     ],
+     "note": "Estimate: no measured length in these sources."
+    },
+    "path": [
+     {
+      "anchor": "medialMalleolusPosterior",
+      "offsetMm": [
+       -1.7,
+       -4.2,
+       2.7
+      ],
+      "note": "origin on the posterior colliculus"
+     },
+     {
+      "anchor": "medialMalleolusPosterior",
+      "offsetMm": [
+       -6,
+       -11,
+       -6
+      ],
+      "note": "runs down and back over the deep posterior tibiotalar ligament"
+     },
+     {
+      "anchor": "talarPosteriorTubercleMedial",
+      "offsetMm": [
+       1.8,
+       -0.3,
+       -0.4
+      ],
+      "note": "inserts on the medial tubercle of the posterior talar process"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "medialMalleolusPosterior",
+    "note": "Posterior colliculus of the medial malleolus."
+   },
+   "insertion": {
+    "anchor": "talarPosteriorTubercleMedial",
+    "note": "Medial tubercle of the posterior talar process."
+   },
+   "relations": [
+    {
+     "type": "superficial-to",
+     "target": "deep-posterior-tibiotalar-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "medialMalleolusPosterior"
+    },
+    {
+     "type": "inserts-on",
+     "target": "talarPosteriorTubercleMedial"
+    }
+   ],
+   "function": "Adds a thin outer layer to the back of the medial ankle ligament, limiting the talus sliding forward and turning outward.",
+   "clinical": [
+    {
+     "note": "Injured with the rest of the deltoid in eversion and rotation injuries.",
+     "services": [
+      "ankle-sprains",
+      "fractures"
+     ],
+     "sourceIds": [
+      "golano2010"
+     ]
+    }
+   ],
+   "variation": "Present in about 80% of ankles; a variable band.",
+   "modalities": {
+    "mri": "Thin dark band superficial to the thick deep posterior tibiotalar ligament on coronal images; often not separable from it.",
+    "us": "Not reliably separated from the deep posterior tibiotalar ligament.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin band lying over the thick deep ligament at the back of the inner ankle.",
+   "sourceIds": [
+    "golano2010",
+    "yammine2017",
+    "panchani2014",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "deep-anterior-tibiotalar-ligament",
+   "name": "Deep anterior tibiotalar ligament",
+   "plainName": "Short deep inner ankle ligament (front part)",
+   "aka": [
+    "anterior tibiotalar ligament",
+    "ATTL",
+    "anterior talotibial ligament (Gray)"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "short thin band",
+    "thicknessMm": {
+     "value": 1.5,
+     "range": [
+      1,
+      4
+     ],
+     "sourceIds": [
+      "mengiardi2007"
+     ]
+    },
+    "lengthMm": {
+     "value": 13,
+     "range": [
+      10,
+      20.3
+     ],
+     "sourceIds": [
+      "lim2025",
+      "yammine2017"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "medialMalleolusTip",
+      "offsetMm": [
+       -2,
+       3,
+       4
+      ],
+      "note": "origin on the deep surface of the anterior colliculus"
+     },
+     {
+      "anchor": "talus.axisNeck",
+      "offsetMm": [
+       7,
+       -3,
+       5
+      ],
+      "note": "inserts on the medial talar neck below the medial facet"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "medialMalleolusTip",
+    "note": "Tip and deep surface of the anterior colliculus."
+   },
+   "insertion": {
+    "anchor": "talus.axisNeck",
+    "note": "Medial talar neck and body just below and in front of the medial facet."
+   },
+   "relations": [
+    {
+     "type": "deep-to",
+     "target": "tibionavicular-ligament"
+    },
+    {
+     "type": "anterior-to",
+     "target": "deep-posterior-tibiotalar-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "medialMalleolusTip"
+    }
+   ],
+   "function": "A short deep band that limits the talus tilting and turning outward under the medial malleolus.",
+   "clinical": [
+    {
+     "note": "Injured in eversion and external-rotation injuries; often absent or too thin to see.",
+     "services": [
+      "ankle-sprains",
+      "fractures"
+     ],
+     "sourceIds": [
+      "yammine2017",
+      "mengiardi2007"
+     ]
+    }
+   ],
+   "variation": "Present in about 63% of ankles; seen on MRI in about 55%.",
+   "modalities": {
+    "mri": "Thin dark band under the anterior colliculus on coronal images.",
+    "us": "Deep under the superficial bands; seldom separated.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A short, thin strap deep under the front of the inner ankle bone.",
+   "sourceIds": [
+    "mengiardi2007",
+    "yammine2017",
+    "lim2025",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "deep-posterior-tibiotalar-ligament",
+   "name": "Deep posterior tibiotalar ligament",
+   "plainName": "Thick deep inner ankle ligament",
+   "aka": [
+    "posterior tibiotalar ligament",
+    "PTTL",
+    "deep deltoid ligament"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "thick, short, striated band with fat between its fascicles",
+    "thicknessMm": {
+     "value": 8.2,
+     "range": [
+      6,
+      11
+     ],
+     "sourceIds": [
+      "mengiardi2007"
+     ]
+    },
+    "lengthMm": {
+     "value": 15,
+     "range": [
+      12,
+      18.7
+     ],
+     "sourceIds": [
+      "lim2025",
+      "yammine2017"
+     ]
+    },
+    "widthMm": {
+     "value": 12,
+     "range": [
+      8,
+      16
+     ],
+     "sourceIds": [
+      "campbell2014"
+     ],
+     "note": "Estimate: described as the largest deltoid band but its width is not given in these sources."
+    },
+    "path": [
+     {
+      "anchor": "medialMalleolusIntercollicularGroove",
+      "offsetMm": [
+       -0.1,
+       0,
+       -0.1
+      ],
+      "note": "origin in the intercollicular groove and inner posterior colliculus"
+     },
+     {
+      "anchor": "medialMalleolusIntercollicularGroove",
+      "offsetMm": [
+       -2.5,
+       -4,
+       -4
+      ],
+      "note": "short thick fibres run back, down and outward"
+     },
+     {
+      "anchor": "talusMedialBodyDeltoidImpression",
+      "offsetMm": [
+       0.2,
+       0,
+       -0.1
+      ],
+      "note": "inserts on the medial talar body below the medial facet"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "medialMalleolusIntercollicularGroove",
+    "note": "Intercollicular groove and inner surface of the posterior colliculus, about 8 mm from the groove centre."
+   },
+   "insertion": {
+    "anchor": "talusMedialBodyDeltoidImpression",
+    "note": "Medial talar body below the medial facet, extending back toward the posteromedial tubercle (about 18 mm in front of it)."
+   },
+   "relations": [
+    {
+     "type": "deep-to",
+     "target": "tibiocalcaneal-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "medialMalleolusIntercollicularGroove"
+    },
+    {
+     "type": "inserts-on",
+     "target": "talusMedialBodyDeltoidImpression"
+    }
+   ],
+   "function": "The strongest deltoid band: it holds the talus against the medial malleolus and stops the talus tilting or shifting outward in the mortise.",
+   "clinical": [
+    {
+     "note": "Torn in more severe eversion and rotation injuries and with ankle fractures; injury lets the talus shift outward and narrows the joint contact.",
+     "services": [
+      "fractures",
+      "ankle-sprains",
+      "ankle-arthroscopy"
+     ],
+     "sourceIds": [
+      "golano2010",
+      "hermans2010"
+     ]
+    }
+   ],
+   "variation": "Present in all ankles; striated appearance with fat between fascicles is normal.",
+   "modalities": {
+    "mri": "Thick striated band of intermediate signal with dark stripes and fat between fascicles on coronal images; seen in all normal ankles. The striation should not be mistaken for a tear.",
+    "us": "Deep and thick; partly seen under the superficial bands.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thick, striped band filling the space between the inner ankle bone and the side of the talus.",
+   "sourceIds": [
+    "mengiardi2007",
+    "campbell2014",
+    "yammine2017",
+    "lim2025",
+    "golano2010"
+   ]
   }
  ]
 }

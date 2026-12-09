@@ -145,7 +145,7 @@ export const XRAY_MU = {
 
 /** Hounsfield units. */
 export const CT_HU = {
-  air: -1000, skin: 40, fat: -100, fatpad: -90, septum: 20, muscle: 50, tendon: 90, ligament: 85, fascia: 85, plate: 85,
+  air: -1000, skin: 40, fat: -100, fatpad: -97, septum: 20, muscle: 50, tendon: 90, ligament: 85, fascia: 85, plate: 85,
   cortical: 1550, cancellous: 300, marrow: -80, cartilage: 100, fluid: 8, nerve: 35, artery: 40, vein: 40,
   nailplate: 160, nailbed: 45, nailmatrix: 45, nailfold: 40, marrowedema: 360, edema: 20, tendinosis: 70,
   neuroma: 45, bursa: 10, osteophyte: 1300, fracture: 120, callusimm: 250, callusmat: 900, metal: 3500, scar: 70,
@@ -159,7 +159,7 @@ export const MR = {
   air: [0, 1000, 1, 0],
   skin: [0.7, 700, 35, 0.15],
   fat: [1.0, 1000, 40, 0.97],
-  fatpad: [1.0, 1000, 40, 0.92],
+  fatpad: [1.0, 1000, 40, 0.96],
   septum: [0.3, 800, 10, 0.1],
   muscle: [0.8, 1100, 35, 0.04],
   tendon: [0.15, 600, 1.5, 0],
@@ -167,7 +167,7 @@ export const MR = {
   fascia: [0.15, 600, 2, 0],
   plate: [0.22, 700, 4, 0],
   cortical: [0.05, 1000, 0.6, 0],
-  cancellous: [0.82, 1000, 40, 0.9],
+  cancellous: [0.9, 1000, 40, 0.9],
   marrow: [0.95, 1000, 40, 0.93],
   cartilage: [0.78, 1050, 42, 0],
   fluid: [1.0, 3200, 1600, 0],
@@ -197,7 +197,7 @@ export const US = {
   air: [0, 10, 0.0004, 'none'],
   skin: [0.75, 1.2, 1.7, 'skin'],
   fat: [0.12, 0.6, 1.38, 'fat'],
-  fatpad: [0.16, 0.6, 1.4, 'fatpad'],
+  fatpad: [0.16, 0.6, 1.385, 'fatpad'],
   septum: [0.7, 1.0, 1.65, 'speckle'],
   muscle: [0.2, 1.0, 1.65, 'muscle'],
   tendon: [0.75, 1.5, 1.75, 'fibrillar'],

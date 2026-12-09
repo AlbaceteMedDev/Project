@@ -17,7 +17,7 @@ import { trabecularVolume } from './xray.mjs';
 import { extrusionTop, foldY } from './slices.mjs';
 
 export const SEQUENCES = {
-  t1: { label: 'T1', TR: 550, TE: 12, fatSat: 0, sigma: 0.016, ref: 'fat', refScale: 1.08, gamma: 0.95 },
+  t1: { label: 'T1', TR: 550, TE: 12, fatSat: 0, sigma: 0.016, ref: 'fat', refScale: 1.28, gamma: 0.95 },
   pdfs: { label: 'PD fat-sat', TR: 3000, TE: 35, fatSat: 0.95, sigma: 0.012, ref: 'fluid', refScale: 0.85, gamma: 0.9 },
   t2fs: { label: 'T2 fat-sat', TR: 4000, TE: 75, fatSat: 0.95, sigma: 0.011, ref: 'fluid', refScale: 0.9, gamma: 0.9 },
   stir: { label: 'STIR', TR: 4500, TE: 40, TI: 190, stir: true, sigma: 0.016, ref: 'fluid', refScale: 0.85, gamma: 0.9 },
@@ -89,7 +89,7 @@ function sampleSignals(vol, ctx, plane, tables, { thickMm, nThick, draft }) {
       let a = T[s][l1], b = T[s][l2];
       if (isC[l1] || isC[l2]) {
         // marrow signal scales with the marrow space (1 - bone volume fraction)
-        const m = (1 - (0.07 + 0.3 * (trab[o] / 255))) / 0.78;
+        const m = (1 - (0.06 + 0.16 * (trab[o] / 255))) / 0.86;
         if (isC[l1]) a *= m;
         if (isC[l2]) b *= m;
       }
