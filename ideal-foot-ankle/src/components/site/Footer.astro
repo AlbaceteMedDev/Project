@@ -1,54 +1,49 @@
 ---
 /**
- * Footer. Offices with addresses and tap-to-call numbers, the site navigation (the no-JavaScript target
- * of the header's Menu control, id="footer-nav"), areas served, preferences, the practice's name set
- * large in clay as a closing mark (decorative, hidden from assistive technology) and the legal row.
+ * Footer. A dark stage in both colour schemes. In order: the logo (on its white plate) with the practice
+ * name line; the three offices with address and tap-to-call number; the site navigation (the
+ * no-JavaScript target of the header's Menu control, id="footer-nav") in three columns; the plans the
+ * practice lists with the confirm sentence; preferences; the illustration, lifestyle and educational
+ * lines; the preview line while practice.preview; the legal row.
  *
  * No props.
  *
  * Widths
- *   90rem and up     offices (seven columns) beside the link lists (five columns)
- *   48rem to 90rem   two full-width rows: three offices across, then the three link lists across
- *   under 48rem      offices stacked; Find care and The practice side by side; areas in two columns
+ *   75rem and up     brand, offices and the three link columns side by side
+ *   48 to 75rem      brand above; three offices across; three link columns across
+ *   under 48rem      one column; the first two link lists side by side
  * The office blocks share their rows (subgrid), so the three phone numbers sit on one line whether or
  * not an office carries a note about its address.
  */
-import { areas, offices, practice } from '../../data/practice';
+import { areas, insurancePlans, offices, practice } from '../../data/practice';
+import { lifestyleDisclosure } from '../../data/lifestyle';
 import Preferences from '../global/Preferences.astro';
 import PhoneLink from '../ui/PhoneLink.astro';
-import { addressCaution, cityLine, streetLine } from '../ui/office';
-import Mark from './Mark.astro';
+import { addressCaution, cityLine, HOURS_LINE, streetLine } from '../ui/office';
+import Logo from './Logo.astro';
+import { logoFile } from './logo';
+import { primaryNav, visitNav } from './nav';
 
 const year = new Date().getFullYear();
-const care = [
-  { label: 'Where does it hurt?', href: '/where-does-it-hurt/' },
-  { label: 'Conditions', href: '/conditions/' },
-  { label: 'Treatments', href: '/treatments/' },
-  { label: 'Request appointment', href: '/request-appointment/' },
-];
-const about = [
-  { label: 'Doctors', href: '/doctors/' },
-  { label: 'Locations', href: '/locations/' },
-  { label: 'New patients', href: '/new-patients/' },
-  { label: 'Insurance', href: '/new-patients/#insurance' },
-  { label: 'Pay a bill', href: '/pay/' },
-  { label: 'Contact', href: '/contact/' },
-];
+const [firstAlias, ...otherAliases] = practice.alsoKnownAs;
+const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(0, -1)].join(', ')} and ${otherAliases[otherAliases.length - 1]}` : firstAlias;
 ---
 
-<footer class="site-footer band-deep" id="site-footer">
+<footer class="site-footer stage" id="site-footer">
   <div class="wrap">
-    <div class="footer__brand">
-      <Mark size="2.75rem" />
-      <p>
-        <span class="footer__name">{practice.name}</span>
-        <span class="footer__desc">{practice.descriptor}</span>
-      </p>
-    </div>
-
     <div class="footer__grid">
+      <div class="footer__brand">
+        <Logo surface="dark" />
+        <p class="footer__about">
+          {/* The text form of the logo is already the practice name. */}
+          {logoFile && <strong class="footer__name">{practice.name}</strong>}
+          <span>{practice.descriptor}.</span>
+        </p>
+        {aliases && <p class="fine">Also known as {aliases}.</p>}
+      </div>
+
       <section class="footer__offices" aria-labelledby="footer-offices">
-        <h2 class="eyebrow" id="footer-offices">Offices</h2>
+        <h2 class="footer__title" id="footer-offices">Offices</h2>
         <ul class="footer__office-list">
           {
             offices.map((office) => {
@@ -70,24 +65,24 @@ const about = [
             })
           }
         </ul>
-        <p class="footer__hours">Hours vary by office and by day. Call for today's hours.</p>
+        <p class="footer__hours">Hours vary by office and by day. {HOURS_LINE}</p>
       </section>
 
       <nav class="footer__nav" id="footer-nav" aria-label="Site" tabindex="-1">
         <div>
-          <h2 class="eyebrow" id="footer-care">Find care</h2>
+          <h2 class="footer__title" id="footer-care">Care</h2>
           <ul aria-labelledby="footer-care">
-            {care.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+            {primaryNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
           </ul>
         </div>
         <div>
-          <h2 class="eyebrow" id="footer-practice">The practice</h2>
-          <ul aria-labelledby="footer-practice">
-            {about.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          <h2 class="footer__title" id="footer-visit">Your visit</h2>
+          <ul aria-labelledby="footer-visit">
+            {visitNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
           </ul>
         </div>
         <div class="footer__areas">
-          <h2 class="eyebrow" id="footer-areas">Areas served</h2>
+          <h2 class="footer__title" id="footer-areas">Areas served</h2>
           <ul aria-labelledby="footer-areas">
             {areas.map((area) => <li><a href={`/areas/${area.id}/`}>{area.name}</a></li>)}
           </ul>
@@ -95,146 +90,246 @@ const about = [
       </nav>
     </div>
 
+    <section class="footer__plans" aria-labelledby="footer-plans">
+      <h2 class="footer__title" id="footer-plans">Insurance plans the practice lists</h2>
+      <p class="measure-none">{insurancePlans.join(', ')}.</p>
+      <p class="measure-none">
+        <strong>Confirm your plan with the office before your visit.</strong>
+        <a href="/new-patients/#insurance">Check a plan</a>
+      </p>
+    </section>
+
     <div class="footer__prefs" data-noprint>
       <Preferences />
     </div>
 
-    <p class="footer__word" aria-hidden="true" data-noprint>{practice.shortName}</p>
-
-    <div class="footer__legal">
-      <p>&copy; {year} {practice.name}</p>
-      <ul class="footer__legal-links">
-        <li><a href="/accessibility/">Accessibility</a></li>
-        <li><a href="/privacy/">Privacy</a></li>
-      </ul>
-      <p class="footer__edu">The information on this site is educational. It is not a diagnosis or medical advice.</p>
+    <div class="footer__base">
+      <p>Every picture of a foot on this site is an illustration, not patient data. {lifestyleDisclosure}</p>
+      <p>The information on this site is educational. It is not a diagnosis or medical advice.</p>
+      {practice.preview && <p>Preview build. Details on this site await confirmation by the practice.</p>}
+      <div class="footer__legal">
+        <p>&copy; {year} {practice.name}</p>
+        <ul class="footer__legal-links">
+          <li><a href="/accessibility/">Accessibility</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+        </ul>
+      </div>
     </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    padding-block: var(--space-8) var(--space-6);
-    font-size: var(--fs-small);
-  }
-
-  .site-footer a {
-    color: var(--ink);
-  }
-
-  .site-footer a:hover {
-    color: var(--clay-deep);
-  }
-
-  .footer__brand {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding-block-end: var(--space-6);
-    border-bottom: var(--rule-w-strong) solid var(--rule-strong);
-  }
-
-  .footer__name {
-    display: block;
-    font-family: var(--font-display);
-    font-size: var(--fs-h3);
-    font-weight: var(--weight-heading);
-    line-height: 1.1;
-    letter-spacing: var(--tracking-display);
-  }
-
-  .footer__desc {
-    display: block;
-    margin-block-start: var(--space-1);
-    color: var(--ink-2);
+    padding-block: var(--s-8) var(--s-6);
+    border-top: 1px solid var(--line);
+    font-size: var(--t-small);
+    line-height: 1.5;
   }
 
   .footer__grid {
     display: grid;
-    gap: var(--space-7) var(--gutter);
-    padding-block: var(--space-6);
+    gap: var(--s-7) var(--gap);
   }
 
-  .footer__office-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
-    gap: var(--space-4) var(--gutter);
-    margin-block-start: var(--space-4);
+  .footer__title {
+    margin-block-end: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    line-height: 1.3;
+    letter-spacing: 0;
   }
 
-  .footer__office {
+  /* ---- brand ---- */
+  .footer__brand {
     display: grid;
-    gap: var(--space-1);
+    gap: var(--s-2);
     align-content: start;
     justify-items: start;
   }
 
-  /* Name, address, note, number: four shared rows, so the numbers line up across the offices. */
-  @supports (grid-template-rows: subgrid) {
-    .footer__office {
-      grid-row: span 4;
-      grid-template-rows: subgrid;
-    }
+  .footer__about {
+    display: grid;
+  }
 
-    .footer__caution {
-      grid-row: 3;
-    }
+  .footer__name {
+    color: var(--heading);
+  }
 
-    .footer__office :global(.phone) {
-      grid-row: 4;
-    }
+  /* ---- offices ---- */
+  .footer__office-list {
+    display: grid;
+    gap: var(--s-5) var(--gap);
+  }
+
+  .footer__office {
+    display: grid;
+    align-content: start;
   }
 
   .footer__office-name {
-    font-size: var(--fs-h4);
-    line-height: 1.2;
+    font-size: var(--t-ui);
+    line-height: 1.3;
+    letter-spacing: 0;
   }
 
   .footer__office-name a {
     display: inline-flex;
     align-items: center;
-    min-height: var(--tap);
-  }
-
-  .footer__office address {
-    color: var(--ink-2);
-    line-height: 1.45;
+    min-height: var(--target);
+    text-decoration: none;
   }
 
   .footer__caution {
-    max-width: 15.5em;
-    color: var(--ink-2);
-    font-size: var(--fs-micro);
-    line-height: 1.4;
+    margin-block-start: var(--s-1);
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+
+  .footer__office :global(.phone) {
+    justify-self: start;
   }
 
   .footer__hours {
-    margin-block-start: var(--space-4);
-    color: var(--ink-2);
+    margin-block-start: var(--s-4);
+    color: var(--muted);
   }
 
+  /* ---- navigation ---- */
   .footer__nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--gutter);
-    align-content: start;
+    gap: var(--s-6) var(--gap);
   }
 
-  /* Phones: the two short lists share a row; the areas run across both columns under them. */
+  .footer__nav:focus {
+    outline: none;
+  }
+
   .footer__areas {
     grid-column: 1 / -1;
   }
 
   .footer__areas ul {
-    columns: 2;
-    column-gap: var(--gutter);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
   }
 
-  .footer__areas li {
-    break-inside: avoid;
+  .footer__nav a,
+  .footer__legal-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--heading);
+    font-weight: var(--w-medium);
+    text-decoration: none;
+  }
+
+  .site-footer a {
+    transition: color var(--dur) var(--ease);
+  }
+
+  .site-footer a:hover {
+    color: var(--link);
+  }
+
+  /* ---- plans ---- */
+  .footer__plans,
+  .footer__prefs {
+    margin-block-start: var(--s-7);
+    padding-block-start: var(--s-5);
+    border-top: 1px solid var(--line);
+  }
+
+  .footer__plans {
+    display: grid;
+    gap: var(--s-1);
+  }
+
+  .footer__plans strong {
+    margin-inline-end: 0.5em;
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .footer__plans a {
+    color: var(--link);
+  }
+
+  /* ---- preferences: outline pills on the stage, the chosen one filled ---- */
+  .footer__prefs :global(legend) {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .footer__prefs :global(.btn) {
+    --_bg: transparent;
+    --_fg: var(--heading);
+    --_bd: var(--line-strong);
+    --_bg-hover: transparent;
+    --_fg-hover: var(--link);
+    --_bd-hover: var(--accent);
+  }
+
+  .footer__prefs :global(.btn[aria-pressed='true']) {
+    --_bg: var(--c-white);
+    --_fg: var(--c-ink);
+    --_bd: var(--c-white);
+    --_bg-hover: var(--c-white);
+    --_fg-hover: var(--c-ink);
+    --_bd-hover: var(--c-white);
+  }
+
+  /* ---- closing lines ---- */
+  .footer__base {
+    display: grid;
+    gap: var(--s-2);
+    margin-block-start: var(--s-7);
+    padding-block-start: var(--s-5);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+
+  .footer__base p {
+    max-width: 60em;
+  }
+
+  .footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--s-5);
+  }
+
+  .footer__legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+  }
+
+  .footer__legal-links a {
+    font-size: var(--t-small);
   }
 
   @media (width >= 48rem) {
+    .footer__office-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(4, auto);
+    }
+
+    /* Shared rows: name, address, note, phone. The phone keeps the last row when there is no note. */
+    .footer__office {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+
+    .footer__office :global(.phone) {
+      grid-row: 4;
+    }
+
     .footer__nav {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -244,125 +339,31 @@ const about = [
     }
 
     .footer__areas ul {
-      columns: auto;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  .footer__nav:focus {
-    outline: none;
-  }
-
-  .footer__nav ul {
-    margin-block-start: var(--space-2);
-    padding: 0;
-    list-style: none;
-  }
-
-  .footer__nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    text-decoration: none;
-  }
-
-  .footer__nav a:hover {
-    text-decoration: underline;
-  }
-
-  .footer__prefs {
-    padding-block: var(--space-4);
-    border-top: var(--rule-w) solid var(--rule);
-  }
-
-  /*
-    The closing mark: the practice's short name across the column in clay, as on the last page of an
-    atlas. Sized from the column so it runs edge to edge: the optical size is pinned to the display
-    cut, where the name is 6.54em wide at this weight and tracking, so 15cqw fills 98% of the column
-    at every width. Clipped if a fallback face runs wide, and never read out: the name is real text
-    at the top of the footer.
-  */
-  .site-footer > .wrap {
-    container-type: inline-size;
-  }
-
-  .footer__word {
-    max-width: none;
-    margin-block: var(--space-6) 0;
-    overflow: clip;
-    color: var(--clay);
-    font-family: var(--font-display);
-    font-size: min(13vw, 11rem);
-    font-size: 15cqw;
-    font-weight: var(--weight-display);
-    font-optical-sizing: none;
-    font-variation-settings: 'opsz' 144;
-    line-height: 0.86;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-    user-select: none;
-  }
-
-  .footer__legal {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 var(--space-5);
-    padding-block-start: var(--space-3);
-    border-top: var(--rule-w-strong) solid var(--rule-strong);
-    color: var(--ink-2);
-    font-size: var(--fs-label);
-  }
-
-  .footer__legal-links {
-    display: flex;
-    gap: var(--space-5);
-  }
-
-  .footer__legal-links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-  }
-
-  .footer__edu {
-    flex-basis: 100%;
-    max-width: none;
-  }
-
-  @media (width >= 64rem) {
-    .footer__edu {
-      flex-basis: auto;
-      margin-inline-start: auto;
-    }
-  }
-
-  @media (width >= 90rem) {
+  @media (width >= 75rem) {
     .footer__grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
-
-    .footer__offices {
-      grid-column: 1 / span 7;
-    }
-
-    .footer__nav {
-      grid-column: 8 / span 5;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 5fr);
+      column-gap: var(--s-7);
     }
   }
 
   @media (forced-colors: active) {
-    .footer__word {
-      color: CanvasText;
+    .site-footer {
+      border-top-color: CanvasText;
     }
   }
 
   @media print {
     .site-footer {
-      padding-block: var(--space-5) 0;
+      padding-block: var(--s-5) 0;
+      border-top: 1px solid;
     }
 
     .footer__nav,
-    .footer__legal-links {
+    .footer__plans {
       display: none;
     }
   }

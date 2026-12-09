@@ -1,0 +1,116 @@
+---
+/**
+ * Media. One picture from the image pipeline: AVIF and WebP, each with a srcset, explicit width and
+ * height, and `object-position` from `focus`. Nothing is read from public/.
+ *
+ * Props
+ *   src             An imported image (import picture from '../assets/...').
+ *   alt             Text alternative. Pass "" when the picture is decorative.
+ *   sizes           The `sizes` attribute: how wide the picture is shown at each breakpoint.
+ *   widths?         Widths to generate, in pixels. Default 480, 768, 1024, 1440, 1920, 2400. Widths
+ *                   beyond the source are dropped; the source width is added in their place.
+ *   aspect?         'w:h', for example '3:2'. Crops the files to that shape and reserves it on the page.
+ *                   Default: the source's own shape.
+ *   focus?          CSS `object-position`, for example '50% 70%': the point that stays in frame when
+ *                   the box crops the picture. It also steers the crop made for `aspect`.
+ *   loading?        'lazy' (default) | 'eager'
+ *   fetchpriority?  'high' | 'low' | 'auto'. 'high' implies eager loading; the two never go with lazy.
+ *   radius?         'none' (default) | 'card' (20px) | 'tile' (28px)
+ *   fill?           Fill a positioned parent (the back of a tile or a stage) and ignore `aspect` in layout.
+ *   class?
+ *
+ * The file served to browsers without AVIF or WebP in <picture> is the WebP at a middle width.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+  widths?: number[];
+  aspect?: string;
+  focus?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  radius?: 'tile' | 'card' | 'none';
+  fill?: boolean;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  sizes,
+  widths = [480, 768, 1024, 1440, 1920, 2400],
+  aspect,
+  focus,
+  fetchpriority,
+  radius = 'none',
+  fill = false,
+  class: className,
+} = Astro.props;
+
+const loading = Astro.props.loading ?? (fetchpriority === 'high' ? 'eager' : 'lazy');
+if (fetchpriority === 'high' && loading === 'lazy') {
+  throw new Error('Media: fetchpriority="high" cannot be combined with loading="lazy".');
+}
+
+/** 'w:h' to a number. */
+function ratioOf(value: string): number {
+  const match = /^(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)$/.exec(value.trim());
+  if (!match) throw new Error(`Media: aspect must look like "3:2", got "${value}".`);
+  return Number(match[1]) / Number(match[2]);
+}
+
+/** The image service crops by compass point; turn "50% 70%" into the nearest one. */
+function cropPosition(value: string | undefined): string {
+  if (!value) return 'centre';
+  const [x = 50, y = 50] = value.split(/\s+/).map((part) => Number.parseFloat(part));
+  const horizontal = x < 34 ? 'left' : x > 66 ? 'right' : '';
+  const vertical = y < 34 ? 'top' : y > 66 ? 'bottom' : '';
+  return [horizontal, vertical].filter(Boolean).join(' ') || 'centre';
+}
+
+const sourceRatio = src.width / src.height;
+const ratio = aspect ? ratioOf(aspect) : sourceRatio;
+// The widest file that needs no enlargement, for the chosen shape.
+const maxWidth = Math.floor(ratio >= sourceRatio ? src.width : src.height * ratio);
+const sorted = [...new Set(widths)].sort((a, b) => a - b);
+const candidates = sorted.filter((width) => width <= maxWidth);
+if (candidates.length < sorted.length && !candidates.includes(maxWidth)) candidates.push(maxWidth);
+
+const position = cropPosition(focus);
+const make = (format: 'avif' | 'webp') =>
+  Promise.all(
+    candidates.map(async (width) => {
+      const height = Math.round(width / ratio);
+      const image = await getImage({ src, width, height, fit: 'cover', position, format });
+      return { width, height, url: image.src };
+    }),
+  );
+
+const [avif, webp] = await Promise.all([make('avif'), make('webp')]);
+const srcset = (files: { width: number; url: string }[]) => files.map((file) => `${file.url} ${file.width}w`).join(', ');
+const largest = webp[webp.length - 1];
+const fallback = webp.find((file) => file.width >= 768) ?? largest;
+const [ratioW, ratioH] = aspect ? aspect.split(/[:/]/).map((part) => part.trim()) : [String(src.width), String(src.height)];
+---
+
+<picture
+  class:list={['media', radius !== 'none' && `media--${radius}`, fill && 'media--fill', className]}
+  style={fill ? undefined : `aspect-ratio:${ratioW}/${ratioH}`}
+>
+  <source type="image/avif" srcset={srcset(avif)} sizes={sizes} />
+  <source type="image/webp" srcset={srcset(webp)} sizes={sizes} />
+  <img
+    src={fallback.url}
+    alt={alt}
+    width={largest.width}
+    height={largest.height}
+    loading={loading}
+    decoding="async"
+    fetchpriority={fetchpriority}
+    style={focus ? `object-position:${focus}` : undefined}
+  />
+</picture>

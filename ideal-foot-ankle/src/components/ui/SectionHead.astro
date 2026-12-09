@@ -1,49 +1,38 @@
 ---
 /**
- * SectionHead. Opens a page section: a strong rule, an eyebrow, a display heading and an optional lede.
- * On wide containers the eyebrow sits in a left column, as in the prototype's twelve-column heads.
+ * SectionHead. Opens a section of a page: the section title (32 to 48px), an optional lead under it
+ * and, on wide screens, an optional link or short note at the right.
  *
  * Props
- *   title?     Heading text. For clay italic emphasis use the default slot instead: Show us where it <em>hurts.</em>
- *   level?     1 | 2 | 3. Default 2. Use 1 for the page's single h1.
- *   size?      'display' (default for level 1) | 'title' (default otherwise) | 'h3'
- *   eyebrow?   Small label above the heading
- *   number?    Section number shown in the eyebrow, for example "02"
- *   lede?      One paragraph under the heading (or use the "lede" slot)
- *   plain?     No rule above
- *   id?        id for the heading, so the section can use aria-labelledby
+ *   title?   Heading text (or use the default slot).
+ *   level?   2 (default) | 3 | 1. Pages below the home page take their h1 from PageHead.
+ *   size?    'h2' (default) | 'h3' | 'h1' | 'display': the type size, independent of the level.
+ *   lead?    One paragraph under the heading (or use the "lead" slot).
+ *   id?      id for the heading, so the section can use aria-labelledby.
  *   class?
  *
- * Slots: default (heading content), "lede", "aside" (a narrow right-hand note or action).
+ * Slots: default (heading content), "lead", "aside" (a link such as "See all 37", or a short note;
+ * it sits at the right of the head from 62rem and under it below that).
  */
-import Eyebrow from './Eyebrow.astro';
-
 interface Props {
   title?: string;
   level?: 1 | 2 | 3;
-  size?: 'display' | 'title' | 'h3';
-  eyebrow?: string;
-  number?: string;
-  lede?: string;
-  plain?: boolean;
+  size?: 'display' | 'h1' | 'h2' | 'h3';
+  lead?: string;
   id?: string;
   class?: string;
 }
 
-const { title, level = 2, eyebrow, number, lede, plain = false, id, class: className } = Astro.props;
-const size = Astro.props.size ?? (level === 1 ? 'display' : 'title');
+const { title, level = 2, size = 'h2', lead, id, class: className } = Astro.props;
 const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
 const hasAside = Astro.slots.has('aside');
-const hasLede = Boolean(lede) || Astro.slots.has('lede');
+const hasLead = Boolean(lead) || Astro.slots.has('lead');
 ---
 
-<header class:list={['section-head', plain && 'section-head--plain', className]}>
-  <div class:list={['section-head__grid', hasAside && 'section-head__grid--aside']}>
-    {(eyebrow || number) && <Eyebrow number={number}>{eyebrow}</Eyebrow>}
-    <div class="section-head__main">
-      <Heading class={size === 'h3' ? undefined : size} id={id}><slot>{title}</slot></Heading>
-      {hasLede && <p class="lede"><slot name="lede">{lede}</slot></p>}
-    </div>
-    {hasAside && <div class="section-head__aside"><slot name="aside" /></div>}
+<header class:list={['section-head', hasAside && 'section-head--split', className]}>
+  <div class="section-head__main">
+    <Heading class={size} id={id}><slot>{title}</slot></Heading>
+    {hasLead && <p class="lead"><slot name="lead">{lead}</slot></p>}
   </div>
+  {hasAside && <div class="section-head__aside"><slot name="aside" /></div>}
 </header>

@@ -26,8 +26,8 @@
  */
 import Icon from './Icon.astro';
 import type { IconName } from './icons';
+import { buttonClass, type ButtonVariant } from './variants';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'onStage' | 'onStageSecondary' | 'link';
 /** Names from the retired look, accepted until every caller has moved. Do not use them. */
 type RetiredVariant = 'line' | 'clay' | 'ink' | 'quiet';
 
@@ -45,18 +45,11 @@ interface Props {
 }
 
 const retired: Record<RetiredVariant, ButtonVariant> = { line: 'secondary', clay: 'primary', ink: 'primary', quiet: 'link' };
-const classOf: Record<ButtonVariant, string> = {
-  primary: 'btn--primary',
-  secondary: 'btn--secondary',
-  onStage: 'btn--on-stage',
-  onStageSecondary: 'btn--on-stage-secondary',
-  link: 'btn--link',
-};
 
 const { href, variant: given = 'secondary', size = 'md', icon, iconEnd, arrow = true, full = false, type = 'button', class: className, ...rest } = Astro.props;
 const variant: ButtonVariant = given in retired ? retired[given as RetiredVariant] : (given as ButtonVariant);
 const endIcon: IconName | undefined = iconEnd ?? (variant === 'link' && arrow && given !== 'quiet' ? 'arrow-right' : undefined);
-const classes = ['btn', classOf[variant], size !== 'md' && `btn--${size}`, full && 'btn--full', className];
+const classes = ['btn', buttonClass[variant], size !== 'md' && `btn--${size}`, full && 'btn--full', className];
 ---
 
 {

@@ -1,9 +1,13 @@
 /* Offline renderer for the volumetric scan. Deterministic: every frame is a pure function of its
- * parameters. Driven by media/shoot.mjs through a headless browser (see media/README.md).
+ * parameters and of media/look.json. Driven by media/shoot.mjs through a headless browser (see
+ * media/README.md).
  *
  * Passes: (1) N jittered samples of the scene accumulated in a float buffer (anti-aliasing and
- * thin-lens depth of field), (2) bloom from a three-level blur pyramid, (3) tone map to the canvas.
+ * thin-lens depth of field), (2) the finishing pass shared with the relief renderer (lib/post.js):
+ * bloom, stage colour, vignette, tone curve, grain.
  */
+import { createPost } from '../lib/post.js';
+import { resolveLook, bokehDiscs, underTone } from '../lib/look.js';
 
 const VERT = `#version 300 es
 in vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
@@ -32,9 +36,21 @@ uniform vec3 uBeacon[3];   // xz + intensity, for the offices scene
 uniform float uBeaconOn;
 out vec4 o;
 
-const vec3 COBALT = vec3(0.035, 0.17, 1.0);
-const vec3 CYAN   = vec3(0.12, 0.78, 1.0);
-const vec3 HOT    = vec3(0.80, 0.96, 1.0);
+/* One accent light. uDeep, uGlow and uCore come from look.json: the dim end of the azure, the glow
+ * itself, and the near-white core of the hottest lines. */
+uniform vec3 uDeep, uGlow, uCore, uPoolCol, uHazeCol;
+uniform float uLinePx;     // line weight in output pixels
+uniform float uReflect;    // floor reflection, 1 = the look's default
+#define COBALT (uDeep * 1.25)
+#define CYAN   (mix(uGlow, uCore, 0.30))
+#define HOT    uCore
+/* the accent ramp shared with the relief renderer: u = 0 dim azure, 1 = core */
+vec3 accent(float u){
+  vec3 c0 = uDeep * 0.75, c1 = uGlow, c2 = mix(uGlow, uCore, 0.30), c3 = uCore;
+  if (u < 0.30) return mix(c0, c1, u / 0.30);
+  if (u < 0.62) return mix(c1, c2, (u - 0.30) / 0.32);
+  return mix(c2, c3, clamp((u - 0.62) / 0.38, 0.0, 1.0));
+}
 
 float vol(vec3 p){ return texture(uVol, (p - uBMin) / (uBMax - uBMin)).r; }
 /* size of one pixel at distance t along the ray, in model units */
@@ -79,10 +95,7 @@ float march(vec3 ro, vec3 rd){
   return -1.0;
 }
 
-vec3 ramp(float I){
-  vec3 c = mix(COBALT, CYAN, smoothstep(0.55, 1.5, I));
-  return mix(c, HOT, smoothstep(1.5, 2.8, I));
-}
+vec3 ramp(float I){ return accent(clamp((I - 0.2) / 2.6, 0.0, 1.0)); }
 
 float hiAt(vec3 p){
   if (uHi.w <= 0.0) return 0.0;
@@ -117,11 +130,12 @@ vec4 shadeFoot(vec3 p, vec3 rd, float t, bool refl){
   float nv = clamp(dot(n, v), 0.0, 1.0);
   float fres = pow(1.0 - nv, 3.2);
   float px = pxAt(t);
+  float lw = uLinePx * px;   // the same weight on screen whatever the distance
 
   if (uMode > 0.5) { // clay preview
     float l = 0.25 + 0.75 * clamp(dot(n, normalize(uUp * 0.7 + uRight * 0.4 - uFwd * 0.6)), 0.0, 1.0);
     float gz = sqrt(max(1.0 - n.z * n.z, 0.0));
-    float ln = lineOn(p.z, gz, uLineW, px);
+    float ln = lineOn(p.z, gz, lw, px);
     return vec4(mix(vec3(0.78, 0.8, 0.84) * l, vec3(0.05, 0.2, 0.9), ln * 0.8), 1.0);
   }
 
@@ -150,21 +164,21 @@ vec4 shadeFoot(vec3 p, vec3 rd, float t, bool refl){
   // contour slices
   float I = energy(p);
   float gz = sqrt(max(1.0 - n.z * n.z, 0.0));
-  float ln = lineOn(p.z, gz, uLineW, px);
-  float gl = lineGlow(p.z, gz, uLineW);
+  float ln = lineOn(p.z, gz, lw, px);
+  float gl = lineGlow(p.z, gz, lw);
   vec3 lc = ramp(I);
   float facing = 0.55 + 0.45 * nv;
   vec3 em = lc * I * (ln * 1.35 + gl * 0.16) * facing;
   if (uYLines > 0.0) {
     float gy = sqrt(max(1.0 - n.y * n.y, 0.0));
-    float ly = lineOn(p.y + uSpacing * 0.5, gy, uLineW * 0.7, px);
+    float ly = lineOn(p.y + uSpacing * 0.5, gy, lw * 0.7, px);
     em += ramp(I * 0.7) * I * ly * uYLines * facing;
   }
   // the scan front: one hot section where the sheet cuts the surface
   if (uSweepOn > 0.5) {
     float ds = abs(p.z - uSweep) / max(gz, 0.06);
-    float core = 1.0 - smoothstep(uLineW * 1.1, uLineW * 1.1 + px * 1.2, ds);
-    em += HOT * (core * 3.2 + exp(-ds * ds / (uLineW * uLineW * 60.0)) * 0.55);
+    float core = 1.0 - smoothstep(lw * 1.1, lw * 1.1 + px * 1.2, ds);
+    em += HOT * (core * 3.2 + exp(-ds * ds / (lw * lw * 60.0)) * 0.55);
   }
   // highlight: the lit zone breathes light into the surface itself
   float hz = hiAt(p);
@@ -177,7 +191,7 @@ vec4 shadeFoot(vec3 p, vec3 rd, float t, bool refl){
     // the cut face of a section: a bright rim, then the distance field drawn as faint rings
     float din = max(-vol(p), 0.0);
     float edge = exp(-din / 0.006);
-    float rings = 1.0 - smoothstep(uLineW * 0.5, uLineW * 0.5 + px * 1.2, abs(fract(din / uSpacing + 0.5) - 0.5) * uSpacing);
+    float rings = 1.0 - smoothstep(lw * 0.5, lw * 0.5 + px * 1.2, abs(fract(din / uSpacing + 0.5) - 0.5) * uSpacing);
     col = vec3(0.004, 0.006, 0.012);
     em = HOT * edge * uCapRim + ramp(uBase) * rings * uCapRings + COBALT * 0.03;
   }
@@ -195,13 +209,13 @@ vec4 shadeFoot(vec3 p, vec3 rd, float t, bool refl){
       vec3 nq = normalAt(q);
       float gq = sqrt(max(1.0 - nq.z * nq.z, 0.0));
       float Iq = energy(q);
-      float lq = lineOn(q.z, gq, uLineW * 1.15, px * 1.6);
+      float lq = lineOn(q.z, gq, lw * 1.15, px * 1.6);
       float fq = 1.0 - smoothstep(uFade0, uFade1, q.y);
       float seen = exp(-tt * 2.2) * (0.35 + 0.65 * nv);
       em += ramp(Iq * 0.8) * Iq * lq * uThrough * seen * fq;
       if (uSweepOn > 0.5) {
         float ds = abs(q.z - uSweep) / max(gq, 0.06);
-        em += HOT * (1.0 - smoothstep(uLineW * 1.1, uLineW * 1.1 + px * 2.0, ds)) * uThrough * seen * 1.6 * fq;
+        em += HOT * (1.0 - smoothstep(lw * 1.1, lw * 1.1 + px * 2.0, ds)) * uThrough * seen * 1.6 * fq;
       }
     }
   }
@@ -229,7 +243,7 @@ vec3 bokeh(vec3 rd){
 }
 vec3 sky(vec3 rd){
   float hz = exp(-abs(rd.y) * 16.0);
-  return (vec3(0.0008, 0.0011, 0.0024) + vec3(0.003, 0.008, 0.026) * hz * uHaze) * uSky;
+  return uHazeCol * (hz * uHaze * uSky);
 }
 vec3 background(vec2 uv, vec3 rd){
   if (uMode > 0.5) return vec3(0.16, 0.17, 0.19);
@@ -253,7 +267,7 @@ vec3 floorShade(vec3 p, vec3 rd, float t, vec2 uv){
   vec2 c0 = uBeaconOn > 0.5 ? vec2(0.0) : vec2(-0.01, 0.47);
   float r = length(p.xz - c0);
   float fall = exp(-r * r / 1.1);
-  vec3 c = vec3(0.0022, 0.003, 0.006) * fall;
+  vec3 c = uPoolCol * fall;   // the pool of light under the subject
   // mirror: horizon haze, then the subject
   vec3 rr = vec3(rd.x, -rd.y, rd.z);
   float fr = 0.04 + 0.96 * pow(1.0 - clamp(-rd.y, 0.0, 1.0), 5.0);
@@ -263,7 +277,7 @@ vec3 floorShade(vec3 p, vec3 rd, float t, vec2 uv){
     if (tr > 0.0) {
       vec3 q = p + rr * tr;
       vec4 s = shadeFoot(q, rr, t + tr, true);
-      float k = (0.10 + 0.5 * fr) * exp(-q.y * 5.5) * s.a;
+      float k = (0.10 + 0.5 * fr) * exp(-q.y * 5.5) * s.a * uReflect;
       c = mix(c, s.rgb, clamp(k, 0.0, 1.0));
     }
     // light the lines spill on the floor
@@ -272,15 +286,15 @@ vec3 floorShade(vec3 p, vec3 rd, float t, vec2 uv){
     c += ramp(I) * I * 0.05 * exp(-max(d, 0.0) * 13.0) * smoothstep(-0.03, 0.02, d);
     c *= 0.35 + 0.65 * smoothstep(-0.005, 0.07, d);
     if (uRing > 0.0) {
-      float a1 = ringLine(r, 0.70, 0.0045, px);
-      float a2 = ringLine(r, 0.755, 0.0016, px);
-      float g1 = exp(-pow((r - 0.70) / 0.03, 2.0));
-      c += (CYAN * a1 * 1.5 + COBALT * (a2 * 0.8 + g1 * 0.10)) * uRing;
+      // the scan's motif: one thin ring of light on the floor
+      float a1 = ringLine(r, 0.70, uLinePx * 1.5 * px, px);
+      float g1 = exp(-pow((r - 0.70) / 0.022, 2.0));
+      c += (CYAN * a1 * 1.5 + uGlow * g1 * 0.07) * uRing;
     }
     if (uSweepOn > 0.5) {
       float ds = abs(p.z - uSweep);
       float ex = smoothstep(0.62, 0.30, abs(p.x + 0.01));
-      c += HOT * (1.0 - smoothstep(0.0016, 0.0016 + px * 1.2, ds)) * ex * 0.9;
+      c += HOT * (1.0 - smoothstep(uLinePx * 0.6 * px, uLinePx * 0.6 * px + px * 1.2, ds)) * ex * 0.9;
       c += CYAN * exp(-ds * ds / 0.0009) * ex * 0.05;
     }
   } else if (uField > 0.5) {
@@ -293,7 +307,7 @@ vec3 floorShade(vec3 p, vec3 rd, float t, vec2 uv){
     float k = f / st;
     float dl = abs(fract(k + 0.5) - 0.5) * st / gl;
     float major = step(abs(fract(floor(k + 0.5) / 4.0 + 0.5) - 0.5), 0.126);
-    float w = 0.0026 * (1.0 + 0.5 * major);
+    float w = uLinePx * px * (1.0 + 0.5 * major);
     float ln = 1.0 - smoothstep(w * 0.5, w * 0.5 + px * 1.2, dl);
     float halo = exp(-dl * dl / (w * w * 14.0));
     float I = 0.45 + 1.7 * f;
@@ -309,7 +323,7 @@ vec3 floorShade(vec3 p, vec3 rd, float t, vec2 uv){
       float rings = 0.0;
       for (int k = 1; k <= 5; k++) {
         float R = 0.085 * float(k) + uPulse * 0.085;
-        float w = 0.0030;
+        float w = uLinePx * px;
         float fadeR = exp(-R * 2.6);
         rings += ringLine(rb, R, w, px) * fadeR + exp(-pow((rb - R) / 0.012, 2.0)) * 0.10 * fadeR;
       }
@@ -373,53 +387,6 @@ void main(){
     }
   }
   o = vec4(col * uWeight, 1.0);
-}`;
-
-const DOWN = `#version 300 es
-precision highp float;
-uniform sampler2D uTex; uniform vec2 uTexel; uniform float uThresh;
-out vec4 o;
-vec3 pre(vec3 c){ float l = max(c.r, max(c.g, c.b)); return c * smoothstep(uThresh, uThresh * 2.5 + 0.001, l); }
-void main(){
-  vec2 uv = gl_FragCoord.xy * uTexel;
-  vec3 c = pre(texture(uTex, uv + uTexel * vec2(-0.5, -0.5)).rgb) + pre(texture(uTex, uv + uTexel * vec2(0.5, -0.5)).rgb)
-         + pre(texture(uTex, uv + uTexel * vec2(-0.5, 0.5)).rgb) + pre(texture(uTex, uv + uTexel * vec2(0.5, 0.5)).rgb);
-  o = vec4(c * 0.25, 1.0);
-}`;
-
-const GAUSS = `#version 300 es
-precision highp float;
-uniform sampler2D uTex; uniform vec2 uStep;
-out vec4 o;
-void main(){
-  vec2 uv = gl_FragCoord.xy / vec2(textureSize(uTex, 0));
-  vec3 c = texture(uTex, uv).rgb * 0.1964825501511404;
-  c += (texture(uTex, uv + uStep * 1.411764705882353).rgb + texture(uTex, uv - uStep * 1.411764705882353).rgb) * 0.2969069646728344;
-  c += (texture(uTex, uv + uStep * 3.2941176470588234).rgb + texture(uTex, uv - uStep * 3.2941176470588234).rgb) * 0.09447039785044732;
-  c += (texture(uTex, uv + uStep * 5.176470588235294).rgb + texture(uTex, uv - uStep * 5.176470588235294).rgb) * 0.010381362401148057;
-  o = vec4(c, 1.0);
-}`;
-
-const FINAL = `#version 300 es
-precision highp float;
-uniform sampler2D uTex, uB1, uB2, uB3; uniform vec2 uRes; uniform float uExposure, uBloom, uVignette, uMode, uGrain;
-uniform vec3 uStage;   // light added under everything so that black lands exactly on the stage colour
-out vec4 o;
-float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-void main(){
-  vec2 uv = gl_FragCoord.xy / uRes;
-  vec3 c = texture(uTex, uv).rgb;
-  if (uMode < 0.5) {
-    vec3 b = texture(uB1, uv).rgb * 0.5 + texture(uB2, uv).rgb * 0.8 + texture(uB3, uv).rgb * 1.0;
-    c += b * uBloom;
-    vec2 q = uv - 0.5; q.x *= uRes.x / uRes.y * 0.72;
-    c *= mix(1.0, smoothstep(0.95, 0.25, length(q)), uVignette);
-    c += uStage;
-    c = 1.0 - exp(-c * uExposure);
-  }
-  c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
-  c += (hash(gl_FragCoord.xy) - 0.5) / 255.0 * uGrain;
-  o = vec4(c, 1.0);
 }`;
 
 function compile(gl, type, src) {
@@ -488,7 +455,9 @@ function bokehField(seed = 7) {
   return { addCluster, out };
 }
 
-export async function createRenderer(canvas, { volume = '../.cache/foot-vol' } = {}) {
+export async function createRenderer(canvas, { volume = '../.cache/foot-vol', look: lookJson } = {}) {
+  if (!lookJson) throw new Error('media/look.json is missing');
+  const look = resolveLook(lookJson);
   const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true, alpha: false });
   if (!gl) throw new Error('WebGL2 unavailable');
   const floatOK = !!gl.getExtension('EXT_color_buffer_float');
@@ -508,9 +477,7 @@ export async function createRenderer(canvas, { volume = '../.cache/foot-vol' } =
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
   const scene = program(gl, SCENE);
-  const down = program(gl, DOWN);
-  const gauss = program(gl, GAUSS);
-  const fin = program(gl, FINAL);
+  const post = createPost(gl);
 
   let targets = null;
   const makeTarget = (w, h) => {
@@ -528,12 +495,7 @@ export async function createRenderer(canvas, { volume = '../.cache/foot-vol' } =
   };
   const ensureTargets = (w, h) => {
     if (targets && targets.w === w && targets.h === h) return;
-    targets = { w, h, acc: makeTarget(w, h), lv: [] };
-    for (let i = 1; i <= 3; i++) {
-      const lw = Math.max(1, w >> i);
-      const lh = Math.max(1, h >> i);
-      targets.lv.push({ a: makeTarget(lw, lh), b: makeTarget(lw, lh) });
-    }
+    targets = { w, h, acc: makeTarget(w, h) };
   };
 
   function render(P) {

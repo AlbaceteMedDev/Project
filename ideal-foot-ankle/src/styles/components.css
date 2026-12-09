@@ -1003,15 +1003,15 @@
 
   /*
     The .stage class (tokens.css) makes the surface dark and remaps the colour roles; .stage--2 is its
-    second tone. .stage-band adds
-    the layers: media at the back, a scrim over it, the content in front. The scrim is the stage colour;
-    under the text column it never drops below --scrim (72%), which keeps white and --c-stage-soft text
-    above 4.5:1 even over a white frame of film (see contrast.mjs).
+    second tone. .stage-band adds the layers: media at the back, a scrim over it, the content in front.
+    The scrim is the stage colour. Under the words it never drops below --scrim (72%), which keeps
+    white and --c-stage-soft text above 4.5:1 even over a white frame of film (see contrast.mjs).
   */
   .stage-band {
     position: relative;
     isolation: isolate;
     display: grid;
+    min-height: var(--stage-min, 0);
     overflow: clip;
   }
 
@@ -1035,25 +1035,6 @@
     pointer-events: none;
   }
 
-  /* Words at the bottom (narrow screens) or at the start edge (wide screens), picture clear beyond them. */
-  .stage-band--scrim-start .stage-band__scrim {
-    background: linear-gradient(0deg, var(--scrim-strong) 0, var(--scrim) 60%, color-mix(in srgb, var(--c-stage) 40%, transparent) 100%);
-  }
-
-  @media (width >= 62rem) {
-    .stage-band--scrim-start .stage-band__scrim {
-      background: linear-gradient(90deg, var(--scrim-strong) 0, var(--scrim) 46%, var(--scrim-none) 76%);
-    }
-  }
-
-  .stage-band--scrim-bottom .stage-band__scrim {
-    background: linear-gradient(0deg, var(--scrim-strong) 0, var(--scrim) 55%, var(--scrim-none) 100%);
-  }
-
-  .stage-band--scrim-full .stage-band__scrim {
-    background: var(--scrim);
-  }
-
   .stage-band__content {
     position: relative;
     min-width: 0;
@@ -1064,11 +1045,39 @@
     padding-block: 0;
   }
 
-  /* With a scrim at the start edge the words keep to the shaded half on wide screens. */
+  /* Full: one strength over the whole stage. */
+  .stage-band--scrim-full > .stage-band__scrim {
+    background: var(--scrim);
+  }
+
+  /*
+    Start. Narrow screens: the words run the width of the stage, so the scrim covers all of it. Wide
+    screens: the words keep to a column 44rem wide at the start edge of the page column; the scrim is
+    at full strength to the end of that column and fades out over the next 20rem.
+  */
+  .stage-band--scrim-start > .stage-band__scrim {
+    background: linear-gradient(0deg, var(--scrim-strong) 0, var(--scrim) 100%);
+  }
+
   @media (width >= 62rem) {
-    .stage-band--scrim-start:not(.stage-band--bleed) > .stage-band__content > * {
+    .stage-band--scrim-start > .stage-band__scrim {
+      --_column-end: calc(max(0px, (100% - var(--container)) / 2) + var(--gutter) + 44rem);
+      background: linear-gradient(90deg, var(--scrim-strong) 0, var(--scrim) var(--_column-end), var(--scrim-none) calc(var(--_column-end) + 20rem));
+    }
+
+    .stage-band--scrim-start .stage-band__column > * {
       max-width: min(100%, 44rem);
     }
+  }
+
+  /*
+    Bottom. The words sit at the foot of the stage. The scrim belongs to their block and ramps up
+    inside its top padding, so the first line always sits on at least --scrim, however long the text.
+  */
+  .stage-band--scrim-bottom > .stage-band__content {
+    align-self: end;
+    padding-block-start: calc(var(--section) + 2rem);
+    background: linear-gradient(180deg, var(--scrim-none) 0, var(--scrim) var(--section), var(--scrim-strong) 100%);
   }
 
   /* ---------- Media: one picture from the image pipeline ---------- */
@@ -1606,6 +1615,7 @@
 
   /* Pictures and their scrims keep their colours, so the words on them stay readable. */
   .tile,
+  .stage-band,
   .stage-band__scrim,
   .tile__text {
     forced-color-adjust: none;

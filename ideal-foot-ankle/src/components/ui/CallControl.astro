@@ -9,23 +9,24 @@
  *
  * Props
  *   label?     Default "Call"
- *   variant?   Button variant: 'line' (default) | 'clay' | 'ink' | 'quiet'
+ *   variant?   Button variant: 'secondary' (default) | 'primary' | 'onStage' | 'onStageSecondary' | 'link'
  *   size?      'md' (default) | 'sm' | 'lg'
  *   full?      Stretch to the container width
  *   class?
  */
 import Icon from './Icon.astro';
+import { buttonClass, type ButtonVariant } from './variants';
 
 interface Props {
   label?: string;
-  variant?: 'line' | 'clay' | 'ink' | 'quiet';
+  variant?: ButtonVariant;
   size?: 'sm' | 'md' | 'lg';
   full?: boolean;
   class?: string;
 }
 
-const { label = 'Call', variant = 'line', size = 'md', full = false, class: className } = Astro.props;
-const classes = ['btn', `btn--${variant}`, size !== 'md' && `btn--${size}`, full && 'btn--full', className];
+const { label = 'Call', variant = 'secondary', size = 'md', full = false, class: className } = Astro.props;
+const classes = ['btn', buttonClass[variant], size !== 'md' && `btn--${size}`, full && 'btn--full', className];
 ---
 
 <a class:list={[...classes, 'call-control', 'call-control--link']} href="/locations/" data-call-fallback>

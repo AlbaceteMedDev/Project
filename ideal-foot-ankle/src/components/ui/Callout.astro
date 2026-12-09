@@ -1,15 +1,17 @@
 ---
 /**
- * Callout. A short ruled note set off from the text: a 2px rule above, the title as a small label.
+ * Callout. A short note set off from the text: a soft panel with a bold first line.
  *
  * Props
- *   tone?    'note' (default: ink rule, no fill) | 'urgent' (clay rule on the tint: when to call now) |
- *            'unconfirmed' (dashed rule: details awaiting confirmation by the practice)
- *   title?   Label line above the text, set in small capitals
+ *   tone?    'note' (default: the soft grey) | 'urgent' (the pale accent, with a warning sign: when to
+ *            call now) | 'unconfirmed' (a dashed outline: details awaiting confirmation by the practice)
+ *   title?   The bold line above the text, in sentence case
  *   as?      'div' (default) | 'aside'
  *   class?
  * Slot: the text.
  */
+import Icon from './Icon.astro';
+
 interface Props {
   tone?: 'note' | 'urgent' | 'unconfirmed';
   title?: string;
@@ -21,6 +23,6 @@ const { tone = 'note', title, as: Tag = 'div', class: className } = Astro.props;
 ---
 
 <Tag class:list={['callout', tone !== 'note' && `callout--${tone}`, className]}>
-  {title && <p class="callout__title">{title}</p>}
+  {title && <p class="callout__title">{tone === 'urgent' && <Icon name="alert" />}{title}</p>}
   <div><slot /></div>
 </Tag>

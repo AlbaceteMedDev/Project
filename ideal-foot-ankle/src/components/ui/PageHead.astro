@@ -1,44 +1,39 @@
 ---
 /**
- * PageHead. The top of every page below the home page: a 2px opening rule, a small label, the page's
- * single <h1> in display type, an optional lede at the lede measure and an optional meta row. Everything
- * starts on one left edge. Put it first inside the page's wide `.wrap`, so that edge is also the edge of
- * the breadcrumb trail the layout renders above it.
+ * PageHead. The top of every page below the home page: an optional category label, the page's single
+ * <h1> (40 to 64px), an optional lead and an optional meta row, all on one left edge. The layout
+ * renders the breadcrumb trail above it; put PageHead first inside the page's wide `.wrap`, so that
+ * edge is also the edge of the trail.
  *
  * Props
- *   title?     The h1 text. For clay italic emphasis use the default slot instead.
- *   eyebrow?   Small label above the title (or use the "kicker" slot for a tag, for example <KindTag />)
- *   number?    Section number shown in the eyebrow, for example "02"
- *   lede?      One paragraph under the title (or use the "lede" slot)
- *   plain?     No rule above
- *   id?        id for the h1, so the page's section can use aria-labelledby
+ *   title?      The h1 text (or use the default slot).
+ *   category?   A category label above the title: "Condition", "Treatment", an office's area.
+ *               Shown in capitals. Leave it out when the breadcrumb already says where the page is.
+ *   lead?       One paragraph under the title (or use the "lead" slot).
+ *   id?         id for the h1, so the page's section can use aria-labelledby.
  *   class?
  *
- * Slots: default (h1 content), "kicker" (replaces the eyebrow), "lede", "meta" (a short row that
- * describes the page: tags, the body areas, an office).
+ * Slots: default (h1 content), "kicker" (in place of the category: a tag, for example <KindTag />),
+ * "lead", "meta" (a short row that describes the page: tags, the body areas, an office).
  *
  * SectionHead is for the sections further down a page (h2 and h3). Do not build a page top with it.
  */
-import Eyebrow from './Eyebrow.astro';
-
 interface Props {
   title?: string;
-  eyebrow?: string;
-  number?: string;
-  lede?: string;
-  plain?: boolean;
+  category?: string;
+  lead?: string;
   id?: string;
   class?: string;
 }
 
-const { title, eyebrow, number, lede, plain = false, id, class: className } = Astro.props;
+const { title, category, lead, id, class: className } = Astro.props;
 const hasKicker = Astro.slots.has('kicker');
-const hasLede = Boolean(lede) || Astro.slots.has('lede');
+const hasLead = Boolean(lead) || Astro.slots.has('lead');
 ---
 
-<header class:list={['page-head', plain && 'page-head--plain', className]}>
-  {hasKicker ? <div class="page-head__kicker"><slot name="kicker" /></div> : (eyebrow || number) && <Eyebrow number={number}>{eyebrow}</Eyebrow>}
+<header class:list={['page-head', className]}>
+  {hasKicker ? <div class="page-head__kicker"><slot name="kicker" /></div> : category && <p class="label">{category}</p>}
   <h1 class="page-head__title" id={id}><slot>{title}</slot></h1>
-  {hasLede && <p class="lede"><slot name="lede">{lede}</slot></p>}
+  {hasLead && <p class="lead"><slot name="lead">{lead}</slot></p>}
   {Astro.slots.has('meta') && <div class="page-head__meta"><slot name="meta" /></div>}
 </header>

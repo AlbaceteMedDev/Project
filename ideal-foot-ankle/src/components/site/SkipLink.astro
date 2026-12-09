@@ -1,6 +1,7 @@
 ---
 /**
  * SkipLink. The first focusable element on every page: jumps to <main id="main">.
+ * Hidden above the window until it takes focus, then a pill at the top left over everything else.
  * Props: href? (default "#main"), label? (default "Skip to main content").
  */
 interface Props {
@@ -14,24 +15,29 @@ const { href = '#main', label = 'Skip to main content' } = Astro.props;
 <a class="skip-link" href={href}>{label}</a>
 
 <style>
+  /* Fixed colours: the pill can land on the white bar, the dark bar or the hero. */
   .skip-link {
+    --focus: var(--c-azure-400);
+
     position: absolute;
-    inset-block-start: var(--space-2);
-    inset-inline-start: var(--space-2);
-    z-index: calc(var(--z-overlay) + 1);
+    inset-block-start: var(--s-2);
+    inset-inline-start: var(--s-2);
+    z-index: calc(var(--z-over) + 1);
     display: inline-flex;
     align-items: center;
-    min-height: var(--tap);
-    padding: 0.5rem 1rem;
-    border-radius: var(--radius-2);
-    background: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
-    translate: 0 -200%;
+    min-height: var(--target);
+    padding: 0.5rem 1.25rem;
+    border: var(--border) solid var(--c-ink);
+    border-radius: var(--r-pill);
+    background: var(--c-white);
+    color: var(--c-ink);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+    text-decoration: none;
+    translate: 0 calc(-100% - var(--s-4));
   }
 
   .skip-link:focus {
     translate: 0 0;
-    --focus: var(--clay);
   }
 </style>

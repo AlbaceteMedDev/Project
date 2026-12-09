@@ -1,0 +1,59 @@
+---
+/**
+ * Figures. A row of large numerals, each with a label and a line or two of detail: two across on
+ * narrow screens, up to four across on wide ones. It is a description list, so "3 Offices" reads
+ * as a term and the detail as its description.
+ *
+ * Values are passed in. Callers compute them from data (the number of offices in practice.ts, the
+ * number of services in a group); a figure is never typed by hand.
+ *
+ * Props
+ *   items      { value: number | string; label: string; detail?: string | string[]; href?: string; linkLabel?: string }[]
+ *              detail    one line, or several: each string is set on a line of its own
+ *              href      adds a link under the detail; linkLabel is its text
+ *   columns?   Columns on wide screens. Default: the number of items, at most 4.
+ *   class?
+ *   Other attributes pass through (aria-label, aria-labelledby).
+ */
+interface FigureItem {
+  value: number | string;
+  label: string;
+  detail?: string | string[];
+  href?: string;
+  linkLabel?: string;
+}
+
+interface Props {
+  items: FigureItem[];
+  columns?: number;
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const { items, columns = Math.min(items.length, 4), class: className, ...rest } = Astro.props;
+const linesOf = (detail: FigureItem['detail']) => (detail === undefined ? [] : Array.isArray(detail) ? detail : [detail]);
+---
+
+<dl class:list={['figures', className]} style={`--figures-columns:${columns}`} {...rest}>
+  {
+    items.map((item) => (
+      <div class="figure">
+        <dt class="figure__head">
+          <span class="figure__num">{item.value}</span> <span class="figure__label">{item.label}</span>
+        </dt>
+        {(item.detail !== undefined || item.href) && (
+          <dd class="figure__detail">
+            {linesOf(item.detail).map((line) => (
+              <span>{line}</span>
+            ))}
+            {item.href && (
+              <span>
+                <a href={item.href}>{item.linkLabel ?? item.label}</a>
+              </span>
+            )}
+          </dd>
+        )}
+      </div>
+    ))
+  }
+</dl>

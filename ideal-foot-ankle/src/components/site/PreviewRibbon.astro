@@ -1,16 +1,20 @@
 ---
 /**
- * PreviewRibbon. A thin strip shown on every page while practice.preview is true.
+ * PreviewRibbon. A thin dark strip above the header on every page while practice.preview is true.
  * No props. The wording is fixed. It is a labelled landmark so the notice is not loose content
  * outside the page regions.
  *
  * Under 30rem a short sentence is shown so the strip stays on one line; the full sentence is still
  * what assistive technology reads.
+ *
+ * The strip scrolls away with the page; only the header is pinned. The layout marks <body> with
+ * `has-ribbon`, and the rule at the end of this file then publishes the strip's height as --ribbon-h,
+ * which the home hero subtracts from the window height so its controls stay in the first screen.
  */
 import { practice } from '../../data/practice';
 ---
 
-<aside class="ribbon" aria-label="Preview notice" data-noprint>
+<aside class="ribbon stage" aria-label="Preview notice" data-noprint>
   <p class="wrap">
     <span class="ribbon__short" aria-hidden="true">Preview build, not the live site.</span>
     <span class="ribbon__full">Preview build. Not the live website of {practice.name}. Details await confirmation by the practice.</span>
@@ -19,11 +23,12 @@ import { practice } from '../../data/practice';
 
 <style>
   .ribbon {
-    padding-block: 0.375rem;
-    border-bottom: var(--rule-w) solid var(--rule);
-    background: var(--paper-deep);
-    color: var(--ink-2);
-    font-size: var(--fs-micro);
+    display: grid;
+    align-items: center;
+    min-height: var(--ribbon-h);
+    padding-block: 0.25rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-fine);
     line-height: 1.35;
     text-align: center;
   }
@@ -44,6 +49,25 @@ import { practice } from '../../data/practice';
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ribbon {
+      border-bottom-color: CanvasText;
+    }
+  }
+</style>
+
+<style is:global>
+  /* One line of fine print and its padding. Grows with the site's text-size control. */
+  html:has(body.has-ribbon) {
+    --ribbon-h: calc(2rem * var(--text-scale));
+  }
+
+  @media print {
+    html:has(body.has-ribbon) {
+      --ribbon-h: 0rem;
     }
   }
 </style>

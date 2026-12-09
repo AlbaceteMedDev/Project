@@ -1,16 +1,24 @@
 ---
 /**
- * ClosingBand. The night band that closes every page: one line, the request action and the three
- * office numbers as direct tap-to-call rows. The layout renders it unless a page sets `hideClosing`.
+ * ClosingBand. The dark stage that closes every page: a heading, the three office numbers as white
+ * pills in office order (each one tap target showing the whole number), the hours line, and a still of
+ * the pressure relief at the right. The layout renders it unless a page sets `hideClosing`.
  *
  * Props
  *   headingLevel?   2 (default) | 3
  *   class?
+ *
+ * The band is dark in both colour schemes. From 62rem the still fills the band and the words sit on a
+ * shade tied to their own column, so they keep 4.5:1 whatever the still shows behind them. Below that the
+ * still is a strip above the words and nothing is set over it.
+ *
+ * Hooks: [data-closing-band] on the root and [data-request-action] on the request link (the mobile dock
+ * steps aside while either is on screen); each pill carries data-office="<id>".
  */
-import { offices } from '../../data/practice';
+import still from '../../assets/media/closing.webp';
+import { offices, telHref } from '../../data/practice';
 import Button from './Button.astro';
-import PhoneLink from './PhoneLink.astro';
-import SafetyNote from './SafetyNote.astro';
+import { HOURS_LINE } from './office';
 
 interface Props {
   headingLevel?: 2 | 3;
@@ -21,85 +29,172 @@ const { headingLevel = 2, class: className } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 ---
 
-<section class:list={['closing on-night', className]} aria-labelledby="closing-title" data-closing-band data-noprint>
-  <div class="wrap closing__grid">
-    <div class="closing__lead">
-      <Heading class="display closing__title" id="closing-title">You have put up with it <em>long enough.</em></Heading>
-      <p class="lede closing__text">Request an appointment, or call the office nearest you.</p>
-      <div class="cluster">
-        <Button href="/request-appointment/" variant="clay" size="lg" iconEnd="arrow-right" data-request-action>Request appointment</Button>
-        <a class="text-link" href="/where-does-it-hurt/">Where does it hurt?</a>
-      </div>
-    </div>
-    <div class="closing__calls">
-      <p class="eyebrow">Call an office</p>
-      <ul class="closing__list">
-        {offices.map((office) => <li><PhoneLink office={office} variant="row" /></li>)}
+<section class:list={['closing stage', className]} aria-labelledby="closing-title" data-closing-band data-noprint>
+  <img class="closing__still" src={still.src} width={still.width} height={still.height} alt="" loading="lazy" decoding="async" />
+  <div class="wrap closing__in">
+    <div class="closing__copy">
+      <Heading class="closing__title" id="closing-title">Call the office nearest you.</Heading>
+      <p class="closing__lead">Calling is the quickest way to arrange a visit.</p>
+      <ul class="closing__phones">
+        {
+          offices.map((office) => (
+            <li>
+              <a class="btn btn--on-stage closing__pill" href={telHref(office.phone)} data-office={office.id}>
+                <span class="closing__office">
+                  <span class="visually-hidden">Call </span>
+                  {office.name}
+                </span>
+                <span class="closing__number">{office.phone}</span>
+              </a>
+            </li>
+          ))
+        }
       </ul>
-      <p class="closing__hours">Call for today's hours.</p>
+      <Button href="/request-appointment/" variant="link" data-request-action>Or request an appointment</Button>
+      <p class="closing__fine">{HOURS_LINE} The picture is an illustration, not patient data.</p>
     </div>
-    <div class="closing__safety"><SafetyNote urgentOnly /></div>
   </div>
 </section>
 
 <style>
   .closing {
-    padding-block: var(--section);
+    position: relative;
+    display: grid;
+    overflow: clip;
   }
 
-  .closing__grid {
-    display: grid;
-    gap: var(--space-7) var(--gutter);
+  /* Narrow: the still is a strip above the words and fades into the stage. */
+  .closing__still {
+    width: 100%;
+    height: clamp(11rem, 46vw, 18rem);
+    object-fit: cover;
+    object-position: 82% 62%;
+    mask-image: linear-gradient(to bottom, black 55%, transparent);
   }
 
-  .closing__lead {
+  .closing__in {
+    position: relative;
+    padding-block: var(--s-4) var(--section-tight);
+  }
+
+  .closing__copy {
+    position: relative;
     display: grid;
-    gap: var(--space-5);
-    align-content: start;
+    gap: var(--s-4);
+    justify-items: start;
   }
 
   .closing__title {
-    max-width: 8.6em;
+    max-width: 12em;
+    font-size: var(--t-h1);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-display);
   }
 
-  .closing__calls {
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
+  .closing__lead {
+    color: var(--c-stage-bright);
+    font-size: var(--t-lead);
+    line-height: 1.5;
   }
 
-  .closing__list {
-    display: grid;
-    border-bottom: var(--rule-w) solid var(--rule);
-    font-size: var(--fs-lede);
+  .closing__phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    width: 100%;
+    margin-block-start: var(--s-2);
   }
 
-  .closing__hours {
-    color: var(--ink-2);
-    font-size: var(--fs-small);
+  .closing__pill {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    min-height: 4rem;
+    padding: 0.625rem 1.625rem;
+    text-align: start;
   }
 
-  .closing__safety {
-    padding-block-start: var(--space-5);
-    border-top: var(--rule-w) solid var(--rule);
+  .closing__office {
+    font-size: var(--t-fine);
+    font-weight: var(--w-semibold);
   }
 
-  @media (width >= 60rem) {
-    .closing__grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+  .closing__number {
+    font-size: calc(1.25rem * var(--text-scale));
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .closing__fine {
+    color: var(--c-stage-soft);
+    font-size: var(--t-fine);
+    line-height: 1.5;
+  }
+
+  /* Phones: the three pills are one column of full-width targets. */
+  @media (width < 36rem) {
+    .closing__phones {
+      display: grid;
     }
 
-    .closing__lead {
-      grid-column: 1 / span 7;
+    .closing__pill {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      column-gap: var(--s-4);
+      width: 100%;
     }
 
-    .closing__calls {
-      grid-column: 9 / span 4;
-      padding-block-start: var(--space-2);
+    .closing__office {
+      font-size: var(--t-ui);
+    }
+  }
+
+  /* Wide: the still fills the band; the words sit at the left on their own shade. */
+  @media (width >= 62rem) {
+    .closing {
+      align-items: center;
+      min-height: clamp(30rem, 24rem + 22vw, 40rem);
     }
 
-    .closing__safety {
-      grid-column: 1 / -1;
+    .closing__still {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      object-position: 62% 50%;
+      mask-image: none;
+    }
+
+    .closing__in {
+      padding-block: var(--s-8);
+    }
+
+    .closing__copy {
+      z-index: 0;
+      max-width: 40rem;
+    }
+
+    /*
+      The shade belongs to the column of words: strong under them, fading out past their right edge.
+      It reaches far beyond the band on the other three sides; the band clips it.
+    */
+    .closing__copy::before {
+      content: '';
+      position: absolute;
+      inset: -60rem -18rem -60rem -100vw;
+      z-index: -1;
+      background: linear-gradient(90deg, var(--scrim-strong) 0, var(--scrim-strong) 60%, var(--scrim) calc(100% - 18rem), var(--scrim-none) 100%);
+      pointer-events: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .closing__still,
+    .closing__copy::before {
+      forced-color-adjust: none;
     }
   }
 </style>

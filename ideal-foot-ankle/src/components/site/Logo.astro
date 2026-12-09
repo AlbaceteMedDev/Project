@@ -3,7 +3,7 @@
  * Logo. The practice's own logo, shown unchanged, or its name in plain text until the file arrives.
  * This is the only component that draws the logo. See src/assets/brand/README.md for the files.
  *
- * At build time it looks in src/assets/brand/ for logo.svg, then logo.png, and for an optional
+ * At build time ./logo.ts looks in src/assets/brand/ for logo.svg, then logo.png, and for an optional
  * logo-on-dark.svg or logo-on-dark.png.
  *   With a file      The file is served as it is: no resizing service, no filter, no recolouring. On a
  *                    dark surface it sits on a white rounded plate, unless an on-dark file exists, which
@@ -25,6 +25,7 @@
  */
 import type { ImageMetadata } from 'astro';
 import { practice } from '../../data/practice';
+import { logoFile as file, logoOnDarkFile as onDark } from './logo';
 
 interface Props {
   surface?: 'auto' | 'light' | 'dark';
@@ -34,15 +35,6 @@ interface Props {
 }
 
 const { surface = 'auto', height = 40, link = true, class: className } = Astro.props;
-
-// Each pattern names one file, so an absent file is simply absent from the result.
-const found = import.meta.glob<ImageMetadata>(
-  ['../../assets/brand/logo.svg', '../../assets/brand/logo.png', '../../assets/brand/logo-on-dark.svg', '../../assets/brand/logo-on-dark.png'],
-  { eager: true, import: 'default' },
-);
-const pick = (base: string): ImageMetadata | undefined => found[`../../assets/brand/${base}.svg`] ?? found[`../../assets/brand/${base}.png`];
-const file = pick('logo');
-const onDark = file ? pick('logo-on-dark') : undefined;
 
 const Tag = link ? 'a' : 'span';
 const linkProps = link ? { href: '/' } : {};
