@@ -36,6 +36,9 @@ export interface Office {
   openItems: string[];
 }
 
+/** State of an offer in `practice.offers`. See the comment there. */
+export type OfferState = 'planned' | 'yes';
+
 export const practice = {
   name: 'Ideal Foot & Ankle Group',
   shortName: 'Ideal Foot & Ankle',
@@ -59,25 +62,42 @@ export const practice = {
   reviewsUrl: null as string | null,
 
   /**
-   * Services the practice is considering. What each value does today:
-   *   'planned': wound care pages (group 'wound') render in preview builds only.
-   *   'yes':     confirmed by the practice; wound care pages render in every build. Before setting it,
-   *              approve each wound page's clinical sign-off: scripts/validate-content.mjs fails while
-   *              woundCare is 'yes' and a wound page's signoff.status is not 'approved'.
-   *   'no':      not offered; production builds leave the pages out. Preview builds still show them,
-   *              because the gate in src/lib/services.ts (woundCareShown) is
-   *              `preview === true || woundCare === 'yes'`, whatever this value is.
-   * Wound care journeys carry requiresOffer: 'woundCare', but no code reads that field yet. Whatever
-   * renders journeys must apply the same gate, and must not show a wound journey on a page outside
-   * group 'wound'.
+   * Services the practice is considering and has not confirmed. One key per offer. A journey names
+   * the key in `requiresOffer`; woundCare covers the pages in group 'wound' and the wound journeys.
+   *   'planned': not confirmed. The pages and journeys it covers render in preview builds only.
+   *   'yes':     confirmed by the practice. They render in every build. Approve every clinical sign-off
+   *              first: scripts/validate-content.mjs fails while an offer is 'yes' and one of its pages
+   *              or journeys has a signoff.status other than 'approved'.
+   * There is deliberately no 'no' value. The page gate in src/lib/services.ts (woundCareShown) is
+   * `preview === true || woundCare === 'yes'`, so preview builds would still show the pages. If the
+   * practice decides against wound care, remove the wound pages and journeys instead. offerShown()
+   * below is the one rule for anything that renders gated content; switch woundCareShown to it before
+   * adding another value (scripts/validate-content.mjs fails until then).
+   *
+   * A journey with requiresOffer lists only the offer's own service pages (group 'wound' for
+   * woundCare), so it never appears on a live page outside that group. scripts/validate-content.mjs
+   * enforces this. Whatever loads journeys must also drop a journey when offerShown(requiresOffer) is
+   * false.
    */
   offers: {
-    woundCare: 'planned' as 'planned' | 'yes' | 'no',
+    woundCare: 'planned' as OfferState,
   },
 
   /** Keep true until the practice has signed off on the content. Emits noindex on every page. */
   preview: true,
 } as const;
+
+/** A key of `practice.offers`, as a journey names it in `requiresOffer`. */
+export type Offer = keyof typeof practice.offers;
+
+/**
+ * Whether the pages and journeys an offer covers may render in this build: in every build once the
+ * practice has confirmed the offer ('yes'), in preview builds only while it is 'planned'.
+ */
+export function offerShown(offer: Offer): boolean {
+  const state: OfferState = practice.offers[offer];
+  return state === 'yes' || (state === 'planned' && practice.preview === true);
+}
 
 export const offices: Office[] = [
   {

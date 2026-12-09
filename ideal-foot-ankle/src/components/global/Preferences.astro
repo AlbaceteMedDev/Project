@@ -1,55 +1,178 @@
 ---
 /**
- * STUB: owned by package G
+ * Preferences. Text size (default, large, larger) and colours (match device, light, dark) in a small panel,
+ * stored through lib/client/state.ts and mirrored to html[data-text] and html[data-scheme]. The layout's
+ * head script applies the stored values before first paint; this panel only changes them.
  *
- * Preferences. Text size (default, large, larger) and colour scheme (auto, light, dark), stored through
- * lib/client/state.ts and applied to <html> before first paint by the layout. Rendered in the footer.
- * Needs JavaScript; hidden without it (the browser's own zoom and the system scheme still apply).
- * The element carries `defined-only`, so its buttons appear only once this script has defined
- * <ifa-preferences>: if the script never runs, no dead buttons are shown. Keep that class.
+ * Markup: a trigger button and a <dialog popover id="site-prefs">. Any element with
+ * popovertarget="site-prefs" (or data-prefs-open) opens the same panel, so the header can carry a trigger.
+ * The panel moves to the end of <body> when the script starts, so it takes the page's own colours rather
+ * than those of the dark footer it is written in.
+ *
+ * Keyboard: Tab reaches the trigger; Enter or Space opens the panel and focus moves to the chosen text
+ * size; the arrow keys change a choice inside a group, which applies at once; Escape or a press outside
+ * closes it and focus returns to the trigger.
+ *
+ * Needs JavaScript: the element carries `defined-only`, so nothing is shown until <ifa-preferences> is
+ * defined (the browser's own zoom and the system colour scheme still apply). Without the Popover API the
+ * panel is a non-modal dialog opened with show(), and is display: none while closed.
  * No props.
  */
+import Checkbox from '../ui/Checkbox.astro';
+import Icon from '../ui/Icon.astro';
+
+const sizes = [
+  { value: 'default', label: 'Default' },
+  { value: 'large', label: 'Large' },
+  { value: 'larger', label: 'Larger' },
+];
+const schemes = [
+  { value: 'auto', label: 'Match device' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
 ---
 
 <ifa-preferences class="prefs defined-only">
-  <fieldset class="prefs__group">
-    <legend>Text size</legend>
-    <div class="cluster">
-      <button class="btn btn--sm" type="button" data-text="default" aria-pressed="true">Default</button>
-      <button class="btn btn--sm" type="button" data-text="large" aria-pressed="false">Large</button>
-      <button class="btn btn--sm" type="button" data-text="larger" aria-pressed="false">Larger</button>
+  <button class="btn btn--sm prefs__trigger" type="button" popovertarget="site-prefs" aria-expanded="false" data-prefs-trigger>
+    <Icon name="text" />
+    <span>Text size and colours</span>
+  </button>
+  <span class="prefs__now" data-prefs-now></span>
+
+  <dialog class="prefs-panel" id="site-prefs" popover aria-labelledby="site-prefs-title" data-noprint>
+    <div class="prefs-panel__head">
+      <h2 class="prefs-panel__title" id="site-prefs-title">Text and colours</h2>
+      <button class="prefs-panel__close icon-btn" type="button" popovertarget="site-prefs" popovertargetaction="hide" aria-label="Close" data-prefs-close>
+        <Icon name="close" />
+      </button>
     </div>
-  </fieldset>
-  <fieldset class="prefs__group">
-    <legend>Appearance</legend>
-    <div class="cluster">
-      <button class="btn btn--sm" type="button" data-scheme="auto" aria-pressed="true">Match device</button>
-      <button class="btn btn--sm" type="button" data-scheme="light" aria-pressed="false">Light</button>
-      <button class="btn btn--sm" type="button" data-scheme="dark" aria-pressed="false">Dark</button>
-    </div>
-  </fieldset>
+    <form class="prefs-panel__form" data-prefs-form>
+      <fieldset class="prefs-panel__group">
+        <legend>Text size</legend>
+        <div class="prefs-panel__choices">
+          {sizes.map((s) => <Checkbox type="radio" chip name="ifa-text" value={s.value} label={s.label} checked={s.value === 'default'} />)}
+        </div>
+      </fieldset>
+      <fieldset class="prefs-panel__group">
+        <legend>Colours</legend>
+        <div class="prefs-panel__choices">
+          {schemes.map((s) => <Checkbox type="radio" chip name="ifa-scheme" value={s.value} label={s.label} checked={s.value === 'auto'} />)}
+        </div>
+      </fieldset>
+    </form>
+    <p class="prefs-panel__note">Changes apply at once and are kept in this browser only. Nothing is sent anywhere.</p>
+  </dialog>
 </ifa-preferences>
 
 <script>
   import { getScheme, getTextSize, setScheme, setTextSize, type Scheme, type TextSize } from '../../lib/client/state';
 
+  const SIZE_NAMES: Record<TextSize, string> = { default: 'Default text', large: 'Large text', larger: 'Larger text' };
+  const SCHEME_NAMES: Record<Scheme, string> = { auto: 'colours match your device', light: 'light colours', dark: 'dark colours' };
+
   class Preferences extends HTMLElement {
+    panel!: HTMLDialogElement;
+    trigger!: HTMLButtonElement;
+    hasPopoverApi = false;
+
     connectedCallback() {
-      this.sync();
-      this.addEventListener('click', (event) => {
-        const button = event.target instanceof Element ? event.target.closest('button') : null;
-        if (!button) return;
-        if (button.dataset.text) setTextSize(button.dataset.text as TextSize);
-        if (button.dataset.scheme) setScheme(button.dataset.scheme as Scheme);
+      const panel = this.querySelector<HTMLDialogElement>('dialog#site-prefs') ?? document.querySelector<HTMLDialogElement>('dialog#site-prefs');
+      const trigger = this.querySelector<HTMLButtonElement>('[data-prefs-trigger]');
+      if (!panel || !trigger) return;
+      this.panel = panel;
+      this.trigger = trigger;
+      this.hasPopoverApi = typeof panel.showPopover === 'function';
+
+      // Out of the dark footer, so the panel shows the page's own colours (and previews a change of scheme).
+      if (panel.parentElement !== document.body) document.body.append(panel);
+
+      if (!this.hasPopoverApi) {
+        // No Popover API: a plain non-modal dialog, toggled by the trigger, closed by Escape or the close button.
+        panel.removeAttribute('popover');
+        panel.dataset.fallback = '';
+        trigger.removeAttribute('popovertarget');
+        panel.querySelector('[data-prefs-close]')?.removeAttribute('popovertarget');
+        trigger.addEventListener('click', () => (panel.open ? this.close() : this.open()));
+        panel.querySelector('[data-prefs-close]')?.addEventListener('click', () => this.close());
+        panel.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            this.close();
+          }
+        });
+      } else {
+        panel.addEventListener('beforetoggle', (event) => {
+          if ((event as ToggleEvent).newState === 'open') this.sync();
+        });
+        panel.addEventListener('toggle', (event) => {
+          const open = (event as ToggleEvent).newState === 'open';
+          this.expanded(open);
+          if (open) this.focusChoice();
+        });
+      }
+
+      // Other openers on the page (a header button, a link in the accessibility statement).
+      document.addEventListener('click', (event) => {
+        const opener = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-prefs-open]') : null;
+        if (!opener || this.contains(opener)) return;
+        event.preventDefault();
+        this.open(opener);
+      });
+
+      panel.querySelector('[data-prefs-form]')?.addEventListener('change', (event) => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement)) return;
+        if (input.name === 'ifa-text') setTextSize(input.value as TextSize);
+        if (input.name === 'ifa-scheme') setScheme(input.value as Scheme);
         this.sync();
       });
+      window.addEventListener('storage', () => this.sync());
+      this.sync();
+    }
+
+    open(source?: HTMLElement) {
+      this.sync();
+      if (this.hasPopoverApi) {
+        try {
+          // A source makes that control the panel's anchor and the place focus returns to.
+          (this.panel.showPopover as (options?: { source?: HTMLElement }) => void)({ source: source ?? this.trigger });
+        } catch {
+          this.panel.showPopover();
+        }
+        return;
+      }
+      this.panel.show();
+      this.expanded(true);
+      this.focusChoice();
+    }
+
+    close() {
+      if (this.hasPopoverApi) {
+        this.panel.hidePopover();
+        return;
+      }
+      this.panel.close();
+      this.expanded(false);
+      this.trigger.focus();
+    }
+
+    expanded(open: boolean) {
+      this.trigger.setAttribute('aria-expanded', String(open));
+    }
+
+    focusChoice() {
+      this.panel.querySelector<HTMLInputElement>('input[name="ifa-text"]:checked')?.focus({ preventScroll: true });
     }
 
     sync() {
       const text = getTextSize();
       const scheme = getScheme();
-      this.querySelectorAll<HTMLButtonElement>('button[data-text]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.text === text)));
-      this.querySelectorAll<HTMLButtonElement>('button[data-scheme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scheme === scheme)));
+      for (const input of this.panel.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
+        input.checked = input.name === 'ifa-text' ? input.value === text : input.value === scheme;
+      }
+      const now = this.querySelector('[data-prefs-now]');
+      if (now) now.textContent = `${SIZE_NAMES[text]}, ${SCHEME_NAMES[scheme]}.`;
     }
   }
 
@@ -60,16 +183,170 @@
   .prefs {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-4) var(--s-7);
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
   }
 
-  .prefs__group {
-    display: grid;
-    gap: var(--s-2);
-  }
-
-  .prefs legend {
+  .prefs__now {
+    color: var(--muted);
     font-size: var(--t-small);
   }
 
+  /* Closed, and in every browser without the Popover API until the script opens it: not rendered. */
+  .prefs-panel {
+    display: none;
+  }
+
+  .prefs-panel[data-fallback][open] {
+    position: fixed;
+    inset: auto var(--gutter) var(--s-4);
+    z-index: var(--z-over);
+    display: block;
+    max-width: 28rem;
+    margin-inline-start: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-card);
+  }
+
+  .prefs-panel {
+    padding: var(--s-4) var(--gutter) calc(var(--s-5) + env(safe-area-inset-bottom, 0px));
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  @supports selector(:popover-open) {
+    .prefs-panel {
+      position: fixed;
+      inset: auto 0 0;
+      width: 100%;
+      max-width: none;
+      max-height: 85dvh;
+      margin: 0;
+      overflow-y: auto;
+      border: 0;
+      border-radius: var(--r-card) var(--r-card) 0 0;
+      opacity: 0;
+      transition:
+        opacity var(--dur-fast) var(--ease),
+        translate var(--dur-fast) var(--ease),
+        overlay var(--dur-fast),
+        display var(--dur-fast);
+      transition-behavior: allow-discrete;
+    }
+
+    .prefs-panel:popover-open {
+      display: block;
+      opacity: 1;
+    }
+
+    @starting-style {
+      .prefs-panel:popover-open {
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .prefs-panel {
+        translate: 0 1rem;
+      }
+
+      .prefs-panel:popover-open {
+        translate: 0 0;
+      }
+
+      @starting-style {
+        .prefs-panel:popover-open {
+          translate: 0 1rem;
+        }
+      }
+    }
+
+    .prefs-panel::backdrop {
+      background: var(--backdrop);
+    }
+
+    @media (width >= 48rem) {
+      .prefs-panel {
+        inset: auto var(--gutter) var(--s-5) auto;
+        width: 26rem;
+        padding: var(--s-4) var(--s-5) var(--s-5);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--r-card);
+      }
+
+      .prefs-panel::backdrop {
+        background: transparent;
+      }
+
+      /* Beside the control that opened it: above a trigger low on the page, below one in the header. */
+      @supports (anchor-name: --a) and (position-area: block-start) {
+        .prefs-panel {
+          inset: auto;
+          margin-block: var(--s-2);
+          position-area: block-start span-inline-end;
+          position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        }
+      }
+    }
+  }
+
+  .prefs-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-block-end: var(--s-3);
+  }
+
+  .prefs-panel__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .prefs-panel__close {
+    margin-inline-end: -0.625rem;
+  }
+
+  .prefs-panel__form {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .prefs-panel__group {
+    display: grid;
+    gap: var(--s-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .prefs-panel__group legend {
+    margin-block-end: var(--s-2);
+    padding: 0;
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+  }
+
+  .prefs-panel__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .prefs-panel__note {
+    margin-block-start: var(--s-4);
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  @media (forced-colors: active) {
+    .prefs-panel {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

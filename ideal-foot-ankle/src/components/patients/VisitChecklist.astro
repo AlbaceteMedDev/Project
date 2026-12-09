@@ -1,28 +1,444 @@
 ---
 /**
- * STUB: owned by package D
+ * VisitChecklist. What is useful to bring and to have ready for a first visit, as real checkboxes.
+ * General guidance only: nothing in it is a fact about the practice.
  *
- * VisitChecklist. What is useful to have with you at a first visit. No props.
+ * Props
+ *   headingLevel?   Level of the group headings: 3 (default) | 4. The section around the checklist
+ *                   supplies its own heading one level up.
+ *   class?
+ *
+ * Behaviour (<ifa-visit-checklist>)
+ *   - ticks are kept for this browser tab only (sessionStorage 'ifa:visit-checklist', a list of item
+ *     ids; nothing else is stored) and come back when the visitor returns to the page in the same tab;
+ *   - "Print the checklist" calls the browser's print; "Clear ticks" empties it; a count shows how
+ *     many items are ticked. These three need JavaScript and are hidden without it.
+ *
+ * Print: on a page that holds this checklist, printing shows only the checklist (with the practice
+ * name, the three office numbers, the hours line and lines for notes), whatever else the page holds.
+ * The rule is the global @media print block at the end of this file.
  */
-const items = ['A photo ID', 'Your insurance card', 'A list of the medicines you take', 'The shoes you wear most often'];
+import { offices, practice } from '../../data/practice';
+import Icon from '../ui/Icon.astro';
+import { HOURS_LINE } from '../ui/office';
+
+interface Props {
+  headingLevel?: 3 | 4;
+  class?: string;
+}
+
+const { headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h3' | 'h4';
+
+interface Item {
+  id: string;
+  label: string;
+  hint?: string;
+}
+
+const groups: { id: string; title: string; items: Item[] }[] = [
+  {
+    id: 'bring',
+    title: 'Bring with you',
+    items: [
+      { id: 'photo-id', label: 'A photo ID' },
+      { id: 'insurance-card', label: 'Your insurance card', hint: 'And a referral, if your plan asks for one to see a specialist.' },
+      { id: 'medicines', label: 'A list of the medicines you take', hint: 'With the dose of each, and any vitamins or supplements.' },
+      { id: 'allergies', label: 'A note of any allergies', hint: 'To medicines, and to materials such as latex or adhesive tape.' },
+      { id: 'records', label: 'Earlier foot or ankle X-rays, scans or reports', hint: 'Only if you have them.' },
+      { id: 'shoes', label: 'The shoes you wear most often', hint: 'And any insoles or orthotics you use. The wear on a shoe shows how you walk.' },
+    ],
+  },
+  {
+    id: 'say',
+    title: 'Be ready to say',
+    items: [
+      { id: 'started', label: 'When it started, and whether it came on suddenly or slowly' },
+      { id: 'worse', label: 'What makes it better or worse', hint: 'Walking, standing, rest, certain shoes, the first steps in the morning.' },
+      { id: 'tried', label: 'What you have tried so far', hint: 'Ice, medicines, insoles, a change of shoes.' },
+      { id: 'health', label: 'Other health conditions you have', hint: 'Diabetes, arthritis and poor circulation all matter for the feet.' },
+    ],
+  },
+  {
+    id: 'day',
+    title: 'On the day',
+    items: [
+      { id: 'clothes', label: 'Wear trousers that roll up above the ankle, or shorts' },
+      { id: 'forms', label: 'Ask when you call whether there are forms to fill in first' },
+      { id: 'questions', label: 'Write down the questions you want to ask' },
+    ],
+  },
+];
+
+const total = groups.reduce((sum, group) => sum + group.items.length, 0);
 ---
 
-<ul class="checklist-stub">
-  {items.map((item) => <li>{item}</li>)}
-</ul>
+<ifa-visit-checklist class:list={['visit', className]} data-checklist-print data-total={total}>
+  <div class="visit__print-head" aria-hidden="true">
+    <p class="visit__print-name">{practice.name}</p>
+    <p class="visit__print-title">First-visit checklist</p>
+  </div>
+
+  <div class="visit__bar js-only" data-noprint>
+    <p class="visit__count" data-count>0 of {total} ticked</p>
+    <div class="visit__actions">
+      <button class="btn btn--secondary btn--sm" type="button" data-clear>Clear ticks</button>
+      <button class="btn btn--primary btn--sm" type="button" data-print><Icon name="print" />Print the checklist</button>
+    </div>
+  </div>
+
+  <div class="visit__groups">
+    {
+      groups.map((group) => (
+        <fieldset class="visit__group">
+          <legend class="visit__legend">
+            <Heading class="visit__title">{group.title}</Heading>
+          </legend>
+          <ul class="visit__list" role="list">
+            {group.items.map((item) => (
+              <li>
+                <label class="visit__item" for={`visit-${item.id}`}>
+                  <input type="checkbox" id={`visit-${item.id}`} name="visit" value={item.id} />
+                  <span class="visit__text">
+                    <span class="visit__label">{item.label}</span>
+                    {item.hint && <span class="visit__hint">{item.hint}</span>}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ))
+    }
+  </div>
+
+  <div class="visit__print-foot" aria-hidden="true">
+    <p class="visit__print-notes">Notes and questions</p>
+    <div class="visit__print-lines"><span></span><span></span><span></span><span></span><span></span></div>
+    <ul class="visit__print-phones">
+      {
+        offices.map((office) => (
+          <li>
+            <strong>{office.name}</strong> {office.phone}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="visit__print-hours">{HOURS_LINE}</p>
+  </div>
+</ifa-visit-checklist>
+
+<script>
+  import { VISIT_CHECKLIST_CLEARED, VISIT_CHECKLIST_KEY as KEY } from './storage-keys';
+
+  /** The ticked item ids, from this tab's session storage (or from memory where storage is blocked). */
+  let memory: string[] | null = null;
+
+  function readTicks(): string[] {
+    if (memory) return memory;
+    try {
+      const raw = window.sessionStorage.getItem(KEY);
+      const value: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeTicks(ids: string[]): void {
+    try {
+      if (ids.length) window.sessionStorage.setItem(KEY, JSON.stringify(ids));
+      else window.sessionStorage.removeItem(KEY);
+      memory = null;
+    } catch {
+      memory = ids; // storage blocked: keep the ticks for this page only
+    }
+  }
+
+  class VisitChecklist extends HTMLElement {
+    #boxes: HTMLInputElement[] = [];
+
+    connectedCallback() {
+      this.#boxes = [...this.querySelectorAll<HTMLInputElement>('input[type="checkbox"][name="visit"]')];
+      const ticked = new Set(readTicks());
+      for (const box of this.#boxes) box.checked = ticked.has(box.value);
+      this.#count();
+
+      this.addEventListener('change', (event) => {
+        if (!(event.target instanceof HTMLInputElement) || event.target.name !== 'visit') return;
+        writeTicks(this.#boxes.filter((box) => box.checked).map((box) => box.value));
+        this.#count();
+      });
+
+      this.querySelector('[data-clear]')?.addEventListener('click', () => {
+        for (const box of this.#boxes) box.checked = false;
+        writeTicks([]);
+        this.#count();
+        this.#boxes[0]?.focus();
+      });
+
+      this.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+
+      // The privacy page can clear what the site stored. Coming back to this page from the browser's
+      // history (a page restored as it was) must show that, and so must a clear on this same page.
+      const restore = () => {
+        const again = new Set(readTicks());
+        for (const box of this.#boxes) box.checked = again.has(box.value);
+        this.#count();
+      };
+      window.addEventListener('pageshow', restore);
+      document.addEventListener(VISIT_CHECKLIST_CLEARED, () => {
+        memory = null;
+        restore();
+      });
+    }
+
+    #count() {
+      const done = this.#boxes.filter((box) => box.checked).length;
+      const out = this.querySelector<HTMLElement>('[data-count]');
+      if (out) out.textContent = `${done} of ${this.#boxes.length} ticked`;
+      const clear = this.querySelector<HTMLButtonElement>('[data-clear]');
+      if (clear) clear.disabled = done === 0;
+    }
+  }
+
+  if (!customElements.get('ifa-visit-checklist')) customElements.define('ifa-visit-checklist', VisitChecklist);
+</script>
 
 <style>
-  .checklist-stub {
-    max-width: var(--measure);
-    padding-inline-start: 1.25em;
-    list-style: disc; /* base.css strips markers from classed lists */
+  .visit {
+    display: grid;
+    gap: var(--s-6);
+    container-type: inline-size;
   }
 
-  .checklist-stub li {
-    padding-block: var(--s-1);
+  .visit__print-head,
+  .visit__print-foot {
+    display: none;
   }
 
-  .checklist-stub li::marker {
-    color: var(--link);
+  /* The count and the two actions, on one row where they fit. */
+  .visit__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    padding-block-end: var(--s-5);
+    border-block-end: 1px solid var(--line);
+  }
+
+  .visit__count {
+    color: var(--heading);
+    font-size: var(--t-body-lg);
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .visit__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  /* Groups side by side where there is room, stacked otherwise. */
+  .visit__groups {
+    display: grid;
+    gap: var(--s-6) var(--gap);
+  }
+
+  @container (width >= 52rem) {
+    .visit__groups {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container (36rem <= width < 52rem) {
+    .visit__groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .visit__group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .visit__legend {
+    margin-block-end: var(--s-2);
+    padding: 0;
+  }
+
+  .visit__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  .visit__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .visit__list > li {
+    max-width: none;
+  }
+
+  /* The whole row is the target. */
+  .visit__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    min-height: var(--target);
+    padding-block: var(--s-3);
+    color: var(--heading);
+    cursor: pointer;
+  }
+
+  .visit__item input {
+    margin-block-start: 0.1em;
+  }
+
+  .visit__text {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .visit__label {
+    font-weight: var(--w-semibold);
+    line-height: 1.4;
+  }
+
+  .visit__hint {
+    color: var(--muted);
+    font-size: var(--t-small);
+    line-height: 1.45;
+  }
+
+  .visit__item:has(input:checked) .visit__label {
+    color: var(--text);
+  }
+
+  /*
+    Print: only the checklist. Every element that neither holds the checklist, nor is it, nor sits inside
+    it is dropped, so the header, footer, closing band and the rest of the page stay off the paper. The
+    elements on the way down to it lose their padding and fills.
+  */
+  @media print {
+    :global(body:has([data-checklist-print]) :not(:has([data-checklist-print]), [data-checklist-print], [data-checklist-print] *)) {
+      display: none !important;
+    }
+
+    :global(body:has([data-checklist-print]) :has([data-checklist-print])) {
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+    }
+
+    .visit {
+      gap: 5mm;
+      color: var(--heading);
+    }
+
+    .visit__print-head {
+      display: grid;
+      gap: 1mm;
+      padding-block-end: 3mm;
+      border-block-end: 0.5mm solid var(--heading);
+    }
+
+    .visit__print-name {
+      font-size: 12pt;
+      font-weight: var(--w-bold);
+    }
+
+    .visit__print-title {
+      font-size: 20pt;
+      font-weight: var(--w-bold);
+    }
+
+    /* Two columns on paper, so the list, the note lines and the numbers fit on one sheet. */
+    .visit__groups {
+      display: block;
+      columns: 2;
+      column-gap: 10mm;
+    }
+
+    .visit__group {
+      break-inside: avoid;
+      margin-block-end: 4mm;
+    }
+
+    .visit__title {
+      font-size: 13pt;
+    }
+
+    .visit__item {
+      min-height: 0;
+      padding-block: 1.2mm;
+      break-inside: avoid;
+    }
+
+    .visit__item input {
+      print-color-adjust: exact;
+    }
+
+    .visit__item:has(input:checked) .visit__label {
+      color: var(--heading);
+    }
+
+    .visit__hint {
+      font-size: 9.5pt;
+    }
+
+    .visit__print-foot {
+      display: grid;
+      gap: 3mm;
+      break-inside: avoid;
+    }
+
+    .visit__print-notes {
+      font-size: 13pt;
+      font-weight: var(--w-bold);
+    }
+
+    .visit__print-lines {
+      display: grid;
+      gap: 8mm;
+      padding-block: 3mm 2mm;
+    }
+
+    .visit__print-lines > span {
+      display: block;
+      border-block-end: 0.3mm solid var(--line-strong);
+    }
+
+    .visit__print-phones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2mm 8mm;
+      margin: 0;
+      padding: 3mm 0 0;
+      border-block-start: 0.5mm solid var(--heading);
+      list-style: none;
+      font-size: 11pt;
+    }
+
+    .visit__print-hours {
+      font-size: 10pt;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .visit__item:has(input:focus-visible) {
+      outline: 2px solid Highlight;
+    }
   }
 </style>

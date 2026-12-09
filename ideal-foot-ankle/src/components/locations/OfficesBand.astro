@@ -1,11 +1,16 @@
 ---
 /**
- * STUB: owned by package C
- *
- * OfficesBand. The three offices side by side, in the order of practice.ts.
+ * OfficesBand. "Three offices. Call the one nearest you." and the three office cards, always in the
+ * order of practice.ts (Astoria, Floral Park, Manhattan). The cards share their rows, so names,
+ * addresses and numbers line up across the row. No wrapper or section padding: place it inside your
+ * own section and `.wrap`. On a `.band-soft` section the cards take the page colour.
  *
  * Props
  *   headingLevel?   2 | 3. Default 2. Office names are set one level below.
+ *   title?          The heading. Default "Three offices. Call the one nearest you."
+ *   lead?           One sentence under the heading. Default: none.
+ *   id?             id of the heading. Default "offices-title". Give a second band on a page its own.
+ *   anchors?        Put the office id on each card (#astoria, #floral-park, #manhattan). For /locations/.
  */
 import { offices } from '../../data/practice';
 import SectionHead from '../ui/SectionHead.astro';
@@ -13,16 +18,39 @@ import OfficeCard from './OfficeCard.astro';
 
 interface Props {
   headingLevel?: 2 | 3;
+  title?: string;
+  lead?: string;
+  id?: string;
+  anchors?: boolean;
 }
 
-const { headingLevel = 2 } = Astro.props;
-const names = offices.map((o) => o.name);
-const list = `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+const { headingLevel = 2, title = 'Three offices. Call the one nearest you.', lead, id = 'offices-title', anchors = false } = Astro.props;
+const cardLevel = (headingLevel + 1) as 3 | 4;
 ---
 
-<section aria-labelledby="offices-band-title">
-  <SectionHead level={headingLevel} id="offices-band-title" title={`Offices in ${list}`} />
-  <div class="grid" style="--grid-min: 18rem">
-    {offices.map((office) => <OfficeCard office={office} headingLevel={headingLevel === 2 ? 3 : 3} />)}
+<section class="offices-band" aria-labelledby={id}>
+  <SectionHead level={headingLevel} id={id} title={title} lead={lead} />
+  <div class="offices-band__grid">
+    {offices.map((office) => <OfficeCard office={office} headingLevel={cardLevel} id={anchors ? office.id : undefined} aligned />)}
   </div>
 </section>
+
+<style>
+  .offices-band__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+  }
+
+  @media (width >= 40rem) {
+    .offices-band__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 62rem) {
+    .offices-band__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

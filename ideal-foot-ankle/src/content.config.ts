@@ -58,9 +58,11 @@ const services = defineCollection({
     faqs: z.array(z.object({ q: z.string(), a: z.string() })).max(6).default([]),
 
     /**
-     * Sources for the page's clinical claims, typical times and likelihoods, for a "Sources" disclosure
-     * on the page. Each names a PubMed ID, DOI or a professional-society or government URL, and says in
-     * `supports` the exact claim it supports. Required on planned pages (scripts/validate-content.mjs).
+     * Sources for the page's clinical claims, typical times and likelihoods. Each names a PubMed ID, DOI
+     * or a professional-society or government URL, and says in `supports` the exact claim it supports.
+     * Required on planned pages (scripts/validate-content.mjs). The page template must show them in a
+     * "Sources" disclosure (imaging spec rule 1.9). src/components/services/ServiceArticle.astro does not
+     * render them yet, so scripts/validate-content.mjs fails if an offer is set to 'yes' before it does.
      */
     sources: z
       .array(
@@ -77,7 +79,7 @@ const services = defineCollection({
     /**
      * Clinical sign-off: the specific claims a clinician at the practice must confirm. Required on planned
      * pages. scripts/validate-content.mjs fails while `practice.offers.woundCare` is 'yes' and a wound
-     * page's status is not 'approved'. Not rendered.
+     * page's status, or that of a journey with requiresOffer 'woundCare', is not 'approved'. Not rendered.
      */
     signoff: z
       .object({

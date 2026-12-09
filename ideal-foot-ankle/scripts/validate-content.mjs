@@ -3,7 +3,7 @@
 //   node scripts/validate-content.mjs bunions    -> named slugs only
 // Exit code 1 on any ERROR. WARN lines need a human look but do not fail.
 //
-// Four jobs:
+// Five jobs:
 //  1. The service list is a contract with the practice. Slugs, titles, groups, zones and related
 //     links must match scripts/service-taxonomy.json exactly.
 //  2. Every page must carry the editorial fields the templates render.
@@ -13,6 +13,11 @@
 //     leaves out group 'wound' pages unless practice.preview is true or practice.offers.woundCare is
 //     'yes'. So a planned page must be in group 'wound', must list its sources and must carry a clinical
 //     sign-off, and woundCare may be 'yes' only once every wound page's sign-off is approved.
+//  5. Care journeys (src/data/journeys/*.ts) appear on the service pages they list, and a treatment
+//     page shows the plan paths that list it. A journey with requiresOffer may list only pages in its
+//     offer's group, so its pictures never reach a live page outside that group. A journey that lists
+//     such a page must set requiresOffer. An offer may be 'yes' only once every journey that requires
+//     it is signed off. (Journey content is checked by scripts/validate-journeys.mjs.)
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 
@@ -41,10 +46,34 @@ for (const [slug, lock] of Object.entries(taxonomy)) {
     err(slug, `planned page is in group "${lock.group}", which no code gate covers; it would go live. Add a gate in src/lib/services.ts first`);
 }
 
-// practice.offers.woundCare, read from the TypeScript source (no TS loader here).
+// practice.offers and its OfferState type, read from the TypeScript source (no TS loader here).
 const practiceSrc = readFileSync(new URL('../src/data/practice.ts', import.meta.url), 'utf8');
-const woundCareOffer = practiceSrc.match(/\bwoundCare:\s*'(planned|yes|no)'/)?.[1] ?? null;
-if (!woundCareOffer) warn('practice', 'could not read practice.offers.woundCare from src/data/practice.ts; sign-off gate not checked');
+const offerStates = [...(practiceSrc.match(/\bexport type OfferState\s*=\s*([^;]+);/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((x) => x[1]);
+const offers = Object.fromEntries(
+  [...(practiceSrc.match(/\boffers:\s*\{([^}]*)\}/)?.[1] ?? '').matchAll(/(\w+):\s*'([^']*)'/g)].map((x) => [x[1], x[2]]),
+);
+// The service group each offer covers. Only group 'wound' has a page gate (src/lib/services.ts).
+const OFFER_GROUP = { woundCare: 'wound' };
+const offerOfGroup = Object.fromEntries(Object.entries(OFFER_GROUP).map(([offer, group]) => [group, offer]));
+if (!offerStates.length) warn('practice', 'could not read OfferState from src/data/practice.ts');
+if (!Object.keys(offers).length) warn('practice', 'could not read practice.offers from src/data/practice.ts; offer gates not checked');
+for (const [offer, state] of Object.entries(offers)) {
+  if (offerStates.length && !offerStates.includes(state)) err('practice', `offers.${offer} is "${state}", not one of ${offerStates.join(', ')}`);
+  if (!OFFER_GROUP[offer]) err('practice', `offers.${offer} covers no service group; add it to OFFER_GROUP in scripts/validate-content.mjs`);
+}
+// woundCareShown in src/lib/services.ts treats every value but 'yes' like 'planned' (shown in preview
+// builds). Any other state needs that gate to use offerShown() from src/data/practice.ts first.
+const servicesSrc = readFileSync(new URL('../src/lib/services.ts', import.meta.url), 'utf8');
+const extraStates = offerStates.filter((s) => s !== 'planned' && s !== 'yes');
+if (extraStates.length && !/\bofferShown\s*\(/.test(servicesSrc))
+  err('practice', `OfferState allows ${extraStates.join(', ')}, but src/lib/services.ts does not gate pages with offerShown(); preview builds would still show them`);
+// Imaging spec rule 1.9: the page shows its sources in a "Sources" disclosure. Before an offer goes
+// live, the service template must render them.
+let templateSrc = '';
+try { templateSrc = readFileSync(new URL('../src/components/services/ServiceArticle.astro', import.meta.url), 'utf8'); } catch { /* reported below */ }
+for (const [offer, state] of Object.entries(offers))
+  if (state === 'yes' && !/\bdata\.sources\b|\{[^}]*\bsources\b[^}]*\}\s*=\s*(service\.)?data\b/.test(templateSrc))
+    err('practice', `offers.${offer} is "yes" but src/components/services/ServiceArticle.astro does not render a page's sources in a "Sources" disclosure`);
 
 // Planned services are not offered yet, so their copy must not say or imply that the practice provides them.
 const PLANNED_BANNED = [
@@ -174,13 +203,53 @@ for (const file of files) {
     else {
       if (!['pending', 'approved'].includes(so.status)) err(slug, `signoff.status "${so.status}" is not pending or approved`);
       if (!Array.isArray(so.checklist) || so.checklist.length < 3) err(slug, 'signoff.checklist needs at least 3 claims for a clinician to confirm');
-      if (lock.group === 'wound' && woundCareOffer === 'yes' && so.status !== 'approved')
-        err(slug, 'practice.offers.woundCare is "yes" but this wound page\'s clinical sign-off is not approved');
-      if (lock.group === 'wound' && woundCareOffer !== 'yes' && so.status === 'approved' && planned)
-        warn(slug, 'sign-off approved; the page stays preview-only until practice.offers.woundCare is "yes"');
+      const pageOffer = offerOfGroup[lock.group];
+      if (pageOffer && offers[pageOffer] === 'yes' && so.status !== 'approved')
+        err(slug, `practice.offers.${pageOffer} is "yes" but this page's clinical sign-off is not approved`);
+      if (pageOffer && offers[pageOffer] !== 'yes' && so.status === 'approved' && planned)
+        warn(slug, `sign-off approved; the page stays preview-only until practice.offers.${pageOffer} is "yes"`);
     }
   }
   if (/—/.test(all)) warn(slug, 'contains an em dash; prefer commas or full stops');
+}
+
+// Job 5: which service pages each care journey reaches. With named slugs, only the journeys that list
+// one of them are checked.
+const journeyDir = new URL('../src/data/journeys/', import.meta.url);
+let journeyFiles = [];
+try { journeyFiles = readdirSync(journeyDir).filter((f) => f.endsWith('.ts') && f !== 'types.ts' && f !== 'index.ts'); } catch { /* no journeys yet */ }
+for (const file of journeyFiles) {
+  const jid = `journey ${file.replace(/\.ts$/, '')}`;
+  let j;
+  try {
+    j = (await import(new URL(file, journeyDir).href)).default;
+  } catch (e) {
+    err(jid, `cannot import: ${String(e?.message ?? e).split('\n')[0]}`);
+    continue;
+  }
+  if (!j || typeof j !== 'object') continue; // scripts/validate-journeys.mjs reports it
+  const lists = [
+    ['services', j.services ?? []],
+    ...(j.paths ?? []).map((p) => [`path ${p.id} services`, p.services ?? []]),
+  ];
+  if (only.length && !lists.some(([, l]) => l.some((s) => only.includes(s)))) continue;
+  const offer = j.requiresOffer;
+  if (offer !== undefined) {
+    const group = OFFER_GROUP[offer];
+    if (!(offer in offers) || !group) { err(jid, `requiresOffer "${offer}" is not a key of practice.offers`); continue; }
+    for (const [where, l] of lists)
+      for (const s of l)
+        if (taxonomy[s] && taxonomy[s].group !== group)
+          err(jid, `${where} lists "${s}", a ${taxonomy[s].group} page outside group "${group}"; this journey requires offers.${offer} and must not show there. List only "${group}" pages; name other care in the task text`);
+    if (offers[offer] === 'yes' && j.signoff?.status !== 'approved')
+      err(jid, `practice.offers.${offer} is "yes" but this journey's clinical sign-off is not approved`);
+  } else {
+    for (const [where, l] of lists)
+      for (const s of l) {
+        const gate = offerOfGroup[taxonomy[s]?.group];
+        if (gate) err(jid, `${where} lists "${s}", a gated ${taxonomy[s].group} page; set requiresOffer: '${gate}'`);
+      }
+  }
 }
 
 console.log(`\n${errors} error(s), ${warns} warning(s)`);

@@ -21,7 +21,7 @@ export default {
       'joint capsule',
     ],
     description:
-      'Hallux rigidus is arthritis of the joint at the base of the big toe. The smooth cartilage in the joint wears thin, and the body lays down extra bone, called bone spurs or osteophytes, around its edges. A spur on top of the joint forms a hard bump and blocks the toe from bending up. You feel it most when you push off to walk, squat or climb.',
+      'Hallux rigidus is arthritis of the joint at the base of the big toe. The smooth cartilage in the joint wears thin, and the body lays down extra bone, called bone spurs or osteophytes, around its edges. A spur on top of the joint forms a hard bump and blocks the toe from bending up. You feel it most when you push off to walk, run or climb stairs.',
   },
 
   plan: {
@@ -56,7 +56,7 @@ export default {
       {
         id: 'b-activity',
         who: 'you',
-        what: 'Ease back on things that bend the big toe far upward: deep squats, kneeling with your toes bent back, high heels, and running or walking up steep slopes.',
+        what: 'Ease back on things that bend the big toe far upward, such as running, jumping and climbing stairs.',
         when: 'Day to day, and more strictly during a flare.',
         why: 'Bending the toe upward squeezes the worn joint and the spur on top, which is what hurts.',
         sourceIds: ['anderson2023', 'ho2017'],
@@ -72,10 +72,10 @@ export default {
       {
         id: 'b-tape',
         who: 'podiatrist',
-        what: 'If you want to try it, your podiatrist tapes the big toe to limit how far it bends, and shows you how to do it at home. This is optional.',
+        what: 'If you want to try it, your podiatrist applies kinesiology tape around the big toe and shows you how to do it at home. This is optional.',
         when: 'For days with a lot of walking or sport.',
-        why: 'Tape can support the joint while it is on. The same 2024 review found no trials of taping for big toe arthritis.',
-        sourceIds: ['munteanu2024'],
+        why: 'This stretchy tape gives light support while it is on. It does not stop the toe bending the way a stiff insert or rigid strapping does, so the shoes and insert do that job. Some people try it for comfort. The same 2024 review found no trials of taping for big toe arthritis.',
+        sourceIds: ['munteanu2024', 'anderson2023'],
       },
       {
         id: 'b-review',
@@ -88,10 +88,10 @@ export default {
       {
         id: 'b-warning',
         who: 'you',
-        what: 'Get help the same day if the big toe joint suddenly becomes very painful, hot, red and swollen. Seek urgent care if that comes with a high temperature, or you feel hot, cold or shivery.',
+        what: 'Get help the same day if the big toe joint suddenly becomes very painful, hot, red and swollen, or if the skin over the bump on top breaks open, especially if you have diabetes, numb feet or poor circulation. Seek urgent care straight away, at an urgent care center or emergency room if the office cannot see you, if a hot, swollen joint comes with a high temperature or you feel hot, cold or shivery. Call sooner than your next visit if the joint hurts at rest or the pain wakes you at night.',
         when: 'Any time.',
-        why: 'A sudden hot, swollen joint can be gout, or an infection inside the joint that needs prompt treatment. Wear-and-tear arthritis does not usually flare this way.',
-        sourceIds: ['nhsGout'],
+        why: 'A sudden hot, swollen joint can be gout, or an infection inside the joint that needs prompt treatment. Broken skin can let in infection, which is more serious with diabetes. Wear-and-tear arthritis does not usually flare this way, so pain at rest or at night needs a check.',
+        sourceIds: ['nhsGout', 'iwgdfPractical'],
       },
     ],
   },
@@ -103,7 +103,7 @@ export default {
       kind: 'natural-history',
       services: [],
       summary:
-        'Big toe arthritis usually changes slowly, over years. On X-ray, the joint space often narrows further. Pain often stays about the same, and many people never need an operation. For a few, the joint becomes very stiff and pain gets worse.',
+        'Big toe arthritis usually changes slowly, over years. On X-ray, the joint space often narrows further, and for some people a lot. Pain often stays about the same, and many people never need an operation. For a few, pain gets worse. Care without surgery helps about half of people with a painful stiff big toe, so some go on to look at other options.',
       stages: [
         {
           id: 'w0',
@@ -113,7 +113,7 @@ export default {
           seeing:
             'The side X-ray shows a spur of bone on top of the first metatarsal head and a smaller one on the base of the big toe bone. The top view shows the joint space, the gap the cartilage fills, narrower than normal, with denser bone under the cartilage and a flattened, widened metatarsal head. The big toe bends up about 25 degrees.',
           means:
-            'This is hallux rigidus of moderate grade (grade 2 of 4 on the Coughlin–Shurnas scale, where the toe bends up 10 to 30 degrees). It is common: in a UK survey of adults aged 50 or older, about 8 in 100 had a painful big toe joint with arthritis seen on X-ray.',
+            'This is hallux rigidus of moderate grade: grade 2 on the Coughlin–Shurnas scale, which runs from 0 to 4. At grade 2 the toe bends up 10 to 30 degrees. It is common: in a UK survey of adults aged 50 or older, about 8 in 100 had a painful big toe joint with arthritis seen on X-ray.',
           feels: 'The joint aches when you push off to walk, and the bump on top rubs in shoes.',
           likelihood: 'typical',
           measures: [
@@ -164,7 +164,7 @@ export default {
           title: 'Much the same after 12 weeks',
           seeing: 'The X-ray is drawn the same as at the first visit. The spur and the joint space have not changed.',
           means:
-            'Changes in the joint, when they happen, show up over years, not weeks. What usually hurts is bending the toe far upward, as when you push off, squat or wear a heel.',
+            'Changes in the joint, when they happen, show up over years, not weeks. What usually hurts is bending the toe far upward, as when you push off to walk, run or climb stairs.',
           likelihood: 'typical',
           measures: [
             {
@@ -191,7 +191,7 @@ export default {
           seeing:
             'The X-ray shows a narrower joint space than at the first visit, and the spur on top is a little larger. The toe still bends up, but less. The bend shown, about 20 degrees, is an example; the long-term study did not report it.',
           means:
-            'A study followed 24 feet with this condition for 12 to 19 years (about 14 on average) without surgery. X-rays showed cartilage loss in 16 of the 24 feet, and the loss was large in 8. Yet pain stayed about the same in 22 of the 24 feet, and for 18 of them the people said they would still choose not to have surgery. Most wore shoes with a roomy toe box.',
+            'A study followed 24 feet with this condition for 12 to 19 years (about 14 on average). Everyone in it had chosen not to have surgery, most often because the pain was not bad enough, and most changed to shoes with a roomy toe box, so the feet were not left fully alone. People whose pain got worse and who chose surgery are not in it. X-rays showed cartilage loss in 16 of the 24 feet, and the loss was large in 8. Yet pain stayed about the same in 22 of the 24 feet, and for 18 of them the people said they would still choose not to have surgery.',
           feels: 'Much like before for most people: stiffness and an ache when pushing off.',
           likelihood: 'typical',
           measures: [
@@ -225,15 +225,15 @@ export default {
         },
         {
           id: 'later',
-          label: 'For a few people',
+          label: 'For some people',
           at: null,
-          title: 'The joint becomes very stiff and pain gets worse',
+          title: 'Large cartilage loss on X-ray',
           seeing:
-            'The X-ray shows the joint space mostly gone, larger spurs covering more of the top of the joint, and small cysts in the bone. The toe barely bends up.',
+            'The X-ray shows the joint space mostly gone, larger spurs covering more of the top of the joint, and small cysts in the bone. The toe barely bends up; the bend shown, about 8 degrees, is an example.',
           means:
-            'In the long-term study, pain got worse in 1 of the 24 feet. In this advanced grade the toe bends up 10 degrees or less. If pain limits daily life, your podiatrist explains other options, including whether surgery on the joint is worth considering.',
-          feels: 'Walking hurts more than before.',
-          likelihood: 'uncommon',
+            'In the long-term study, X-rays showed large cartilage loss in 8 of the 24 feet, about 1 in 3. Yet pain got worse in only 1 foot. In this advanced grade the toe bends up 10 degrees or less.',
+          feels: 'The toe is stiffer. For many people the pain stays about the same.',
+          likelihood: 'possible',
           measures: [
             {
               id: 'dorsiflexion',
@@ -263,6 +263,44 @@ export default {
           ],
           sourceIds: ['smith2000', 'anderson2023'],
         },
+        {
+          id: 'later-pain',
+          label: 'For a few people',
+          at: null,
+          title: 'Pain gets worse',
+          seeing: 'The X-ray looks like the large-cartilage-loss picture. The change is in how the toe feels.',
+          means:
+            'In the long-term study, pain got worse in 1 of the 24 feet. In a large review of people treated without surgery, that care worked for about half, so some people go on to want more. If pain limits daily life, your podiatrist explains other options, including whether surgery on the joint is worth considering.',
+          feels: 'Walking hurts more than before.',
+          likelihood: 'uncommon',
+          measures: [
+            {
+              id: 'dorsiflexion',
+              label: 'Upward bend of the big toe (dorsiflexion)',
+              value: 8,
+              unit: 'deg',
+              range: [0, 10],
+              sourceIds: ['anderson2023'],
+            },
+          ],
+          imaging: [
+            {
+              modality: 'xray',
+              view: 'lateral weight-bearing foot',
+              findings: ['same as the large-cartilage-loss picture: large dorsal osteophytes'],
+            },
+            {
+              modality: 'xray',
+              view: 'AP (DP) weight-bearing foot',
+              findings: ['same as the large-cartilage-loss picture: severe joint-space narrowing, subchondral cysts'],
+            },
+          ],
+          anatomy: [
+            { structure: 'first MTP joint', change: 'advanced wear, as in the previous picture' },
+            { structure: 'first MTP joint capsule and synovium', change: 'painful with use' },
+          ],
+          sourceIds: ['smith2000', 'anderson2023'],
+        },
       ],
     },
     {
@@ -272,7 +310,7 @@ export default {
       adherence: 'full',
       services: ['stiff-big-toe-joint', 'custom-orthotics', 'digital-x-ray', 'laser-therapy', 'kinesiology-taping'],
       summary:
-        'You wear stiff or rocker-soled shoes and an insert that limits how far the toe bends, and you ease back on movements that bend it. Walking is often easier. The bone spurs stay, and the joint can still wear over the years, because these steps protect the joint from bending rather than change its structure.',
+        'You wear stiff or rocker-soled shoes and an insert that limits how far the toe bends, and you ease back on movements that bend it. Walking is often easier. The bone spurs stay, and the joint can still wear over the years, because these steps protect the joint from bending rather than change its structure. The later changes on the left-alone path, large cartilage loss and, for a few, worse pain, can happen on this path too.',
       stages: [
         {
           id: 'w0',
@@ -321,7 +359,7 @@ export default {
           seeing:
             'The X-ray is unchanged: the spur and the joint space look the same as at the first visit. A picture of the shoe shows the stiff, curved sole, and the insert shows the firm section under the big toe.',
           means:
-            'In a trial of 102 people with this condition, foot pain eased over 12 weeks both with rocker-sole shoes and with shop-made inserts. People wore the rocker shoes for fewer hours, and 39 in 100 reported side effects with them, compared with 16 in 100 with inserts. In separate trials, people who got look-alike plain insoles improved about as much as those with shaped inserts, so part of the improvement may not come from the insert’s shape.',
+            'In a trial of 102 people with this condition, foot pain eased over 12 weeks both with rocker-sole shoes and with ready-made inserts. More people with inserts said they were better overall: about 62 in 100, compared with 39 in 100 with rocker shoes. People wore the rocker shoes for fewer hours, and 39 in 100 reported side effects with them, compared with 16 in 100 with inserts. In separate trials, people who got look-alike plain insoles improved about as much as those with shaped inserts, so part of the improvement may not come from the insert’s shape.',
           feels: 'Push-off often hurts less in the new shoes. Some people find rocker soles awkward at first.',
           tasks: ['b-shoes', 'b-orthotic', 'b-activity', 'b-review'],
           measures: [
@@ -388,16 +426,16 @@ export default {
   ],
 
   caveat:
-    'This is a typical course drawn from published sources, not a forecast for your toe. Your podiatrist will examine you, grade your joint and set your own plan and timeline.',
+    'This is a typical course drawn from published sources, not a forecast for your toe. No long-term study has compared untreated feet with treated feet. Your podiatrist will examine you, grade your joint and set your own plan and timeline.',
 
   sources: [
     {
       id: 'anderson2023',
-      label: 'Anderson MR, Ho BS, Baumhauer JF. Current concepts review: hallux rigidus. Foot & Ankle Orthopaedics, 2023',
+      label: 'Anderson MR, Ho BS, Baumhauer JF. Republication of "Current Concepts Review: Hallux Rigidus". Foot & Ankle Orthopaedics, 2023',
       pmid: '37506124',
       doi: '10.1177/24730114231188123',
       supports:
-        'Coughlin–Shurnas grades: grade 2 dorsiflexion 10°–30° with dorsal, lateral and possibly medial osteophytes involving less than a quarter of the dorsal joint; grade 3 ≤10° with substantial narrowing, cysts and more than a quarter involved. Hallux rigidus is progressive and radiographic progression is common. 55% success rate with conservative management. High, wide toe box, stiff sole, rocker sole, carbon footplate; a Morton’s extension stiffens the great toe; avoid activities that dorsiflex the joint. Standing AP, oblique and lateral radiographs; AP shows narrowing, sclerosis, flattened and widened metatarsal head; lateral shows dorsal osteophytes on both sides of the joint.',
+        'Coughlin–Shurnas grades: grade 2 dorsiflexion 10°–30° with dorsal, lateral and possibly medial osteophytes involving less than a quarter of the dorsal joint; grade 3 ≤10° with substantial narrowing, cysts and more than a quarter involved; the scale runs from grade 0 to 4. A 55% success rate with conservative management (retrospective review of 772 patients). High, wide toe box, stiff sole, rocker sole, carbon footplate; a Morton’s extension stiffens the great toe; avoid activities that dorsiflex the joint, such as running, jumping and traveling upstairs. Standing AP, oblique and lateral radiographs; AP shows narrowing, sclerosis, flattened and widened metatarsal head; lateral shows dorsal osteophytes on both sides of the joint.',
     },
     {
       id: 'ho2017',
@@ -413,7 +451,7 @@ export default {
       pmid: '11103761',
       doi: '10.1177/107110070002101103',
       supports:
-        '24 feet followed for an average of 14.4 years (range 12 to 19) without surgery: pain about the same in 22, better in 1, worse in 1; 18 of 24 would still choose not to have surgery; measurable cartilage-space loss on X-ray in 16 of 24, dramatic in 8; the most common self-care was a shoe with an ample toe box.',
+        '24 feet in 22 people who had chosen not to have surgery, followed for an average of 14.4 years (range 12 to 19): pain about the same in 22, better in 1, worse in 1; 18 of 24 would still choose not to have surgery; the most common reason for not having surgery was that the pain was not severe enough; measurable cartilage-space loss on X-ray in 16 of 24, dramatic in 8; the most common self-care was a shoe with an ample toe box.',
     },
     {
       id: 'roddy2015',
@@ -428,7 +466,7 @@ export default {
       pmid: '26638878',
       doi: '10.1002/acr.22750',
       supports:
-        '102 people randomized to prefabricated orthoses or rocker-sole shoes; pain improved in both groups at 12 weeks with no significant difference; the footwear group wore them fewer hours and had more adverse events (39% versus 16%).',
+        '102 people randomized to individualized prefabricated orthoses or rocker-sole shoes; pain improved in both groups at 12 weeks with no significant difference; global improvement was reported by 62% with orthoses and 39% with footwear; the footwear group wore them fewer hours and had more adverse events (39% versus 16%).',
     },
     {
       id: 'menz2016bio',
@@ -459,18 +497,29 @@ export default {
       supports:
         'Gout causes sudden severe pain in a joint, usually the big toe, with hot, swollen, red skin; get urgent help if the pain is getting worse or there is a very high temperature or feeling hot, cold or shivery, which could mean an infection inside the joint.',
     },
+    {
+      id: 'iwgdfPractical',
+      label: 'IWGDF practical guidelines on diabetes-related foot disease, 2023 update (Schaper et al.)',
+      pmid: '37243927',
+      doi: '10.1002/dmrr.3657',
+      url: 'https://iwgdfguidelines.org/wp-content/uploads/2023/07/IWGDF-2023-01-Practical-Guidelines.pdf',
+      supports:
+        'In a person with diabetes, a foot ulcer should be assessed and treated immediately, and foot infection presents an immediate threat; pressure over a deformity leads to callus and ulcer when protective sensation is lost.',
+    },
   ],
 
   signoff: {
     status: 'pending',
     checklist: [
-      'Case: moderate hallux rigidus (Coughlin–Shurnas grade 2), upward bend 25° drawn within the published 10°–30° range (Anderson 2023).',
-      'Left-alone path: X-ray narrowing in 16 of 24 feet over about 14 years, pain about the same in 22 of 24, worse in 1 of 24 (Smith 2000). The 20° and 8° bends are illustrative, not measured.',
-      'Plan path: rocker shoes and inserts both eased pain at 12 weeks; rocker shoes had more side effects, 39 versus 16 in 100 (Menz 2016). Shaped inserts were no better than look-alike insoles (Paterson 2022; Cochrane 2024). Confirm this framing of the practice’s custom orthotics.',
-      'Bone spurs and cartilage wear are drawn the same on both paths at about 14 years; no source shows shoes, inserts, laser or tape change joint structure.',
-      'Laser and taping are shown as optional, with the note that the 2024 review found no trials of either for this joint.',
+      'Case: moderate hallux rigidus, grade 2 on the Coughlin–Shurnas scale (grades 0 to 4), upward bend 25° drawn within the published 10°–30° range (Anderson 2023 republication).',
+      'Left-alone path: X-ray narrowing in 16 of 24 feet over about 14 years and large in 8 (about 1 in 3, shown as "possible"); pain about the same in 22 of 24 and worse in 1 of 24 (shown as "uncommon") (Smith 2000). The study group had chosen not to have surgery, mostly because pain was not severe enough, and most changed their shoes; the copy and caveat now say so. The 20° and 8° bends are illustrative, not measured.',
+      'Non-surgical care succeeded in about half (55%, retrospective review of 772 patients, cited in Anderson 2023); used in the left-alone summary and the worse-pain stage. The "radiographic progression is common" line in Anderson refers to feet after cheilectomy and is no longer used.',
+      'Plan path: rocker shoes and ready-made inserts both eased pain at 12 weeks; global improvement 62 versus 39 in 100 favouring inserts; rocker shoes had more side effects, 39 versus 16 in 100 (Menz 2016). Shaped inserts were no better than look-alike insoles (Paterson 2022; Cochrane 2024). Confirm this framing of the practice’s custom orthotics.',
+      'Bone spurs and cartilage wear are drawn the same on both paths at about 14 years, and the plan summary says the later left-alone changes can happen on the plan path too; no source shows shoes, inserts, laser or tape change joint structure.',
+      'Laser and kinesiology taping are optional. Taping is now described as light support that does not stop the toe bending (matching the practice kinesiology-taping page); the 2024 review found no trials of either for this joint.',
+      'Activity examples now follow Anderson 2023 (running, jumping, stairs); squats, kneeling and high heels were removed because no source lists them.',
       'No operation is named; the review task says the podiatrist explains other options, matching the stiff big toe service page.',
-      'Warning signs: sudden hot, red, swollen joint, with fever or shivers as urgent (NHS gout page).',
+      'Warning signs: sudden hot, red, swollen joint as same day, and with fever or shivers as urgent (NHS gout page); broken skin over the bump, especially with diabetes (IWGDF 2023); pain at rest or at night (from the practice stiff-big-toe page, no external source). Confirm "urgent care center or emergency room" matches the practice page, which lists a hot swollen joint with fever as emergency care.',
     ],
   },
 } satisfies Journey;

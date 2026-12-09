@@ -17,8 +17,11 @@ import type { XScene } from '../types';
   sural nerve and small saphenous vein at the back outer corner; the Achilles tendon at the back.
   The two standard front entry points (portals), after van Dijk and van Bergen (2008): anteromedial,
   just inside the tibialis anterior tendon (camera), and anterolateral, just outside peroneus
-  tertius (instrument). The problem: scar tissue in the front outer corner (anterolateral gutter),
-  where soft tissue is squeezed as the ankle bends up (Tol and van Dijk 2004).
+  tertius (instrument). Each passes skin and a few millimetres of fat, then the joint capsule, which
+  lies deep to the tendons and the artery and nerve; past the capsule the scope lies in the
+  fluid-filled front pocket of the joint. The problem: scar tissue in the front outer corner
+  (anterolateral gutter), often after an earlier sprain (van Dijk and van Bergen 2008), where soft
+  tissue is pinched as the ankle bends up (Tol and van Dijk 2004).
 */
 
 type P = [number, number];
@@ -84,20 +87,24 @@ const cart = [
   'M606,276 C609,320 606,380 597,446',
   'M620,334 C620,380 620,430 625,470',
 ];
-// The front pocket of the joint, opened up by fluid during surgery.
+// The front pocket of the joint, opened up by fluid during surgery. Its front wall (the capsule)
+// lies just behind the tendons, the artery and the nerve.
 const fluid = smooth([
-  [332, 256], [404, 228], [500, 216], [590, 222], [640, 244], [666, 282], [668, 312], [640, 306],
-  [612, 296], [606, 262], [574, 250], [500, 246], [428, 251], [400, 262],
+  [332, 256], [336, 232], [350, 208], [370, 188], [392, 174], [420, 184], [460, 187], [486, 200],
+  [504, 208], [524, 208], [548, 202], [568, 200], [586, 206], [606, 218], [628, 219], [652, 212],
+  [678, 216], [686, 250], [674, 290], [668, 312], [640, 306], [612, 296], [606, 262], [574, 250],
+  [500, 246], [428, 251], [400, 262],
 ]);
 const scar = smooth([[606, 262], [624, 254], [646, 266], [656, 290], [644, 308], [622, 306], [611, 288]]);
 const scarLeft = smooth([[616, 288], [628, 284], [638, 292], [638, 303], [626, 307], [617, 300]]);
 const achilles = smooth([[446, 664], [474, 654], [500, 652], [528, 654], [556, 664], [552, 684], [524, 692], [500, 690], [476, 692], [450, 684]]);
 
-// Instruments: camera (arthroscope) through the inner front entry point, shaver through the outer one.
-const scopeIn: P = [338, 164];
-const scopeTip: P = [546, 236];
-const scopeOut = along(scopeIn, scopeTip, -170);
-const camera = along(scopeIn, scopeTip, -260);
+// Instruments: camera (arthroscope) through the inner front entry point, aimed back and outward
+// beneath tibialis anterior; shaver through the outer one. The camera is 2.7 mm across.
+const scopeIn: P = [352, 155];
+const scopeTip: P = [446, 234];
+const scopeOut = along(scopeIn, scopeTip, -140);
+const camera = along(scopeIn, scopeTip, -220);
 const shaverIn: P = [672, 172];
 const shaverTip: P = [632, 266];
 const shaverOut = along(shaverIn, shaverTip, -110);
@@ -125,7 +132,7 @@ const scene: XScene = {
     b: 'A thin camera enters through a small cut at the front inner side and a small shaver through one at the front outer side. Both reach the front of the joint, which is filled with fluid, and the shaver trims the scar tissue.',
   },
   labels: [
-    { text: 'Tendons', at: [420, 150], to: [330, 100], anchor: 'end' },
+    { text: 'Tendons', at: [420, 150], to: [380, 40], anchor: 'end' },
     { text: 'Nerve and artery', at: [508, 197], to: [500, 40], anchor: 'middle' },
     { text: 'Small nerve', at: [636, 160], to: [600, 98], anchor: 'middle' },
     { text: 'Ankle bone (talus)', at: [470, 300], to: [226, 246], anchor: 'end' },
@@ -134,16 +141,16 @@ const scene: XScene = {
     { text: 'Outer ankle bone', at: [690, 420], to: [800, 430] },
     { text: 'Achilles tendon', at: [540, 672], to: [800, 700] },
     { text: 'Scar tissue', at: [650, 280], to: [800, 214], state: 'a' },
-    { text: 'Camera (arthroscope)', at: [250, 133], to: [150, 40], anchor: 'middle', state: 'b' },
+    { text: 'Camera (arthroscope)', at: [300, 111], to: [236, 118], anchor: 'end', state: 'b' },
     { text: 'Shaver', at: [712, 90], to: [800, 120], state: 'b' },
   ],
   points: [
     { state: 'a', at: [690, 262], text: 'Here, scar tissue in the front outer corner of the joint, often left after repeated sprains, gets pinched each time the ankle bends up. Extra bone (a spur) can do the same.' },
-    { state: 'a', at: [560, 420], text: 'Smooth cartilage covers the ends of the bones. A damaged patch of it, or a loose fragment of bone or cartilage, are other problems a scope can reach.' },
+    { state: 'a', at: [560, 420], text: 'Smooth cartilage covers the ends of the bones. A damaged patch of it, or a loose fragment of bone or cartilage, is another problem a scope can reach.' },
     { state: 'a', at: [470, 118], text: 'Tendons, small nerves and blood vessels cross the front of the ankle, so the small incisions are placed in the gaps between them.' },
-    { state: 'b', at: [200, 160], text: 'Through one small incision at the front, the surgeon passes in the arthroscope, a thin camera, and watches the inside of the joint on a screen.' },
+    { state: 'b', at: [306, 148], text: 'Through one small incision at the front, the surgeon passes in the arthroscope, a thin camera, and watches the inside of the joint on a screen.' },
     { state: 'b', at: [748, 196], text: 'Fine instruments, such as this small shaver, go in through a second small incision to trim scar tissue or bone spurs, or to remove loose fragments.' },
-    { state: 'b', at: [440, 224], text: 'Sterile fluid is run through the joint to open it up and keep the view clear.' },
+    { state: 'b', at: [560, 224], text: 'Sterile fluid is run through the joint to open it up and keep the view clear.' },
     { state: 'b', at: [596, 140], text: 'Small nerves run close to the incisions, so numbness or tingling on the top of the foot can follow. It often fades with time but can last.' },
   ],
   sources: [
@@ -186,8 +193,8 @@ ${cart.map((d) => `<path class="x-cart" d="${d}"/>`).join('')}
   <path class="x-fault" d="${scarLeft}"/>
   <path class="x-tool" d="${rod(scopeOut, scopeTip, 9)}"/>
   <path class="x-tool" d="${rod(camera, scopeOut, 20, false)}"/>
-  <path class="x-wave" d="${fan(scopeTip, [630, 282], 24)}"/>
-  <path class="x-wave" d="${fan(scopeTip, [630, 282], 40)}"/>
+  <path class="x-wave" d="${fan(scopeTip, [630, 240], 18, 22)}"/>
+  <path class="x-wave" d="${fan(scopeTip, [630, 240], 30, 22)}"/>
   <path class="x-tool" d="${rod(shaverOut, shaverTip, 11)}"/>
   <path class="x-tool" d="${rod(handle, shaverOut, 20, false)}"/>
 </g>

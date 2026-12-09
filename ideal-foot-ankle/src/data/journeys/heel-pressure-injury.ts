@@ -3,13 +3,18 @@ import type { Journey, Measure } from './types';
 /*
  * Case: a deep tissue pressure injury on the back of the heel in an adult who spends most of the day in bed or a
  * chair, for example after an illness or an operation. Staging follows the NPIAP 2016 definitions.
- * Wound area is drawn as an ellipse (pi/4 x length x width); the sizes named in the imaging findings match the
- * area values. Wound colours follow the desaturated clinical palette allowed for wound illustrations.
+ * Site: the posteroinferior heel, over the lower third of the posterior calcaneal surface, below the Achilles
+ * insertion; this is the part that rests on the mattress when lying on the back. The section is sagittal through the
+ * midline of the calcaneus, so skin, the posterior part of the heel fat pad and the cortex lie in line under the
+ * injury, with the Achilles insertion intact above it.
+ * Wound area is drawn as an ellipse (pi/4 x length x width), labelled as an ellipse estimate; the PUSH tool records
+ * length x width instead. The sizes named in the imaging findings match the area values. Wound colours follow the
+ * desaturated clinical palette allowed for wound illustrations.
  */
 
 const area = (value: number): Measure => ({
   id: 'wound-area',
-  label: 'Wound or injury area',
+  label: 'Wound or injury area (ellipse estimate)',
   value,
   unit: 'cm2',
   sourceIds: ['stotts-2001', 'edsberg-2016'],
@@ -24,22 +29,24 @@ const stage = (value: number): Measure => ({
   sourceIds: ['edsberg-2016'],
 });
 
-const SURFACE = 'posterior view of the heel, centred on the skin over the calcaneal tuberosity';
-const TRANSVERSE = 'transverse section through the heel at the level of the calcaneal tuberosity, through the centre of the injury';
+const SURFACE =
+  'posterior view of the heel, centred on the skin over the posteroinferior heel (lower third of the posterior calcaneal surface, below the Achilles insertion)';
+const SAGITTAL =
+  'sagittal section through the midline of the calcaneus and the centre of the injury at the posteroinferior heel, below the Achilles insertion';
 
 const DTI_SECTION = {
   modality: 'section' as const,
-  view: TRANSVERSE,
+  view: SAGITTAL,
   findings: [
-    'Intact epidermis and dermis over the posterior heel',
-    'Ill-defined deep soft-tissue injury: oedema and haemorrhage in the heel fat pad next to the posterior calcaneal cortex',
-    'Calcaneus normal; Achilles tendon insertion intact',
+    'Intact epidermis and dermis over the posteroinferior heel',
+    'Ill-defined deep soft-tissue injury: oedema and haemorrhage in the posterior part of the heel fat pad (thinner than the pad under the heel), next to the posteroinferior calcaneal cortex',
+    'Calcaneus normal; Achilles tendon and its insertion, above the injury, intact',
   ],
 };
 
 const DTI_ANATOMY = [
   { structure: 'skin over the posterior heel', change: 'intact; persistent maroon-purple discolouration that does not blanch' },
-  { structure: 'heel fat pad', change: 'deep injury next to the bone: swelling and bleeding in the fat' },
+  { structure: 'posterior part of the heel fat pad', change: 'deep injury next to the bone: swelling and bleeding in the fat' },
   { structure: 'calcaneus', change: 'normal' },
 ];
 
@@ -51,13 +58,12 @@ export default {
   problemArea: {
     zone: 'heel',
     structures: [
-      'skin over the posterior heel',
-      'heel fat pad',
-      'calcaneal tuberosity (the back of the heel bone)',
-      'Achilles tendon insertion',
+      'skin over the posteroinferior heel',
+      'posterior part of the heel fat pad',
+      'posteroinferior calcaneal tuberosity (the lower back of the heel bone, below the Achilles insertion)',
     ],
     description:
-      'A pressure injury is damage to skin and the tissue under it from pressure, or pressure with shear (a sliding force), over a bony spot. When you lie on your back or sit with your legs up, the back of the heel takes the weight of the leg on a small area over the heel bone, the calcaneus. There is little padding there, so the tissue can be damaged after long hours in bed or a chair.',
+      'A pressure injury is damage to skin and the tissue under it from pressure, or pressure with shear (a sliding force), over a bony spot. When you lie on your back or sit with your legs up, the back of the heel takes the weight of the leg on a small area over the heel bone, the calcaneus, below where the Achilles tendon attaches. There is little padding there, so the tissue can be damaged after long hours in bed or a chair.',
   },
   plan: {
     title: 'What wound care for a heel pressure injury typically involves',
@@ -67,18 +73,18 @@ export default {
       {
         id: 'assess',
         who: 'podiatrist',
-        what: 'Your podiatrist looks at both heels, measures the length and width of the injury and names its stage. They feel the pulses in your feet and may measure the blood pressure at your ankle and compare it with your arm, called the ankle-brachial index (ABI).',
+        what: 'Your podiatrist looks at both heels, measures the length and width of the injury, names its stage and checks for signs of infection. They feel the pulses in your feet and may listen to them with a Doppler, a small ultrasound device. They may measure the blood pressure at your ankle and toes and compare it with your arm, called the ankle-brachial index (ABI) and toe-brachial index. With diabetes or kidney disease, stiff arteries can make the ankle reading look normal even when blood flow is poor, so toe pressures help.',
         when: 'At the first visit, then at each wound check',
         why: 'The stage and size show whether the injury is getting better. Poor blood flow slows healing and changes what can be done for the wound.',
-        sourceIds: ['edsberg-2016', 'kottner-2020', 'stotts-2001', 'mcginnis-2014', 'bowers-2020'],
+        sourceIds: ['edsberg-2016', 'kottner-2020', 'stotts-2001', 'mcginnis-2014', 'bowers-2020', 'aburahma-2020'],
       },
       {
         id: 'float-heels',
         who: 'together',
-        what: 'Keep the heel off the mattress. Place a pillow lengthwise under your calf so the heel hangs free in the air, or wear a heel offloading boot your podiatrist recommends. Ask a carer to check that the heel does not touch the bed.',
+        what: 'Keep the heel off the mattress. Place one pillow lengthwise under the whole of each calf, with the knee slightly bent, so the heel hangs free in the air. Or wear a heel offloading boot your podiatrist recommends. Do not prop the heel on a rolled towel or blanket that presses on the back of the foot. Slide a hand under the heel to check that it floats. If you use a boot, take it off at least twice a day so you or a carer can check the skin under it.',
         when: 'Whenever you are in bed or have your legs up, day and night',
-        why: 'Pressure on the back of the heel caused the injury, and taking it off gives the tissue a chance to recover. In trials, devices that lift the heel lowered the number of heel pressure injuries compared with usual care.',
-        sourceIds: ['greenwood-2022', 'lovegrove-2021', 'edsberg-2022', 'bowers-2020'],
+        why: 'Pressure on the back of the heel caused the injury, and taking it off gives the tissue a chance to recover. In trials in people at risk, devices that lift the heel may have lowered the number of new heel pressure injuries compared with usual care, but the evidence is weak.',
+        sourceIds: ['intl-guideline-heels-2025', 'greenwood-2022', 'lovegrove-2021', 'bowers-2020'],
       },
       {
         id: 'reposition',
@@ -94,23 +100,23 @@ export default {
         what: 'Look at both heels every day, with a mirror or a carer. Press a finger on any red area for a moment and let go. Skin that goes pale and then pink again is called blanchable. Red skin that stays red, or skin that turns maroon or purple, is an early pressure injury: tell your podiatrist.',
         when: 'Every day',
         why: 'Changes deep in the tissue can show on the skin late, so daily checks catch a new or changing injury early.',
-        sourceIds: ['edsberg-2016'],
+        sourceIds: ['edsberg-2016', 'intl-guideline-heels-2025'],
       },
       {
         id: 'moisture',
         who: 'together',
         what: 'Keep the skin of your heels clean and dry. Change damp socks, pads or sheets soon, and use the skin care your podiatrist suggests for dry, cracked skin.',
         when: 'Every day, and whenever the skin gets wet',
-        why: 'Skin that stays damp or overheated breaks down more easily under pressure.',
-        sourceIds: ['edsberg-2016', 'edsberg-2022'],
+        why: 'Moisture and heat where the skin meets the bed, called the microclimate, are among the things that affect how well tissue copes with pressure.',
+        sourceIds: ['edsberg-2016'],
       },
       {
         id: 'nutrition',
         who: 'together',
-        what: 'Eat regular meals with protein, such as eggs, fish, meat, beans or milk, and drink enough fluids. If you are not eating well, ask your care team to check your nutrition. They may suggest a supplement drink.',
+        what: 'Eat regular meals with protein, such as eggs, fish, meat, beans or milk, and drink enough fluids. If you are not eating well, ask your care team to check your nutrition. They may suggest a supplement drink. If you have diabetes, keep to the blood-sugar plan your doctor sets.',
         when: 'Every day, until the heel has healed',
-        why: 'Your body needs protein and energy to repair tissue. In a trial in undernourished people with pressure injuries, a supplement drink with added arginine, zinc and antioxidants shrank wounds by 61% on average over 8 weeks, against 45% with a drink of the same calories and protein.',
-        sourceIds: ['cereda-2015', 'edsberg-2022'],
+        why: 'Your body needs protein and energy to repair tissue, and high blood sugar slows healing. In a trial in undernourished people with pressure injuries, a supplement drink with added arginine, zinc and antioxidants shrank wounds by 61% on average over 8 weeks, against 45% with a drink of the same calories and protein.',
+        sourceIds: ['cereda-2015', 'guo-2010'],
       },
       {
         id: 'protect-eschar',
@@ -123,7 +129,7 @@ export default {
       {
         id: 'debride-dress',
         who: 'podiatrist',
-        what: 'If the eschar loosens, drains, or the skin around it turns red or soft, it is no longer stable. Your podiatrist checks the blood flow first, then may remove the dead tissue with sterile instruments, called sharp debridement, and chooses a dressing that keeps the wound moist but not wet.',
+        what: 'If the eschar loosens, drains, or the skin around it turns red or soft, it is no longer stable, and this can be a sign of infection underneath. Your podiatrist checks for infection and checks the blood flow first, then may remove the dead tissue with sterile instruments, called sharp debridement, and chooses a dressing that keeps the wound moist but not wet.',
         when: 'Only when the wound needs it, then at each wound check',
         why: 'Clearing dead tissue lets your podiatrist see the wound bed. A wound kept moist heals faster than one left to dry out.',
         sourceIds: ['bowers-2020', 'edsberg-2016'],
@@ -131,10 +137,10 @@ export default {
       {
         id: 'warning-signs',
         who: 'you',
-        what: 'Call your podiatrist the same day if the dark area grows, a blister forms, the heel drains fluid or smells bad, redness or warmth spreads around the heel, the pain gets worse, or you have a fever or chills.',
+        what: 'Call your podiatrist the same day if the dark area grows, a blister forms, the heel drains fluid or smells bad, redness or warmth spreads around the heel, or the pain gets worse. Seek emergency care if you have a fever, chills, new confusion or feel very unwell. Call 911 if the foot suddenly turns cold, pale or blue.',
         when: 'Between visits',
-        why: 'These can be signs that the injury is opening or that infection has set in, and both change the plan.',
-        sourceIds: ['edsberg-2016', 'bowers-2020'],
+        why: 'Changes at the heel can be signs that the injury is opening or infected, and both change the plan. Fever, chills or confusion can mean an infection is spreading through the body. A foot that suddenly turns cold, pale or blue can mean an artery is blocked.',
+        sourceIds: ['edsberg-2016', 'bowers-2020', 'medlineplus-pressure-care', 'medlineplus-embolism'],
       },
     ],
   },
@@ -146,7 +152,7 @@ export default {
       adherence: 'none',
       services: [],
       summary:
-        'Studies do not leave pressure injuries untreated, so this path is built from what studies show about heel injuries that keep bearing pressure. In studies with care, most deep tissue injuries faded. This path shows what can happen when they do not, with how likely each step is. Care can help at every stage.',
+        'Studies do not leave pressure injuries untreated, so this path is built from the staging definitions and from studies of deep tissue injuries that worsened despite care. In studies where the heel was offloaded and cared for, most deep tissue injuries faded; how often they open when the heel stays under pressure is not known. This path shows what can happen when an injury opens, with how likely each step is. Care can help at every stage.',
       stages: [
         {
           id: 'w0',
@@ -154,9 +160,9 @@ export default {
           at: { value: 0, unit: 'week' },
           title: 'A dark patch appears on the back of the heel',
           seeing:
-            'A maroon-purple patch about 29 by 22 mm covers the back of the heel. The skin is still closed, and pressing on it does not make it go pale. The cross-section shows bruised, swollen tissue deep in the heel fat pad, next to the heel bone, under skin that looks whole.',
+            'A maroon-purple patch about 29 by 22 mm covers the back of the heel. The skin is still closed, and pressing on it does not make it go pale. The cross-section shows bruised, swollen tissue deep in the fat at the back of the heel, next to the heel bone, under skin that looks whole.',
           means:
-            'This is a deep tissue pressure injury. Pressure and shear have damaged tissue deep under the skin, next to the bone. The damage starts deep and shows on the skin later. The heel is one of the most common places for it: in one study, a quarter to nearly a third of pressure ulcers were on the heels. In studies, most deep tissue injuries faded, but about 9 to 27 in 100 opened into a deep wound.',
+            'This is a deep tissue pressure injury. Pressure and shear have damaged tissue deep under the skin, next to the bone. The damage starts deep and shows on the skin later. The heel is one of the most common places for it: about a quarter to nearly a third of all pressure ulcers are on the heels, and in a large survey of US hospitals, deep tissue injuries were found most often on the heel. In studies where the heel was offloaded and cared for, most deep tissue injuries faded and about 9 to 27 in 100 opened into a deep wound. No study has followed injuries left under pressure, so how often they open without care is not known.',
           feels:
             'The heel may hurt, or feel firmer, softer, warmer or cooler than the skin around it. These changes can come before the colour change.',
           likelihood: 'typical',
@@ -166,7 +172,7 @@ export default {
               modality: 'surface',
               view: SURFACE,
               findings: [
-                'Non-blanchable maroon-purple discolouration, 29 x 22 mm, on intact skin over the posterior calcaneal tuberosity',
+                'Non-blanchable maroon-purple discolouration, 29 x 22 mm, on intact skin over the posteroinferior calcaneal tuberosity',
                 'Ill-defined margin fading into normal skin',
                 'No blister, no open wound, no slough or eschar',
               ],
@@ -200,17 +206,17 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: [
                 'Epidermis lifted off the dermis by a blood-filled cleft',
-                'Deep soft-tissue injury in the heel fat pad next to the calcaneus',
+                'Deep soft-tissue injury in the posterior heel fat pad next to the calcaneus',
                 'Calcaneus normal',
               ],
             },
           ],
           anatomy: [
             { structure: 'skin over the posterior heel', change: 'epidermis separated by a blood-filled blister' },
-            { structure: 'heel fat pad', change: 'deep injury persists' },
+            { structure: 'posterior part of the heel fat pad', change: 'deep injury persists' },
             { structure: 'calcaneus', change: 'normal' },
           ],
           sourceIds: ['edsberg-2016'],
@@ -237,7 +243,7 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: [
                 'Eschar replacing the epidermis and dermis',
                 'Necrotic heel fat beneath the eschar; true depth of injury obscured',
@@ -247,7 +253,7 @@ export default {
           ],
           anatomy: [
             { structure: 'skin over the posterior heel', change: 'full-thickness loss covered by dry eschar' },
-            { structure: 'heel fat pad', change: 'necrosis under the eschar, extent unknown' },
+            { structure: 'posterior part of the heel fat pad', change: 'necrosis under the eschar, extent unknown' },
             { structure: 'calcaneus', change: 'normal' },
           ],
           sourceIds: ['edsberg-2016'],
@@ -276,9 +282,9 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: [
-                'Full-thickness skin loss; wound base in the heel fat pad',
+                'Full-thickness skin loss; wound base in the posterior heel fat pad',
                 'Slough lining the base',
                 'Fat pad thinned under the wound; calcaneal cortex intact and covered',
               ],
@@ -286,7 +292,7 @@ export default {
           ],
           anatomy: [
             { structure: 'skin over the posterior heel', change: 'full-thickness loss with a macerated edge' },
-            { structure: 'heel fat pad', change: 'exposed in the wound base and partly lost' },
+            { structure: 'posterior part of the heel fat pad', change: 'exposed in the wound base and partly lost' },
             { structure: 'calcaneus', change: 'normal, still covered' },
           ],
           sourceIds: ['edsberg-2016', 'wynn-2022'],
@@ -299,8 +305,8 @@ export default {
           seeing:
             'The wound is wider, about 32 by 24 mm, and deeper. Bone shows at the base, and the skin around the wound is red and swollen. The X-ray and MRI views show the heel bone under the wound, and the MRI shows what infection in the bone looks like.',
           means:
-            'A wound that exposes bone is a stage 4 pressure injury. Infection can spread into the bone, which is called osteomyelitis. When this is a concern, an X-ray or an MRI may be ordered. This step is uncommon, and it is the reason heel injuries are checked early.',
-          feels: 'You may notice more pain, drainage or a bad smell, or feel unwell with a fever.',
+            'A wound that exposes bone is a stage 4 pressure injury. Infection can spread into the bone, which is called osteomyelitis. When this is a concern, an X-ray or an MRI may be ordered. An early X-ray can look normal even when the bone is infected, so it may be repeated a few weeks later, or an MRI ordered. This step is uncommon, and it is the reason heel injuries are checked early.',
+          feels: 'You may notice more pain, drainage or a bad smell. With a fever, chills or new confusion, seek emergency care.',
           likelihood: 'uncommon',
           measures: [area(6.0), stage(4)],
           imaging: [
@@ -308,7 +314,7 @@ export default {
               modality: 'surface',
               view: SURFACE,
               findings: [
-                'Full-thickness wound 32 x 24 mm over the posterior heel',
+                'Full-thickness wound 32 x 24 mm over the posteroinferior heel',
                 'Small area of exposed bone (pale cortex) at the base',
                 'Slough and patches of black eschar at the margins',
                 'Periwound erythema, desaturated pink-red, with oedema',
@@ -316,18 +322,19 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: [
-                'Wound base reaching the posterior calcaneal cortex',
-                'Heel fat pad lost under the wound',
+                'Wound base reaching the posteroinferior calcaneal cortex, below the Achilles insertion',
+                'Posterior part of the heel fat pad lost under the wound',
                 'Cortex at the wound base irregular',
+                'Achilles tendon and its insertion, above the wound, intact',
               ],
             },
             {
               modality: 'xray',
               view: 'lateral and axial calcaneus',
               findings: [
-                'Soft-tissue defect over the posterior calcaneal tuberosity',
+                'Soft-tissue defect over the posteroinferior calcaneal tuberosity',
                 'Subtle cortical irregularity of the tuberosity under the defect; an early X-ray can look normal',
                 'No soft-tissue gas',
               ],
@@ -336,7 +343,7 @@ export default {
               modality: 'mri',
               view: 'sagittal T1 and STIR through the calcaneus',
               findings: [
-                'Ulcer crater reaching the posterior calcaneal cortex',
+                'Ulcer crater reaching the posteroinferior calcaneal cortex',
                 'Low T1 and high STIR marrow signal in the posterior tuberosity next to the ulcer, in keeping with osteomyelitis',
                 'Soft-tissue oedema around the wound',
               ],
@@ -344,10 +351,10 @@ export default {
           ],
           anatomy: [
             { structure: 'skin over the posterior heel', change: 'full-thickness loss' },
-            { structure: 'heel fat pad', change: 'lost under the wound' },
+            { structure: 'posterior part of the heel fat pad', change: 'lost under the wound' },
             { structure: 'calcaneus', change: 'cortex exposed in the wound base; bone infection possible' },
           ],
-          sourceIds: ['edsberg-2016', 'bowers-2020'],
+          sourceIds: ['edsberg-2016', 'bowers-2020', 'iwgdf-idsa-2023'],
         },
         {
           id: 'w16',
@@ -358,7 +365,7 @@ export default {
             'The wound is still about 32 by 24 mm. The edges are rolled and thick and have not moved in. The base is pale, with patches of slough.',
           means:
             'Heel wounds heal slowly even with care. In one hospital study, heel pressure ulcers that healed took a median of 121 days, about 4 months, with a range from 8 days to more than a year. Deeper wounds and poor blood flow made healing less likely. Care can still help at this point: taking pressure off the heel, treating infection and clearing dead tissue.',
-          likelihood: 'possible',
+          likelihood: 'uncommon',
           measures: [area(6.0), stage(4)],
           imaging: [
             {
@@ -373,8 +380,8 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Wound base at the calcaneal cortex', 'Fibrous, scarred tissue at the wound edges'],
+              view: SAGITTAL,
+              findings: ['Wound base at the posteroinferior calcaneal cortex', 'Fibrous, scarred tissue at the wound edges'],
             },
           ],
           anatomy: [
@@ -440,17 +447,17 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: [
                 'Intact epidermis and dermis',
-                'Deep soft-tissue oedema in the heel fat pad, smaller than at week 0',
+                'Deep soft-tissue oedema in the posterior heel fat pad, smaller than at week 0',
                 'Calcaneus normal',
               ],
             },
           ],
           anatomy: [
             { structure: 'skin over the posterior heel', change: 'intact; discolouration fading' },
-            { structure: 'heel fat pad', change: 'swelling settling' },
+            { structure: 'posterior part of the heel fat pad', change: 'swelling settling' },
             { structure: 'calcaneus', change: 'normal' },
           ],
           sourceIds: ['edsberg-2016', 'wynn-2022'],
@@ -464,7 +471,7 @@ export default {
           means: 'The deep tissue is recovering. Keep floating the heel: the tissue is still fragile.',
           likelihood: 'typical',
           tasks: ['float-heels', 'reposition', 'skin-check', 'moisture', 'nutrition'],
-          measures: [area(3.0)],
+          measures: [area(2.9)],
           imaging: [
             {
               modality: 'surface',
@@ -473,13 +480,13 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Intact skin', 'Small residual oedema in the heel fat pad', 'Calcaneus normal'],
+              view: SAGITTAL,
+              findings: ['Intact skin', 'Small residual oedema in the posterior heel fat pad', 'Calcaneus normal'],
             },
           ],
           anatomy: [
             { structure: 'skin over the posterior heel', change: 'intact; light discolouration' },
-            { structure: 'heel fat pad', change: 'small residual swelling' },
+            { structure: 'posterior part of the heel fat pad', change: 'small residual swelling' },
           ],
           sourceIds: ['edsberg-2016', 'wynn-2022'],
         },
@@ -502,8 +509,8 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Normal skin and heel fat pad layers', 'Calcaneus normal'],
+              view: SAGITTAL,
+              findings: ['Normal skin and posterior heel fat pad layers', 'Calcaneus normal'],
             },
           ],
           anatomy: [{ structure: 'skin over the posterior heel', change: 'intact; faint residual discolouration' }],
@@ -528,8 +535,8 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Normal skin, heel fat pad and calcaneus'],
+              view: SAGITTAL,
+              findings: ['Normal skin, posterior heel fat pad and calcaneus'],
             },
           ],
           anatomy: [{ structure: 'skin over the posterior heel', change: 'normal' }],
@@ -542,7 +549,7 @@ export default {
           title: 'The heel stays healthy',
           seeing: 'Both heels are intact. The heel is still floated whenever you are in bed.',
           means:
-            'A heel that has had a pressure injury can be injured again in the same place. Keep the habits that protected it until you are up and about for most of the day.',
+            'The heel stays at risk while you spend long hours in bed or a chair. Keep the habits that protected it until you are up and about for most of the day.',
           likelihood: 'typical',
           tasks: ['float-heels', 'reposition', 'skin-check', 'moisture'],
           measures: [area(0)],
@@ -550,16 +557,16 @@ export default {
             {
               modality: 'surface',
               view: SURFACE,
-              findings: ['Normal skin over the posterior heel', 'Heel clear of the support surface (floated)'],
+              findings: ['Normal skin over the posteroinferior heel', 'Heel clear of the support surface (floated)'],
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Normal skin, heel fat pad and calcaneus'],
+              view: SAGITTAL,
+              findings: ['Normal skin, posterior heel fat pad and calcaneus'],
             },
           ],
           anatomy: [{ structure: 'skin over the posterior heel', change: 'normal' }],
-          sourceIds: ['edsberg-2022', 'greenwood-2022'],
+          sourceIds: ['intl-guideline-heels-2025'],
         },
       ],
     },
@@ -621,16 +628,16 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: [
                 'Epidermis lifted off the dermis by a blood-filled cleft',
-                'Deep soft-tissue injury in the heel fat pad next to the calcaneus',
+                'Deep soft-tissue injury in the posterior heel fat pad next to the calcaneus',
               ],
             },
           ],
           anatomy: [
             { structure: 'skin over the posterior heel', change: 'blood-filled blister' },
-            { structure: 'heel fat pad', change: 'deep injury persists' },
+            { structure: 'posterior part of the heel fat pad', change: 'deep injury persists' },
           ],
           sourceIds: ['edsberg-2016'],
         },
@@ -657,13 +664,13 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: ['Eschar replacing the epidermis and dermis', 'Depth of injury beneath the eschar obscured'],
             },
           ],
           anatomy: [
             { structure: 'skin over the posterior heel', change: 'stable dry eschar' },
-            { structure: 'heel fat pad', change: 'injury under the eschar, extent unknown' },
+            { structure: 'posterior part of the heel fat pad', change: 'injury under the eschar, extent unknown' },
           ],
           sourceIds: ['edsberg-2016'],
         },
@@ -673,34 +680,34 @@ export default {
           at: { value: 4, unit: 'week' },
           title: 'The cap loosens and the dead tissue is cleared',
           seeing:
-            'The eschar has lifted at the edges and drains fluid, so it is no longer stable. After the loose dead tissue is cleared, the wound is about 27 by 21 mm, through the skin into the heel fat. The base is part red, part yellow slough. A moist dressing covers it.',
+            'The eschar has lifted at the edges and drains fluid, so it is no longer stable. After the loose dead tissue is cleared, the wound is about 29 by 22 mm, the same size as the cap, and goes through the skin into the heel fat. The base is part red, part yellow slough. A moist dressing covers it.',
           means:
-            'This is a stage 3 pressure injury. Your blood flow was checked at the first visit, so your podiatrist can remove the loose dead tissue and see the wound bed. The dressing keeps the wound moist but not wet.',
+            'This is a stage 3 pressure injury. Your podiatrist checks the heel for infection and checks the blood flow again, then removes the loose dead tissue to see the wound bed. Clearing dead tissue shows the true size of the wound, so the wound does not look smaller at first; here it is as large as the cap was. The dressing keeps the wound moist but not wet.',
           likelihood: 'possible',
           tasks: ['debride-dress', 'assess', 'float-heels', 'reposition', 'nutrition', 'warning-signs'],
-          measures: [area(4.5), stage(3)],
+          measures: [area(5.0), stage(3)],
           imaging: [
             {
               modality: 'surface',
               view: SURFACE,
               findings: [
-                'Full-thickness wound 27 x 21 mm over the posterior heel after debridement',
+                'Full-thickness wound 29 x 22 mm over the posteroinferior heel after debridement',
                 'Wound bed about half red granulation, half yellow slough',
                 'Clean, well-defined edge; no spreading erythema',
               ],
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: [
-                'Full-thickness skin loss; wound base in the heel fat pad',
+                'Full-thickness skin loss; wound base in the posterior heel fat pad',
                 'Calcaneal cortex intact and covered by fat',
               ],
             },
           ],
           anatomy: [
             { structure: 'skin over the posterior heel', change: 'full-thickness loss after debridement' },
-            { structure: 'heel fat pad', change: 'wound base' },
+            { structure: 'posterior part of the heel fat pad', change: 'wound base' },
             { structure: 'calcaneus', change: 'normal, covered' },
           ],
           sourceIds: ['edsberg-2016', 'bowers-2020'],
@@ -712,10 +719,11 @@ export default {
           title: 'New tissue fills the wound',
           seeing:
             'Red, bumpy new tissue called granulation fills the wound from the base. The wound is about 20 by 16 mm, and a thin pink rim of new skin is creeping in from the edges.',
-          means: 'The wound is healing from the base and the edges. The plan continues until the skin has closed.',
+          means:
+            'The wound is healing from the base and the edges. It is still called a healing stage 3 pressure injury: a pressure injury is not moved back down the stages as it heals, and healing is tracked by its size and the tissue in it. The plan continues until the skin has closed.',
           likelihood: 'possible',
           tasks: ['debride-dress', 'float-heels', 'reposition', 'nutrition', 'warning-signs'],
-          measures: [area(2.5)],
+          measures: [area(2.5), stage(3)],
           imaging: [
             {
               modality: 'surface',
@@ -728,15 +736,15 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: ['Granulation tissue filling the defect to near skin level', 'Calcaneus normal'],
             },
           ],
           anatomy: [
             { structure: 'skin over the posterior heel', change: 'granulating wound with new epithelium at the edges' },
-            { structure: 'heel fat pad', change: 'defect filling with granulation tissue' },
+            { structure: 'posterior part of the heel fat pad', change: 'defect filling with granulation tissue' },
           ],
-          sourceIds: ['bowers-2020', 'edsberg-2016'],
+          sourceIds: ['bowers-2020', 'edsberg-2016', 'npuap-1997', 'stotts-2001'],
         },
         {
           id: 'w16',
@@ -745,24 +753,24 @@ export default {
           title: 'The wound has closed',
           seeing: 'Thin, pink new skin covers the place where the wound was. A scar is forming.',
           means:
-            'In one hospital study, heel pressure ulcers that healed took a median of about 4 months, so closing by week 16 is a usual pace. New skin is thin and easy to injure, so keep floating the heel and checking it every day.',
+            'In this example the wound closes by week 16, close to the median of about 4 months among heel pressure ulcers that healed in one hospital study. Deeper ulcers healed more slowly in that study, and many deep heel wounds take longer. New skin is thin and easy to injure, so keep floating the heel and checking it every day.',
           likelihood: 'possible',
           tasks: ['float-heels', 'reposition', 'skin-check', 'moisture'],
-          measures: [area(0)],
+          measures: [area(0), stage(3)],
           imaging: [
             {
               modality: 'surface',
               view: SURFACE,
-              findings: ['Closed wound: thin, pink new epithelium and an immature scar over the posterior heel'],
+              findings: ['Closed wound: thin, pink new epithelium and an immature scar over the posteroinferior heel'],
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Thin new epidermis over scar tissue in the dermis and heel fat pad', 'Calcaneus normal'],
+              view: SAGITTAL,
+              findings: ['Thin new epidermis over scar tissue in the dermis and posterior heel fat pad', 'Calcaneus normal'],
             },
           ],
           anatomy: [{ structure: 'skin over the posterior heel', change: 'recently closed, immature scar' }],
-          sourceIds: ['mcginnis-2014'],
+          sourceIds: ['mcginnis-2014', 'npuap-1997'],
         },
       ],
     },
@@ -815,11 +823,11 @@ export default {
       supports: 'In US acute care hospitals, deep tissue pressure injuries occurred most often on the heel.',
     },
     {
-      id: 'edsberg-2022',
-      label: 'Edsberg et al. Implementation of pressure injury prevention strategies in acute care, 2018-2019 International Pressure Injury Prevalence Survey. J Wound Ostomy Continence Nurs 2022',
-      pmid: '35523235',
-      doi: '10.1097/WON.0000000000000878',
-      supports: 'Standard pressure injury prevention strategies include daily skin assessment, repositioning, support surfaces, heel elevation, moisture management and nutrition support.',
+      id: 'intl-guideline-heels-2025',
+      label: 'NPIAP, EPUAP and PPPIA International Guideline, 4th edition: Preventing heel pressure injuries (published online 16 September 2025)',
+      url: 'https://internationalguideline.com/heels',
+      supports:
+        'H1 (good practice statement): elevate the heels of individuals at risk so they do not touch the support surface; H2 (conditional recommendation, very low certainty): use a heel offloading device suited to the person\'s mobility and activity; H3 (good practice statement): use standard pillows or cushions when a device is unavailable or unsuitable. Implementation: one pillow under the whole length of each calf, the knee in slight (5 to 10 degree) flexion, avoid heel elevation techniques that press on the back of the foot such as rolled towels, no direct pressure on the Achilles tendon, and remove the heel offloading device at least twice a day to check the skin.',
     },
     {
       id: 'greenwood-2022',
@@ -827,7 +835,7 @@ export default {
       pmid: '36272951',
       doi: '10.1016/j.jtv.2022.09.009',
       supports:
-        'Heel offloading devices reduced heel pressure ulcers compared with standard care (category 1 or worse RR 0.20; category 2 or worse RR 0.08), low-quality evidence; evidence on dressings insufficient.',
+        'Prevention trials of heel offloading devices against standard care: category 1 or worse RR 0.20 (3 trials, low quality); category 2 or worse RR 0.08 (2 trials, medium quality); the authors conclude that offloading devices may reduce heel pressure ulcer incidence, from low-quality evidence; insufficient evidence for dressings.',
     },
     {
       id: 'lovegrove-2021',
@@ -860,6 +868,46 @@ export default {
       supports: 'The PUSH tool uses length times width, exudate amount and tissue type, and is a valid measure of pressure ulcer healing over time.',
     },
     {
+      id: 'npuap-1997',
+      label: 'National Pressure Ulcer Advisory Panel. Monitoring pressure ulcer healing: an alternative to reverse staging. Proceedings of the NPUAP 5th National Conference. Adv Wound Care 1997',
+      pmid: '9410413',
+      supports: 'The panel set out a way to monitor pressure ulcer healing as an alternative to reverse staging, that is, to moving a healing ulcer back down the stages.',
+    },
+    {
+      id: 'aburahma-2020',
+      label: 'AbuRahma et al. Critical analysis and limitations of resting ankle-brachial index in the diagnosis of symptomatic peripheral arterial disease patients and the role of diabetes mellitus and chronic kidney disease. J Vasc Surg 2020',
+      pmid: '31471230',
+      doi: '10.1016/j.jvs.2019.05.050',
+      supports: 'The resting ABI was normal or inconclusive (noncompressible) in many people with diabetes or chronic kidney disease who had significant PAD on duplex ultrasound; the toe-brachial index may help when the ABI is inconclusive.',
+    },
+    {
+      id: 'guo-2010',
+      label: 'Guo and DiPietro. Factors affecting wound healing. J Dent Res 2010',
+      pmid: '20139336',
+      doi: '10.1177/0022034509359125',
+      supports: 'Factors that impair wound healing include poor oxygenation, infection, age, diabetes, medications, smoking and nutrition.',
+    },
+    {
+      id: 'iwgdf-idsa-2023',
+      label: 'Senneville et al. IWGDF/IDSA guidelines on the diagnosis and treatment of diabetes-related foot infections (IWGDF/IDSA 2023). Diabetes Metab Res Rev 2024',
+      pmid: '37779323',
+      doi: '10.1002/dmrr.3687',
+      supports:
+        'Plain X-rays are insensitive to acute osteomyelitis, so a normal X-ray is often repeated in 2 to 3 weeks when suspicion remains; MRI when the diagnosis remains in doubt. (Written for diabetes-related foot infection; used here only for what an early X-ray can miss.)',
+    },
+    {
+      id: 'medlineplus-pressure-care',
+      label: 'MedlinePlus (US National Library of Medicine). How to care for pressure sores',
+      url: 'https://medlineplus.gov/ency/patientinstructions/000740.htm',
+      supports: 'Contact your provider right away for blisters, an open sore or signs of infection: a foul odour, pus, redness and tenderness, warm or swollen skin near the sore, or fever.',
+    },
+    {
+      id: 'medlineplus-embolism',
+      label: 'MedlinePlus (US National Library of Medicine). Arterial embolism',
+      url: 'https://medlineplus.gov/ency/article/001102.htm',
+      supports: 'A limb that becomes cold, pale, pulseless, painful, numb or weak may have a blocked artery; go to the emergency room or call 911.',
+    },
+    {
       id: 'bowers-2020',
       label: 'Bowers and Franco. Chronic wounds: evaluation and management. Am Fam Physician 2020',
       pmid: '32003952',
@@ -873,13 +921,17 @@ export default {
     checklist: [
       'NPIAP 2016 stage definitions as used: deep tissue pressure injury (persistent maroon or purple discolouration or blood blister), unstageable (eschar or slough hides depth), stage 3 (full-thickness skin loss, fat visible), stage 4 (bone exposed); stable heel eschar left in place (Edsberg 2016).',
       'Deep tissue injury course: most resolve; 9.3% to 27% deteriorate to full-thickness loss (Wynn 2022), shown as "about 9 to 27 in 100"; 66.4% resolved or resolving in 128 cases (Sullivan 2013), shown as "about 2 in 3". Sullivan follow-up averaged 6 days, so the fading time points (weeks 1 to 8) are illustrative.',
-      'Heel share 25% to 30% of pressure ulcers, shown as "a quarter to nearly a third"; median healing 121 days (range 8 to 440) among ulcers that healed, slower with severe ulcers and PAD (McGinnis 2014). In that frail hospital cohort, 88 of 183 ulcers were on patients who died before healing; this is left off the page. Confirm this choice.',
-      'Wound area drawn as an ellipse from 5.0 cm2 (29 x 22 mm); no published range for heel injury size was found, so no range is shown. The PUSH tool (Stotts 2001) records length times width.',
-      'Heel offloading devices: fewer heel pressure injuries than standard care (Greenwood 2022, RR 0.20, low-quality evidence; Lovegrove 2021, per-protocol RR 0.38). These are prevention trials; confirm they may be cited in support of floating a heel that already has an injury.',
+      'The left-alone text says the deep tissue injury figures come from cohorts that received offloading and standard care (Sullivan 2013; Wynn 2022), and that no study has followed injuries left under pressure. The likelihoods "uncommon" at weeks 8 and 16 (stage 4, bone exposed) and "possible" at weeks 1 to 4 are clinical judgement, not sourced rates. Confirm them.',
+      'Heel share 25% to 30% of pressure ulcers (McGinnis 2014 background), shown as "a quarter to nearly a third of all pressure ulcers"; deep tissue injuries most often on the heel in US hospitals (VanGilder 2021). Median healing 121 days (range 8 to 440) among ulcers that healed, slower with severe ulcers and PAD (McGinnis 2014). Only 77 of 183 ulcers healed in that frail hospital cohort, and 88 were on patients who died before healing; this is left off the page, and week 16 closure on the "opens anyway" path is called close to the median, not usual. Confirm this choice.',
+      'Wound area drawn as an ellipse from 5.0 cm2 (29 x 22 mm) and labelled "ellipse estimate"; no published range for heel injury size was found, so no range is shown. The PUSH tool (Stotts 2001) records length times width (6.4 cm2 for 29 x 22 mm).',
+      'Heel floating as in the International Guideline 4th edition heel chapter (2025): one pillow under the whole length of each calf, knee in slight (5 to 10 degree) flexion, no rolled towels pressing on the back of the foot, and a heel device removed at least twice a day to check the skin. Device evidence described as weak: Greenwood 2022 (RR 0.20, 3 trials, low quality; RR 0.08, 2 trials, medium quality), Lovegrove 2021 (significant only per protocol), guideline H2 conditional with very low certainty. These are prevention trials; confirm they may be cited in support of floating a heel that already has an injury.',
       'Repositioning: no difference between 2, 3 and 4 hourly turning on high-density foam in nursing-home residents (Bergstrom 2013); no donut cushions (Bowers 2020). The schedule is left to the care team.',
-      'Nutrition: 60.9% against 45.2% area reduction at 8 weeks with an enriched formula in malnourished people with stage 2 to 4 ulcers (Cereda 2015), shown as 61% and 45%.',
-      'Debridement only when eschar is no longer stable (loose, draining, red or soft) and after a circulation check; the week 4 loosening and week 16 closure on the "opens anyway" path are illustrative.',
-      'Imaging: X-ray and MRI shown only at the uncommon stage 4 step, described as something that may be ordered when bone infection is a concern (Bowers 2020). No ultrasound is shown.',
+      'Nutrition: 60.9% against 45.2% area reduction at 8 weeks with an enriched formula in malnourished people with stage 2 to 4 ulcers (Cereda 2015), shown as 61% and 45%. Blood-sugar control named as general care, with diabetes as a factor that impairs healing (Guo 2010).',
+      'Assessment includes an infection check and toe pressures or Doppler where the ankle reading can mislead (diabetes, kidney disease; AbuRahma 2020). Debridement only when eschar is no longer stable (loose, draining, red or soft), after an infection check and a circulation check. On the "opens anyway" path the wound is drawn the same size as the eschar right after debridement (29 x 22 mm), then shrinks from week 8; the week 4 loosening and week 16 closure are illustrative.',
+      'No reverse staging: the "opens anyway" wound keeps stage 3 at weeks 8 and 16 and is described as a healing stage 3 (NPUAP 1997 proceedings on an alternative to reverse staging; PUSH, Stotts 2001). Confirm the wording "is not moved back down the stages".',
+      'Warning signs match the pressure-injuries page: same-day call for local changes; emergency care for fever, chills, new confusion or feeling very unwell; 911 for a foot that suddenly turns cold, pale or blue (MedlinePlus pressure sore care and arterial embolism pages). MedlinePlus says to contact a provider right away for fever; the emergency wording follows the service page for frail, bed-bound patients. Confirm.',
+      'Section plane: sagittal through the midline of the calcaneus at the posteroinferior heel, below the Achilles insertion, so skin, the posterior part of the heel fat pad and the cortex lie in line under the injury and the Achilles insertion is drawn intact above it.',
+      'Imaging: X-ray and MRI shown only at the uncommon stage 4 step, described as something that may be ordered when bone infection is a concern (Bowers 2020); an early X-ray can look normal and may be repeated in 2 to 3 weeks (IWGDF/IDSA 2023, a diabetes-related foot infection guideline, cited only for this point). No ultrasound is shown.',
       'Practice offer: staging, heel offloading advice and devices, debridement, dressings and vascular assessment are described as what wound care involves. Confirm which of these the practice provides, and whether the practice sees patients in bed at home or in care homes, before practice.offers.woundCare is set to yes.',
     ],
   },

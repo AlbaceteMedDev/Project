@@ -1,20 +1,306 @@
 ---
-// STUB: owned by package G
+/**
+ * /404 (404.html): served for any address that does not exist, with status 404.
+ *
+ * A dark stage: the sentence, a search field that opens the site search with the words of the broken
+ * address already typed in, the finder and the two indexes; under it an empty rendered floor
+ * (abstract-band, decorative, no foot in it). Below the stage: the three office numbers, once (no
+ * closing band on this page), and the ten places on a foot that start the finder.
+ * Without JavaScript the search field is not shown; every link and number still works.
+ */
 import Base from '../layouts/Base.astro';
 import Button from '../components/ui/Button.astro';
-import PageHead from '../components/ui/PageHead.astro';
+import Icon from '../components/ui/Icon.astro';
+import Media from '../components/ui/Media.astro';
+import PhoneLink from '../components/ui/PhoneLink.astro';
+import Stage from '../components/ui/Stage.astro';
+import { HOURS_LINE } from '../components/ui/office';
+import { getMedia } from '../data/media';
+import { offices } from '../data/practice';
+import { zones } from '../data/zones';
+
+const floor = getMedia('abstract-band');
 ---
 
-<Base title="Page not found" description="This page could not be found. Use the finder, browse conditions and treatments, or call an office." noindex>
-  <section class="section">
-    <div class="wrap">
-      <PageHead title="This page could not be found." lead="The address may have changed. These links cover most of the site." />
-      <div class="cluster">
+<Base
+  title="Page not found"
+  description="This page is not here. Search the site, start from where it hurts, or call an office."
+  noindex
+  hideClosing
+>
+  <Stage bleed class="nf" aria-labelledby="nf-title">
+    <div class="wrap nf__copy">
+      <h1 class="nf__title" id="nf-title">This page is not here.</h1>
+      <p class="lead nf__lead">The address may be old or mistyped. Search for what you came for, or start from where it hurts.</p>
+
+      <form class="nf__search js-only" role="search" action="/" data-search-form>
+        <label class="nf__label" for="nf-q">Search the site</label>
+        <div class="nf__row">
+          <div class="nf__field">
+            <Icon name="search" class="nf__glass" />
+            <input class="nf__input" id="nf-q" name="q" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+          </div>
+          <Button type="submit" variant="secondary">Search</Button>
+        </div>
+      </form>
+
+      <div class="nf__actions">
         <Button href="/where-does-it-hurt/" variant="primary">Where does it hurt?</Button>
-        <Button href="/conditions/">Conditions</Button>
-        <Button href="/treatments/">Treatments</Button>
-        <Button href="/locations/">Locations</Button>
+        <Button href="/conditions/" variant="secondary">Conditions</Button>
+        <Button href="/treatments/" variant="secondary">Treatments</Button>
       </div>
+    </div>
+
+    <div class="nf__floor" aria-hidden="true">
+      <Media src={floor.src} alt="" sizes="100vw" fill focus="62% 40%" widths={[768, 1440, 2400]} />
+    </div>
+  </Stage>
+
+  <section class="section nf-help" aria-label="Other ways in">
+    <div class="wrap nf-help__grid">
+      <div class="nf-help__call">
+        <h2 class="nf-help__title" id="nf-call">Call an office</h2>
+        <ul class="nf-help__phones" aria-labelledby="nf-call">
+          {
+            offices.map((office) => (
+              <li>
+                <PhoneLink office={office} variant="row" />
+              </li>
+            ))
+          }
+        </ul>
+        <p class="nf-help__fine">{HOURS_LINE}</p>
+      </div>
+
+      <nav class="nf-help__zones" aria-labelledby="nf-zones">
+        <h2 class="nf-help__title" id="nf-zones">Start from where it hurts</h2>
+        <ul class="nf-help__list">
+          {
+            zones.map((zone) => (
+              <li>
+                <a class="nf-help__zone" href={`/where-does-it-hurt/#zone-${zone.id}`}>
+                  <span class="nf-help__zone-name">{zone.label}</span>
+                  <span class="nf-help__zone-hint">{zone.hint}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
     </div>
   </section>
 </Base>
+
+<script>
+  // Words from the broken address, typed into the field ready to search: /bunion-surgery.html gives "bunion surgery".
+  const field = document.getElementById('nf-q');
+  if (field instanceof HTMLInputElement && field.value === '') {
+    const skip = new Set(['html', 'htm', 'php', 'aspx', 'asp', 'index', 'www', 'page', 'pages', 'services', 'service', 'blog', 'category', 'tag', 'en', 'us']);
+    let path = '';
+    try {
+      path = decodeURIComponent(window.location.pathname);
+    } catch {
+      path = window.location.pathname;
+    }
+    const words = path
+      .toLowerCase()
+      .split(/[^a-z']+/)
+      .filter((w) => w.length > 2 && !skip.has(w));
+    field.value = [...new Set(words)].slice(0, 5).join(' ');
+  }
+</script>
+
+<style>
+  /* ---------- Stage ---------- */
+  .nf {
+    padding-block-start: calc(var(--section) * 0.9);
+  }
+
+  .nf__copy {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+  }
+
+  .nf__title {
+    max-width: 11em;
+    color: var(--heading);
+    font-size: var(--t-display);
+    font-weight: var(--w-bold);
+    line-height: 1.02;
+    letter-spacing: var(--ls-display, -0.02em);
+    text-wrap: balance;
+  }
+
+  .nf__lead {
+    max-width: 34rem;
+  }
+
+  .nf__search {
+    display: grid;
+    gap: var(--s-2);
+    width: min(100%, 40rem);
+    margin-block-start: var(--s-2);
+  }
+
+  .nf__label {
+    color: var(--muted);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+  }
+
+  .nf__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--s-3) var(--s-4);
+  }
+
+  .nf__field {
+    display: flex;
+    flex: 1 1 9rem;
+    align-items: center;
+    gap: var(--s-2);
+    min-width: 0;
+    border-bottom: 2px solid var(--line-strong);
+  }
+
+  .nf__field:focus-within {
+    border-bottom-color: var(--focus);
+    box-shadow: 0 1px 0 var(--focus);
+  }
+
+  .nf__field :global(.nf__glass) {
+    flex: none;
+    width: 1.4em;
+    height: 1.4em;
+    color: var(--muted);
+  }
+
+  .nf__input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--target);
+    padding: var(--s-2) 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-medium);
+  }
+
+  .nf__input:focus-visible {
+    outline: none;
+  }
+
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  /* The empty floor under the words: wide and low, fading up into the stage. */
+  .nf__floor {
+    position: relative;
+    aspect-ratio: 8 / 3;
+    min-height: 11rem;
+    max-height: 26rem;
+    width: 100%;
+    margin-block-start: calc(-1 * clamp(1rem, 6vw, 7rem));
+    mask-image: linear-gradient(to bottom, transparent, black 45%, black 80%, transparent);
+  }
+
+  @media (width >= 64rem) {
+    .nf__floor {
+      margin-block-start: calc(-1 * clamp(4rem, 9vw, 9rem));
+    }
+  }
+
+  /* ---------- Below the stage ---------- */
+  .nf-help__grid {
+    display: grid;
+    gap: var(--s-8) var(--s-9);
+  }
+
+  @media (width >= 60rem) {
+    .nf-help__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
+  }
+
+  .nf-help__title {
+    margin-block-end: var(--s-4);
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .nf-help__phones,
+  .nf-help__list {
+    padding: 0;
+    list-style: none;
+  }
+
+  .nf-help__fine {
+    margin-block-start: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .nf-help__list {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (width >= 40rem) {
+    .nf-help__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+  }
+
+  /* Each row's rule sits at the foot of its row, whatever the length of the hint beside it. */
+  .nf-help__list > li {
+    display: grid;
+  }
+
+  .nf-help__zone {
+    display: grid;
+    gap: 0.125rem;
+    min-height: calc(var(--target) + var(--s-3));
+    align-content: start;
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .nf-help__zone-name {
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .nf-help__zone:hover .nf-help__zone-name {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .nf-help__zone-hint {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  @media (forced-colors: active) {
+    .nf__field:focus-within {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+</style>

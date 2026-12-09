@@ -1,69 +1,295 @@
 ---
 /**
- * STUB: owned by package C
- *
- * OfficeCard. One office: address, one full-size number as one tap target, "Call <office>" and Directions.
- * The note about an unconfirmed address comes after the number and the hours line, so the numbers of
- * cards set side by side stay on one line. Keep that order (or share rows with subgrid) in the real card.
+ * OfficeCard. One office on a soft rounded card: at the top a rounded abstract still (each office has
+ * its own; it is never shown as the office itself, and the line "Illustration." sits under it), then the
+ * area label, the office name, the address, the number as one large tap target, "Call for today's
+ * hours.", the address caution where the practice has not confirmed the address, a primary "Call
+ * <office>" pill and an outline "Directions" pill (a maps search for the address in the visitor's own
+ * maps app; no map loads here). Facts come from src/data/practice.ts only.
  *
  * Props
  *   office          Office (from practice.ts)
- *   headingLevel?   2 | 3. Default 3.
- *   variant?        'card' (default) | 'compact'
+ *   headingLevel?   2 | 3 | 4. Default 3.
+ *   variant?        'card' (default) | 'compact' (no picture, smaller number, Directions only)
+ *   id?             id on the card, for in-page links (#astoria on /locations/)
+ *   distance?       A short approximate distance shown beside the area label, for example "about 1 mile".
+ *   aligned?        Set by OfficesBand: the card shares its rows with its neighbours (CSS subgrid), so
+ *                   names, addresses and numbers line up across a row of cards.
+ *   loading?        'lazy' (default) | 'eager' for the picture
+ *   class?
+ *
+ * With JavaScript a "Make this my office" control appears at the foot (see ./mine.ts), and a
+ * "Your office" tag marks the remembered office.
  */
 import { directionsHref, telHref, type Office } from '../../data/practice';
 import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import Media from '../ui/Media.astro';
 import PhoneLink from '../ui/PhoneLink.astro';
+import PickButton from './PickButton.astro';
 import { HOURS_LINE, addressCaution, cityLine, streetLine } from '../ui/office';
+import { STILL_NOTE, officeStill } from './locations';
 
 interface Props {
   office: Office;
-  headingLevel?: 2 | 3;
+  headingLevel?: 2 | 3 | 4;
   variant?: 'card' | 'compact';
+  id?: string;
+  distance?: string;
+  aligned?: boolean;
+  loading?: 'lazy' | 'eager';
+  class?: string;
 }
 
-const { office, headingLevel = 3, variant = 'card' } = Astro.props;
-const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const { office, headingLevel = 3, variant = 'card', id, distance, aligned = false, loading = 'lazy', class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const caution = addressCaution(office);
+const still = officeStill(office);
+const full = variant === 'card';
 ---
 
-<article class:list={['card', 'office-stub', variant === 'compact' && 'card--plain']} data-office={office.id}>
-  <p class="label">{office.region}</p>
-  <Heading class="office-stub__name"><a href={`/locations/${office.id}/`}>{office.name}</a></Heading>
-  <address>
-    {streetLine(office)}<br />
-    {cityLine(office)}
-  </address>
-  <PhoneLink office={office} variant="display" />
-  <p class="text-muted text-small">{HOURS_LINE}</p>
-  {caution && <p class="text-muted text-small">{caution}</p>}
+<article
+  class:list={['ocard', `ocard--${variant}`, aligned && 'ocard--aligned', className]}
+  id={id}
+  data-office-card={office.id}
+  aria-labelledby={`ocard-${office.id}-${variant}`}
+>
   {
-    variant === 'card' && (
-      <div class="cluster">
-        <Button href={telHref(office.phone)} variant="primary" icon="phone">Call {office.name}</Button>
-        <Button href={directionsHref(office)} icon="directions" rel="noopener">Directions<span class="visually-hidden"> to the {office.name} office</span></Button>
+    full && (
+      <div class="ocard__pic">
+        <Media
+          src={still.src}
+          alt={still.alt}
+          aspect="3:2"
+          focus={still.focus}
+          radius="card"
+          widths={[400, 640, 800, 1200]}
+          sizes="(min-width: 90rem) 420px, (min-width: 62rem) 30vw, (min-width: 40rem) 46vw, 92vw"
+          loading={loading}
+        />
       </div>
     )
   }
+  {full && <p class="ocard__note">{STILL_NOTE}</p>}
+  <div class="ocard__top">
+    <p class="label ocard__area">{office.region}</p>
+    {distance && <p class="ocard__distance">{distance}</p>}
+    <p class="ocard__mine" data-mine-for={office.id} hidden>
+      <Icon name="check" />
+      Your office
+    </p>
+  </div>
+  <Heading class="ocard__name" id={`ocard-${office.id}-${variant}`}>
+    <a href={`/locations/${office.id}/`}>{office.name}</a>
+  </Heading>
+  <address class="ocard__address">
+    {streetLine(office)}<br />
+    {cityLine(office)}
+  </address>
+  <div class="ocard__number">
+    <PhoneLink office={office} variant="display" />
+  </div>
+  <p class="ocard__hours">{HOURS_LINE}</p>
+  <div class="ocard__caution">{caution && <p>{caution}</p>}</div>
+  <div class="ocard__actions">
+    {
+      full && (
+        <Button href={telHref(office.phone)} variant="primary" icon="phone" size="sm">
+          Call {office.name}
+        </Button>
+      )
+    }
+    <Button href={directionsHref(office)} variant="secondary" icon="pin" size="sm" rel="noopener">
+      Directions<span class="visually-hidden"> to the {office.name} office, in a maps app</span>
+    </Button>
+  </div>
+  <div class="ocard__pick js-only">
+    <PickButton office={office} />
+  </div>
 </article>
 
 <style>
-  .office-stub {
+  .ocard {
     display: grid;
-    gap: var(--s-2);
     align-content: start;
-    justify-items: start;
+    min-width: 0;
+    padding: var(--s-2) var(--s-2) var(--s-5);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+    color: var(--text);
   }
 
-  .office-stub__name {
-    font-size: var(--t-h2);
+  /* Cards on a soft band take the page colour. */
+  :global(.band-soft) .ocard {
+    background: var(--bg);
   }
 
-  /* The name is a link: 44px tall like every other target. Keep this in the real card. */
-  .office-stub__name a {
+  /* Text runs inside the picture's inset, on a wider margin of its own. */
+  .ocard > :not(.ocard__pic) {
+    margin-inline: clamp(1rem, 0.6rem + 1.2vw, 1.5rem);
+  }
+
+  .ocard--compact {
+    padding-block-start: var(--s-5);
+  }
+
+  /* A row of cards shares its rows, so names, addresses and numbers line up whatever wraps. */
+  @supports (grid-template-rows: subgrid) {
+    .ocard--aligned.ocard--card {
+      grid-row: span 10;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+
+    .ocard--aligned.ocard--compact {
+      grid-row: span 8;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+
+  .ocard__pic {
+    overflow: clip;
+    border-radius: calc(var(--r-card) - var(--s-2));
+  }
+
+  .ocard__pic :global(img) {
+    transition: scale var(--dur-zoom) var(--ease);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ocard:hover .ocard__pic :global(img) {
+      scale: var(--zoom);
+    }
+  }
+
+  .ocard__note {
+    margin-block: var(--s-2) 0;
+    color: var(--muted);
+    font-size: var(--t-fine);
+    line-height: 1.4;
+  }
+
+  .ocard__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-3);
+    margin-block-start: var(--s-5);
+  }
+
+  .ocard--compact .ocard__top {
+    margin-block-start: 0;
+  }
+
+  .ocard__distance {
+    color: var(--muted);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+  }
+
+  .ocard__mine {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--r-pill);
+    background: var(--accent-soft);
+    color: var(--heading);
+    font-size: var(--t-tag);
+    font-weight: var(--w-semibold);
+  }
+
+  .ocard__mine[hidden] {
+    display: none;
+  }
+
+  .ocard__mine :global(.icon) {
+    color: var(--accent);
+  }
+
+  .ocard__name {
+    margin-block-start: var(--s-1);
+    font-size: var(--t-h3);
+  }
+
+  .ocard--card .ocard__name {
+    font-size: calc(clamp(1.625rem, 1.3rem + 0.9vw, 2rem) * var(--text-scale));
+  }
+
+  /* The name is a link: 44px tall like every other target. */
+  .ocard__name a {
     display: inline-flex;
     align-items: center;
     min-height: var(--target);
+    color: inherit;
     text-decoration: none;
+  }
+
+  .ocard__name a:hover {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  .ocard__address {
+    margin-block-start: var(--s-1);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .ocard__number {
+    margin-block-start: var(--s-4);
+  }
+
+  .ocard--compact .ocard__number :global(.phone--display) {
+    font-size: calc(clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem) * var(--text-scale));
+  }
+
+  .ocard__hours {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .ocard__caution {
+    margin-block-start: var(--s-1);
+    color: var(--text);
+    font-size: var(--t-small);
+    line-height: 1.45;
+  }
+
+  .ocard__caution:empty {
+    margin: 0;
+  }
+
+  .ocard__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--s-2);
+    margin-block-start: var(--s-5);
+  }
+
+  .ocard__pick {
+    margin-block-start: var(--s-2);
+  }
+
+  @media (forced-colors: active) {
+    .ocard {
+      border: 1px solid CanvasText;
+    }
+
+    .ocard__mine {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  @media print {
+    .ocard__pic,
+    .ocard__note,
+    .ocard__pick {
+      display: none;
+    }
   }
 </style>

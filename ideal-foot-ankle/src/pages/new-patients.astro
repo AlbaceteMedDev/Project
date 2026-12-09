@@ -1,23 +1,379 @@
 ---
-// STUB: owned by package D
+/**
+ * /new-patients/ (package D). What a first visit involves, in general terms; whether a plan is on the
+ * list the practice publishes (#insurance, the target of a legacy redirect); and a first-visit
+ * checklist that prints on its own.
+ *
+ * Section rhythm: white (head, first visit), dark stage (insurance), soft grey (checklist), then the
+ * closing band. Picture: one lifestyle picture beside the head (crosswalk-commute, shoes, not barefoot).
+ */
 import InsuranceChecker from '../components/patients/InsuranceChecker.astro';
+import InsuranceList from '../components/patients/InsuranceList.astro';
+import { planEntries } from '../components/patients/plans';
 import VisitChecklist from '../components/patients/VisitChecklist.astro';
+import Button from '../components/ui/Button.astro';
+import CallControl from '../components/ui/CallControl.astro';
+import Icon from '../components/ui/Icon.astro';
+import Lifestyle from '../components/ui/Lifestyle.astro';
 import PageHead from '../components/ui/PageHead.astro';
+import SafetyNote from '../components/ui/SafetyNote.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import Stage from '../components/ui/Stage.astro';
 import Base from '../layouts/Base.astro';
+
+const planCount = planEntries.length;
+
+const steps = [
+  {
+    title: 'Call, or prepare a request',
+    body: 'Call the office you want to visit. Say what hurts and since when, and give the name of your insurance plan so the office can check it.',
+    link: { href: '/request-appointment/', label: 'Prepare a request' },
+  },
+  {
+    title: 'Get ready',
+    body: 'Gather what is on the checklist below. Bring the shoes you wear most often: how they have worn tells a podiatrist a lot about how you walk.',
+    link: { href: '#checklist', label: 'Open the checklist' },
+  },
+  {
+    title: 'Check in',
+    body: 'At the front desk you show your photo ID and insurance card. There may be forms about your health, your medicines and the problem that brings you in.',
+  },
+  {
+    title: 'The exam',
+    body: 'The podiatrist asks about your symptoms, looks at both feet, checks how the joints move and may watch you stand and walk. Sometimes an X-ray or an ultrasound is taken in the office.',
+    links: [
+      { href: '/treatments/digital-x-ray/', label: 'Digital X-ray' },
+      { href: '/treatments/diagnostic-ultrasound/', label: 'Diagnostic ultrasound' },
+    ],
+  },
+  {
+    title: 'Before you leave',
+    body: 'The podiatrist explains what they found and the options. Ask about anything that is unclear, and note when to come back if a follow-up visit is needed.',
+  },
+];
 ---
 
-<Base title="New patients" description="What to bring to a first visit, and the insurance plans the practice lists. Confirm your plan with the office before your visit." breadcrumbs={[{ label: 'New patients' }]}>
-  <section class="section">
-    <div class="wrap stack" style="--stack-gap: var(--s-7)">
-      <PageHead title="Your first visit" lead="A short list of what is useful to bring, and the insurance plans the practice lists." />
-      <section class="stack" aria-labelledby="bring">
-        <h2 id="bring">What to bring</h2>
+<Base
+  title="New patients"
+  description="What happens at a first visit to a podiatrist, a checklist of what to bring, and a quick check of the insurance plans the practice lists."
+  breadcrumbs={[{ label: 'New patients' }]}
+>
+  <section class="section np-top" aria-labelledby="np-title">
+    <div class="wrap np-head">
+      <div class="np-head__text">
+        <PageHead id="np-title" title="New patients" lead="What happens at a first visit, a checklist you can print, and a quick way to see whether your insurance plan is on the list the practice publishes." />
+        <div class="np-head__actions">
+          <Button href="/request-appointment/" variant="primary">Request an appointment</Button>
+          <CallControl label="Call an office" />
+        </div>
+        <nav class="np-jump" aria-label="On this page">
+          <ul role="list">
+            <li><a href="#first-visit"><Icon name="arrow-down" />Your first visit</a></li>
+            <li><a href="#insurance"><Icon name="arrow-down" />Insurance</a></li>
+            <li><a href="#checklist"><Icon name="arrow-down" />Checklist</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="np-head__media">
+        <Lifestyle id="crosswalk-commute" fill radius="tile" sizes="(min-width: 64rem) 400px, 100vw" widths={[480, 800, 1200]} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section np-visit" id="first-visit" aria-labelledby="first-visit-title">
+    <div class="wrap np-visit__grid">
+      <div class="np-visit__head">
+        <SectionHead id="first-visit-title" title="Your first visit, step by step" lead="What usually happens, from the first call to the end of the visit. Every visit is a little different." />
+        <div class="np-visit__urgent">
+          <p class="np-visit__urgent-title">If it cannot wait</p>
+          <SafetyNote urgentOnly />
+        </div>
+      </div>
+      <ol class="np-steps" role="list">
+        {
+          steps.map((step) => (
+            <li class="np-steps__item">
+              <h3 class="np-steps__title">{step.title}</h3>
+              <p>{step.body}</p>
+              {step.link && (
+                <p class="np-steps__links">
+                  <a class="np-steps__link" href={step.link.href}>
+                    {step.link.label}
+                    <Icon name="arrow-right" />
+                  </a>
+                </p>
+              )}
+              {step.links && (
+                <p class="np-steps__links">
+                  {step.links.map((link) => (
+                    <a class="np-steps__link" href={link.href}>
+                      {link.label}
+                      <Icon name="arrow-right" />
+                    </a>
+                  ))}
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <Stage id="insurance" aria-labelledby="insurance-title" class="np-insurance">
+    <div class="np-insurance__grid">
+      <div class="np-insurance__check">
+        <SectionHead id="insurance-title" title="Is your plan on the list?" lead={`See whether the plan on your insurance card is one of the ${planCount} plans the practice lists.`} />
+        <InsuranceChecker id="plan-check" />
+      </div>
+      <div class="np-insurance__list">
+        <h3 class="np-insurance__list-title" id="plan-list-title">The {planCount} plans the practice lists</h3>
+        <InsuranceList labelledby="plan-list-title" />
+      </div>
+    </div>
+  </Stage>
+
+  <section class="section band-soft np-check" id="checklist" aria-labelledby="checklist-title">
+    <div class="wrap">
+      <SectionHead id="checklist-title" title="Before you come: a checklist" lead="Tick what you have ready. Your ticks stay while this tab is open, and the checklist prints on its own page with the office numbers." />
+      <div class="card card--page np-check__card">
         <VisitChecklist />
-      </section>
-      <section class="stack" id="insurance" aria-labelledby="insurance-title">
-        <h2 id="insurance-title">Insurance</h2>
-        <InsuranceChecker />
-      </section>
+      </div>
     </div>
   </section>
 </Base>
+
+<style>
+  /* ---------- Head: words at the left, the picture beside them ---------- */
+  .np-head {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+    align-items: center;
+  }
+
+  .np-head__text {
+    display: grid;
+    gap: var(--s-6);
+    justify-items: start;
+  }
+
+  .np-head__text :global(.page-head) {
+    margin-block-end: 0;
+  }
+
+  .np-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  .np-head__media {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: clip;
+    border-radius: var(--r-tile);
+    background: var(--bg-sunk);
+  }
+
+  @media (width >= 64rem) {
+    .np-head {
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+
+    .np-head__media {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  /* On this page: three links down the page, each a 44px target. */
+  .np-jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .np-jump li {
+    max-width: none;
+  }
+
+  .np-jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: var(--target);
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+    text-decoration: none;
+  }
+
+  .np-jump a:hover {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .np-jump :global(.icon) {
+    color: var(--accent);
+  }
+
+  /* ---------- First visit: heading at the left, steps at the right ---------- */
+  .np-visit {
+    padding-block-start: 0;
+  }
+
+  .np-visit__grid {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+  }
+
+  .np-visit__head {
+    display: grid;
+    align-content: start;
+    gap: var(--s-6);
+  }
+
+  .np-visit__head :global(.section-head) {
+    margin-block-end: 0;
+  }
+
+  .np-visit__urgent {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 28rem;
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+  }
+
+  .np-visit__urgent-title {
+    color: var(--heading);
+    font-weight: var(--w-bold);
+  }
+
+  @media (width >= 64rem) {
+    .np-visit__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+
+    .np-visit__head {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--s-6));
+    }
+  }
+
+  /* Steps: a ring at each step on one line, as on the service pages. Order is carried by the list. */
+  .np-steps {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .np-steps__item {
+    position: relative;
+    display: grid;
+    gap: var(--s-2);
+    max-width: none;
+    padding-inline-start: 2.75rem;
+    padding-block-end: var(--s-7);
+  }
+
+  .np-steps__item:last-child {
+    padding-block-end: 0;
+  }
+
+  .np-steps__item::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.35rem;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 3px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .np-steps__item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block: 1.9rem 0.35rem;
+    inset-inline-start: calc(0.625rem - 1px);
+    width: 2px;
+    border-radius: 1px;
+    background: var(--line);
+  }
+
+  .np-steps__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+  }
+
+  .np-steps__item p {
+    font-size: var(--t-body-lg);
+    line-height: 1.55;
+  }
+
+  .np-steps__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+  }
+
+  .np-steps__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: var(--target);
+    color: var(--link);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+    text-decoration: none;
+  }
+
+  .np-steps__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* ---------- Insurance on the dark stage ---------- */
+  .np-insurance__grid {
+    display: grid;
+    gap: var(--s-8) var(--gap);
+  }
+
+  .np-insurance__list {
+    display: grid;
+    align-content: start;
+    gap: var(--s-5);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
+  }
+
+  .np-insurance__list-title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+  }
+
+  @media (width >= 64rem) {
+    .np-insurance__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(3rem, 5vw, 6rem);
+    }
+  }
+
+  /* ---------- Checklist ---------- */
+  .np-check__card {
+    --card-pad: clamp(1.5rem, 0.8rem + 3vw, 3.5rem);
+  }
+</style>

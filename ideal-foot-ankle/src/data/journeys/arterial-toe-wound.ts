@@ -3,37 +3,50 @@ import type { Journey, Measure } from './types';
 /*
  * Case: an arterial (ischaemic) ulcer at the tip of the 2nd toe in a person with diabetes and peripheral artery
  * disease, with weak foot pulses and a low toe pressure. The wound is not infected at the first visit.
- * Wound area is drawn as an ellipse (pi/4 x length x width); the sizes named in the imaging findings match the
- * area values. Ischaemic tissue is shown by colour change only, in the desaturated clinical palette.
+ * Wound area is drawn as an ellipse (pi/4 x length x width), labelled as an ellipse estimate; the sizes named in the
+ * imaging findings match the area values. Ischaemic tissue is shown by colour change only, in the desaturated
+ * clinical palette. The main section is sagittal (along the toe), because the depth of a tip ulcer runs along the
+ * toe's long axis toward the tuft; a secondary transverse slice through the shaft of the distal phalanx shows the
+ * paired plantar digital arteries.
  */
 
 const area = (value: number): Measure => ({
   id: 'wound-area',
-  label: 'Wound area',
+  label: 'Wound area (ellipse estimate)',
   value,
   unit: 'cm2',
   sourceIds: ['iwgdf-practical-2023'],
 });
 
 const SURFACE = 'dorsal-distal view of the 2nd toe, centred on the tip';
-const TRANSVERSE = 'transverse section through the distal phalanx of the 2nd toe, through the wound';
+const SAGITTAL = 'sagittal (longitudinal) section of the 2nd toe through the distal phalanx and the ulcer at the tip';
+const DIGITAL_TRANSVERSE = 'transverse section through the shaft of the distal phalanx of the 2nd toe, proximal to the ulcer';
 const DOPPLER = 'Doppler ultrasound of the posterior tibial artery behind the medial malleolus, long axis with spectral waveform';
 
 const ULCER_SURFACE = [
   'Round, punched-out ulcer 11 x 9 mm at the tip of the 2nd toe, sharply demarcated edge',
-  'Pale, dry wound base with little granulation and no bleeding',
+  'Pale, dry wound base with little granulation, little exudate and no bleeding',
   'Pallor of the forefoot skin, desaturated; sparse hair on the toes',
   'No erythema, no pus, no swelling',
 ];
 
 const ULCER_SECTION = {
   modality: 'section' as const,
-  view: TRANSVERSE,
+  view: SAGITTAL,
   findings: [
-    'Ulcer through the epidermis and dermis into the thin pulp fat at the tip of the toe',
-    'Distal phalanx tuft intact and covered',
-    'Narrow digital arteries on both sides of the phalanx',
+    'Layers in line along the toe at the tip: skin, then thin pulp fat, then the distal phalangeal tuft',
+    'Ulcer through the epidermis and dermis, with its base in the pulp fat at the tip of the toe',
+    'Distal phalanx tuft intact and covered by pulp fat',
     'Thin skin with little subcutaneous fat',
+  ],
+};
+
+const DIGITAL_ARTERIES = {
+  modality: 'section' as const,
+  view: DIGITAL_TRANSVERSE,
+  findings: [
+    'Paired plantar digital arteries on the medial and lateral sides of the phalanx, narrowed with a small lumen',
+    'Distal phalanx shaft normal; skin and fat intact at this level',
   ],
 };
 
@@ -47,7 +60,7 @@ const ULCER_ANATOMY = [
 export default {
   id: 'arterial-toe-wound',
   title: 'A toe wound caused by poor blood flow',
-  services: ['arterial-wounds', 'wound-care', 'diabetic-foot-care'],
+  services: ['arterial-wounds', 'wound-care'],
   requiresOffer: 'woundCare',
   problemArea: {
     zone: 'toes',
@@ -59,7 +72,7 @@ export default {
       'posterior tibial and dorsalis pedis arteries',
     ],
     description:
-      'A small open sore at the tip of the 2nd toe that does not heal because too little blood reaches it. The arteries that carry blood down the leg to the foot have narrowed, a condition called peripheral artery disease (PAD). The pulses in the foot are weak, and the foot is pale and cool. PAD is common in people with diabetes.',
+      'A small open sore at the tip of the 2nd toe that does not heal because too little blood reaches it. The arteries that carry blood down the leg to the foot have narrowed, a condition called peripheral artery disease (PAD). The pulses in the foot are weak, and the foot is often pale and cool. PAD is common in people with diabetes, and with diabetes and nerve damage the pain and coldness can be missing.',
   },
   plan: {
     title: 'What wound care for a toe wound with poor blood flow typically involves',
@@ -72,23 +85,23 @@ export default {
         what: 'Your podiatrist feels the pulses in your feet and listens to them with a handheld Doppler, a small ultrasound probe that turns blood flow into sound. They measure the blood pressure at your ankle and at your big toe and compare each with your arm. These give the ankle-brachial index (ABI) and the toe-brachial index (TBI).',
         when: 'At the first visit',
         why: 'The tests show whether enough blood reaches the toe to heal it. A toe pressure of 30 mmHg or more makes healing more likely. An ABI that looks normal does not rule out poor flow when you have diabetes, so the toe pressure matters.',
-        sourceIds: ['iwgdf-practical-2023', 'chuter-2023', 'forsythe-2020', 'bowers-2020'],
+        sourceIds: ['iwgdf-practical-2023', 'chuter-2023', 'forsythe-2020', 'bowers-2020', 'fitridge-2023'],
       },
       {
         id: 'vascular-referral',
         who: 'together',
-        what: 'When the tests show poor blood flow, your podiatrist refers you to a vascular specialist, a doctor who treats arteries, without delay. The specialist may order an ultrasound scan of the leg arteries or an X-ray dye test of the arteries (an angiogram). They may open a narrowed artery from inside with a balloon (angioplasty) or carry blood around a blocked one with a graft (bypass).',
-        when: 'As soon as poor blood flow is found',
-        why: 'A wound needs blood flow to heal. Guidelines advise urgent referral to a vascular specialist for anyone who may have this severe stage of PAD.',
+        what: 'When the tests show poor blood flow, your podiatrist refers you to a vascular specialist, a doctor who treats arteries, without delay. The specialist grades how much the limb is at risk from the wound, the blood flow and any foot infection, a system called WIfI, and may order an ultrasound scan of the leg arteries or an X-ray dye test of the arteries (an angiogram). They may open a narrowed artery from inside with a balloon (angioplasty) or carry blood around a blocked one with a graft (bypass).',
+        when: 'As soon as poor blood flow is found, and the same day if the wound becomes infected or tissue turns black',
+        why: 'A wound needs blood flow to heal. Guidelines advise urgent referral to a vascular specialist for anyone who may have this severe stage of PAD, and urgent consultation when there is infection or gangrene.',
         sourceIds: ['conte-2019', 'bowers-2020', 'iwgdf-practical-2023', 'fitridge-2023', 'mills-2014'],
       },
       {
         id: 'protect-dry',
         who: 'podiatrist',
-        what: 'While blood flow is low, your podiatrist keeps the wound clean, dry and covered with a light dressing. They do not cut away dry dead tissue or trim deep into the wound until blood flow has been checked and, if needed, restored.',
+        what: 'While blood flow is low, your podiatrist keeps the wound clean and covered with a simple protective dressing, and keeps any dry, black dead tissue dry. They do not cut away dead tissue or trim into the wound until blood flow has been checked and, if needed, restored. If the wound becomes infected, this changes: infected or wet dead tissue may need to be drained or removed the same day, with the timing agreed with the vascular specialist.',
         when: 'From the first visit until blood flow has been restored',
-        why: 'Cutting into tissue that has too little blood can make a larger wound that cannot heal. Guidelines advise against debriding (cutting away dead tissue from) a wound that is not infected and has severe ischaemia, meaning too little blood flow.',
-        sourceIds: ['iwgdf-practical-2023', 'bowers-2020', 'edsberg-2016'],
+        why: 'Cutting into tissue that has too little blood can make a larger wound that cannot heal. Guidelines advise against debriding (cutting away dead tissue from) a wound that is not infected and has severe ischaemia, meaning too little blood flow. Infection is different: with poor blood flow it can spread fast, so infected tissue is treated urgently.',
+        sourceIds: ['iwgdf-practical-2023', 'bowers-2020', 'edsberg-2016', 'fitridge-2023'],
       },
       {
         id: 'protect-toe',
@@ -101,10 +114,10 @@ export default {
       {
         id: 'keep-warm',
         who: 'you',
-        what: 'Look at both feet every day, including between the toes. Keep your feet warm with socks, but do not use a heater, heating pad or hot-water bottle on them.',
+        what: 'Look at both feet every day, including between the toes. Keep your feet warm with socks, but do not use a heater, heating pad or hot-water bottle on them. Do not wear compression stockings or wraps unless a clinician who has checked your blood flow says so. If your foot hurts at rest or at night, hanging it over the side of the bed or raising the head end of the bed may ease it. Raising your legs is advice for vein problems, not for poor arterial blood flow.',
         when: 'Every day',
-        why: 'Daily checks catch new sores early. A foot with poor blood flow, and often less feeling, can burn without you noticing.',
-        sourceIds: ['iwgdf-practical-2023'],
+        why: 'Daily checks catch new sores early. A foot with poor blood flow, and often less feeling, can burn without you noticing. Compression squeezes arteries that are already narrowed, and pain from poor blood flow often eases when the foot hangs down.',
+        sourceIds: ['iwgdf-practical-2023', 'bowers-2020', 'grey-2006'],
       },
       {
         id: 'risk-factors',
@@ -133,10 +146,10 @@ export default {
       {
         id: 'warning-signs',
         who: 'you',
-        what: 'Call your podiatrist the same day if you notice new redness, swelling, warmth, pus or a bad smell, a fever, or a dark area that spreads. Call 911 or go to the emergency room if your foot or leg suddenly turns cold, pale, numb, weak or painful.',
+        what: 'Call your podiatrist the same day if you notice new redness, swelling or warmth, pus or a bad smell, a dark area that spreads, or new pain at rest or at night. Seek emergency care for a fever, chills, feeling unwell, or red streaks running up the foot or leg. Call 911 or go to the emergency room if your foot or leg suddenly turns cold, pale or blue, goes numb or weak, or becomes very painful.',
         when: 'Between visits',
-        why: 'With poor blood flow, infection can spread fast. A sudden cold, pale, painful limb can mean an artery has blocked and needs emergency care.',
-        sourceIds: ['iwgdf-practical-2023', 'medlineplus-embolism', 'nhlbi-pad'],
+        why: 'With poor blood flow, infection can spread fast, and an infected foot with poor blood flow can need surgery the same day. A sudden cold, pale, painful limb can mean an artery has blocked and needs emergency care.',
+        sourceIds: ['iwgdf-practical-2023', 'fitridge-2023', 'medlineplus-embolism', 'nhlbi-pad', 'conte-2019'],
       },
     ],
   },

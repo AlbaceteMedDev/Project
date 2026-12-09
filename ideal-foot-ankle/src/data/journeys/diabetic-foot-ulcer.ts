@@ -145,10 +145,10 @@ export default {
       {
         id: 'self-check',
         who: 'you',
-        what: 'Look at your other foot and the skin around the cast or boot every day. Call your podiatrist the same day if you notice new redness, warmth or swelling, more drainage or a bad smell, new pain or throbbing in the foot, a foot that is suddenly red, warm and swollen, blood sugar that runs higher than usual, or a cast or boot that rubs, cracks, gets wet or feels too tight. If the office is closed, go to urgent care or an emergency room. Seek emergency care for fever, chills, feeling unwell, blood sugar that is suddenly hard to control, or red streaks running up the foot or leg. Call 911 or go to an emergency room if a toe or part of the foot turns black, blue or very pale, or becomes suddenly cold and very painful.',
+        what: 'Look at your other foot and the skin around the cast or boot every day. Call your podiatrist the same day if you notice a new sore, blister or break in the skin, new redness, warmth or swelling, more drainage, pus or a bad smell, or new pain or throbbing in the foot. Also call the same day about a toe or patch of skin turning dark, purple, gray or black, a foot that is suddenly red, warm and swollen, blood sugar that runs higher than usual, or a cast or boot that rubs, cracks, gets wet or feels too tight. If the office is closed, go to urgent care or an emergency room. Seek emergency care for fever, chills, feeling unwell, blood sugar that is suddenly hard to control, or red streaks running up the foot or leg. Call 911 or go to an emergency room if your foot becomes suddenly cold, pale or blue, or suddenly numb or weak, whether or not it hurts.',
         when: 'Every day, and as soon as you notice a change',
-        why: 'Nerve damage can hide pain, so looking is how you catch a problem early. Infection in a foot with diabetes can spread fast; fever, chills or red streaks can mean it is spreading through the body. A toe that turns pale, blue or cold can mean its blood supply is blocked. Casts can also rub and cause new sores.',
-        sourceIds: ['iwgdf-practical', 'iwgdf-infection', 'iwgdf-offloading', 'medlineplus-foot-ulcer', 'medlineplus-cellulitis', 'medlineplus-embolism'],
+        why: 'Nerve damage can hide pain, so looking is how you catch a problem early. Infection in a foot with diabetes can spread fast; fever, chills or red streaks can mean it is spreading through the body. Skin that turns dark or black can mean the tissue is dying. A foot that turns suddenly cold, pale or weak can mean its blood supply is blocked, and nerve damage can hide the pain. Casts can also rub, or press too tightly, and cause new sores.',
+        sourceIds: ['iwgdf-practical', 'iwgdf-infection', 'iwgdf-offloading', 'iwgdf-pad', 'medlineplus-foot-ulcer', 'medlineplus-cellulitis', 'medlineplus-gangrene', 'medlineplus-embolism'],
       },
       {
         id: 'after-closure',
@@ -161,10 +161,10 @@ export default {
       {
         id: 'daily-foot-check',
         who: 'you',
-        what: 'Look at both feet every day, soles included, using a mirror or a helper. Call your podiatrist the same day about blood under a callus, a blister, a crack or any open skin, or a foot that is suddenly red, warm and swollen, even without a wound. Seek emergency care for fever, chills or red streaks running up the foot or leg. Call 911 or go to an emergency room if a toe or part of the foot turns black, blue or very pale, or becomes suddenly cold and very painful.',
+        what: 'Look at both feet every day, soles included, using a mirror or a helper. Call your podiatrist the same day about blood under a callus, a blister, a crack or any open skin, new redness, warmth or swelling, a toe or patch of skin turning dark, purple, gray or black, or a foot that is suddenly red, warm and swollen, even without a wound. If the office is closed, go to urgent care or an emergency room. Seek emergency care for fever, chills, feeling unwell or red streaks running up the foot or leg. Call 911 or go to an emergency room if your foot becomes suddenly cold, pale or blue, or suddenly numb or weak, whether or not it hurts.',
         when: 'Every day, for life',
-        why: 'A healed ulcer often comes back, and early signs can be treated before the skin breaks.',
-        sourceIds: ['iwgdf-prevention', 'iwgdf-practical', 'medlineplus-cellulitis', 'medlineplus-embolism'],
+        why: 'A healed ulcer often comes back, and early signs can be treated before the skin breaks. A foot that turns suddenly cold, pale or weak can mean its blood supply is blocked, and nerve damage can hide the pain.',
+        sourceIds: ['iwgdf-prevention', 'iwgdf-practical', 'iwgdf-pad', 'medlineplus-cellulitis', 'medlineplus-gangrene', 'medlineplus-embolism'],
       },
       {
         id: 'temperature',
@@ -1020,7 +1020,7 @@ export default {
       doi: '10.1002/dmrr.3686',
       url: 'https://iwgdfguidelines.org/wp-content/uploads/2023/07/IWGDF-2023-05-PAD-Guideline.pdf',
       supports:
-        'Examine pulses, Doppler waveforms, ankle and toe pressures; when a wound fails to improve (for example less than 50% area reduction within 4 weeks) despite good care, reassess vascular status and consult a vascular specialist; over 50% reduction by 4 weeks predicts healing at 12 weeks.',
+        'Examine pulses, Doppler waveforms, ankle and toe pressures; when a wound fails to improve (for example less than 50% area reduction within 4 weeks) despite good care, reassess vascular status and consult a vascular specialist; over 50% reduction by 4 weeks predicts healing at 12 weeks; PAD may be asymptomatic in diabetes, and peripheral neuropathy can mask pain symptoms.',
     },
     {
       id: 'iwgdf-prevention',
@@ -1224,7 +1224,14 @@ export default {
       id: 'medlineplus-embolism',
       label: 'MedlinePlus (US National Library of Medicine). Arterial embolism',
       url: 'https://medlineplus.gov/ency/article/001102.htm',
-      supports: 'A limb that becomes cold, pale, pulseless, painful, numb or weak may have a blocked artery; go to the emergency room or call 911.',
+      supports:
+        'Symptoms of an arterial embolism in a leg may include a cold leg, a weak or absent pulse, lack of movement, pain, numbness and tingling, pale colour and weakness; some people have no symptoms. Go to the emergency room or call 911 if you have symptoms of arterial embolism.',
+    },
+    {
+      id: 'medlineplus-gangrene',
+      label: 'MedlinePlus (US National Library of Medicine). Gangrene',
+      url: 'https://medlineplus.gov/ency/article/007218.htm',
+      supports: 'Skin affected by gangrene turns blue or black. Contact your provider right away if an area of your skin turns blue or black, or if a wound has a foul-smelling discharge or does not heal.',
     },
   ],
   signoff: {
@@ -1239,7 +1246,7 @@ export default {
       'Offloading: non-removable knee-high device first choice (IWGDF 2023 recommendation 1a); used with no more than mild infection or mild ischaemia, removable device with both mild infection and mild ischaemia, moderate infection or ischaemia, or heavy exudate, and infection or ischaemia treated first when severe (recommendations 7a-7c); 12-week healing 82.6% versus 51.9% and mean 41.6 days (Armstrong 2005); 80% and 74% (Katz 2005); 89.5% TCC (Armstrong 2001); fewer infections with non-removable devices (RR 0.58). The plan-followed first visit states that blood flow was found adequate.',
       'Plan partly followed uses its own removable-boot task (offload-removable) from week 0 to week 8 and the non-removable task from the week 12 reset; removable boot use of 28% (Armstrong 2003) and 59% (Crews 2016) of steps are study means; postural instability predicted lower adherence (Crews 2016).',
       'Week 12 of the partly-followed path mentions, without naming a service, that surgery to offload the bone may be discussed with a specialist if the ulcer does not heal or keeps returning (IWGDF offloading recommendations 5a-5d). Confirm the practice wants this referral mentioned.',
-      'Warning signs in the self-check and daily-foot-check tasks and in the left-alone week 0, week 8 and week 12 text match the When to call today list on the diabetic-foot-ulcers page: same day for local signs; urgent care or an emergency room if the office is closed; emergency care for fever, chills, feeling unwell, blood sugar suddenly hard to control or red streaks; 911 for a toe or part of the foot turning black, blue or very pale, or suddenly cold and very painful.',
+      'Warning signs in the self-check and daily-foot-check tasks and in the left-alone week 0, week 8 and week 12 text follow the current When to call today list on the diabetic-foot-ulcers page. Same day: a new sore, blister or break in the skin; spreading redness, warmth or swelling, new pain, pus or a bad smell; a cast or boot that rubs, feels too tight or gets wet; a toe or patch of skin turning dark, purple, gray or black; a suddenly red, warm, swollen foot. Emergency care: fever, chills, feeling unwell, blood sugar suddenly hard to control, or red streaks up the leg. 911 or an emergency room: a foot that is suddenly cold, pale or blue, or suddenly numb or weak, whether or not it hurts (MedlinePlus arterial embolism; neuropathy can mask pain, IWGDF PAD 2023). The journey adds "if the office is closed, go to urgent care or an emergency room", which the diabetic-foot-care page uses but the diabetic-foot-ulcers page does not. The same-day tier for darkening skin follows MedlinePlus Gangrene ("contact your provider right away"); NHS advice is to call 999 for suspected gangrene. The wound-care page, where this journey also appears, words its 911 item as "suddenly cold, pale or blue, numb or very painful". Confirm the tiers and which page wording governs.',
       'Infection: about half of ulcers infected at presentation (IWGDF/IDSA 2023; 58% in Eurodiale); moderate grade at erythema 2 cm or more or deeper tissue; moderate infection treated with antibiotics usually started through a vein, sometimes in hospital, and surgical evaluation (IWGDF practical 2023, 4.2.1); tissue specimen rather than swab and ESR/CRP for suspected osteomyelitis; odds ratio 4.7 for wounds over 30 days and 19.9% osteomyelitis among infections (Lavery 2006).',
       'Imaging: X-ray insensitive to early osteomyelitis and repeated at 2 to 3 weeks; MRI confluent medullary low T1 marrow 95% sensitive, 91% specific (Johnson 2009); high T2/STIR marrow and sinus tract (Donovan 2010); MRI is described only as something that may be ordered.',
       'Outcomes after an infected ulcer at 12 months, in a treated cohort with 47.5% ischaemic or neuro-ischaemic ulcers: 45.5% healed, 17.4% amputation of some part of the foot (Ndosi 2018), framed on the page as an outcome with treatment. The study also reported 15.1% deaths, left off the page; confirm this choice.',

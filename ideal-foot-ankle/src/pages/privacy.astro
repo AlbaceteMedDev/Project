@@ -1,18 +1,262 @@
 ---
-// STUB: owned by package D
-import Prose from '../components/ui/Prose.astro';
+/**
+ * /privacy/ (package D). What this website does with information: nothing leaves the device; what it
+ * stores locally and why (shown live, with a button to clear it); no analytics, no cookies, no requests
+ * to other companies. It says plainly that it is not the practice's Notice of Privacy Practices.
+ *
+ * Section rhythm: white (head and the notice), dark stage (what is on this device), white (what the
+ * site does not do), soft grey (links that leave the site), then the closing band.
+ */
+import StorageInspector from '../components/patients/StorageInspector.astro';
+import Callout from '../components/ui/Callout.astro';
+import Icon from '../components/ui/Icon.astro';
 import PageHead from '../components/ui/PageHead.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import Stage from '../components/ui/Stage.astro';
+import { directionsHref, offices, practice } from '../data/practice';
 import Base from '../layouts/Base.astro';
+
+const noticeUrl = practice.privacyPolicyUrl;
+const requestsAreSent = Boolean(practice.bookingEndpoint || practice.bookingUrl);
+/** The maps service the Directions links open, read from the link itself so the two never disagree. */
+const mapsHost = new URL(directionsHref(offices[0]!)).hostname.replace(/^www\./, '');
+
+const doesNot = [
+  { title: 'No cookies', body: 'The site sets no cookies of any kind.' },
+  { title: 'No analytics or tracking', body: 'There is no visitor counting, no advertising code and no tracking pixel. The site does not know who you are or which pages you read.' },
+  {
+    title: 'No requests to other companies',
+    body: 'The pages, pictures, films and the typeface all come from this website. Your browser does not contact any other company while you read it.',
+  },
+  {
+    title: 'No form that sends anything',
+    body: requestsAreSent
+      ? 'The only thing the site sends is an appointment request, and only when you choose to send one.'
+      : 'There is no contact form, and the appointment request page sends nothing. What you type stays in your browser.',
+  },
+];
 ---
 
-<Base title="Website privacy" description="What this website does with your information: it uses no analytics, no cookies and no third-party services, and nothing you enter leaves your device." breadcrumbs={[{ label: 'Privacy' }]}>
-  <section class="section">
-    <div class="wrap wrap--narrow">
-      <PageHead title="Website privacy" />
-      <Prose lead>
-        <p>This website uses no analytics, no cookies and no third-party services. Nothing you enter leaves your device.</p>
-        <p>This page describes the website only. It is not the practice's Notice of Privacy Practices; ask an office for that notice.</p>
-      </Prose>
+<Base
+  title="Privacy on this website"
+  description="What this website does with information: nothing you do here leaves your device. No cookies, no analytics, no requests to other companies."
+  breadcrumbs={[{ label: 'Privacy' }]}
+>
+  <section class="section privacy-top" aria-labelledby="privacy-title">
+    <div class="wrap privacy-head">
+      <PageHead id="privacy-title" title="Privacy on this website" lead="Nothing you do on this website leaves your device. The few things it remembers are kept in your browser, and you can see and clear them below." />
+      <Callout title="This is not the practice’s Notice of Privacy Practices" as="aside" class="privacy-head__notice">
+        <p>
+          This page is about this website only. How {practice.name} handles your health information is set out in its Notice of Privacy Practices.
+          {
+            noticeUrl ? (
+              <>
+                {' '}
+                <a href={noticeUrl} rel="noopener">
+                  Read the Notice of Privacy Practices
+                </a>
+                .
+              </>
+            ) : (
+              ' Ask an office for a copy.'
+            )
+          }
+        </p>
+      </Callout>
+    </div>
+  </section>
+
+  <Stage aria-labelledby="device-title" class="privacy-device">
+    <div class="privacy-device__grid">
+      <div class="privacy-device__text">
+        <SectionHead id="device-title" title="What is on this device now" />
+        <p>
+          The site keeps a few small items in your browser’s own storage, never in a cookie. They are read by this site’s pages on this device and are not sent anywhere. The list here is read from your
+          browser as you look at it.
+        </p>
+        <p>Items kept “in this tab” go when you close the tab. The others stay until you clear them here or clear your browser’s site data.</p>
+      </div>
+      <StorageInspector class="privacy-device__tool" />
+    </div>
+  </Stage>
+
+  <section class="section privacy-not" aria-labelledby="not-title">
+    <div class="wrap">
+      <SectionHead id="not-title" title="What this website does not do" />
+      <ul class="privacy-not__list" role="list">
+        {
+          doesNot.map((item) => (
+            <li class="privacy-not__item">
+              <span class="privacy-not__mark" aria-hidden="true">
+                <Icon name="close" />
+              </span>
+              <h3 class="privacy-not__title">{item.title}</h3>
+              <p>{item.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band-soft privacy-out" aria-labelledby="out-title">
+    <div class="wrap privacy-out__grid">
+      <SectionHead id="out-title" title="Calls, directions and search" lead="Phone and directions links hand you to something outside this website, and nothing is sent until you use one. Search stays inside it." />
+      <dl class="privacy-out__list">
+        <div class="privacy-out__row">
+          <dt><Icon name="phone" />Phone numbers</dt>
+          <dd>Open your phone app with the office number filled in. The call is between you and the practice.</dd>
+        </div>
+        <div class="privacy-out__row">
+          <dt><Icon name="directions" />Directions</dt>
+          <dd>Open {mapsHost} with the office address filled in. That service has its own privacy policy. This site loads no map.</dd>
+        </div>
+        <div class="privacy-out__row">
+          <dt><Icon name="search" />Search</dt>
+          <dd>Looks through a list of pages that comes from this website. What you type is not stored and is not sent to any other company.</dd>
+        </div>
+      </dl>
     </div>
   </section>
 </Base>
+
+<style>
+  /* ---------- Head ---------- */
+  .privacy-head {
+    display: grid;
+    gap: var(--s-6) var(--gap);
+    align-items: end;
+  }
+
+  .privacy-head :global(.page-head) {
+    margin-block-end: 0;
+  }
+
+  @media (width >= 64rem) {
+    .privacy-head {
+      grid-template-columns: minmax(0, 7fr) minmax(20rem, 5fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+  }
+
+  /* ---------- What is on this device, on the stage ---------- */
+  .privacy-device__grid {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+  }
+
+  .privacy-device__text {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+  }
+
+  .privacy-device__text :global(.section-head) {
+    margin-block-end: var(--s-2);
+  }
+
+  @media (width >= 64rem) {
+    .privacy-device__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(3rem, 5vw, 6rem);
+    }
+  }
+
+  /* ---------- What the site does not do ---------- */
+  .privacy-not__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--s-7) var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .privacy-not__item {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    max-width: none;
+  }
+
+  .privacy-not__mark {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--bg-soft);
+    color: var(--heading);
+  }
+
+  .privacy-not__mark :global(.icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .privacy-not__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  /* ---------- Calls, directions and search ---------- */
+  .privacy-out__grid {
+    display: grid;
+    gap: var(--s-6) var(--gap);
+  }
+
+  .privacy-out__grid :global(.section-head) {
+    align-self: start;
+    margin-block-end: 0;
+  }
+
+  .privacy-out__list {
+    display: grid;
+    margin: 0;
+  }
+
+  .privacy-out__row {
+    display: grid;
+    gap: var(--s-2) var(--s-5);
+    align-items: start;
+    padding-block: var(--s-5);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .privacy-out__row:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .privacy-out__row dt {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+  }
+
+  .privacy-out__row dt :global(.icon) {
+    color: var(--accent);
+  }
+
+  .privacy-out__row dd {
+    max-width: var(--measure);
+    margin: 0;
+    font-size: var(--t-body-lg);
+  }
+
+  @media (width >= 64rem) {
+    .privacy-out__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+
+    .privacy-out__row {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+  }
+</style>
