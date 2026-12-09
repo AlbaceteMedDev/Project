@@ -36,8 +36,12 @@ forest green, sage and cream with the logo's gold as the accent; Instrument Seri
   reduced motion shows still photos and never advances on its own.
 - **Proof strip** with count-up numbers, **service cards** that open a detail sheet (`<dialog>`), and an
   index of every treatment.
-- **Care finder**: tap a point on the foot or choose from the list.
-- **Your visit**, **care team** accordion, **review** stepper, **insurance** checker, **four offices** with a map.
+- **Care finder**: an anatomical sole of the right foot with three views. **Skin**; **Bones** (26 bones,
+  sesamoids and the plantar fascia); **Pressure** while standing (heel and ball carry the load) or walking
+  (heel strike → foot flat → heel rise → push-off, with the centre-of-pressure path, pause and a step
+  slider). The pressure model is illustrative, not measured data. Tap a point or choose from the list.
+- **Your visit**, warm **care team** cards (portrait, specialty, training, "off the clock" notes from the
+  current site, an About sheet and Book), **review** stepper, **insurance** checker, **four offices** with a map.
 Both pages read their content from `data.js`, so a change there updates both.
 
 ## Imagery

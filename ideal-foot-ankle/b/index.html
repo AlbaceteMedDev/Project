@@ -178,10 +178,26 @@
     </div>
     <div class="finder-grid">
       <div class="foot-stage">
-        <div class="foot" id="foot">
-          <svg viewBox="-30 20 260 440" aria-hidden="true" id="footSvg"></svg>
+        <div class="foot-views" id="footViews" role="group" aria-label="How to show the foot">
+          <button type="button" data-view="skin" aria-pressed="true">Skin</button>
+          <button type="button" data-view="bones" aria-pressed="false">Bones</button>
+          <button type="button" data-view="pressure" aria-pressed="false">Pressure</button>
         </div>
-        <p class="foot-cap">Sole of the right foot</p>
+        <div class="foot view-skin" id="foot">
+          <svg viewBox="20 40 210 450" aria-hidden="true" id="footSvg"></svg>
+        </div>
+        <div class="gait" id="gait" hidden>
+          <div class="gait-mode" role="group" aria-label="Pressure while">
+            <button type="button" data-mode="stand" aria-pressed="true">Standing</button>
+            <button type="button" data-mode="walk" aria-pressed="false">Walking</button>
+          </div>
+          <div class="gait-walk" id="gaitWalk" hidden>
+            <button class="round round-ink gait-play" id="gaitPlay" type="button" aria-pressed="false"><span class="sr" id="gaitPlayLbl">Pause walking</span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8 5.5 19 12 8 18.5z"/></svg></button>
+            <label class="sr" for="gaitPhase">Point in the step</label>
+            <input type="range" id="gaitPhase" min="0" max="100" value="0" step="1">
+          </div>
+        </div>
+        <p class="foot-cap" id="footCap">Sole of the right foot. The big toe is on the inner side.</p>
       </div>
       <div class="zone-list" id="zoneList" role="group" aria-label="Areas of the foot"></div>
       <div class="zone-panel" id="zonePanel" aria-live="polite">
@@ -209,12 +225,14 @@
 </section>
 
 <!-- Team -->
-<section class="sec team bg-photo bg-side" id="team" aria-labelledby="teamTitle" style="--img:url(../assets/photos/nurse.jpg)">
-  <div class="wrap team-grid">
-    <div>
-      <p class="eyebrow">Our practice</p>
-      <h2 id="teamTitle" class="h-display" data-split>Meet your <em>care team.</em></h2>
-      <p class="muted team-lede">Four podiatrists trained at the New York College of Podiatric Medicine, with residencies at NewYork-Presbyterian and Lenox Hill hospitals.</p>
+<section class="sec team bg-photo" id="team" aria-labelledby="teamTitle" style="--img:url(../assets/photos/lobby.jpg)">
+  <div class="wrap">
+    <div class="sec-head team-head">
+      <div>
+        <p class="eyebrow">Our practice</p>
+        <h2 id="teamTitle" class="h-display" data-split>Meet your <em>care team.</em></h2>
+      </div>
+      <p class="team-lede">Four podiatrists who take the time to listen. All trained at the New York College of Podiatric Medicine, with residencies at NewYork-Presbyterian and Lenox Hill hospitals.</p>
     </div>
     <ul class="docs" id="docs"></ul>
   </div>

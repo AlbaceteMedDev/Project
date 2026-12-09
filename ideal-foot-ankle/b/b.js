@@ -164,27 +164,160 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-svc]
   render('');
 })();
 
-/* Care finder --------------------------------------------- */
+/* Care finder: anatomical right foot (plantar view) -------- */
 const finder = (function finder() {
   const svg = $('#footSvg'), foot = $('#foot'), list = $('#zoneList'), panel = $('#zonePanel');
-  const [vx, vy, vw, vh] = [-30, 20, 260, 440];
-  svg.innerHTML = `<defs><radialGradient id="glowGrad"><stop offset="0" stop-color="#E5C47F" stop-opacity=".95"/><stop offset=".55" stop-color="#E5C47F" stop-opacity=".35"/><stop offset="1" stop-color="#E5C47F" stop-opacity="0"/></radialGradient></defs>` +
-    `<path class="sole" d="${FOOT.sole}"/>` +
-    FOOT.toes.map(([cx, cy, rx, ry]) => `<ellipse class="sole" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`).join('') +
-    ZONES.filter(z => z.x != null).map(z => `<circle class="glow" data-g="${z.id}" cx="${z.x}" cy="${z.y}" r="46"/>`).join('');
+  const cap = $('#footCap'), gait = $('#gait'), gaitWalk = $('#gaitWalk');
+  const VB = [20, 40, 210, 450];
+  // Positions of each area on this drawing (svg units)
+  const POS = { nails: [88, 70], toes: [150, 104], bunion: [64, 160], ball: [126, 162], arch: [97, 292], heel: [127, 420], achilles: [127, 466], ankle: [196, 372] };
+
+  // Outline of the sole (right foot, plantar view: medial side and big toe on the left)
+  const SOLE = 'M126 465C104 465 86 452 82 428C79 408 82 388 86 366C90 340 95 312 93 288C91 262 80 222 70 196C64 182 61 166 63 150C65 138 70 130 78 127C104 124 134 134 158 148C172 156 184 162 191 170C197 182 196 205 192 228C189 252 190 278 192 296C194 310 190 326 184 344C176 372 172 396 170 418C167 446 150 465 126 465Z';
+  // Toes: [cx, cy, rx, ry, rotate]
+  const TOES = [[88, 94, 22, 34, -6], [124, 100, 12, 30, 3], [150, 116, 11, 30, 8], [171, 130, 10, 24, 14], [189, 148, 9, 18, 22]];
+  const toeEl = (cls) => TOES.map(([cx, cy, rx, ry, r]) => `<ellipse class="${cls}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${cx} ${cy})"/>`).join('');
+  // Bones: [x1, y1, x2, y2, width]
+  const LONG = [
+    [95, 262, 76, 166, 15], [113, 266, 112, 150, 9], [132, 268, 137, 156, 8.5], [153, 298, 160, 168, 8], [172, 300, 184, 178, 8], // metatarsals 1–5
+    [78, 150, 86, 108, 12], [87, 100, 90, 76, 11],                                     // big toe: 2 phalanges
+    [113, 140, 118, 112, 7], [119, 106, 121, 92, 6], [122, 87, 123, 79, 5],            // 2nd toe: 3
+    [138, 150, 143, 126, 6.5], [144, 120, 147, 108, 5.5], [148, 103, 150, 95, 4.5],    // 3rd
+    [160, 162, 166, 142, 6], [167, 137, 170, 126, 5], [171, 121, 173, 115, 4],         // 4th
+    [184, 172, 188, 158, 5.5], [189, 153, 191, 147, 4.5], [192, 142, 193, 138, 3.5],   // 5th
+  ];
+  const HEADS = [[76, 164, 11], [112, 148, 7.5], [137, 154, 7], [160, 166, 6.5], [184, 176, 6.5]];
+  const BONES = `
+    <g class="bones">
+      <path class="fascia" d="M118 430 70 172Q128 146 188 184L140 430Z"/>
+      <path class="bone calc" d="M128 455C108 455 98 440 98 420C98 398 104 378 112 362C120 348 132 338 146 336C160 336 168 348 168 366C168 392 162 420 154 440C148 452 140 455 128 455Z"/>
+      <ellipse class="bone" cx="110" cy="332" rx="18" ry="15"/>
+      <ellipse class="bone" cx="101" cy="303" rx="17" ry="10" transform="rotate(-14 101 303)"/>
+      <rect class="bone" x="146" y="300" width="30" height="38" rx="8" transform="rotate(-12 161 319)"/>
+      <rect class="bone" x="86" y="270" width="18" height="24" rx="5"/>
+      <rect class="bone" x="106" y="273" width="15" height="20" rx="4"/>
+      <rect class="bone" x="123" y="274" width="18" height="24" rx="5"/>
+      ${LONG.map(([a, b, c, d, w]) => `<line class="bone-l" x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${w}"/><line class="bone-c" x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${Math.max(1, w - 3.2)}"/>`).join('')}
+      ${HEADS.map(([x, y, r]) => `<circle class="bone" cx="${x}" cy="${y}" r="${r}"/>`).join('')}
+      <circle class="bone" cx="179" cy="304" r="6.5"/>
+      <circle class="bone sesamoid" cx="70" cy="170" r="5"/><circle class="bone sesamoid" cx="83" cy="172" r="5"/>
+    </g>`;
+  // Pressure areas: id, x, y, radius, standing load (0–1)
+  const LOAD = [
+    ['heel', 127, 418, 42, 1], ['lat', 172, 305, 24, .32], ['m1', 76, 164, 22, .7], ['m23', 122, 155, 28, .85],
+    ['m45', 172, 172, 21, .5], ['hal', 88, 84, 19, .55], ['t2', 126, 84, 11, .3], ['t3', 150, 100, 9, .2],
+  ];
+  // Centre-of-pressure path during stance: heel → outer midfoot → across the ball → big toe
+  const COP = [[129, 440], [138, 392], [156, 330], [160, 262], [144, 200], [116, 166], [92, 120], [88, 84]];
+  svg.innerHTML = `
+    <defs>
+      <radialGradient id="glowGrad"><stop offset="0" stop-color="#E5C47F" stop-opacity=".95"/><stop offset=".55" stop-color="#E5C47F" stop-opacity=".35"/><stop offset="1" stop-color="#E5C47F" stop-opacity="0"/></radialGradient>
+      <radialGradient id="heat"><stop offset="0" stop-color="#B8432E"/><stop offset=".35" stop-color="#D9822F" stop-opacity=".9"/><stop offset=".7" stop-color="#E5C47F" stop-opacity=".55"/><stop offset="1" stop-color="#9FB58C" stop-opacity="0"/></radialGradient>
+      <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF1E4"/><stop offset="1" stop-color="#F0DCC4"/></linearGradient>
+      <radialGradient id="padGrad"><stop offset="0" stop-color="#E9CBAA" stop-opacity=".7"/><stop offset="1" stop-color="#E9CBAA" stop-opacity="0"/></radialGradient>
+      <radialGradient id="archGrad"><stop offset="0" stop-color="#C9A27A" stop-opacity=".35"/><stop offset="1" stop-color="#C9A27A" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fasciaGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E5C47F" stop-opacity=".55"/><stop offset="1" stop-color="#E5C47F" stop-opacity=".08"/></linearGradient>
+      <clipPath id="footClip"><path d="${SOLE}"/>${TOES.map(([cx, cy, rx, ry, r]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${cx} ${cy})"/>`).join('')}</clipPath>
+      <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+    <g class="skin">${toeEl('sole')}<path class="sole" d="${SOLE}"/></g>
+    <g class="pads" clip-path="url(#footClip)">
+      <ellipse cx="127" cy="420" rx="34" ry="30" fill="url(#padGrad)"/><ellipse cx="96" cy="286" rx="22" ry="62" fill="url(#archGrad)"/><ellipse cx="124" cy="166" rx="58" ry="20" fill="url(#padGrad)"/>
+      ${TOES.map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy - ry * .45}" rx="${rx * .8}" ry="${ry * .4}" fill="url(#padGrad)"/>`).join('')}
+      <path class="crease" d="M74 132C104 128 136 138 160 152C174 160 184 166 190 172"/>
+    </g>
+    ${BONES}
+    <g class="heat" clip-path="url(#footClip)"><g filter="url(#soft)">${LOAD.map(([id, x, y, r]) => `<circle data-h="${id}" cx="${x}" cy="${y}" r="${r}" fill="url(#heat)" opacity="0"/>`).join('')}</g></g>
+    <g class="cop"><polyline class="cop-path" points="${COP.map(p => p.join(',')).join(' ')}"/><circle class="cop-dot" r="5.5" cx="${COP[0][0]}" cy="${COP[0][1]}"/></g>
+    <g class="skin-line">${toeEl('outline')}<path class="outline" d="${SOLE}"/></g>
+    ${Object.entries(POS).map(([id, [x, y]]) => `<circle class="glow" data-g="${id}" cx="${x}" cy="${y}" r="42"/>`).join('')}`;
+
   ZONES.forEach(z => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'zone-btn'; b.dataset.zone = z.id; b.setAttribute('aria-pressed', 'false');
     b.innerHTML = `${esc(z.label)} <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>`;
     list.append(b);
-    if (z.x == null) return;
+    const p = POS[z.id]; if (!p) return;
     const h = document.createElement('button');
     h.type = 'button'; h.className = 'hot'; h.dataset.zone = z.id; h.setAttribute('aria-pressed', 'false');
     h.setAttribute('aria-label', z.label);
-    h.style.left = ((z.x - vx) / vw * 100) + '%'; h.style.top = ((z.y - vy) / vh * 100) + '%';
+    h.style.left = ((p[0] - VB[0]) / VB[2] * 100) + '%'; h.style.top = ((p[1] - VB[1]) / VB[3] * 100) + '%';
     h.tabIndex = -1; // the list is the keyboard path; the dots are for pointer users
     foot.append(h);
   });
+
+  /* Views: skin, bones, pressure (standing or walking) */
+  const heat = Object.fromEntries(LOAD.map(([id]) => [id, svg.querySelector(`[data-h="${id}"]`)]));
+  const base = Object.fromEntries(LOAD.map(([id, , , , l]) => [id, l]));
+  const dot = svg.querySelector('.cop-dot'), copPath = svg.querySelector('.cop-path');
+  const CAP = {
+    skin: 'Sole of the right foot. The big toe is on the inner side.',
+    bones: 'The foot has 26 bones: 7 tarsal bones in the heel, ankle and midfoot, 5 long metatarsals and 14 in the toes, plus two small sesamoids under the big toe. The gold band is the plantar fascia, the ligament behind most heel pain.',
+    stand: 'Standing still, your weight rests on the heel and the ball of the foot. The inner arch carries almost none.',
+  };
+  let view = 'skin', mode = 'stand', phase = 0, playing = !reduceMotion, raf = 0, last = 0;
+  const bell = (t, c, w) => Math.exp(-((t - c) * (t - c)) / (2 * w * w));
+  const PERIOD = 3600, STANCE = .62; // stance is about 60% of a walking step; slowed down to follow
+  function walkLoads(t) {
+    if (t > STANCE) return null; // swing: the foot is in the air
+    const s = t / STANCE;
+    return { heel: bell(s, .12, .13), lat: bell(s, .36, .14) * .55, m45: bell(s, .55, .14) * .65, m23: bell(s, .66, .15), m1: bell(s, .78, .12) * .9, hal: bell(s, .9, .08), t2: bell(s, .88, .08) * .5, t3: bell(s, .84, .08) * .35 };
+  }
+  function phaseName(t) {
+    if (t > STANCE) return 'Swing: the foot is in the air, so there is no pressure.';
+    const s = t / STANCE;
+    return s < .15 ? 'Heel strike: the heel takes the first impact.' : s < .45 ? 'Foot flat: weight rolls along the outer edge of the foot.' : s < .75 ? 'Heel rise: the load moves across the ball of the foot.' : 'Push-off: the big toe drives you forward.';
+  }
+  function copAt(s) {
+    const n = COP.length - 1, f = Math.min(.999, Math.max(0, s)) * n, i = Math.floor(f), k = f - i;
+    return [COP[i][0] + (COP[i + 1][0] - COP[i][0]) * k, COP[i][1] + (COP[i + 1][1] - COP[i][1]) * k];
+  }
+  function paint() {
+    if (view !== 'pressure') return;
+    if (mode === 'stand') { LOAD.forEach(([id]) => heat[id].setAttribute('opacity', base[id])); return; }
+    const L = walkLoads(phase);
+    LOAD.forEach(([id]) => heat[id].setAttribute('opacity', L ? Math.min(1, L[id]).toFixed(3) : 0));
+    if (L) { const [x, y] = copAt(phase / STANCE); dot.setAttribute('cx', x); dot.setAttribute('cy', y); }
+    foot.classList.toggle('swing', !L);
+    const pct = Math.round(phase * 100);
+    phaseIn.value = pct; phaseIn.setAttribute('aria-valuetext', phaseName(phase));
+    if (!playing) cap.textContent = phaseName(phase);
+  }
+  function tick(t) {
+    const dt = last ? Math.min(t - last, 80) : 0; last = t;
+    phase = (phase + dt / PERIOD) % 1; paint();
+    raf = requestAnimationFrame(tick);
+  }
+  const playBtn = $('#gaitPlay'), playLbl = $('#gaitPlayLbl'), phaseIn = $('#gaitPhase');
+  function setPlaying(p) {
+    playing = p; cancelAnimationFrame(raf); last = 0;
+    playBtn.setAttribute('aria-pressed', String(!p)); playLbl.textContent = p ? 'Pause walking' : 'Play walking';
+    if (p && view === 'pressure' && mode === 'walk') { cap.textContent = 'Walking, slowed down. Pause or drag the slider to study one moment.'; raf = requestAnimationFrame(tick); }
+    else paint();
+  }
+  function setView(v) {
+    view = v;
+    $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    foot.className = 'foot view-' + v + (v === 'pressure' ? ' mode-' + mode : '');
+    gait.hidden = v !== 'pressure';
+    if (v === 'pressure') setMode(mode); else { cancelAnimationFrame(raf); cap.textContent = CAP[v]; }
+  }
+  function setMode(m) {
+    mode = m;
+    $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+    foot.className = 'foot view-pressure mode-' + m;
+    gaitWalk.hidden = m !== 'walk';
+    copPath.style.display = dot.style.display = m === 'walk' ? '' : 'none';
+    if (m === 'stand') { cancelAnimationFrame(raf); cap.textContent = CAP.stand; paint(); }
+    else setPlaying(playing);
+  }
+  $('#footViews').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+  gait.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
+  playBtn.addEventListener('click', () => setPlaying(!playing));
+  phaseIn.addEventListener('input', () => { if (playing) setPlaying(false); phase = phaseIn.value / 100; paint(); });
+  new IntersectionObserver(([en]) => { if (!en.isIntersecting) cancelAnimationFrame(raf); else if (view === 'pressure' && mode === 'walk' && playing) { last = 0; raf = requestAnimationFrame(tick); } }).observe(foot);
+  if (reduceMotion) setPlaying(false);
+
   function setZone(id) {
     const z = ZONES.find(x => x.id === id); if (!z) return;
     $$('[data-zone]', $('#finder')).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zone === id)));
@@ -196,9 +329,10 @@ const finder = (function finder() {
       <a class="btn btn-ink" href="#book">Book a visit ${ARR}</a></div>`;
   }
   $('#finder').addEventListener('click', e => { const b = e.target.closest('[data-zone]'); if (b) setZone(b.dataset.zone); });
-  return { setZone };
+  return { setZone, setView, setMode };
 })();
 window.__setZone = finder.setZone;
+window.__foot = finder;
 
 /* Personal guide (hero) ------------------------------------ */
 const guide = (function guide() {
@@ -328,12 +462,7 @@ function runGuide(zoneId) {
   if (scrollY > innerHeight * .6) scrollToEl($('.hero'));
   guide.open(zoneId);
 }
-function showDoctor(n) {
-  if (palette.open) palette.close();
-  const b = $$('.doc-btn')[n]; scrollToEl($('#team'));
-  if (b.getAttribute('aria-expanded') !== 'true') b.click();
-  setTimeout(() => b.focus({ preventScroll: true }), reduceMotion ? 0 : 500);
-}
+function showDoctor(n) { openDoc(n); }
 function showOffice(id) { if (palette.open) palette.close(); scrollToEl($('#offices')); offices.pick(id); }
 function showIns(p) {
   if (palette.open) palette.close();
@@ -396,23 +525,42 @@ if (fineHover && !reduceMotion) {
   });
 }
 
-/* Team ---------------------------------------------------- */
+/* Team: warm cards, full story in a sheet ------------------ */
+const OFF_CLOCK = {
+  'Jacqueline E. Babayev': 'Volunteers as medical staff at marathons and triathlons, and is a classically trained pianist.',
+  'David Mandil': 'Plays basketball in his off-hours.',
+};
+const lastName = d => d.name.split(' ').slice(-1)[0];
+const mono = d => esc(d.initials || d.name.split(' ').map(w => w[0]).join(''));
 $('#docs').innerHTML = DOCTORS.map((d, n) => `
-  <li class="doc">
-    <button class="doc-btn" type="button" aria-expanded="false" aria-controls="doc${n}">
-      <span class="mono" aria-hidden="true">${esc(d.initials || d.name.split(' ').map(w => w[0]).join(''))}</span>
-      <span class="nm">${esc(d.name)}, ${esc(d.cred)}<small>${esc((d.tags || []).slice(0, 2).join(' · '))}</small></span>
-      <span class="pm" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></span>
-    </button>
-    <div class="doc-body" id="doc${n}"><div><div class="inner">
-      <p>${esc(d.bio)}</p>${(d.full || []).map(p => `<p>${esc(p)}</p>`).join('')}
-    </div></div></div>
+  <li class="doc-card reveal" style="--d:${n}">
+    <div class="doc-portrait p${n % 4}" aria-hidden="true"><span class="doc-mono">${mono(d)}</span></div>
+    <div class="doc-info">
+      <p class="doc-role">${esc((d.tags || [])[0] || 'Podiatrist')}</p>
+      <h3 class="doc-name">Dr. ${esc(d.name)}<span>, ${esc(d.cred)}</span></h3>
+      <p class="doc-bio">${esc(d.bio)}</p>
+      <div class="pills">${(d.tags || []).slice(1).map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
+      ${OFF_CLOCK[d.name] ? `<p class="doc-off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span><b>Off the clock:</b> ${esc(OFF_CLOCK[d.name])}</span></p>` : ''}
+      <div class="doc-actions">
+        <button class="btn btn-line" type="button" data-doc="${n}">About Dr. ${esc(lastName(d))}</button>
+        <a class="btn btn-ink" href="${BOOK_URL}" target="_blank" rel="noopener">Book<span class="sr"> with Dr. ${esc(lastName(d))} (opens in a new tab)</span> ${ARR}</a>
+      </div>
+    </div>
   </li>`).join('');
-$$('.doc-btn').forEach(b => {
-  const body = document.getElementById(b.getAttribute('aria-controls'));
-  body.inert = true;
-  b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(open)); body.inert = !open; });
-});
+$$('#docs .reveal').forEach(el => rv.observe(el));
+function openDoc(n) {
+  const d = DOCTORS[n];
+  sheetBody.innerHTML = `
+    <div class="sheet-doc"><div class="doc-portrait p${n % 4}" aria-hidden="true"><span class="doc-mono">${mono(d)}</span></div>
+    <div><p class="eyebrow">${esc((d.tags || [])[0] || 'Podiatrist')}</p><h2 id="sheetTitle">Dr. ${esc(d.name)}, ${esc(d.cred)}</h2></div></div>
+    <p class="lead">${esc(d.bio)}</p>
+    <h3>Training and background</h3><ol>${(d.full || []).map(p => `<li><span>${esc(p)}</span></li>`).join('')}</ol>
+    ${(d.tags || []).length ? `<h3>Highlights</h3><div class="pills">${d.tags.map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>` : ''}
+    <a class="btn btn-ink btn-lg" href="${BOOK_URL}" target="_blank" rel="noopener">Book with Dr. ${esc(lastName(d))}<span class="sr"> (opens in a new tab)</span> ${ARR}</a>`;
+  if (palette.open) palette.close();
+  sheet.showModal();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-doc]'); if (b) openDoc(+b.dataset.doc); });
 
 /* Reviews ------------------------------------------------- */
 (function reviews() {
