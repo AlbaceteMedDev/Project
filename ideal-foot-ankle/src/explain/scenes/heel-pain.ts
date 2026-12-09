@@ -6,12 +6,17 @@ import type { XScene } from '../types';
   medial drawing, about 31 units per centimetre, floor at y = 470), cropped wider than the shockwave
   diagram so the back of the heel and the inner ankle bone show as well as the sole.
 
-  Added here: the heel fat pad (about 18 mm thick under the heel bone), the fluid cushion
+  Added here: the heel fat pad under the heel bone, the fluid cushion
   (retrocalcaneal bursa) in front of the Achilles tendon just above where it attaches, and the tibial
   nerve. The nerve runs down between the Achilles tendon and the shin bone, passes behind and under
   the inner ankle bone (the tarsal tunnel), gives off small heel branches (medial calcaneal nerves)
   to the skin of the inner and under side of the heel, and splits into the medial and lateral plantar
   nerves, which run forward into the sole deep to the abductor hallucis muscle.
+
+  The inner ankle bone (medial malleolus) is the lower end of the shin bone: the lobe of the tibia
+  below the ankle joint, lying over the inner side of the talus. The ankle joint line is left out
+  here and the talus is drawn faint, behind the lobe, so that the lobe reads as part of the tibia;
+  a marrow line runs from the shaft into it.
 
   State b marks the four places of the common causes, after Tu and Bytomski (2011): under the heel
   (plantar fascia, fat pad), the back of the heel (Achilles insertion, bursa), the body of the heel
@@ -35,21 +40,22 @@ const scene: XScene = {
     b: 'Four places glow orange: the start of the plantar fascia under the heel, the lower end of the Achilles tendon and the fluid cushion in front of it, a crack line across the heel bone, and the nerve where it passes behind and under the inner ankle bone.',
   },
   labels: [
-    { text: 'Achilles tendon', at: [190, 140], to: [96, 110], anchor: 'end' },
+    { text: 'Achilles tendon', at: [192, 112], to: [96, 96], anchor: 'end' },
+    { text: 'Nerve (tibial nerve)', at: [258, 166], to: [96, 166], anchor: 'end' },
     { text: 'Fluid cushion (bursa)', at: [188, 282], to: [96, 236], anchor: 'end' },
     { text: 'Heel bone (calcaneus)', at: [172, 392], to: [96, 404], anchor: 'end' },
-    { text: 'Inner ankle bone', at: [362, 246], to: [500, 132] },
-    { text: 'Nerve (tibial nerve)', at: [262, 180], to: [500, 72] },
+    { text: 'Shin bone (tibia)', at: [398, 120], to: [452, 96] },
+    { text: 'Inner ankle bone', at: [374, 254], to: [470, 184] },
     { text: 'Fat pad', at: [176, 452], to: [96, 506], anchor: 'end' },
     { text: 'Plantar fascia', at: [420, 446], to: [470, 520] },
   ],
   points: [
     { state: 'a', at: [264, 352], text: 'The heel bone takes the first impact of nearly every step. The plantar fascia, the Achilles tendon, nerves and a pad of fat all meet around it.' },
-    { state: 'a', at: [258, 262], text: 'On the inner side, a nerve runs behind and under the ankle bone, then splits into branches that run under the heel and into the sole.' },
+    { state: 'a', at: [258, 262], text: 'On the inner side, a nerve runs behind and under the inner ankle bone (medial malleolus), the lower end of the shin bone, then branches under the heel and into the sole.' },
     { state: 'a', at: [236, 456], text: 'A thick pad of fat under the heel cushions each step.' },
-    { state: 'b', at: [318, 462], text: 'Under the heel: most often the plantar fascia, sore where it starts on the heel bone and worst with the first steps of the day. A thinned fat pad is another cause.' },
+    { state: 'b', at: [300, 462], text: 'Under the heel: most often the plantar fascia, sore where it starts on the heel bone and worst with the first steps of the day. A thinned fat pad is another cause.' },
     { state: 'b', at: [124, 320], text: 'Back of the heel: the Achilles tendon where it attaches, or the fluid cushion (bursa) between the tendon and the bone.' },
-    { state: 'b', at: [258, 340], text: 'The heel bone itself: a stress fracture, a small crack from repeated impact. Pain tends to build with activity, and squeezing the heel from both sides often hurts.' },
+    { state: 'b', at: [258, 340], text: 'The heel bone itself: a stress fracture, a small crack from repeated impact. The pain tends to build during a walk or run.' },
     { state: 'b', at: [268, 262], text: 'Inner heel and ankle: a pinched or irritated nerve. This tends to burn, tingle or feel numb rather than ache.' },
   ],
   sources: [
@@ -64,12 +70,12 @@ const scene: XScene = {
 <path class="x-muscle" d="${m.soleus}"/>
 <path class="x-bone" d="${m.calcaneus}"/>
 <path class="x-marrow" d="M175,330 C220,340 300,360 380,346"/>
-<path class="x-bone" d="${m.talus}"/>
+<path class="x-bone-far" d="${m.talus}"/>
 <path class="x-bone" d="${m.navicular}"/>
 <path class="x-bone" d="${m.medialCuneiform}"/>
 <path class="x-bone" d="${m.metatarsal1}"/>
 <path class="x-bone" d="${m.tibia}"/>
-<path class="x-cart" d="${m.ankleCartilage}"/>
+<path class="x-marrow" d="M352,30 C349,110 350,180 358,252"/>
 <path class="x-nerve" d="${nerve}"/>
 <path class="x-nerve" style="stroke-width:3" d="${heelBranch}"/>
 <path class="x-nerve" style="stroke-width:4" d="${medialPlantar}"/>

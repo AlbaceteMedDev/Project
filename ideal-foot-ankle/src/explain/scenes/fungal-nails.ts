@@ -18,7 +18,7 @@ const scene: XScene = {
   slug: 'fungal-nails',
   kind: 'inside',
   view: [150, 80, 990, 490],
-  tile: [560, 140, 300, 200],
+  tile: [540, 150, 330, 220],
   viewName: 'a lengthwise slice through the tip of the right big toe, seen from the inner side',
   states: { a: 'Healthy', b: 'Fungal nail' },
   alt: {
@@ -28,19 +28,19 @@ const scene: XScene = {
   labels: [
     { text: 'Nail root (matrix)', at: [450, 266], to: [400, 125], anchor: 'end' },
     { text: 'Cuticle', at: [506, 230], to: [500, 125], anchor: 'middle' },
-    { text: 'Nail', at: [592, 248], to: [600, 125], anchor: 'middle' },
-    { text: 'Thick, crumbly nail', at: [776, 206], to: [870, 175], state: 'b' },
-    { text: 'Fungus and debris', at: [764, 258], to: [870, 255], state: 'b' },
-    { text: 'Nail bed', at: [700, 292], to: [870, 335] },
-    { text: 'Toe bone', at: [620, 340], to: [870, 415] },
+    { text: 'Nail', at: [592, 246], to: [610, 125], anchor: 'middle' },
+    { text: 'Thick, crumbly nail', at: [780, 196], to: [880, 160], state: 'b' },
+    { text: 'Fungus and debris', at: [770, 258], to: [880, 245], state: 'b' },
+    { text: 'Nail bed', at: [748, 292], to: [880, 330] },
+    { text: 'Toe bone', at: [650, 350], to: [880, 420] },
   ],
   points: [
     { state: 'a', at: [452, 312], text: 'New nail is made at the root (matrix), hidden under the fold of skin at the base, and slides forward over the nail bed.' },
-    { state: 'a', at: [534, 202], text: 'The cuticle seals the gap where the nail comes out from under the fold of skin.' },
-    { state: 'a', at: [818, 296], text: 'At the tip, the skin under the free edge of the nail (hyponychium) seals the space beneath it.' },
-    { state: 'b', at: [830, 312], text: 'Fungus, often the same kind that causes athlete’s foot, gets in under the tip of the nail and works its way back toward the root.' },
-    { state: 'b', at: [722, 300], text: 'Chalky debris builds up under the nail and lifts it away from the skin beneath it.' },
-    { state: 'b', at: [744, 176], text: 'The nail turns yellow, white or brown, thickens, and becomes brittle and crumbly at the edge. A thick nail can press in a shoe.' },
+    { state: 'a', at: [550, 202], text: 'The cuticle seals the gap where the nail comes out from under the fold of skin.' },
+    { state: 'a', at: [834, 262], text: 'At the tip, the skin under the free edge of the nail (hyponychium) seals the space beneath it.' },
+    { state: 'b', at: [848, 282], text: 'Fungus, often the same kind that causes athlete’s foot, gets in under the tip of the nail and works its way back toward the root.' },
+    { state: 'b', at: [700, 300], text: 'Chalky debris builds up under the nail and lifts it away from the skin beneath it.' },
+    { state: 'b', at: [720, 174], text: 'The nail turns yellow, white or brown, thickens, and becomes brittle and crumbly at the edge. A thick nail can press in a shoe.' },
     { state: 'b', at: [452, 312], text: 'Clear nail can only grow in from the root, and toenails grow slowly, so a treated nail takes many months to grow out.' },
   ],
   sources: [
@@ -61,21 +61,20 @@ const scene: XScene = {
 <path class="x-bone" d="M356,274 C366,264 388,262 404,270 C444,284 500,292 560,294 C620,296 670,300 704,308 C724,314 732,338 724,358 C716,376 698,384 676,384 C640,384 610,380 580,378 C520,376 470,392 430,412 C410,422 384,430 362,426 C356,404 366,376 366,350 C366,326 356,300 356,274 Z"/>
 <path class="x-cart" d="M358,280 C366,302 368,330 367,352 C367,380 364,404 362,420"/>
 <path class="x-marrow" d="M400,350 C480,336 600,334 690,340"/>
-<path class="x-bed" d="M520,262 C600,266 700,272 772,276 C774,284 768,296 756,302 C740,306 720,308 704,308 C670,300 620,296 560,294 C540,292 524,290 520,290 Z"/>
+<path class="x-bed" d="M525,262 C600,266 700,272 772,276 C774,284 768,296 756,302 C740,306 720,308 704,308 C670,300 620,296 560,294 C540,292 530,291 525,291 Z"/>
 <path class="x-bed" d="M398,250 C412,256 440,260 480,262 C500,263 515,263 525,263 L525,291 C500,290 460,286 432,282 C412,278 402,270 398,260 Z"/>
-<path class="x-bed" d="M398,250 C412,256 440,260 480,262 C500,263 515,263 525,263 L525,291 C500,290 460,286 432,282 C412,278 402,270 398,260 Z"/>
+<path class="x-marrow" d="M525,264 L525,290"/>
 <path class="x-nail only-a" d="M398,240 C430,236 470,232 500,232 C580,234 680,242 740,250 C768,254 784,258 790,262 C792,268 790,274 782,276 C760,274 730,272 700,270 C620,266 540,262 480,260 C440,258 412,254 398,246 Z"/>
 <path class="x-skin" d="M486,226 C500,228 520,230 536,234 C522,236 506,236 494,236 Z"/>
 <g class="only-b">
-  <ellipse class="x-heat" cx="730" cy="236" rx="96" ry="44"/>
-  <path class="x-fault" d="M560,262 C620,262 680,256 730,248 C756,244 776,240 792,240 L800,248 L792,256 L802,264 L790,272 L778,279 C756,277 728,274 700,272 C640,268 590,265 560,263 Z"/>
-  <path class="x-nail" d="M398,240 C430,236 470,232 500,232 C560,232 612,228 662,220 C712,212 752,198 784,192 L794,200 L786,208 L798,216 L788,224 L798,232 L784,240 C752,242 712,248 664,254 C604,260 540,262 480,260 C440,258 412,254 398,246 Z"/>
-  <path class="x-nail" d="M808,226 L820,222 L822,232 L810,234 Z"/>
-  <path class="x-nail" d="M812,246 L824,248 L818,256 Z"/>
+  <ellipse class="x-heat" cx="724" cy="240" rx="96" ry="44"/>
+  <path class="x-fault" d="M560,260 C600,257 640,251 680,245 C720,240 760,237 786,236 L796,242 L790,250 L800,258 L788,266 L780,278 C760,276 730,274 700,272 C660,270 620,267 590,265 C575,264 565,262 560,260 Z"/>
+  <path class="x-nail" d="M398,240 C430,236 470,232 500,232 C560,230 620,222 680,210 C730,200 768,188 790,182 L800,190 L792,198 L804,206 L794,214 L806,222 L796,230 L786,236 C750,238 700,242 660,248 C620,254 580,258 540,260 C500,261 440,258 398,246 Z"/>
+  <path class="x-nail" d="M812,200 L824,196 L826,206 L814,209 Z"/>
+  <path class="x-nail" d="M816,224 L828,226 L822,234 Z"/>
   <circle class="x-fault" cx="796" cy="288" r="4"/>
-  <circle class="x-fault" cx="808" cy="302" r="3"/>
-  <circle class="x-fault" cx="790" cy="300" r="3"/>
-  <path class="x-arrow" d="M800,150 C740,136 680,138 640,152"/>
+  <circle class="x-fault" cx="806" cy="300" r="3"/>
+  <circle class="x-fault" cx="788" cy="298" r="3"/>
 </g>
 `,
 };

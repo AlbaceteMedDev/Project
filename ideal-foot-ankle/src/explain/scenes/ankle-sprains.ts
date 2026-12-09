@@ -10,8 +10,9 @@ import type { XScene } from '../types';
   about 20 mm long and flat; the calcaneofibular ligament (CFL) runs from just in front of the tip
   down and back to the side of the heel bone; the posterior talofibular ligament (PTFL) runs back
   from the inner side of the fibula tip to the back of the talus, mostly hidden behind the fibula.
-  State b: the foot bones turn 22 degrees about the centre of the talar dome (pointing down), the
-  ATFL stretches past its limit and tears, the CFL is pulled tight.
+  State b: the foot bones turn 22 degrees about the centre of the talar dome. A roll-in sprain
+  combines pointing down with rolling inward; a side view can show only the pointing down, which is
+  the position that pulls the ATFL tightest. The ATFL tears through; the CFL stays whole.
 */
 
 type P = [number, number];
@@ -86,17 +87,17 @@ const met4 = 'M716,388 C760,392 820,400 880,410 L880,452 C820,446 760,446 718,44
 
 const fibula = smooth(
   [
-    [312, -20], [380, -20], [384, 100], [392, 180], [412, 230], [436, 268], [444, 300], [440, 332],
-    [428, 360], [410, 382], [388, 395], [366, 391], [350, 374], [338, 342], [326, 300], [316, 250],
-    [310, 180], [308, 100],
+    [312, -20], [380, -20], [384, 100], [392, 180], [412, 230], [434, 266], [444, 300], [441, 334],
+    [430, 362], [412, 386], [393, 404], [380, 404], [366, 388], [352, 362], [340, 326], [328, 284],
+    [316, 236], [310, 170], [308, 100],
   ],
   true,
 );
 
 // Ligament ends: on the fibula (fixed) and on the talus or heel bone (turn with the foot).
-const atflFib: P[] = [[438, 322], [432, 354]];
+const atflFib: P[] = [[441, 326], [431, 358]];
 const atflTal: P[] = [[528, 340], [528, 374]];
-const cflFib: P[] = [[388, 382], [406, 386]];
+const cflFib: P[] = [[394, 400], [414, 384]];
 const cflCal: P[] = [[312, 470], [330, 482]];
 const ptflFib: P[] = [[352, 334], [352, 366]];
 const ptflTal: P[] = [[298, 340], [302, 366]];
@@ -104,14 +105,20 @@ const ptflTal: P[] = [[298, 340], [302, 366]];
 const band = (a: P[], b: P[]) => smooth([a[0], b[0], b[1], a[1]], true);
 const lerp = (p: P, q: P, t: number): P => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
 
-/** A torn band: the stub from end `a` reaching a share `t` toward end `b`, with a ragged end. */
+/** A torn band: the stub from end `a` reaching a share `t` toward end `b`, its end frayed into fibres. */
 function stub(a: P[], b: P[], t: number): string {
   const e0 = lerp(a[0], b[0], t);
   const e1 = lerp(a[1], b[1], t);
-  const mid = lerp(e0, e1, 0.5);
-  const back = lerp(lerp(a[0], a[1], 0.5), mid, 0.82);
-  const pts: P[] = [a[0], e0, lerp(e0, e1, 0.25), lerp(back, lerp(e0, e1, 0.4), 0.5), mid, lerp(e0, e1, 0.7), e1, a[1]];
-  return poly(pts);
+  const m0 = lerp(a[0], a[1], 0.5);
+  const m1 = lerp(b[0], b[1], 0.5);
+  const len = Math.hypot(m1[0] - m0[0], m1[1] - m0[1]);
+  const d: P = [(m1[0] - m0[0]) / len, (m1[1] - m0[1]) / len];
+  const reach = [0, 8, -3, 5, -4, 9, -2, 6, -3, 7, 0];
+  const edge: P[] = reach.map((k, i) => {
+    const p = lerp(e0, e1, i / (reach.length - 1));
+    return [p[0] + d[0] * k, p[1] + d[1] * k];
+  });
+  return poly([a[0], ...edge, a[1]]);
 }
 
 const tb = (ps: P[]) => ps.map((p) => rot(p, TURN));
@@ -132,16 +139,35 @@ const foot = `
 const scene: XScene = {
   slug: 'ankle-sprains',
   kind: 'inside',
-  view: [40, 40, 820, 660],
-  tile: [330, 250, 300, 200],
+  view: [-90, 30, 970, 660],
+  tile: [330, 256, 300, 200],
   viewName: 'the outer side of the right ankle, skin see-through',
-  states: { a: 'Healthy', b: 'Sprained' },
+  states: { a: 'Healthy ankle', b: 'Sprained ankle' },
   alt: {
-    a: 'The end of the fibula, the outer ankle bone, sits beside the talus. Three ligaments run from it: one forward to the talus, one down and back to the heel bone, and one back to the talus.',
-    b: 'The foot has turned to point down. The front ligament is torn in two and glowing orange, the middle ligament is pulled tight, and the outer ankle is swollen.',
+    a: 'The lower end of the fibula, the outer ankle bone, sits beside the ankle bone above the heel bone. Three ligaments fan out from it: one forward to the ankle bone, one down and back to the heel bone, and one back to the ankle bone.',
+    b: 'The foot has pointed down and rolled inward. The front ligament is torn in two and glowing orange, the middle ligament is still whole, and the outer ankle is swollen.',
   },
-  labels: [],
-  points: [],
+  labels: [
+    { text: 'Shin bone (tibia)', at: [450, 150], to: [540, 104] },
+    { text: 'Fibula', at: [350, 130], to: [262, 92], anchor: 'end' },
+    { text: 'Outer ankle bone', at: [372, 300], to: [120, 262], anchor: 'end' },
+    { text: 'Back ligament', at: [322, 352], to: [120, 352], anchor: 'end', state: 'a' },
+    { text: 'Middle ligament', at: [356, 436], to: [120, 446], anchor: 'end', state: 'a' },
+    { text: 'Heel bone', at: [236, 540], to: [120, 620], anchor: 'end', state: 'a' },
+    { text: 'Front ligament', at: [500, 352], to: [620, 212], state: 'a' },
+    { text: 'Ankle bone (talus)', at: [560, 362], to: [680, 270], state: 'a' },
+    { text: 'Torn front ligament', at: [516, 404], to: [620, 230], state: 'b' },
+    { text: 'Middle ligament', at: [344, 415], to: [120, 470], anchor: 'end', state: 'b' },
+  ],
+  points: [
+    { state: 'a', at: [372, 236], text: 'Ligaments are tough bands that join bone to bone. On the outer side of the ankle, three of them fan out from the outer ankle bone, the lower end of the fibula (lateral malleolus).' },
+    { state: 'a', at: [486, 318], text: 'The front one (anterior talofibular ligament) runs forward to the ankle bone. It is the weakest of the three, and it is pulled tightest when the foot points down.' },
+    { state: 'a', at: [394, 462], text: 'The middle one (calcaneofibular ligament) runs down to the heel bone. The back one runs back to the ankle bone, mostly hidden behind the fibula.' },
+    { state: 'b', at: [760, 330], text: 'In a typical sprain the foot points down and rolls inward, on uneven ground, a curb or an awkward landing, and the ankle is forced past its normal range.' },
+    { state: 'b', at: [504, 344], text: 'The front ligament takes the strain first and is the one most often injured. It may be stretched, partly torn or, as here, torn through.' },
+    { state: 'b', at: [330, 458], text: 'In a worse sprain the middle ligament can tear as well.' },
+    { state: 'b', at: [440, 444], text: 'Swelling and bruising come up within minutes to hours, and the spot just below and in front of the outer ankle bone is tender to press.' },
+  ],
   sources: [
     'Burks RT, Morgan J. Anatomy of the lateral ankle ligaments. Am J Sports Med. 1994;22(1):72-77.',
     'Ferran NA, Maffulli N. Epidemiology of sprains of the lateral ankle ligament complex. Foot Ankle Clin. 2006;11(3):659-662.',
@@ -167,8 +193,8 @@ const scene: XScene = {
 <path class="x-lig only-a" d="${band(atflFib, atflTal)}"/>
 <g class="only-b">
   <ellipse class="x-heat" cx="470" cy="380" rx="80" ry="56"/>
-  <path class="x-fault" d="${stub(atflFib, atflTalB, 0.42)}"/>
-  <path class="x-fault" d="${stub(atflTalB, atflFib, 0.36)}"/>
+  <path class="x-fault" d="${stub(atflFib, atflTalB, 0.36)}"/>
+  <path class="x-fault" d="${stub(atflTalB, atflFib, 0.3)}"/>
   <path class="x-arrow" d="M686,250 A300,300 0 0 1 698,396"/>
 </g>
 `,
