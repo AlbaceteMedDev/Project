@@ -1,10 +1,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ZoneId } from '../data/zones';
+import { practice } from '../data/practice';
 
 export type Service = CollectionEntry<'services'>;
 export type ServiceGroup = Service['data']['group'];
 
-export const groupMeta: Record<ServiceGroup, { label: string; plural: string; blurb: string; base: '/conditions/' | '/treatments/' }> = {
+export const groupMeta: Record<ServiceGroup, { label: string; plural: string; blurb: string; base: '/conditions/' | '/treatments/' | '/wound-care/' }> = {
   condition: {
     label: 'Condition',
     plural: 'Conditions we treat',
@@ -29,15 +30,33 @@ export const groupMeta: Record<ServiceGroup, { label: string; plural: string; bl
     blurb: 'Imaging that helps your podiatrist see what is going on.',
     base: '/treatments/',
   },
+  wound: {
+    label: 'Wound care',
+    plural: 'Wound care',
+    blurb: 'How foot and ankle wounds form, heal and stall, stage by stage.',
+    base: '/wound-care/',
+  },
 };
 
 export const treatmentGroups: ServiceGroup[] = ['surgical', 'nonsurgical', 'diagnostic'];
 
 let cache: Service[] | undefined;
 
-/** Every service, in the order set by the `order` field. */
+/**
+ * Wound care pages (group 'wound') render only in preview builds or once the practice offers wound
+ * care (practice.offers.woundCare === 'yes').
+ */
+export const woundCareShown: boolean = practice.preview === true || practice.offers.woundCare === 'yes';
+
+export function isWound(s: Service): boolean {
+  return s.data.group === 'wound';
+}
+
+/** Every service the build may show, in the order set by the `order` field. */
 export async function getServices(): Promise<Service[]> {
-  cache ??= (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+  cache ??= (await getCollection('services'))
+    .filter((s) => woundCareShown || !isWound(s))
+    .sort((a, b) => a.data.order - b.data.order);
   return cache;
 }
 
@@ -45,7 +64,7 @@ export function isCondition(s: Service): boolean {
   return s.data.group === 'condition';
 }
 
-/** Site path for a service: conditions under /conditions/, everything else under /treatments/. */
+/** Site path for a service: conditions under /conditions/, wound care under /wound-care/, the rest under /treatments/. */
 export function servicePath(s: Service): string {
   return `${groupMeta[s.data.group].base}${s.id}/`;
 }
@@ -59,7 +78,12 @@ export async function getConditions(): Promise<Service[]> {
 }
 
 export async function getTreatments(): Promise<Service[]> {
-  return (await getServices()).filter((s) => !isCondition(s));
+  return (await getServices()).filter((s) => !isCondition(s) && !isWound(s));
+}
+
+/** Wound care pages; empty unless woundCareShown. */
+export async function getWoundCare(): Promise<Service[]> {
+  return (await getServices()).filter(isWound);
 }
 
 export async function getByGroup(group: ServiceGroup): Promise<Service[]> {

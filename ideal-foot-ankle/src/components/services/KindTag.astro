@@ -7,7 +7,7 @@
  * differ by outline as well as by fill, so they can be told apart at reading size.
  *
  * Props
- *   group   ServiceGroup ('condition' | 'surgical' | 'nonsurgical' | 'diagnostic')
+ *   group   ServiceGroup ('condition' | 'surgical' | 'nonsurgical' | 'diagnostic' | 'wound')
  */
 import { groupMeta, type ServiceGroup } from '../../lib/services';
 import Tag from '../ui/Tag.astro';
@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { group } = Astro.props;
-const markers = { condition: 'target', diagnostic: 'open', nonsurgical: 'half', surgical: 'square' } as const;
+const markers = { condition: 'target', diagnostic: 'open', nonsurgical: 'half', surgical: 'square', wound: 'solid' } as const;
 ---
 
 <Tag marker={markers[group]} data-kind={group}>{groupMeta[group].label}</Tag>

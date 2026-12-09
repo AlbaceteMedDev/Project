@@ -743,21 +743,28 @@ function insideTissue(b, x, y, z, dB, out) {
 const LANDMARKS_REST = [];
 const lm = (name, bone, p) => LANDMARKS_REST.push({ name, bone, p });
 
-/** Lowest point of a bone (rest) inside a box, by sampling. */
-function extremePoint(bone, box, dir, step = 0.0015) {
+/** Extreme point of a bone (rest) inside a box along `dir`, by coarse then fine sampling. */
+function extremePoint(bone, box, dir, step = 0.003) {
   const b = byId[bone];
-  let best = null, bestV = -Infinity;
-  for (let x = box[0]; x <= box[3]; x += step)
-    for (let y = box[1]; y <= box[4]; y += step)
-      for (let z = box[2]; z <= box[5]; z += step) {
-        if (evalRest(b, x, y, z) >= 0) continue;
-        const v = x * dir[0] + y * dir[1] + z * dir[2];
-        if (v > bestV) {
-          bestV = v;
-          best = [x, y, z];
+  const scan = (bx, st) => {
+    let best = null, bestV = -Infinity;
+    for (let x = bx[0]; x <= bx[3] + 1e-9; x += st)
+      for (let y = bx[1]; y <= bx[4] + 1e-9; y += st)
+        for (let z = bx[2]; z <= bx[5] + 1e-9; z += st) {
+          if (evalRest(b, x, y, z) >= 0) continue;
+          const v = x * dir[0] + y * dir[1] + z * dir[2];
+          if (v > bestV) {
+            bestV = v;
+            best = [x, y, z];
+          }
         }
-      }
-  return best;
+    return best;
+  };
+  let p = scan(box, step);
+  if (!p) return null;
+  const r = step * 1.5;
+  const q = scan([p[0] - r, p[1] - r, p[2] - r, p[0] + r, p[1] + r, p[2] + r], step / 5);
+  return q || p;
 }
 
 function buildLandmarks() {
