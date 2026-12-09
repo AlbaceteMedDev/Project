@@ -80,10 +80,10 @@ const VIEWS = {
   lateral: { d: [1, 0, 0], up: [0, 1, 0], title: 'Lateral (from the lateral side)' },
   medial: { d: [-1, 0, 0], up: [0, 1, 0], title: 'Medial (from the medial side)' },
   // the leg above the malleoli is left out of the views along the leg, as a tilted beam would
-  dp: { d: [0, -1, 0], up: [0, 0, 1], title: 'Dorsoplantar (from above)', clipY: 0.34 },
-  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below)', clipY: 0.34 },
+  dp: { d: [0, -1, 0], up: [0, 0, 1], title: 'Dorsoplantar (from above)', clipY: 0.36 },
+  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below)', clipY: 0.36 },
   ankleAP: { d: [0, 0, -1], up: [0, 1, 0], title: 'Ankle AP (from the front)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
-  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45° medial oblique', clipY: 0.34 },
+  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45° medial oblique', clipY: 0.36 },
 };
 
 /** Orthographic ray-march through the label volume with trilinear mu; one pass gives the
@@ -123,6 +123,8 @@ function project(vol, view, scaleUp = 2) {
         const fx = (bx + d[0] * t - origin[0]) * ih - 0.5;
         const wy = by + d[1] * t;
         if (wy > clipY) continue;
+        // fade the leg out over the 0.06 L below the clip height (no cut edge)
+        const fade = wy > clipY - 0.06 ? (clipY - wy) / 0.06 : 1;
         const fy = (wy - origin[1]) * ih - 0.5;
         const fz = (bz + d[2] * t - origin[2]) * ih - 0.5;
         if (fx < 0 || fy < 0 || fz < 0 || fx >= nx - 1 || fy >= ny - 1 || fz >= nz - 1) continue;
@@ -140,12 +142,13 @@ function project(vol, view, scaleUp = 2) {
         const nc = codes[base + (az > 0.5 ? o : 0) + (ay > 0.5 ? nx : 0) + (ax > 0.5 ? 1 : 0)];
         const bi = ((nc >> 5) & 31) - 1;
         const tt = nc & 31;
+        const ms = m * step * fade;
         if (SOFT_MASK[tt] || tt === 0) {
-          soft += m * step;
+          soft += ms;
         } else {
-          bone += m * step;
+          bone += ms;
           const col = bi >= 0 ? PALETTE[bi] : [0.9, 0.9, 0.95];
-          r += col[0] * m * step; g += col[1] * m * step; b += col[2] * m * step;
+          r += col[0] * ms; g += col[1] * ms; b += col[2] * ms;
         }
       }
       const p = (j * W + i) * 5;
@@ -153,7 +156,31 @@ function project(vol, view, scaleUp = 2) {
       acc[p + 2] = r + soft * 0.35; acc[p + 3] = g + soft * 0.35; acc[p + 4] = b + soft * 0.38;
     }
   }
-  return { W, H: Hh, acc, px, u0, v1, right, up, d };
+  return cropToContent({ W, H: Hh, acc, px, u0, v1, right, up, d });
+}
+
+/** Trim empty margins (views with the leg faded out leave large blank areas), keeping 24 px. */
+function cropToContent(P) {
+  const { W, H: Hh, acc } = P;
+  let i0 = W, i1 = -1, j0 = Hh, j1 = -1;
+  for (let j = 0; j < Hh; j++)
+    for (let i = 0; i < W; i++) {
+      const p = (j * W + i) * 5;
+      if (acc[p] + acc[p + 1] > 0.01) {
+        if (i < i0) i0 = i;
+        if (i > i1) i1 = i;
+        if (j < j0) j0 = j;
+        if (j > j1) j1 = j;
+      }
+    }
+  if (i1 < 0) return P;
+  i0 = Math.max(0, i0 - 24); j0 = Math.max(0, j0 - 24);
+  i1 = Math.min(W - 1, i1 + 24); j1 = Math.min(Hh - 1, j1 + 24);
+  const W2 = i1 - i0 + 1, H2 = j1 - j0 + 1;
+  if (W2 === W && H2 === Hh) return P;
+  const acc2 = new Float32Array(W2 * H2 * 5);
+  for (let j = 0; j < H2; j++) acc2.set(acc.subarray(((j + j0) * W + i0) * 5, ((j + j0) * W + i1 + 1) * 5), j * W2 * 5);
+  return { ...P, W: W2, H: H2, acc: acc2, u0: P.u0 + i0 * P.px, v1: P.v1 - j0 * P.px };
 }
 
 /** Film-like tone mapping to 8-bit. */

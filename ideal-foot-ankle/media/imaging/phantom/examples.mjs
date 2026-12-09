@@ -32,8 +32,8 @@ export const EXAMPLES = [
   },
   {
     name: 'toe2-pip-flexion-60',
-    title: 'Second toe: 60 degrees of flexion at the proximal interphalangeal joint',
-    state: { toes: { 2: { pip: { flex: 60 } } } },
+    title: 'Second toe: 60 degrees of flexion at the proximal interphalangeal joint, in the hammer-toe posture (MTP extended 25, DIP extended 10, so the tip stays off the floor)',
+    state: { toes: { 2: { mtp: { flex: -25 }, pip: { flex: 60 }, dip: { flex: -10 } } } },
     expect: { pipFlex2: 60 },
   },
   {
