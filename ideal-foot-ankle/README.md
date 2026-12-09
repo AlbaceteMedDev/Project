@@ -28,8 +28,20 @@ One accent colour (burnt orange) plus the logo's gold, deep navy for dark bands,
 - **Text size** (A / A / A) and dark mode in the top bar; choices are remembered.
 - **Search** button (also `/` or Ctrl/⌘+K), insurance checker, nearest-office finder, mobile Call / Book bar.
 
+## Direction B (`b/index.html`)
+A second, calmer direction built from a ChatGPT design preview the client shared, then extended:
+forest green, sage and cream with the logo's gold as the accent; Instrument Serif headlines.
+- **Hero**: four full-bleed living scenes (trail, couple, soccer, city) that advance every 8 s with
+  progress bars, Pause/Play, Previous/Next and arrow keys. Pauses on hover or keyboard focus and off-screen;
+  reduced motion shows still photos and never advances on its own.
+- **Proof strip** with count-up numbers, **service cards** that open a detail sheet (`<dialog>`), and an
+  index of every treatment.
+- **Care finder**: tap a point on the foot or choose from the list.
+- **Your visit**, **care team** accordion, **review** stepper, **insurance** checker, **four offices** with a map.
+Both pages read their content from `data.js`, so a change there updates both.
+
 ## Imagery
-All lifestyle photos and the three videos are AI-generated. They do not show the practice's patients,
+All lifestyle photos and the four videos are AI-generated. They do not show the practice's patients,
 staff or offices; footnote 3 on the page says so. Replace the clinic photo (`exam.jpg`) with a real photo
 of an office before launch if possible.
 
