@@ -1,0 +1,769 @@
+---
+/**
+ * ServiceArticle. The whole page for one service, shared by /conditions/<slug>/, /treatments/<slug>/
+ * and /wound-care/<slug>/ (and the wound care hub).
+ *
+ * Order, top to bottom:
+ *   page head: category label (Condition, Treatment, Imaging, Wound care), title, summary, the kind
+ *     and the body areas as tags (each area opens the finder at that zone);
+ *   "See a podiatrist" aside: Request an appointment (with the topic), the three offices' numbers,
+ *     "Call for today's hours." and a card that opens the finder at the service's first zone.
+ *     Phones: right after the summary. Desktop: a sticky column beside the article;
+ *   the large picture (a render with "Illustration, not patient data." under it, or a lifestyle picture);
+ *   the article: At a glance, the body, the sections by kind (lists, steps as a vertical list, the
+ *     urgent section as a dark panel with the urgent-care line), Structures involved after the first
+ *     section, the arch explorer where it belongs, the questions and the educational line;
+ *   See inside: the imaging viewer and care journeys, when there are any;
+ *   Related care: four story cards.
+ *
+ * Props
+ *   service    Service (from src/lib/services.ts)
+ *   types?     The wound care hub: the wound types, shown as story cards after the article and kept
+ *              out of Related care. Their care journeys join the hub's own in See inside.
+ */
+import { render } from 'astro:content';
+import { illustrationNote, getMedia } from '../../data/media';
+import { offices, practice } from '../../data/practice';
+import { zones as zoneList } from '../../data/zones';
+import Base from '../../layouts/Base.astro';
+import { absoluteUrl } from '../../lib/seo';
+import { getServices, groupMeta, servicePath, woundCareShown, type Service } from '../../lib/services';
+import ArchExplorer from '../finder/ArchExplorer.astro';
+import Button from '../ui/Button.astro';
+import Callout from '../ui/Callout.astro';
+import Details from '../ui/Details.astro';
+import Icon from '../ui/Icon.astro';
+import Lifestyle from '../ui/Lifestyle.astro';
+import Media from '../ui/Media.astro';
+import PageHead from '../ui/PageHead.astro';
+import PhoneLink from '../ui/PhoneLink.astro';
+import SafetyNote from '../ui/SafetyNote.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import { HOURS_LINE } from '../ui/office';
+import KindTag from './KindTag.astro';
+import SeeInside from './SeeInside.astro';
+import ServiceCards from './ServiceCards.astro';
+import ZoneTag from './ZoneTag.astro';
+import { arrangeGrid, gridColumns, noBarefoot, rendersOnly, topPictureFor } from './service-media';
+import { EDUCATIONAL_LINE, WOUND_CARE_NOTE, categoryOf, crumbFor, relatedFor, zonesFor } from './service-helpers';
+
+interface Props {
+  service: Service;
+  types?: Service[];
+}
+
+const { service, types = [] } = Astro.props;
+const { data } = service;
+const slug = service.id;
+const { Content } = await render(service);
+const all = await getServices();
+
+/* ---- other packages' components: picked up when they exist, so this page builds before they land ---- */
+type Loose = Record<string, unknown>;
+type AnyComponent = (props: Loose) => unknown;
+const pick = (modules: Record<string, unknown>): AnyComponent | undefined => (Object.values(modules)[0] as { default?: AnyComponent } | undefined)?.default;
+const ImagingViewer = pick(import.meta.glob('../imaging/ImagingViewer.astro', { eager: true }));
+const JourneyViewer = pick(import.meta.glob('../imaging/JourneyViewer.astro', { eager: true }));
+const StructuresInvolved = pick(import.meta.glob('../anatomy/StructuresInvolved.astro', { eager: true }));
+const imagingLib = Object.values(import.meta.glob('../../lib/imaging.ts', { eager: true }))[0] as
+  | { caseFor?: (slug: string) => unknown; journeysFor?: (slug: string) => unknown }
+  | undefined;
+const idOf = (value: unknown): string | undefined =>
+  typeof value === 'string' ? value : value && typeof value === 'object' && 'id' in value ? String((value as { id: unknown }).id) : undefined;
+const caseId = imagingLib?.caseFor ? idOf(imagingLib.caseFor(slug)) : undefined;
+const journeysOf = (s: string): string[] => {
+  const value = imagingLib?.journeysFor ? imagingLib.journeysFor(s) : [];
+  return (Array.isArray(value) ? value : []).map(idOf).filter((id): id is string => Boolean(id));
+};
+const journeyIds = [...new Set([slug, ...types.map((t) => t.id)].flatMap(journeysOf))];
+
+/* ---- head ---- */
+const crumb = crumbFor(data.group);
+const isHub = slug === 'wound-care';
+const breadcrumbs = isHub ? [{ label: data.title }] : [crumb, { label: data.title }];
+const category = categoryOf(data.group);
+const bodyZones = zonesFor(service, all);
+const finderZone = bodyZones[0];
+const finderZoneLabel = zoneList.find((z) => z.id === finderZone)?.label;
+const isWoundPage = data.group === 'wound';
+const woundConfirmed = practice.offers.woundCare === 'yes';
+
+/* ---- pictures ---- */
+const top = topPictureFor(slug);
+const topRender = top.kind === 'media' ? getMedia(top.id) : null;
+const pageRules = { rendersOnly: rendersOnly(slug), noBarefoot: noBarefoot(slug) };
+const typesArrangement = types.length > 0 ? arrangeGrid(types.map((s) => s.id), { columns: gridColumns('related'), exclude: [top.id], ...pageRules }) : null;
+const typeIds = new Set(types.map((t) => t.id));
+const related = (await relatedFor(service, 4 + types.length)).filter((s) => !typeIds.has(s.id)).slice(0, 4);
+const relatedArrangement = arrangeGrid(
+  related.map((s) => s.id),
+  { columns: gridColumns('related'), exclude: [top.id, ...(typesArrangement?.pictures.map((p) => p.id) ?? [])], ...pageRules },
+);
+const topSizes = '(min-width: 90rem) 1280px, 94vw';
+
+/* ---- sections ---- */
+const isUrgent = (heading: string) => /^When to (be seen promptly|call today)$/i.test(heading.trim());
+const sections = data.sections.map((section, index) => ({ ...section, index, urgent: isUrgent(section.heading), id: `section-${index + 1}` }));
+const archBefore = ['flat-feet-high-arches', 'custom-orthotics'].includes(slug) ? (sections.find((s) => s.urgent)?.index ?? sections.length) : -1;
+const woundLink = woundCareShown && (slug === 'diabetic-foot-care' || slug === 'skin-infections');
+const hasUrgent = sections.some((s) => s.urgent);
+const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+
+/* ---- structured data ---- */
+const url = absoluteUrl(servicePath(service));
+const typeOf = (): string => {
+  if (data.group === 'condition') return 'MedicalCondition';
+  if (data.group === 'diagnostic') return 'MedicalTest';
+  if (data.group === 'wound') return isHub ? 'MedicalTherapy' : 'MedicalCondition';
+  return 'MedicalProcedure';
+};
+const jsonLd: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': typeOf(),
+    name: data.title,
+    description: data.summary,
+    url,
+    ...(data.group === 'condition'
+      ? {
+          possibleTreatment: related
+            .filter((s) => s.data.group !== 'condition' && s.data.group !== 'wound')
+            .map((s) => ({ '@type': s.data.group === 'diagnostic' ? 'MedicalTest' : 'MedicalProcedure', name: s.data.title, url: absoluteUrl(servicePath(s)) })),
+        }
+      : {}),
+  },
+];
+if (data.faqs.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: data.faqs.map((faq) => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })),
+  });
+}
+---
+
+<Base title={data.title} description={data.summary} ogType="article" breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
+  <div class="section svc-top">
+    <div class="wrap svc" data-service={slug} data-group={data.group}>
+      <PageHead class="svc__head" category={category} title={data.title} lead={data.summary} id="svc-title">
+        <div slot="meta" class="cluster svc__tags">
+          <KindTag group={data.group} />
+          {data.zones.map((zone) => <ZoneTag zone={zone} />)}
+        </div>
+      </PageHead>
+
+      {
+        isWoundPage && !woundConfirmed && (
+          <Callout class="svc__note">
+            <p data-wound-note>{WOUND_CARE_NOTE}</p>
+          </Callout>
+        )
+      }
+
+      <aside class="svc__aside" aria-labelledby="svc-aside-title">
+        <div class="svc-aside">
+          <h2 class="svc-aside__title" id="svc-aside-title">See a podiatrist</h2>
+          <Button href={`/request-appointment/?topic=${slug}`} variant="primary" full data-request-action data-topic-link>
+            Request an appointment
+          </Button>
+          <ul class="svc-aside__offices" aria-label="Call an office">
+            {
+              offices.map((office) => (
+                <li>
+                  <PhoneLink office={office} variant="row" />
+                </li>
+              ))
+            }
+          </ul>
+          <p class="svc-aside__hours">{HOURS_LINE}</p>
+        </div>
+        {
+          finderZone && (
+            <a class="svc-finder" href={`/where-does-it-hurt/#zone-${finderZone}`}>
+              <span class="svc-finder__title">Not sure it is this?</span>
+              <span class="svc-finder__text">Open the finder at {finderZoneLabel ? finderZoneLabel.toLowerCase() : 'this area'} and compare.</span>
+              <span class="svc-finder__more" aria-hidden="true">
+                Where does it hurt?
+                <Icon name="arrow-right" />
+              </span>
+            </a>
+          )
+        }
+      </aside>
+
+      {
+        topRender ? (
+          <figure class="svc__figure">
+            <div class="svc__frame">
+              <Media src={topRender.src} alt={topRender.alt} focus={topRender.focus} sizes={topSizes} loading="eager" fill />
+            </div>
+            <figcaption class="svc__caption">{illustrationNote}</figcaption>
+          </figure>
+        ) : (
+          <div class="svc__figure">
+            <div class="svc__frame">
+              <Lifestyle id={top.id} sizes={topSizes} loading="eager" fill />
+            </div>
+          </div>
+        )
+      }
+
+      <article class="svc__article" aria-labelledby="svc-title">
+        {
+          data.atAGlance.length > 0 && (
+            <section class="svc-glance" aria-labelledby="svc-glance-title">
+              <h2 class="svc-glance__title" id="svc-glance-title">
+                At a glance
+              </h2>
+              <ul class="svc-glance__list">
+                {data.atAGlance.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <div class="prose svc-body">
+          <Content />
+        </div>
+
+        {
+          sections.map((section) => (
+            <Fragment>
+              {section.index === archBefore && (
+                <div class="svc-explore">
+                  <ArchExplorer headingLevel={2} />
+                </div>
+              )}
+              {section.urgent ? (
+                <section class="svc-urgent stage stage--2" aria-labelledby={section.id}>
+                  <h2 class="svc-urgent__title" id={section.id}>
+                    {section.heading}
+                  </h2>
+                  {section.items && (
+                    <ul class="svc-urgent__list">
+                      {section.items.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {section.body && paragraphs(section.body).map((p) => <p>{p}</p>)}
+                  <SafetyNote urgentOnly class="svc-urgent__line" />
+                </section>
+              ) : (
+                <section class="svc-section" aria-labelledby={section.id} data-kind={section.kind}>
+                  <h2 class="svc-section__title" id={section.id}>
+                    {section.heading}
+                  </h2>
+                  {section.kind === 'list' && section.items && (
+                    <ul class="svc-list">
+                      {section.items.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {section.kind === 'steps' && section.steps && (
+                    <ol class="svc-steps">
+                      {section.steps.map((step) => (
+                        <li class="svc-steps__item">
+                          <h3 class="svc-steps__title">{step.title}</h3>
+                          <p>{step.text}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {section.body && paragraphs(section.body).map((p) => <p>{p}</p>)}
+                </section>
+              )}
+              {section.index === 0 && StructuresInvolved && (
+                <div class="svc-structures">
+                  <StructuresInvolved serviceSlug={slug} headingLevel={3} />
+                </div>
+              )}
+            </Fragment>
+          ))
+        }
+        {
+          archBefore === sections.length && (
+            <div class="svc-explore">
+              <ArchExplorer headingLevel={2} />
+            </div>
+          )
+        }
+
+        {
+          woundLink && (
+            <a class="svc-wound-link" href="/wound-care/">
+              <span class="label">Wound care</span>
+              <span class="svc-wound-link__title">How foot wounds heal and stall</span>
+              <span class="svc-wound-link__text">{woundConfirmed ? 'What wound care involves, stage by stage.' : WOUND_CARE_NOTE}</span>
+              <span class="svc-wound-link__more" aria-hidden="true">
+                Read more
+                <Icon name="arrow-right" />
+              </span>
+            </a>
+          )
+        }
+
+        {
+          data.faqs.length > 0 && (
+            <section class="svc-faqs" aria-labelledby="svc-faqs-title">
+              <h2 class="svc-section__title" id="svc-faqs-title">
+                Common questions
+              </h2>
+              <div class="svc-faqs__list">
+                {data.faqs.map((faq) => (
+                  <Details summary={faq.q}>
+                    <p>{faq.a}</p>
+                  </Details>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {hasUrgent ? <p class="svc-edu">{EDUCATIONAL_LINE}</p> : <SafetyNote class="svc-edu-pair" />}
+      </article>
+    </div>
+  </div>
+
+  {
+    typesArrangement && (
+      <section class="section band-soft svc-types" aria-labelledby="svc-types-title">
+        <div class="wrap stack svc-related__stack">
+          <SectionHead id="svc-types-title" title="Types of wound" lead={groupMeta.wound.blurb} />
+          <ServiceCards services={types} layout="related" arrangement={typesArrangement} pageSlug={slug} />
+        </div>
+      </section>
+    )
+  }
+
+  <SeeInside>
+    {ImagingViewer && caseId && <ImagingViewer caseId={caseId} />}
+    {JourneyViewer && journeyIds.map((journeyId) => <JourneyViewer journeyId={journeyId} />)}
+  </SeeInside>
+
+  {
+    related.length > 0 && (
+      <section class:list={['section', 'svc-related', !typesArrangement && 'band-soft']} aria-labelledby="svc-related-title">
+        <div class="wrap stack svc-related__stack">
+          <SectionHead id="svc-related-title" title="Related care" />
+          <ServiceCards services={related} layout="related" arrangement={relatedArrangement} pageSlug={slug} />
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  /* ---------- layout: phones stack head, aside, picture, article; desktop puts the aside beside the article ---------- */
+
+  .svc-top {
+    padding-block-end: var(--section);
+  }
+
+  .svc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'note'
+      'aside'
+      'figure'
+      'article';
+    row-gap: var(--s-6);
+  }
+
+  .svc > :global(.svc__head) {
+    grid-area: head;
+  }
+
+  .svc__note {
+    grid-area: note;
+  }
+
+  .svc__aside {
+    grid-area: aside;
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+  }
+
+  .svc__figure {
+    grid-area: figure;
+    margin: 0;
+  }
+
+  .svc__article {
+    grid-area: article;
+    display: grid;
+    align-content: start;
+    gap: var(--s-8);
+    min-width: 0;
+  }
+
+  @media (width >= 64rem) {
+    .svc {
+      grid-template-columns: minmax(0, 1fr) minmax(19rem, 22rem);
+      grid-template-areas:
+        'head head'
+        'note note'
+        'figure figure'
+        'article aside';
+      column-gap: clamp(3rem, 6vw, 6rem);
+      row-gap: var(--s-7);
+    }
+
+    .svc__aside {
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-5));
+      align-self: start;
+    }
+  }
+
+  .svc :global(.page-head__title),
+  .svc h2,
+  .svc h3 {
+    text-wrap: balance;
+  }
+
+  .svc p,
+  .svc li {
+    text-wrap: pretty;
+  }
+
+  .svc__tags {
+    --cluster-gap: var(--s-2);
+  }
+
+  .svc__note {
+    max-width: calc(var(--measure) + 2 * var(--s-5));
+  }
+
+  /* ---------- the large picture ---------- */
+
+  .svc__frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: clip;
+    border-radius: var(--r-tile);
+    background: var(--c-stage);
+  }
+
+  @media (width >= 40rem) {
+    .svc__frame {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .svc__frame {
+      aspect-ratio: 21 / 9;
+    }
+  }
+
+  .svc__caption {
+    margin-block-start: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+
+  /* Dark scheme: a faint edge keeps the dark picture from merging into the dark page. */
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-scheme='light'])) .svc__frame {
+      outline: 1px solid var(--line);
+      outline-offset: -1px;
+    }
+  }
+
+  :global(html[data-scheme='dark']) .svc__frame {
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+
+  /* ---------- aside ---------- */
+
+  .svc-aside {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+  }
+
+  .svc-aside__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+  }
+
+  .svc-aside__offices {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .svc-aside__offices > li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .svc-aside__hours {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .svc-finder {
+    position: relative;
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .svc-finder__title {
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+  }
+
+  .svc-finder__text {
+    font-size: var(--t-small);
+  }
+
+  .svc-finder__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-block-start: var(--s-2);
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+  }
+
+  .svc-finder:hover .svc-finder__title,
+  .svc-finder:hover .svc-finder__more {
+    color: var(--link);
+  }
+
+  .svc-finder:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  /* ---------- article ---------- */
+
+  .svc-glance {
+    display: grid;
+    gap: var(--s-4);
+    max-width: calc(var(--measure) + 2 * var(--s-6));
+    padding: var(--s-6);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+  }
+
+  .svc-glance__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+  }
+
+  .svc-glance__list,
+  .svc-list,
+  .svc-urgent__list {
+    display: grid;
+    gap: var(--s-3);
+    max-width: var(--measure);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-body-lg);
+    line-height: 1.5;
+  }
+
+  .svc-glance__list > li,
+  .svc-list > li,
+  .svc-urgent__list > li {
+    position: relative;
+    padding-inline-start: 1.5em;
+  }
+
+  /* A small solid dot in the accent: the list marker. */
+  .svc-glance__list > li::before,
+  .svc-list > li::before,
+  .svc-urgent__list > li::before {
+    content: '';
+    position: absolute;
+    top: 0.62em;
+    left: 0.2em;
+    width: 0.42em;
+    height: 0.42em;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .svc-section {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .svc-section__title {
+    max-width: 20em;
+    color: var(--heading);
+    font-size: var(--t-h2);
+    font-weight: var(--w-bold);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+
+  /* Steps: a vertical line with a ring at each step. Order is carried by the list, not by numerals. */
+  .svc-steps {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .svc-steps__item {
+    position: relative;
+    display: grid;
+    gap: var(--s-2);
+    padding-inline-start: 2.75rem;
+    padding-block-end: var(--s-6);
+  }
+
+  .svc-steps__item:last-child {
+    padding-block-end: 0;
+  }
+
+  .svc-steps__item::before {
+    content: '';
+    position: absolute;
+    top: 0.3rem;
+    left: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    box-sizing: border-box;
+    border: 3px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .svc-steps__item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.85rem;
+    bottom: 0.3rem;
+    left: calc(0.625rem - 1px);
+    width: 2px;
+    border-radius: 1px;
+    background: var(--line);
+  }
+
+  .svc-steps__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  .svc-steps__item p {
+    font-size: var(--t-body-lg);
+    line-height: 1.55;
+  }
+
+  /* When to be seen promptly: a solid dark panel, white words. */
+  .svc-urgent {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6);
+    border-radius: var(--r-card);
+  }
+
+  @media (width >= 48rem) {
+    .svc-urgent {
+      padding: var(--s-7);
+    }
+  }
+
+  .svc-urgent__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+  }
+
+  .svc-urgent__list {
+    color: var(--heading);
+  }
+
+  .svc-urgent__line {
+    padding-block-start: var(--s-4);
+    border-top: 1px solid var(--line);
+    color: var(--text);
+    font-size: var(--t-ui);
+  }
+
+  .svc-faqs {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .svc-faqs__list {
+    max-width: calc(var(--measure) + 4rem);
+  }
+
+  .svc-edu {
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-bold);
+  }
+
+  .svc-wound-link {
+    position: relative;
+    display: grid;
+    gap: var(--s-2);
+    max-width: calc(var(--measure) + 2 * var(--s-6));
+    padding: var(--s-6);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .svc-wound-link__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+  }
+
+  .svc-wound-link__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+  }
+
+  .svc-wound-link:hover .svc-wound-link__title {
+    color: var(--link);
+  }
+
+  .svc-wound-link:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  .svc-related__stack {
+    --stack-gap: var(--s-7);
+  }
+</style>

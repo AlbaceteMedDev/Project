@@ -651,35 +651,26 @@
       "anchor": "navicularTuberosity",
       "offsetMm": [
        -6.6,
-       -0.6,
-       5.9
+       -2.5,
+       3.9
       ],
       "note": "navicular, plantar surface"
      },
      {
       "anchor": "navicularPlantar",
       "offsetMm": [
-       8.4,
-       -8.3,
-       7.2
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "navicularPlantar",
-      "offsetMm": [
-       8.6,
-       -9.2,
-       9.8
+       9,
+       -7.5,
+       5
       ],
       "note": "under the naviculocuneiform joint"
      },
      {
-      "anchor": "medialCuneiformPlantarMedial",
+      "anchor": "navicularPlantar",
       "offsetMm": [
-       -7.6,
-       3.6,
-       -11.4
+       9,
+       -9.4,
+       10
       ],
       "note": "medial cuneiform, plantar surface"
      }
@@ -890,44 +881,26 @@
       "anchor": "joint.cuboideonavicular",
       "offsetMm": [
        2.1,
-       -1.4,
-       -2.7
+       -1.1,
+       -3.7
       ],
       "note": "navicular, plantar surface"
      },
      {
       "anchor": "joint.cuboideonavicular",
       "offsetMm": [
-       3.9,
-       -1.6,
-       -1.4
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "joint.cuboideonavicular",
-      "offsetMm": [
-       3.9,
-       -3.7,
-       0.2
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "joint.cuboideonavicular",
-      "offsetMm": [
-       3.1,
-       -10.6,
-       3.7
+       1.8,
+       -9.6,
+       -3.3
       ],
       "note": "under the naviculocuneiform joint"
      },
      {
-      "anchor": "cuboidPeronealGrooveMedial",
+      "anchor": "joint.cuboideonavicular",
       "offsetMm": [
-       9.4,
-       5.4,
-       -3.7
+       1.1,
+       -14.4,
+       0.3
       ],
       "note": "lateral cuneiform, plantar surface"
      }
@@ -1021,27 +994,27 @@
      {
       "anchor": "joint.cuboideonavicular",
       "offsetMm": [
-       1.6,
-       17,
-       1.3
+       -1.9,
+       9.6,
+       -2.7
       ],
       "note": "navicular, dorsolateral surface"
      },
      {
       "anchor": "joint.cuboideonavicular",
       "offsetMm": [
-       -3.9,
-       10.8,
-       4.3
+       -4.4,
+       7.4,
+       -0.7
       ],
       "note": "over the navicular-cuboid interval"
      },
      {
-      "anchor": "joint.cuneocuboid",
+      "anchor": "joint.cuboideonavicular",
       "offsetMm": [
-       -3.7,
-       6.8,
-       -3.6
+       -6.9,
+       2.1,
+       1.3
       ],
       "note": "cuboid, dorsal surface"
      }
@@ -1126,45 +1099,27 @@
      {
       "anchor": "joint.cuboideonavicular",
       "offsetMm": [
-       3.6,
-       0,
-       -0.7
+       0.6,
+       0.3,
+       -3.7
       ],
       "note": "navicular, plantar-lateral surface"
      },
      {
       "anchor": "joint.cuboideonavicular",
       "offsetMm": [
-       3,
-       -2.1,
-       -2.3
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "joint.cuboideonavicular",
-      "offsetMm": [
-       -0.3,
-       -10.4,
-       -3.6
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "joint.cuboideonavicular",
-      "offsetMm": [
-       -2.7,
-       -12.3,
-       -0.2
+       -0.9,
+       -5,
+       -3.7
       ],
       "note": "under the navicular-cuboid interval"
      },
      {
-      "anchor": "cuboidPeronealGrooveMedial",
+      "anchor": "joint.cuboideonavicular",
       "offsetMm": [
-       1.9,
-       2.9,
-       -14.7
+       -2.4,
+       -7.4,
+       -3.7
       ],
       "note": "cuboid, plantar-medial surface"
      }
@@ -1539,20 +1494,20 @@
     "kind": "band",
     "path": [
      {
-      "anchor": "joint.intercuneiform12",
+      "anchor": "navicularPlantar",
       "offsetMm": [
-       -0.5,
-       -3,
-       -2.8
+       1,
+       -4.8,
+       12
       ],
       "note": "cuneiformMedial, rough non-articular side"
      },
      {
-      "anchor": "joint.intercuneiform12",
+      "anchor": "navicularPlantar",
       "offsetMm": [
-       -0.7,
-       -3,
-       -2.8
+       -1.2,
+       -4.8,
+       12
       ],
       "note": "cuneiformIntermediate, rough non-articular side"
      }
@@ -1839,18 +1794,18 @@
      {
       "anchor": "joint.intercuneiform23",
       "offsetMm": [
-       0.7,
-       -0.3,
-       -1.2
+       1.5,
+       -1.4,
+       -0.2
       ],
       "note": "cuneiformIntermediate, rough non-articular side"
      },
      {
       "anchor": "joint.intercuneiform23",
       "offsetMm": [
-       -0.3,
-       -0.4,
-       -1.2
+       -0.9,
+       -1.4,
+       -0.2
       ],
       "note": "cuneiformLateral, rough non-articular side"
      }
@@ -2121,18 +2076,18 @@
      {
       "anchor": "joint.cuneocuboid",
       "offsetMm": [
-       0.5,
+       1.1,
        0.8,
-       -0.6
+       -3.6
       ],
       "note": "cuneiformLateral, rough non-articular side"
      },
      {
       "anchor": "joint.cuneocuboid",
       "offsetMm": [
-       -2.1,
+       -1,
        0.8,
-       -0.5
+       -3.6
       ],
       "note": "cuboid, rough non-articular side"
      }
@@ -2322,22 +2277,22 @@
     "kind": "band",
     "path": [
      {
-      "anchor": "lisfrancLigamentMedial",
-      "offsetMm": [
-       -0.8,
-       -1.2,
-       -2.5
-      ],
-      "note": "lateral surface of the first cuneiform, distal part"
-     },
-     {
       "anchor": "lisfrancLigamentLateral",
       "offsetMm": [
-       1.2,
-       -2.3,
-       -0.5
+       2.8,
+       -0.2,
+       -4.4
       ],
-      "note": "medial surface of the second metatarsal base"
+      "note": "lateral surface of the first cuneiform"
+     },
+     {
+      "anchor": "lisfrancLigamentMedial",
+      "offsetMm": [
+       -2,
+       -3.2,
+       0
+      ],
+      "note": "medial surface of the second metatarsal base, plantar half"
      }
     ],
     "thicknessMm": {
@@ -3443,20 +3398,20 @@
     "kind": "band",
     "path": [
      {
-      "anchor": "joint.cuneocuboid",
+      "anchor": "joint.tmt45",
       "offsetMm": [
-       -11.7,
-       6.6,
-       -0.6
+       -3.4,
+       8.8,
+       -0.2
       ],
       "note": "cuboid, dorsal surface"
      },
      {
-      "anchor": "joint.cuneocuboid",
+      "anchor": "joint.tmt45",
       "offsetMm": [
-       -12.9,
-       -0.4,
-       3.5
+       -4.4,
+       7.1,
+       1.3
       ],
       "note": "over the tarsometatarsal joint line"
      },
@@ -3554,44 +3509,17 @@
       "anchor": "medialCuneiformPlantarMedial",
       "offsetMm": [
        -5.6,
-       2.6,
-       3.6
+       -3.7,
+       0.6
       ],
       "note": "cuneiformMedial, plantar surface"
      },
      {
       "anchor": "medialCuneiformPlantarMedial",
       "offsetMm": [
+       -6.1,
        -5.2,
-       -0.3,
-       2.7
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "medialCuneiformPlantarMedial",
-      "offsetMm": [
-       -4.7,
-       -2.8,
-       3.7
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "medialCuneiformPlantarMedial",
-      "offsetMm": [
-       -4.8,
-       -3,
-       4.9
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "metatarsalBase1PlantarLateral",
-      "offsetMm": [
-       7.6,
-       -2.9,
-       -5.4
+       4.6
       ],
       "note": "under the tarsometatarsal joint line"
      },
@@ -3599,8 +3527,8 @@
       "anchor": "metatarsalBase1PlantarLateral",
       "offsetMm": [
        6.2,
-       -1.3,
-       3.3
+       -3.8,
+       -5.7
       ],
       "note": "metatarsal1 base, plantar surface"
      }
@@ -3783,17 +3711,17 @@
       "anchor": "metatarsalBase5",
       "offsetMm": [
        0.8,
-       2.8,
-       -4.7
+       2,
+       -5.7
       ],
       "note": "cuboid, plantar surface"
      },
      {
       "anchor": "metatarsalBase5",
       "offsetMm": [
-       0.5,
-       -3.9,
-       -2.3
+       0.4,
+       -4.6,
+       -2.4
       ],
       "note": "under the tarsometatarsal joint line"
      },
@@ -3801,35 +3729,17 @@
       "anchor": "metatarsalBase5",
       "offsetMm": [
        0.8,
-       -5.3,
-       -2.6
+       -7.2,
+       -2.9
       ],
       "note": "routing point clear of bone"
      },
      {
       "anchor": "metatarsalBase5",
       "offsetMm": [
-       1.2,
-       -6.7,
-       -2.7
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "metatarsalBase5",
-      "offsetMm": [
-       -0.1,
-       -8.9,
-       -0.9
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "metatarsalBase5",
-      "offsetMm": [
-       -1.2,
-       -8.6,
-       3.3
+       -0.2,
+       -8.8,
+       1.3
       ],
       "note": "metatarsal5 base, plantar surface"
      }
@@ -4064,8 +3974,8 @@
      {
       "anchor": "metatarsalBase2",
       "offsetMm": [
-       -1.6,
-       9.3,
+       -2.6,
+       9,
        6.7
       ],
       "note": "metatarsal2 base, dorsal surface"
@@ -4074,7 +3984,7 @@
       "anchor": "metatarsalBase2",
       "offsetMm": [
        -5.4,
-       7.6,
+       6.9,
        6.7
       ],
       "note": "over the intermetatarsal joint"
@@ -4082,8 +3992,8 @@
      {
       "anchor": "joint.tmt3",
       "offsetMm": [
-       0.7,
-       9.8,
+       1.7,
+       9.7,
        4.7
       ],
       "note": "metatarsal3 base, dorsal surface"
@@ -4171,29 +4081,29 @@
     "kind": "band",
     "path": [
      {
-      "anchor": "medialCuneiformPlantarLateral",
+      "anchor": "metatarsalBase3",
       "offsetMm": [
-       -8.1,
-       4.2,
-       2.8
+       5.9,
+       -1.9,
+       3.8
       ],
       "note": "metatarsal2 base, plantar surface"
      },
      {
       "anchor": "metatarsalBase3",
       "offsetMm": [
-       4.5,
-       -9.9,
+       4.3,
+       -5.1,
        3.8
       ],
       "note": "under the intermetatarsal joint"
      },
      {
-      "anchor": "joint.intermetatarsal34",
+      "anchor": "metatarsalBase3",
       "offsetMm": [
-       6.5,
-       -8.5,
-       0.2
+       2.8,
+       -7.4,
+       3.8
       ],
       "note": "metatarsal3 base, plantar surface"
      }
@@ -4349,29 +4259,29 @@
     "kind": "band",
     "path": [
      {
-      "anchor": "metatarsalBase3",
+      "anchor": "joint.tmt3",
       "offsetMm": [
-       -2.5,
-       9.4,
-       4.8
+       -3,
+       1.2,
+       0.7
       ],
       "note": "metatarsal3 base, dorsal surface"
      },
      {
       "anchor": "joint.intermetatarsal34",
       "offsetMm": [
-       -1.5,
-       7.2,
-       1.2
+       -0.7,
+       4.4,
+       -3.8
       ],
       "note": "over the intermetatarsal joint"
      },
      {
       "anchor": "joint.intermetatarsal34",
       "offsetMm": [
-       -6.2,
-       -0.1,
-       1.2
+       -4.2,
+       3.2,
+       -3.8
       ],
       "note": "metatarsal4 base, dorsal surface"
      }
@@ -4460,8 +4370,8 @@
      {
       "anchor": "joint.intermetatarsal34",
       "offsetMm": [
-       3.3,
-       -8,
+       1,
+       -3.2,
        1.2
       ],
       "note": "metatarsal3 base, plantar surface"
@@ -4469,8 +4379,8 @@
      {
       "anchor": "metatarsal4.axisProximal",
       "offsetMm": [
-       6,
-       -3,
+       6.6,
+       1.1,
        -3.8
       ],
       "note": "under the intermetatarsal joint"
@@ -4478,8 +4388,8 @@
      {
       "anchor": "metatarsal4.axisProximal",
       "offsetMm": [
-       1.3,
-       -5.1,
+       4.6,
+       -2.8,
        -3.8
       ],
       "note": "metatarsal4 base, plantar surface"
@@ -4638,36 +4548,27 @@
      {
       "anchor": "metatarsalBase4",
       "offsetMm": [
-       -1.5,
-       8.9,
-       3.6
+       -3.3,
+       8.6,
+       0.1
       ],
       "note": "metatarsal4 base, dorsal surface"
      },
      {
       "anchor": "metatarsalBase4",
       "offsetMm": [
-       -5.4,
-       7.4,
-       4.3
-      ],
-      "note": "routing point clear of bone"
-     },
-     {
-      "anchor": "joint.intermetatarsal45",
-      "offsetMm": [
-       -1.3,
-       8,
-       2.2
+       -5.6,
+       4.8,
+       -1.5
       ],
       "note": "over the intermetatarsal joint"
      },
      {
       "anchor": "joint.intermetatarsal45",
       "offsetMm": [
-       -4.1,
-       1.4,
-       2
+       -2.1,
+       3.4,
+       -1.5
       ],
       "note": "metatarsal5 base, dorsal surface"
      }
@@ -4756,26 +4657,26 @@
      {
       "anchor": "joint.intermetatarsal45",
       "offsetMm": [
-       3.7,
-       -6.2,
+       1.5,
+       -3.2,
        2
       ],
       "note": "metatarsal4 base, plantar surface"
      },
      {
-      "anchor": "metatarsal5.axisProximal",
+      "anchor": "joint.intermetatarsal45",
       "offsetMm": [
-       7.8,
-       -3.3,
-       -3.6
+       0.1,
+       -6,
+       2
       ],
       "note": "under the intermetatarsal joint"
      },
      {
       "anchor": "metatarsal5.axisProximal",
       "offsetMm": [
-       3.9,
-       -4.4,
+       6.7,
+       -1.8,
        -3.6
       ],
       "note": "metatarsal5 base, plantar surface"
@@ -12233,11 +12134,11 @@
     "kind": "band",
     "path": [
      {
-      "anchor": "phalanxMiddle2.axisDistal",
+      "anchor": "joint.dip2",
       "offsetMm": [
-       4,
-       0,
-       0.4
+       4.1,
+       0.6,
+       -0.3
       ],
       "note": "medial tubercle of the head of the middle phalanx"
      },
@@ -12245,7 +12146,7 @@
       "anchor": "phalanxMiddle2.tip",
       "offsetMm": [
        4.1,
-       0.4,
+       0.5,
        0.4
       ],
       "note": "medial side of the joint"
@@ -12253,9 +12154,9 @@
      {
       "anchor": "phalanxDistal2.base",
       "offsetMm": [
-       3.3,
+       3.5,
        -0.3,
-       0.7
+       0.2
       ],
       "note": "medial side of the base of the distal phalanx"
      }
@@ -12337,11 +12238,11 @@
     "kind": "band",
     "path": [
      {
-      "anchor": "phalanxMiddle2.axisDistal",
+      "anchor": "joint.dip2",
       "offsetMm": [
-       -4,
-       0,
-       0.4
+       -4.1,
+       0.6,
+       -0.3
       ],
       "note": "lateral tubercle of the head of the middle phalanx"
      },
@@ -12349,17 +12250,17 @@
       "anchor": "phalanxMiddle2.tip",
       "offsetMm": [
        -4.1,
-       0.4,
-       0.4
+       0.5,
+       0.5
       ],
       "note": "lateral side of the joint"
      },
      {
       "anchor": "phalanxDistal2.base",
       "offsetMm": [
-       -3.3,
+       -3.5,
        -0.3,
-       0.7
+       0.2
       ],
       "note": "lateral side of the base of the distal phalanx"
      }
@@ -12677,27 +12578,27 @@
      {
       "anchor": "phalanxMiddle3.axisDistal",
       "offsetMm": [
-       3.8,
+       4,
        0,
-       0.2
+       0.8
       ],
       "note": "medial tubercle of the head of the middle phalanx"
      },
      {
       "anchor": "phalanxMiddle3.tip",
       "offsetMm": [
-       4,
+       3.9,
        0.4,
-       0.3
+       0.4
       ],
       "note": "medial side of the joint"
      },
      {
       "anchor": "phalanxDistal3.base",
       "offsetMm": [
-       3.2,
+       3.4,
        -0.3,
-       0.7
+       0.2
       ],
       "note": "medial side of the base of the distal phalanx"
      }
@@ -12779,11 +12680,11 @@
     "kind": "band",
     "path": [
      {
-      "anchor": "phalanxMiddle3.axisDistal",
+      "anchor": "joint.dip3",
       "offsetMm": [
-       -3.9,
-       0,
-       0.1
+       -4,
+       0.5,
+       -0.6
       ],
       "note": "lateral tubercle of the head of the middle phalanx"
      },
@@ -12792,16 +12693,16 @@
       "offsetMm": [
        -4,
        0.4,
-       0.3
+       0.4
       ],
       "note": "lateral side of the joint"
      },
      {
       "anchor": "phalanxDistal3.base",
       "offsetMm": [
-       -3.2,
-       -0.4,
-       0.7
+       -3.3,
+       -0.3,
+       0.2
       ],
       "note": "lateral side of the base of the distal phalanx"
      }
@@ -13119,9 +13020,9 @@
      {
       "anchor": "phalanxMiddle4.axisDistal",
       "offsetMm": [
-       3.6,
-       0.1,
-       0
+       3.8,
+       0.2,
+       0.7
       ],
       "note": "medial tubercle of the head of the middle phalanx"
      },
@@ -13129,17 +13030,17 @@
       "anchor": "phalanxMiddle4.tip",
       "offsetMm": [
        3.8,
-       0.4,
-       0.4
+       0.5,
+       0.5
       ],
       "note": "medial side of the joint"
      },
      {
       "anchor": "phalanxDistal4.base",
       "offsetMm": [
-       3.1,
+       3.3,
        -0.3,
-       0.8
+       0.3
       ],
       "note": "medial side of the base of the distal phalanx"
      }
@@ -13221,11 +13122,11 @@
     "kind": "band",
     "path": [
      {
-      "anchor": "phalanxMiddle4.axisDistal",
+      "anchor": "joint.dip4",
       "offsetMm": [
-       -3.8,
-       0.1,
-       -0.2
+       -3.9,
+       0.7,
+       -0.6
       ],
       "note": "lateral tubercle of the head of the middle phalanx"
      },
@@ -13233,7 +13134,7 @@
       "anchor": "phalanxMiddle4.tip",
       "offsetMm": [
        -4,
-       0.4,
+       0.5,
        0.3
       ],
       "note": "lateral side of the joint"
@@ -13241,9 +13142,9 @@
      {
       "anchor": "phalanxDistal4.base",
       "offsetMm": [
-       -3.1,
+       -3.2,
        -0.3,
-       0.8
+       0.3
       ],
       "note": "lateral side of the base of the distal phalanx"
      }
@@ -13559,29 +13460,29 @@
     "kind": "band",
     "path": [
      {
-      "anchor": "phalanxMiddle5.axisProximal",
+      "anchor": "phalanxMiddle5.axisDistal",
       "offsetMm": [
-       2.3,
-       1,
-       2.1
+       3.6,
+       0.2,
+       0.2
       ],
       "note": "medial tubercle of the head of the middle phalanx"
      },
      {
       "anchor": "phalanxMiddle5.tip",
       "offsetMm": [
-       3.2,
-       1.3,
-       0.2
+       3.6,
+       0.3,
+       0.5
       ],
       "note": "medial side of the joint"
      },
      {
       "anchor": "phalanxDistal5.base",
       "offsetMm": [
-       3,
-       -0.3,
-       0.7
+       3.1,
+       -0.4,
+       0.3
       ],
       "note": "medial side of the base of the distal phalanx"
      }
@@ -13665,27 +13566,27 @@
      {
       "anchor": "phalanxMiddle5.axisDistal",
       "offsetMm": [
-       -2.4,
-       1.9,
-       -0.4
+       -3.8,
+       0.2,
+       0.2
       ],
       "note": "lateral tubercle of the head of the middle phalanx"
      },
      {
       "anchor": "phalanxMiddle5.tip",
       "offsetMm": [
-       -3.3,
-       1.2,
-       0.2
+       -3.8,
+       0.3,
+       0.3
       ],
       "note": "lateral side of the joint"
      },
      {
       "anchor": "phalanxDistal5.base",
       "offsetMm": [
-       -3,
-       -0.3,
-       0.7
+       -3.1,
+       -0.4,
+       0.2
       ],
       "note": "lateral side of the base of the distal phalanx"
      }
@@ -13958,7 +13859,7 @@
       "wei2023",
       "gray1918"
      ],
-     "note": "Estimate: no open source found that measures this; conservative range from the size of the attachment surfaces in the cited description. Free span between adjacent plantar plates."
+     "note": "Estimate: no open source found that measures this; conservative range from the size of the attachment surfaces in the cited description. Free span between adjacent plantar plates; longer in the outer interspaces, where each metatarsal head sits further back than its neighbour, so the band runs obliquely."
     }
    },
    "origin": {
@@ -14084,16 +13985,16 @@
      "note": "Proximodistal extent; means 10.6 mm (Kim 2007) and 10.18 mm (Wei 2023); range is an estimate."
     },
     "lengthMm": {
-     "value": 6,
+     "value": 7,
      "range": [
-      3,
-      10
+      4,
+      11
      ],
      "sourceIds": [
       "wei2023",
       "gray1918"
      ],
-     "note": "Estimate: no open source found that measures this; conservative range from the size of the attachment surfaces in the cited description. Free span between adjacent plantar plates."
+     "note": "Estimate: no open source found that measures this; conservative range from the size of the attachment surfaces in the cited description. Free span between adjacent plantar plates; longer in the outer interspaces, where each metatarsal head sits further back than its neighbour, so the band runs obliquely."
     }
    },
    "origin": {
@@ -14218,16 +14119,16 @@
      "note": "Estimate: no open source found that measures this; conservative range from the size of the attachment surfaces in the cited description. Extrapolated from the second and third ligaments."
     },
     "lengthMm": {
-     "value": 6,
+     "value": 9,
      "range": [
-      3,
-      10
+      5,
+      14
      ],
      "sourceIds": [
       "wei2023",
       "gray1918"
      ],
-     "note": "Estimate: no open source found that measures this; conservative range from the size of the attachment surfaces in the cited description. Free span between adjacent plantar plates."
+     "note": "Estimate: no open source found that measures this; conservative range from the size of the attachment surfaces in the cited description. Free span between adjacent plantar plates; longer in the outer interspaces, where each metatarsal head sits further back than its neighbour, so the band runs obliquely."
     }
    },
    "origin": {

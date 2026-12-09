@@ -1,0 +1,21 @@
+---
+/**
+ * Wound care pages other than the hub. They build only while woundCareShown is true (a preview build,
+ * or once the practice offers wound care); getWoundCare() is empty otherwise.
+ */
+import ServiceArticle from '../../components/services/ServiceArticle.astro';
+import { getWoundCare, type Service } from '../../lib/services';
+
+export async function getStaticPaths() {
+  const services = await getWoundCare();
+  return services.filter((service) => service.id !== 'wound-care').map((service) => ({ params: { slug: service.id }, props: { service } }));
+}
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+---
+
+<ServiceArticle service={service} />

@@ -135,7 +135,11 @@ function pairGap(ia, ib, h = 0.0008) {
   const lo = [Math.max(A[0], B[0]) - 0.01, Math.max(A[1], B[1]) - 0.01, Math.max(A[2], B[2]) - 0.01];
   const hi = [Math.min(A[3], B[3]) + 0.01, Math.min(A[4], B[4]) + 0.01, Math.min(A[5], B[5]) + 0.01];
   if (lo[0] > hi[0] || lo[1] > hi[1] || lo[2] > hi[2]) return { gap: Infinity };
-  const fa = ph.sdf[BONE_IDS[ia]], fb = ph.sdf[BONE_IDS[ib]];
+  return surfaceGap(ph.sdf[BONE_IDS[ia]], ph.sdf[BONE_IDS[ib]], lo, hi, h);
+}
+
+/** The same gap for two distance functions inside the box lo..hi. */
+function surfaceGap(fa, fb, lo, hi, h = 0.0008) {
   const hc = 0.004;
   const sa = [], sb = [];
   let overlap = 0, overlapAt = null;
@@ -421,15 +425,11 @@ if (!args.includes('--quick')) {
       r.pipAngle = -a1;
       check(Math.abs(r.pipFlexion - ex.expect.pipFlex2) <= 1, `${ex.name}: PIP flexion ${r.pipFlexion.toFixed(1)}, want ${ex.expect.pipFlex2}`);
       // the middle phalanx base stays on the proximal head: gap check
-      const i1 = BONE_IDS.indexOf('phalanxProximal2'), i2 = BONE_IDS.indexOf('phalanxMiddle2');
-      const f1 = p.sdf.phalanxProximal2, f2 = p.sdf.phalanxMiddle2;
-      let best = Infinity;
       const c = L2['phalanxMiddle2.base'];
-      for (let x = c[0] - 0.02; x <= c[0] + 0.02; x += 0.001)
-        for (let y = c[1] - 0.025; y <= c[1] + 0.025; y += 0.001)
-          for (let z = c[2] - 0.025; z <= c[2] + 0.025; z += 0.001) best = Math.min(best, f1(x, y, z) + f2(x, y, z));
-      r.pipGap = best;
-      check(best >= 0.004 && best <= 0.012, `${ex.name}: PIP joint gap ${best.toFixed(4)} L after flexion`);
+      const g = surfaceGap(p.sdf.phalanxProximal2, p.sdf.phalanxMiddle2, [c[0] - 0.02, c[1] - 0.025, c[2] - 0.025], [c[0] + 0.02, c[1] + 0.025, c[2] + 0.025]);
+      r.pipGap = g.gap;
+      r.pipGapAt = g.at;
+      check(g.gap >= 0.004 && g.gap <= 0.012, `${ex.name}: PIP joint gap ${g.gap.toFixed(4)} L after flexion, at ${g.at?.map((v) => v.toFixed(3)).join(',')}`);
     }
     if (ex.expect.shiftMm != null) {
       const d = [0, 1, 2].map((k) => L2.metatarsalHead1[k] - P0.metatarsalHead1[k]);

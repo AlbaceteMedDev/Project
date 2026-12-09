@@ -56,6 +56,7 @@ export const PALETTE = {
 export const LAYER_NAMES = {
   corneum: 'Stratum corneum', epidermis: 'Epidermis', dermis: 'Dermis', fat: 'Subcutaneous fat', fatpad: 'Plantar fat pad',
   nailplate: 'Nail plate', nailbed: 'Nail bed', nailmatrix: 'Nail matrix', nailfold: 'Nail fold', cortical: 'Distal phalanx',
+  cancellous: 'Cancellous bone', marrow: 'Bone marrow',
 };
 
 function landmarkOf(phantom, names, fb) {
@@ -259,12 +260,15 @@ export function renderSection(ctx, sectionId, opts = {}) {
   return { rgb: out, w, h, plane, layers, layerOf, layerIds };
 }
 
-/** For each layer id (except air), find an anchor: max inner distance point (coarse search). */
+/** For each layer id (except air), find an anchor well inside the layer, preferring the middle of
+ * the image and keeping anchors of different layers apart so their labels do not collide. */
 function layerAnchors(layerOf, w, h, ids) {
   const res = [];
   const step = Math.max(2, Math.round(Math.min(w, h) / 120));
+  const minSep = Math.min(w, h) * 0.14;
   for (let li = 1; li < ids.length; li++) {
-    let best = null, bd = 0, count = 0;
+    const cands = [];
+    let bd = 0, count = 0;
     for (let y = step; y < h - step; y += step) for (let x = step; x < w - step; x += step) {
       if (layerOf[y * w + x] !== li) continue;
       count++;
@@ -275,9 +279,16 @@ function layerAnchors(layerOf, w, h, ids) {
         while (k < 200) { const xx = x + dx * k, yy = y + dy * k; if (xx < 0 || yy < 0 || xx >= w || yy >= h || layerOf[yy * w + xx] !== li) break; k++; }
         d = Math.min(d, k * Math.hypot(dx, dy));
       }
-      if (d > bd) { bd = d; best = [x, y]; }
+      cands.push([x, y, d]);
+      if (d > bd) bd = d;
     }
-    if (best && count * step * step > w * h * 0.002) res.push({ id: ids[li], x: best[0], y: best[1], areaPx: count * step * step });
+    if (!cands.length || count * step * step <= w * h * 0.002) continue;
+    // well inside (at least 60 % of the deepest), near the centre, away from earlier anchors
+    const score = ([x, y, d]) => d / bd - 0.6 * (Math.abs(x - w / 2) / w + Math.abs(y - h / 2) / h);
+    const good = cands.filter((c) => c[2] >= 0.6 * bd).sort((p, q) => score(q) - score(p));
+    const far = good.find(([x, y]) => res.every((r) => Math.hypot(r.x - x, r.y - y) >= minSep));
+    const [x, y] = far || good[0];
+    res.push({ id: ids[li], x, y, areaPx: count * step * step });
   }
   return res;
 }

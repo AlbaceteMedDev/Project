@@ -88,3 +88,9 @@ export function areaOf(service: Service): string {
   const area = conditionAreas.find((a) => first && a.zones.includes(first));
   return area?.id ?? conditionAreas[0]!.id;
 }
+
+/**
+ * The educational line, as SafetyNote prints it (src/components/ui/SafetyNote.astro). Pages that already
+ * carry the urgent-care line in their urgent panel end with this line alone.
+ */
+export const EDUCATIONAL_LINE = 'Educational, not a diagnosis.';

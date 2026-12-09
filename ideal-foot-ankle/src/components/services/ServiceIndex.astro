@@ -1,66 +1,129 @@
 ---
 /**
- * STUB: owned by package B
- *
- * ServiceIndex. The index of care: every service in the given groups, each linking to its page.
+ * ServiceIndex. The index of care: every service in the given groups, each linking to its page. Wound
+ * care is never listed here (use the wound care hub).
  *
  * Props
- *   groups?    ServiceGroup[]. Default: all four, conditions first.
- *   variant?   'full' (default) | 'compact' (titles only)
+ *   groups?    ServiceGroup[]. Default: diagnostics, non-surgical care, surgical care, conditions.
+ *   variant?   'full' (default): one full-width section per group, its title, a short lead and story
+ *                cards; sections alternate between the page colour and the soft band, starting with
+ *                `startBand`. No picture appears twice across the groups.
+ *              'compact': titles only, as lists of links under each group's name (for menus, the
+ *                footer of a page, the finder).
+ *   startBand?  'page' (default) | 'soft'. The band of the first section ('full' only).
+ *   level?     Heading level of the group titles: 2 (default) | 3. Card titles sit one level lower.
+ *   class?
  */
 import { getByGroup, groupMeta, servicePath, shortTitle, type ServiceGroup } from '../../lib/services';
+import KindTag from './KindTag.astro';
+import ServiceCards from './ServiceCards.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import { arrangeGrid, gridColumns } from './service-media';
 
 interface Props {
   groups?: ServiceGroup[];
   variant?: 'full' | 'compact';
+  startBand?: 'page' | 'soft';
+  level?: 2 | 3;
+  class?: string;
 }
 
-const { groups = ['condition', 'diagnostic', 'nonsurgical', 'surgical'], variant = 'full' } = Astro.props;
-const sections = await Promise.all(groups.map(async (group) => ({ group, meta: groupMeta[group], items: await getByGroup(group) })));
+const { groups = ['diagnostic', 'nonsurgical', 'surgical', 'condition'], variant = 'full', startBand = 'page', level = 2, class: className } = Astro.props;
+const shown = groups.filter((g) => g !== 'wound');
+const used: string[] = [];
+const sections = [];
+for (const group of shown) {
+  const items = await getByGroup(group);
+  if (items.length === 0) continue;
+  const arrangement = variant === 'full' ? arrangeGrid(items.map((s) => s.id), { columns: gridColumns('index'), exclude: [...used] }) : null;
+  if (arrangement) used.push(...arrangement.pictures.map((p) => p.id));
+  sections.push({ group, meta: groupMeta[group], items, arrangement });
+}
+const Heading = `h${level}` as 'h2' | 'h3';
+const cardLevel = (level + 1) as 3 | 4;
 ---
 
-<div class="index-stub">
-  {
-    sections.map(({ group, meta, items }) => (
-      <section class="card" id={`group-${group}`} aria-labelledby={`group-${group}-title`}>
-        <h2 class="h3" id={`group-${group}-title`}>{meta.plural}</h2>
-        {variant === 'full' && <p class="text-muted">{meta.blurb}</p>}
-        <ul class="index-stub__list">
-          {
-            items.map((s) => (
-              <li>
-                <a href={servicePath(s)}>{variant === 'compact' ? shortTitle(s) : s.data.title}</a>
-              </li>
-            ))
-          }
-        </ul>
+{
+  variant === 'full' ? (
+    sections.map(({ group, meta, items, arrangement }, index) => (
+      <section
+        class:list={['section', 'svc-index', (index % 2 === 0) === (startBand === 'soft') && 'band-soft', className]}
+        id={`group-${group}`}
+        aria-labelledby={`group-${group}-title`}
+      >
+        <div class="wrap svc-index__inner">
+          <div class="svc-index__head">
+            <KindTag group={group} />
+            <SectionHead id={`group-${group}-title`} level={level} title={meta.plural} lead={meta.blurb} />
+          </div>
+          <ServiceCards services={items} arrangement={arrangement!} level={cardLevel} />
+        </div>
       </section>
     ))
-  }
-</div>
+  ) : (
+    <div class:list={['svc-compact', className]}>
+      {sections.map(({ group, meta, items }) => (
+        <section class="svc-compact__group" aria-labelledby={`compact-${group}-title`}>
+          <Heading class="svc-compact__title" id={`compact-${group}-title`}>
+            {meta.plural}
+          </Heading>
+          <ul class="svc-compact__list">
+            {items.map((s) => (
+              <li>
+                <a href={servicePath(s)}>{shortTitle(s)}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
 
 <style>
-  .index-stub {
+  .svc-index__inner {
     display: grid;
     gap: var(--s-7);
   }
 
-  .index-stub__list {
+  .svc-index__head {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    column-gap: var(--gutter);
-    margin-block-start: var(--s-4);
+    gap: var(--s-4);
+    justify-items: start;
   }
 
-  .index-stub__list a {
+  .svc-compact {
+    display: grid;
+    gap: var(--s-7);
+  }
+
+  .svc-compact__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .svc-compact__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    column-gap: var(--gap);
+    margin: var(--s-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .svc-compact__list a {
     display: flex;
     align-items: center;
     min-height: var(--target);
     border-top: 1px solid var(--line);
+    color: var(--heading);
     text-decoration: none;
   }
 
-  .index-stub__list a:hover {
+  .svc-compact__list a:hover {
     color: var(--link);
     text-decoration: underline;
   }

@@ -27,7 +27,7 @@ export const EXAMPLES = [
   {
     name: 'hallux-valgus-30',
     title: 'Hallux valgus pose: hallux angled 30 degrees on the first metatarsal (M1 in 4 degrees of varus)',
-    state: { bones: { metatarsal1: { lat: -4 } }, toes: { 1: { mtp: { lat: 17, rot: 8 } } } },
+    state: { bones: { metatarsal1: { lat: -4 } }, toes: { 1: { mtp: { lat: 20.3, rot: 8 } } } },
     expect: { hva: 30 },
   },
   {

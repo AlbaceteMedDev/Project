@@ -1,0 +1,171 @@
+---
+/**
+ * ZoneFilter. Narrows a list of service cards to one area of the foot.
+ *
+ * Without JavaScript the chips are plain links to #z-<zone>. Each fragment has a target span (rendered
+ * by this component inside the list, see `Targets`), and CSS with :target and :has() hides the cards
+ * and areas that do not match. With JavaScript (<ifa-zone-filter>) the same links filter in place: the
+ * cards that do not match get `hidden`, the active chip gets aria-current, one status line announces the
+ * result, and the address keeps the fragment so the view can be shared.
+ *
+ * Props
+ *   for       id of the element that holds the cards (items carry data-zones="<zone> <zone>").
+ *   noun?     What the list holds, singular and plural. Default ['condition', 'conditions'].
+ *   zones?    The zones to offer, in order. Default: every zone in src/data/zones.ts.
+ *   class?
+ *
+ * The list element must hold one empty target per chip, ids "z-all" and "z-<zone>" (FilterTargets.astro),
+ * and mark each group of cards with data-filter-group so an empty group can be hidden. The no-script
+ * rules live with the list (see src/pages/conditions/index.astro).
+ */
+import { zones as allZones, type ZoneId } from '../../data/zones';
+
+interface Props {
+  for: string;
+  noun?: [string, string];
+  zones?: ZoneId[];
+  class?: string;
+}
+
+const { for: listId, noun = ['condition', 'conditions'], zones = allZones.map((z) => z.id), class: className } = Astro.props;
+const shown = zones.map((id) => allZones.find((z) => z.id === id)!).filter(Boolean);
+---
+
+<ifa-zone-filter class:list={['zone-filter', className]} data-for={listId} data-singular={noun[0]} data-plural={noun[1]}>
+  <nav class="zone-filter__nav" aria-labelledby={`${listId}-filter-label`}>
+    <p class="zone-filter__label" id={`${listId}-filter-label`}>Show {noun[1]} for</p>
+    <ul class="zone-filter__chips">
+      <li>
+        <a class="tag tag--boxed zone-filter__chip" href="#z-all" data-zone="all">All areas</a>
+      </li>
+      {
+        shown.map((zone) => (
+          <li>
+            <a class="tag tag--boxed zone-filter__chip" href={`#z-${zone.id}`} data-zone={zone.id} data-label={zone.label}>
+              {zone.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <p class="visually-hidden" role="status" data-status></p>
+</ifa-zone-filter>
+
+<style>
+  .zone-filter {
+    display: block;
+  }
+
+  .zone-filter__nav {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .zone-filter__label {
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+  }
+
+  .zone-filter__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The chosen chip: filled, like a pressed control. */
+  .zone-filter__chip[aria-current='true'] {
+    border-color: var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+
+  .zone-filter__chip[aria-current='true']:hover {
+    border-color: var(--btn-hover-bg);
+    background: var(--btn-hover-bg);
+    color: var(--btn-hover-fg);
+  }
+
+  .zone-filter__chip:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .zone-filter__chip[aria-current='true'] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+</style>
+
+<script>
+  /** Filters the cards in place. The links keep working as links when this script does not run. */
+  class ZoneFilterElement extends HTMLElement {
+    private list: HTMLElement | null = null;
+    private chips: HTMLAnchorElement[] = [];
+    private status: HTMLElement | null = null;
+
+    connectedCallback() {
+      this.list = document.getElementById(this.dataset.for ?? '');
+      this.chips = [...this.querySelectorAll<HTMLAnchorElement>('a[data-zone]')];
+      this.status = this.querySelector<HTMLElement>('[data-status]');
+      if (!this.list) return;
+
+      this.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const chip = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[data-zone]');
+        if (!chip) return;
+        event.preventDefault();
+        this.apply(chip.dataset.zone ?? 'all', true);
+      });
+
+      window.addEventListener('hashchange', () => this.fromHash(true));
+      this.fromHash(false);
+    }
+
+    private fromHash(announce: boolean) {
+      const match = /^#z-([a-z-]+)$/.exec(window.location.hash);
+      this.apply(match?.[1] ?? 'all', announce);
+    }
+
+    private apply(requested: string, announce: boolean) {
+      const list = this.list;
+      if (!list) return;
+      const zone = this.chips.some((chip) => chip.dataset.zone === requested) ? requested : 'all';
+      let count = 0;
+
+      for (const item of list.querySelectorAll<HTMLElement>('[data-zones]')) {
+        const match = zone === 'all' || (item.dataset.zones ?? '').split(' ').includes(zone);
+        item.hidden = !match;
+        if (match) count += 1;
+      }
+      for (const group of list.querySelectorAll<HTMLElement>('[data-filter-group]')) {
+        group.hidden = !group.querySelector('[data-zones]:not([hidden])');
+      }
+      for (const chip of this.chips) {
+        if (chip.dataset.zone === zone) chip.setAttribute('aria-current', 'true');
+        else chip.removeAttribute('aria-current');
+      }
+
+      const hash = zone === 'all' ? '' : `#z-${zone}`;
+      if (window.location.hash !== hash && (hash || window.location.hash)) {
+        history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}${hash}`);
+      }
+
+      if (announce && this.status) {
+        const label = this.chips.find((chip) => chip.dataset.zone === zone)?.dataset.label;
+        const noun = count === 1 ? this.dataset.singular : this.dataset.plural;
+        this.status.textContent = zone === 'all' ? `Showing all ${count} ${noun}.` : `Showing ${count} ${noun} for ${label?.toLowerCase() ?? zone}.`;
+      }
+    }
+  }
+
+  if (!customElements.get('ifa-zone-filter')) customElements.define('ifa-zone-filter', ZoneFilterElement);
+</script>

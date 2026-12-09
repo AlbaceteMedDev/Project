@@ -1,0 +1,20 @@
+---
+/**
+ * FilterTargets. The fragment targets for ZoneFilter's links: one empty, hidden span per chip, ids
+ * "z-all" and "z-<zone>". Hidden targets keep the page from jumping when a chip is followed without
+ * JavaScript, while :target still matches them.
+ *
+ * Props
+ *   zones?   The zones offered. Default: every zone in src/data/zones.ts.
+ */
+import { zones as allZones, type ZoneId } from '../../data/zones';
+
+interface Props {
+  zones?: ZoneId[];
+}
+
+const { zones = allZones.map((z) => z.id) } = Astro.props;
+---
+
+<span id="z-all" class="filter-target" hidden></span>
+{zones.map((zone) => <span id={`z-${zone}`} class="filter-target" hidden />)}
