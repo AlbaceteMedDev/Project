@@ -65,8 +65,8 @@ const type = [
   { token: '--fs-hero', range: '44 to 116px', cls: 'hero-title', sample: 'Hero' },
   { token: '--fs-display', range: '36 to 72px', cls: 'display', sample: 'Display' },
   { token: '--fs-title', range: '30 to 48px', cls: 'title', sample: 'Title' },
-  { token: '--fs-h3', range: '24 to 34px', cls: '', sample: 'Heading three' },
-  { token: '--fs-h4', range: '19 to 22px', cls: '', sample: 'Heading four' },
+  { token: '--fs-h3', range: '24 to 34px', cls: '', heading: true, sample: 'Heading three' },
+  { token: '--fs-h4', range: '19 to 22px', cls: '', heading: true, sample: 'Heading four' },
   { token: '--fs-lede', range: '19 to 23px', cls: '', sample: 'Lede paragraph' },
   { token: '--fs-body', range: '17 to 19px', cls: '', sample: 'Body text' },
   { token: '--fs-small', range: '15px', cls: '', sample: 'Captions, hints, footer' },
@@ -81,7 +81,7 @@ const other = [
   { group: 'Controls', items: ['--tap: 2.75rem (44px minimum target)', '--control-h: 3rem', '--header-h: 4.75rem (4rem under 48rem)', '--dock-h: set while the dock is on screen'] },
   { group: 'Layers', items: ['--z-base: 0', '--z-raised: 10', '--z-sticky: 100', '--z-dock: 200', '--z-overlay: 300'] },
   { group: 'Motion', items: ['--ease', '--ease-out', '--ease-in-out', '--dur-1: 120ms', '--dur-2: 200ms', '--dur-3: 320ms', '--dur-4: 600ms (all 0ms with reduced motion)'] },
-  { group: 'Widths', items: ['--wrap: 84rem', '--wrap-narrow: 40rem', '--measure: 46ch (about 66 characters; every paragraph is capped at it)', '--measure-lede: 38ch (about 55 characters of lede)'] },
+  { group: 'Widths', items: ['--wrap: 84rem', '--wrap-narrow: 40rem', '--measure: 29.75em (about 66 characters; every paragraph is capped at it)', '--measure-lede: 24.5em (about 55 characters of lede)'] },
 ];
 ---
 
@@ -151,7 +151,7 @@ const other = [
           {
             type.map((t) => (
               <li>
-                <p class={t.cls || undefined} style={t.cls ? undefined : `font-size:var(${t.token})`}>
+                <p class={t.cls || undefined} style={t.cls ? undefined : `font-size:var(${t.token})${'heading' in t ? ';font-family:var(--font-display);font-weight:var(--weight-heading);line-height:var(--lh-heading)' : ''}`}>
                   {t.sample}
                 </p>
                 <p class="sg-meta">

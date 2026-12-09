@@ -8,8 +8,13 @@ Three self-hosted variable files, 112 KB in total. Nothing is requested from a t
 | `fraunces-var.woff2` | Fraunces (roman) | opsz 9 to 144, wght 300 to 600 | 44 KB |
 | `fraunces-italic-var.woff2` | Fraunces (italic) | opsz 9 to 144, wght 300 to 500 | 52 KB |
 
-Both families are licensed under the SIL Open Font License 1.1 (`OFL-*.txt`). Neither declares a Reserved Font
-Name, so the modified files keep the family names.
+Both families are licensed under the SIL Open Font License 1.1. Neither declares a Reserved Font Name, so the
+modified files keep the family names.
+
+The licence asks every redistributed copy to carry the copyright notice and the licence text. The subset
+binaries keep only the licence URL (name ID 14), so the two text files live in `public/fonts/` and are served
+with the site at `/fonts/OFL-Fraunces.txt` and `/fonts/OFL-Atkinson-Hyperlegible-Next.txt`. Do not remove them
+while the fonts are served; `tests/every-page.spec.ts` checks that the build contains both.
 
 ## What was changed
 

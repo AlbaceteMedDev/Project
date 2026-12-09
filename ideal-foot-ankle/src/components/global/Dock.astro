@@ -10,7 +10,8 @@
  *
  * Keep from this stub:
  *   the label shortens to "Request" where "Request appointment" would not fit (narrow screens with a
- *   larger text size); the full name stays in the accessibility tree;
+ *   larger text size); the full name stays in the accessibility tree. The label is one element, so
+ *   the button's icon gap does not open a second space inside it;
  *   the dock is not shown in windows under 30rem tall (base.css stops reserving room for it there);
  *   data-dock on the root (base.css exempts its controls from the scroll padding).
  */
@@ -20,7 +21,7 @@ import CallControl from '../ui/CallControl.astro';
 
 <nav class="dock" aria-label="Quick actions" data-dock data-noprint>
   <CallControl full />
-  <Button href="/request-appointment/" variant="clay" full>Request<span class="dock__more"> appointment</span></Button>
+  <Button href="/request-appointment/" variant="clay" full><span>Request<span class="dock__more"> appointment</span></span></Button>
 </nav>
 
 <style>

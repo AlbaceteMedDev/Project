@@ -176,6 +176,7 @@ const links = primaryNav.filter((item) => item.href !== '/where-does-it-hurt/');
     }
 
     .menu__search {
+      min-width: var(--tap);
       padding-inline: 0.75rem;
     }
   }
@@ -272,6 +273,14 @@ const links = primaryNav.filter((item) => item.href !== '/where-does-it-hurt/');
 
     .menu__shortcut-a {
       font-size: var(--fs-h4);
+    }
+  }
+
+  /* The shortest phones (320 by 568): one more step, so the first number clears the bottom edge too. */
+  @media (height < 36rem) {
+    .menu__inner {
+      gap: var(--space-3);
+      padding-block-start: var(--space-2);
     }
   }
 </style>

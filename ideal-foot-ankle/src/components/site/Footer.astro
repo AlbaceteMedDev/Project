@@ -202,7 +202,7 @@ const about = [
   }
 
   .footer__caution {
-    max-width: 24ch;
+    max-width: 15.5em;
     color: var(--ink-2);
     font-size: var(--fs-micro);
     line-height: 1.4;
@@ -276,8 +276,10 @@ const about = [
 
   /*
     The closing mark: the practice's short name across the column in clay, as on the last page of an
-    atlas. Sized from the column (the name is about 8.1em wide at this weight), clipped if a fallback
-    face runs wide, and never read out: the name is real text at the top of the footer.
+    atlas. Sized from the column so it runs edge to edge: the optical size is pinned to the display
+    cut, where the name is 6.54em wide at this weight and tracking, so 15cqw fills 98% of the column
+    at every width. Clipped if a fallback face runs wide, and never read out: the name is real text
+    at the top of the footer.
   */
   .site-footer > .wrap {
     container-type: inline-size;
@@ -289,8 +291,11 @@ const about = [
     overflow: clip;
     color: var(--clay);
     font-family: var(--font-display);
-    font-size: clamp(2.25rem, 11.9cqw, 11rem);
+    font-size: min(13vw, 11rem);
+    font-size: 15cqw;
     font-weight: var(--weight-display);
+    font-optical-sizing: none;
+    font-variation-settings: 'opsz' 144;
     line-height: 0.86;
     letter-spacing: -0.03em;
     white-space: nowrap;
@@ -321,6 +326,7 @@ const about = [
 
   .footer__edu {
     flex-basis: 100%;
+    max-width: none;
   }
 
   @media (width >= 64rem) {

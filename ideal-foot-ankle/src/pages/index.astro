@@ -129,6 +129,17 @@ const intro = `${practice.name} is a podiatry practice with offices in ${officeN
     }
   }
 
+  /* Short phones: tighter rhythm so the first action clears the dock at the top of the page. */
+  @media (width < 40rem) and (height < 40rem) {
+    .hero {
+      padding-block-start: var(--space-4);
+    }
+
+    .hero__copy {
+      gap: var(--space-4);
+    }
+  }
+
   /* Short, wide screens: keep the actions, the phone row and the plate's caption above the fold. */
   @media (width >= 64rem) and (height < 50rem) {
     .hero__phones {

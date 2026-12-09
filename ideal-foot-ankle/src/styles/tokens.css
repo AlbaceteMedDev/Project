@@ -140,7 +140,14 @@
 
 :root {
   /* Type families. The fallback faces are metric-matched in fonts.css. */
-  --font-display: 'Fraunces', 'Fraunces Fallback Georgia', 'Fraunces Fallback Times', Georgia, 'Times New Roman', serif;
+  /*
+    Fraunces changes width with its optical size, so its local fallbacks come in three tiers (fonts.css).
+    --font-display is the Text tier, right for headings and italics up to about 50px. Type set at
+    --fs-display uses --font-display-lg and the home title --font-hero; both follow the Text tier on
+    small screens and switch tier below, where those sizes grow past it.
+  */
+  --font-display: 'Fraunces', 'Fraunces Fallback Text Georgia', 'Fraunces Fallback Text Times', Georgia, 'Times New Roman', serif;
+  --font-display-lg: var(--font-display);
   --font-hero: var(--font-display);
   --font-sans: 'Atkinson Hyperlegible Next', 'Atkinson Fallback Arial', 'Atkinson Fallback Roboto', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 
@@ -195,11 +202,13 @@
   --wrap: 84rem; /* widest content width */
   --wrap-narrow: 40rem;
   /*
-    Line length. A ch is the width of a zero, and a zero is wide in this face: 46ch of body text sets
-    about 66 characters, 38ch of lede about 55. base.css caps every paragraph at --measure.
+    Line length, in em of the text it caps: 29.75em of body text sets about 66 characters, 24.5em of
+    lede about 55. Deliberately not in ch: a ch is the width of the zero in whichever face is showing,
+    and the fallback's zero is a sixth narrower than the web font's, so a ch measure changes width when
+    the font arrives and every paragraph reflows. base.css caps every paragraph at --measure.
   */
-  --measure: 46ch; /* longest comfortable line of body text */
-  --measure-lede: 38ch; /* ledes and other large running text */
+  --measure: 29.75em; /* longest comfortable line of body text */
+  --measure-lede: 24.5em; /* ledes and other large running text */
 
   /* Shape */
   --radius-1: 2px; /* marks, ticks */
@@ -254,9 +263,10 @@ html[data-text='larger'] {
   --text-scale: 1.25;
 }
 
-/* The hero is set at a large optical size on wide screens; its fallback face is tuned separately. */
+/* Page titles and the home title reach larger optical sizes on wide screens; their fallbacks switch tier. */
 @media (width >= 64rem) {
   :root {
+    --font-display-lg: 'Fraunces', 'Fraunces Fallback Georgia', 'Fraunces Fallback Times', Georgia, 'Times New Roman', serif;
     --font-hero: 'Fraunces', 'Fraunces Fallback Hero Georgia', 'Fraunces Fallback Hero Times', Georgia, 'Times New Roman', serif;
   }
 }

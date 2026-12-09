@@ -129,6 +129,7 @@
   }
 
   h1 {
+    font-family: var(--font-display-lg);
     font-size: var(--fs-display);
     font-weight: var(--weight-display);
     line-height: var(--lh-display);
@@ -158,9 +159,10 @@
     line-height: 1.3;
   }
 
-  /* Clay italic is the only emphasis in display type. */
+  /* Clay italic is the only emphasis in display type. It keeps its heading's face, and so its fallback tier. */
   :is(h1, h2, h3, h4) em {
     color: var(--clay);
+    font-family: inherit;
     font-style: italic;
     font-weight: inherit;
   }
@@ -191,8 +193,8 @@
 
   /*
     Line length. Running text is never set wider than --measure, wherever a page puts it: a paragraph
-    dropped into a wide column stays readable without a wrapper. The cap is in ch of the element's own
-    font, so small text and large text both land near 66 characters. It has no specificity, so any
+    dropped into a wide column stays readable without a wrapper. The cap is in em of the element's own
+    font size, so small text and large text both land near 66 characters. It has no specificity, so any
     class may override it, and `.measure-none` removes it. List items are capped in plain lists only;
     a list with a class is a layout.
   */

@@ -17,12 +17,16 @@
   }
 
   .display {
-    font-family: var(--font-display);
+    font-family: var(--font-display-lg);
     font-size: var(--fs-display);
     font-weight: var(--weight-display);
     line-height: var(--lh-display);
     letter-spacing: var(--tracking-display);
     text-wrap: balance;
+  }
+
+  :is(.hero-title, .display) em {
+    font-family: inherit;
   }
 
   .title {
@@ -59,11 +63,13 @@
 
   /* ---------- Eyebrow ---------- */
 
+  /* A label, not running text: tracked capitals run wider than the measure counts, so it is not capped. */
   .eyebrow {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.25em 0.75em;
+    max-width: none;
     color: var(--ink-2);
     font-family: var(--font-sans);
     font-size: var(--fs-label);
@@ -851,7 +857,7 @@
   }
 
   .page-head__title {
-    max-width: 20ch;
+    max-width: 12.25em;
     font-size: var(--fs-display);
     line-height: var(--lh-display);
   }

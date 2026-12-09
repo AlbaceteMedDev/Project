@@ -31,3 +31,12 @@ const order = [...treatmentGroups].reverse();
     }
   </NumberedList>
 </section>
+
+<style>
+  /* A link that stands outside a sentence is a target: at least --tap (44px) tall. Keep this in the replacement. */
+  .care-track h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+</style>

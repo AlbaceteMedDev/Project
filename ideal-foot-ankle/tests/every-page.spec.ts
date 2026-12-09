@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { distDir, routeFile, routes, redirectRoutes } from './routes';
+import { distDir, notFoundFile, notFoundRoute, routeFile, routes, redirectRoutes } from './routes';
 
 // Checks that apply to every page in the build. Routes are read from the build directory (IFA_DIST, or
 // dist/), so a new page is covered the moment it exists.
@@ -11,8 +11,32 @@ import { distDir, routeFile, routes, redirectRoutes } from './routes';
 // object is the same at runtime.
 type AxePage = ConstructorParameters<typeof AxeBuilder>[0]['page'];
 
+/** Every real page, plus an unknown path: the not-found page is a page a visitor can land on. */
+const pageRoutes: string[] = notFoundFile ? [...routes, notFoundRoute] : routes;
+
 /** Nothing informational may render below this size. */
 const MIN_FONT_PX = 13;
+
+/** No line of running text may be longer than this many characters. The measure aims at about 66. */
+const MAX_LINE_CHARS = 80;
+
+/**
+ * Cumulative layout shift allowed while the web fonts arrive late. 0.1 is the limit for a "good" page.
+ * With the fallbacks on the build machine every page measures under 0.03; the figure depends on the
+ * local fallback faces, so the budget is the published limit and not the measured one.
+ */
+const CLS_BUDGET = 0.1;
+
+interface LayoutShiftEntry extends PerformanceEntry {
+  value: number;
+  hadRecentInput: boolean;
+}
+
+declare global {
+  interface Window {
+    __layoutShift?: number;
+  }
+}
 
 /**
  * Text that renders smaller than MIN_FONT_PX. Skips text that is not rendered or is visually hidden for
@@ -44,11 +68,50 @@ async function smallText(page: Page): Promise<string[]> {
   }, MIN_FONT_PX);
 }
 
+/**
+ * The longest rendered line of running text, in characters. Each character is placed by its own box, so
+ * the count follows the real line breaks at the current width and fonts.
+ */
+async function longestLine(page: Page, selector: string): Promise<{ chars: number; text: string }> {
+  return page.evaluate((sel) => {
+    let worst = { chars: 0, text: '' };
+    const range = document.createRange();
+    for (const el of document.querySelectorAll<HTMLElement>(sel)) {
+      if (!el.checkVisibility()) continue;
+      const tolerance = parseFloat(getComputedStyle(el).fontSize) * 0.5;
+      const lines: { bottom: number; text: string }[] = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent ?? '';
+        for (let i = 0; i < text.length; i += 1) {
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const rect = range.getClientRects()[0];
+          if (!rect || rect.width === 0) continue;
+          let line = lines.find((l) => Math.abs(l.bottom - rect.bottom) <= tolerance);
+          if (!line) {
+            line = { bottom: rect.bottom, text: '' };
+            lines.push(line);
+          }
+          line.text += text[i];
+        }
+      }
+      for (const line of lines) if (line.text.length > worst.chars) worst = { chars: line.text.length, text: line.text };
+    }
+    return worst;
+  }, selector);
+}
+
 test.describe('every page', () => {
-  for (const route of routes) {
-    test(`${route} loads cleanly`, async ({ page }) => {
+  for (const route of pageRoutes) {
+    test(`${route} loads cleanly`, async ({ page }, testInfo) => {
       const problems: string[] = [];
-      page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
+      page.on('console', (m) => {
+        if (m.type() !== 'error') return;
+        // The browser reports the not-found document itself as a failed resource. That status is the point.
+        if (route === notFoundRoute && /status of 404/.test(m.text()) && new URL(m.location().url).pathname === route) return;
+        problems.push(`console: ${m.text()}`);
+      });
       page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
       page.on('requestfailed', (r) => problems.push(`failed: ${r.url()}`));
       const external: string[] = [];
@@ -58,7 +121,7 @@ test.describe('every page', () => {
       });
 
       const res = await page.goto(route, { waitUntil: 'networkidle' });
-      expect(res?.status(), 'HTTP status').toBe(route === '/404/' ? 200 : 200);
+      expect(res?.status(), 'HTTP status').toBe(route === notFoundRoute ? 404 : 200);
 
       await expect(page.locator('h1'), 'exactly one h1').toHaveCount(1);
       expect((await page.title()).length, 'title length').toBeGreaterThan(10);
@@ -74,6 +137,12 @@ test.describe('every page', () => {
       expect(overflow, 'horizontal overflow in px').toBeLessThanOrEqual(1);
 
       expect(await smallText(page), `text under ${MIN_FONT_PX}px`).toEqual([]);
+
+      // Line length, where the screen is wide enough for a line to run long.
+      if (testInfo.project.name === 'desktop') {
+        const longest = await longestLine(page, 'main :is(p, dd, blockquote), main :is(ul, ol):not([class]) > li');
+        expect(longest.chars, `longest line of running text: "${longest.text}"`).toBeLessThanOrEqual(MAX_LINE_CHARS);
+      }
 
       expect(external, 'no third-party requests at runtime').toEqual([]);
       expect(problems, 'no console errors or failed requests').toEqual([]);
@@ -100,7 +169,7 @@ test.describe('reflow at 320 CSS px', () => {
     test.skip(testInfo.project.name !== 'phone', 'runs once, in the phone project');
   });
 
-  for (const route of routes) {
+  for (const route of pageRoutes) {
     test(`${route} reflows at 320px`, async ({ page }) => {
       await page.goto(route, { waitUntil: 'networkidle' });
 
@@ -136,6 +205,74 @@ test.describe('reflow at 320 CSS px', () => {
       await expect(page.locator('header').getByText('Call', { exact: true }).locator('visible=true'), 'the Call control keeps its text label').toHaveCount(1);
 
       expect(await smallText(page), `text under ${MIN_FONT_PX}px`).toEqual([]);
+
+      // At each of the site's text sizes: no button label is cut off, and the page still fits the screen.
+      for (const size of ['default', 'large', 'larger']) {
+        await page.evaluate((value) => {
+          document.documentElement.dataset.text = value;
+        }, size);
+        const clipped = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('.btn')]
+            .filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 0 && el.scrollWidth > el.clientWidth + 1)
+            .map((el) => `"${el.innerText.trim()}" needs ${el.scrollWidth}px, has ${el.clientWidth}px`),
+        );
+        expect(clipped, `button labels that do not fit at text size "${size}"`).toEqual([]);
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(wide, `horizontal overflow in px at text size "${size}"`).toBeLessThanOrEqual(1);
+      }
+    });
+  }
+});
+
+// The header is sticky and anchors are padded clear of it. Moving focus to a header control must not
+// scroll the page: the control is already in view.
+test.describe('sticky header', () => {
+  const deepPage = routes.find((route) => /^\/conditions\/[^/]+\/$/.test(route));
+
+  for (const route of deepPage ? ['/', deepPage] : ['/']) {
+    test(`${route}: focusing a header control does not move the page`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(route, { waitUntil: 'networkidle' });
+      const controls = page.locator('.site-header :is(a, button)').locator('visible=true');
+      const count = await controls.count();
+      expect(count, 'visible header controls').toBeGreaterThanOrEqual(3);
+      for (let i = 0; i < count; i += 1) {
+        await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
+        const before = await page.evaluate(() => Math.round(window.scrollY));
+        expect(before, 'the page is long enough to scroll').toBeGreaterThan(400);
+        const control = controls.nth(i);
+        const name = ((await control.innerText()) || (await control.getAttribute('aria-label')) || '').trim();
+        await control.focus();
+        await page.waitForTimeout(100);
+        const after = await page.evaluate(() => Math.round(window.scrollY));
+        expect(after, `scroll position after focusing "${name}"`).toBe(before);
+      }
+    });
+  }
+});
+
+// Web fonts arrive after first paint on a slow connection. The local fallbacks are metric-matched so the
+// swap does not move the page; this holds each page to the limit with the fonts held back.
+test.describe('layout stability', () => {
+  for (const route of pageRoutes) {
+    test(`${route} holds still while fonts load`, async ({ page }) => {
+      await page.route('**/*.woff2', async (request) => {
+        await new Promise((done) => setTimeout(done, 400));
+        await request.continue();
+      });
+      await page.addInitScript(() => {
+        window.__layoutShift = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as LayoutShiftEntry[]) {
+            if (!entry.hadRecentInput) window.__layoutShift = (window.__layoutShift ?? 0) + entry.value;
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await page.goto(route, { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(300);
+      const shift = await page.evaluate(() => window.__layoutShift ?? 0);
+      expect(shift, 'cumulative layout shift with web fonts arriving late').toBeLessThan(CLS_BUDGET);
     });
   }
 });
@@ -213,7 +350,7 @@ test.describe('internal links', () => {
     const problems: string[] = [];
     let checked = 0;
 
-    for (const route of routes) {
+    for (const route of pageRoutes) {
       const file = routeFile(route);
       const hrefs = new Set([...read(file).matchAll(/<a\b[^>]*?\shref=(["'])(.*?)\1/gi)].map((m) => m[2]!.replace(/&amp;/g, '&')));
       for (const href of hrefs) {
@@ -248,6 +385,21 @@ test.describe('internal links', () => {
 
     expect(checked, 'internal links found').toBeGreaterThan(routes.length);
     expect(problems, 'broken internal links').toEqual([]);
+  });
+});
+
+// Both font families are under the SIL Open Font License, which asks that the licence travels with the
+// fonts. The subset binaries carry only its URL, so the text files are published beside the site.
+test.describe('font licences', () => {
+  test('the build serves the licence text of both families', ({}, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'static check: runs once, in the desktop project');
+    for (const name of ['OFL-Fraunces.txt', 'OFL-Atkinson-Hyperlegible-Next.txt']) {
+      const file = join(distDir, 'fonts', name);
+      expect(existsSync(file), `fonts/${name} is in the build`).toBe(true);
+      const text = readFileSync(file, 'utf8');
+      expect(text, `fonts/${name} holds the copyright notice`).toMatch(/^Copyright \d{4}/);
+      expect(text, `fonts/${name} holds the licence`).toContain('SIL Open Font License');
+    }
   });
 });
 
