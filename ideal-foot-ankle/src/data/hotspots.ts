@@ -461,13 +461,13 @@ export function sourcesFor(obj: unknown): HotspotSource[] {
 /* ---------- hotspots ---------- */
 
 const diabetesRedFoot: CallNow = {
-  sign: 'You have diabetes and the foot turns red, hot or swollen, even with little or no pain.',
+  sign: 'With diabetes, the foot turns red, hot or swollen, even with little or no pain.',
   action: 'same-day',
   sourceIds: ['iwgdf-practical-2023'],
 };
 
 const diabetesSore: CallNow = {
-  sign: 'You have diabetes and find a blister, cut or sore on the foot, or skin that is red, warm or swollen.',
+  sign: 'With diabetes, a blister, cut or sore shows on the foot, or the skin turns red, warm or swollen.',
   action: 'same-day',
   sourceIds: ['iwgdf-practical-2023'],
 };
@@ -900,7 +900,7 @@ const defs: HotspotDef[] = [
     helps: ['custom-orthotics', 'bunion-surgery'],
     helpsSourceIds: ['orthoinfo-bunions', 'hawke-2008'],
     callNow: {
-      sign: 'You have diabetes and the skin over the bump is broken, bleeding or leaking pus.',
+      sign: 'With diabetes, the skin over the bump breaks, bleeds or leaks pus.',
       action: 'same-day',
       sourceIds: ['nhs-corns', 'iwgdf-practical-2023'],
     },
@@ -1144,7 +1144,7 @@ const defs: HotspotDef[] = [
     helps: ['hammertoe-surgery'],
     helpsSourceIds: ['orthoinfo-hammertoe'],
     callNow: {
-      sign: 'You have diabetes and a corn bleeds or leaks pus.',
+      sign: 'With diabetes, a corn bleeds or leaks pus.',
       action: 'same-day',
       sourceIds: ['nhs-corns', 'iwgdf-practical-2023'],
     },
@@ -1193,7 +1193,7 @@ const defs: HotspotDef[] = [
     helps: ['ingrown-toenail-removal'],
     helpsSourceIds: ['aafp-ingrown-2019'],
     callNow: {
-      sign: 'Pus or spreading redness at the nail, or any sore beside the nail if you have diabetes.',
+      sign: 'Pus or spreading redness at the nail, or, with diabetes, any sore beside the nail.',
       action: 'same-day',
       sourceIds: ['aafp-paronychia-2017', 'iwgdf-practical-2023'],
     },

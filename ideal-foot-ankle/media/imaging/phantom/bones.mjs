@@ -112,7 +112,7 @@ function addBone(def) {
   ], { capA: 0.016 });
   const postLip = new Ellipsoid([0.008, 0.318, 0.198], [0.05, 0.026, 0.022]);
   const antLip = new Ellipsoid([0.004, 0.326, 0.31], [0.046, 0.02, 0.017]);
-  const chaput = new Ellipsoid([-0.034, 0.356, 0.292], [0.02, 0.028, 0.02]);
+  const chaput = new Ellipsoid([-0.05, 0.356, 0.288], [0.024, 0.03, 0.016]); // anterior tubercle, overlapping the fibula on the AP view
   const mal = new Loft([0.071, 0.372, 0.254], [0.088, 0.286, 0.262], FWD, [
     { t: 0, rv: 0.024, rw: 0.016 },
     { t: 0.45, rv: 0.027, rw: 0.02 },
@@ -142,11 +142,11 @@ function addBone(def) {
 /* ---------- distal fibula ---------- */
 {
   const ax = new Loft([-0.083, 0.252, 0.206], [-0.065, 0.63, 0.212], FWD, [
-    { t: 0, rv: 0.024, rw: 0.017 },
-    { t: 0.07, rv: 0.032, rw: 0.023 },
-    { t: 0.2, rv: 0.031, rw: 0.023 },
-    { t: 0.36, rv: 0.024, rw: 0.02 },
-    { t: 1, rv: 0.021, rw: 0.018 },
+    { t: 0, rv: 0.024, rw: 0.019, cw: -0.002 },
+    { t: 0.07, rv: 0.032, rw: 0.028, cw: -0.002 },
+    { t: 0.2, rv: 0.031, rw: 0.027, cw: -0.001 },
+    { t: 0.36, rv: 0.025, rw: 0.022 },
+    { t: 1, rv: 0.022, rw: 0.019 },
   ], { capA: 0.026 });
   const fossa = new Ellipsoid([-0.059, 0.262, 0.184], [0.012, 0.018, 0.012]);
   const groove = new RoundCone([-0.087, 0.36, 0.17], [-0.087, 0.25, 0.177], 0.0085, 0.008);

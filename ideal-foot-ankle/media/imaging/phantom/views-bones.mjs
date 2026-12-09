@@ -80,10 +80,10 @@ const VIEWS = {
   lateral: { d: [1, 0, 0], up: [0, 1, 0], title: 'Lateral (from the lateral side)' },
   medial: { d: [-1, 0, 0], up: [0, 1, 0], title: 'Medial (from the medial side)' },
   // the leg above the malleoli is left out of the views along the leg, as a tilted beam would
-  dp: { d: [0, -1, 0], up: [0, 0, 1], title: 'Dorsoplantar (from above)', clipY: 0.36 },
-  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below)', clipY: 0.36 },
+  dp: { d: [0, -1, 0], up: [0, 0, 1], title: 'Dorsoplantar (from above)', clipY: 0.32 },
+  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below)', clipY: 0.32 },
   ankleAP: { d: [0, 0, -1], up: [0, 1, 0], title: 'Ankle AP (from the front)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
-  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45° medial oblique', clipY: 0.36 },
+  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45° medial oblique', clipY: 0.32 },
 };
 
 /** Orthographic ray-march through the label volume with trilinear mu; one pass gives the
@@ -123,8 +123,8 @@ function project(vol, view, scaleUp = 2) {
         const fx = (bx + d[0] * t - origin[0]) * ih - 0.5;
         const wy = by + d[1] * t;
         if (wy > clipY) continue;
-        // fade the leg out over the 0.06 L below the clip height (no cut edge)
-        const fade = wy > clipY - 0.06 ? (clipY - wy) / 0.06 : 1;
+        // fade the leg out over the 0.09 L below the clip height (no cut edge, no end-on rings)
+        const fade = wy > clipY - 0.09 ? (clipY - wy) / 0.09 : 1;
         const fy = (wy - origin[1]) * ih - 0.5;
         const fz = (bz + d[2] * t - origin[2]) * ih - 0.5;
         if (fx < 0 || fy < 0 || fz < 0 || fx >= nx - 1 || fy >= ny - 1 || fz >= nz - 1) continue;
