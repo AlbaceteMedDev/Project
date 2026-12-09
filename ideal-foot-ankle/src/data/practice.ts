@@ -58,6 +58,16 @@ export const practice = {
   privacyPolicyUrl: null as string | null,
   reviewsUrl: null as string | null,
 
+  /**
+   * Services the practice is considering. 'planned': the pages are built but render only in preview
+   * builds. 'yes': confirmed by the practice; the pages go live. 'no': not offered; the pages do not
+   * render. Wound care pages (group 'wound') and wound care journeys (requiresOffer: 'woundCare')
+   * render only in preview builds until woundCare is 'yes'.
+   */
+  offers: {
+    woundCare: 'planned' as 'planned' | 'yes' | 'no',
+  },
+
   /** Keep true until the practice has signed off on the content. Emits noindex on every page. */
   preview: true,
 } as const;

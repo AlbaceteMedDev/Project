@@ -8,9 +8,10 @@
 import * as scan from './scan/shots.mjs';
 import * as relief from './relief/shots.mjs';
 
-/* Sources for the picture pipeline are lossless. Hero posters and phone stills may be linked
- * directly by the hero, so they are encoded at a quality that keeps them small enough to serve. */
-const encodeOf = (id) => (id.startsWith('hero-') ? { quality: 86 } : 'lossless');
+/* Sources for the picture pipeline are lossless. Hero posters, phone stills and the closing stage
+ * still may be served as they are (ClosingBand links closing.webp directly), so they are encoded
+ * at a quality that keeps them small enough to serve. */
+const encodeOf = (id) => (id.startsWith('hero-') || id === 'closing' ? { quality: 86 } : 'lossless');
 const mediumOf = (id, renderer) => (id.startsWith('abstract-') ? 'abstract' : renderer);
 
 const stills = (mod, renderer) => Object.keys(mod.STILLS).map((id) => ({

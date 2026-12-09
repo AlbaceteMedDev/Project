@@ -3,11 +3,14 @@
 //   node scripts/validate-content.mjs bunions    -> named slugs only
 // Exit code 1 on any ERROR. WARN lines need a human look but do not fail.
 //
-// Three jobs:
+// Four jobs:
 //  1. The service list is a contract with the practice. Slugs, titles, groups, zones and related
 //     links must match scripts/service-taxonomy.json exactly.
 //  2. Every page must carry the editorial fields the templates render.
 //  3. Health copy must not overclaim. Promotional or unverifiable language is rejected.
+//  4. Planned services (source 'planned', such as the wound care pages in group 'wound') are not yet
+//     offered. Their copy describes the care in general terms and must not speak for the practice.
+//     They render only in preview builds until practice.offers in src/data/practice.ts confirms them.
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 
@@ -24,6 +27,22 @@ const warn = (slug, msg) => { warns++; console.log(`WARN  ${slug}: ${msg}`); };
 
 for (const slug of Object.keys(taxonomy)) if (!slugsOnDisk.has(slug)) err(slug, 'file is missing (a service was dropped)');
 for (const slug of slugsOnDisk) if (!taxonomy[slug]) err(slug, 'not in the service list (a service was added)');
+
+// Must match the enums in src/content.config.ts.
+const GROUPS = ['condition', 'surgical', 'nonsurgical', 'diagnostic', 'wound'];
+const SOURCES = ['current-site', 'legacy-domain', 'planned'];
+for (const [slug, lock] of Object.entries(taxonomy)) {
+  if (!GROUPS.includes(lock.group)) err(slug, `taxonomy group "${lock.group}" is not one of ${GROUPS.join(', ')}`);
+  if (!SOURCES.includes(lock.source)) err(slug, `taxonomy source "${lock.source}" is not one of ${SOURCES.join(', ')}`);
+  if (lock.group === 'wound' && lock.source !== 'planned') warn(slug, 'wound page is not marked planned; confirm practice.offers.woundCare is "yes"');
+}
+
+// Planned services are not offered yet, so their copy must not say or imply that the practice provides them.
+const PLANNED_BANNED = [
+  [/\bIdeal (Foot|Podiatry)\b/i, 'the practice name'],
+  [/\b(we|our|us)\b/i, 'first person ("we", "our", "us")'],
+  [/\b(the|this) (office|practice|clinic) (offers|provides|performs|uses|treats)\b/i, 'a claim that the practice offers it'],
+];
 
 // Phrases that either cannot be substantiated or are claims about the practice nobody verified.
 const BANNED = [
@@ -75,7 +94,8 @@ for (const file of files) {
     if (JSON.stringify(fm[key] ?? []) !== JSON.stringify(lock[key])) err(slug, `locked field "${key}" changed`);
   }
 
-  const isCondition = lock.group === 'condition';
+  // Wound pages describe a problem a reader may have, so they follow the condition rules.
+  const isCondition = lock.group === 'condition' || lock.group === 'wound';
   if (typeof fm.summary !== 'string' || !fm.summary.trim()) err(slug, 'summary is missing');
   else {
     if (fm.summary.length > 170) err(slug, `summary is ${fm.summary.length} chars (max 170)`);
@@ -119,6 +139,8 @@ for (const file of files) {
   const all = `${JSON.stringify(editorial)}\n${body}`;
   for (const [re, label] of BANNED) { const hit = all.match(re); if (hit) err(slug, `banned wording: ${label} -> "${hit[0]}"`); }
   for (const [re, label] of SOFT) { const hit = all.match(re); if (hit) warn(slug, `${label}: "${hit[0]}"`); }
+  if (lock.source === 'planned')
+    for (const [re, label] of PLANNED_BANNED) { const hit = all.match(re); if (hit) err(slug, `planned service speaks for the practice: ${label} -> "${hit[0]}"`); }
   if (/—/.test(all)) warn(slug, 'contains an em dash; prefer commas or full stops');
 }
 

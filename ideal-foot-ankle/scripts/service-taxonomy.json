@@ -57,6 +57,25 @@
    "ankle-arthroscopy"
   ]
  },
+ "arterial-wounds": {
+  "title": "Arterial wounds of the foot",
+  "shortTitle": "Arterial wounds",
+  "group": "wound",
+  "order": 430,
+  "source": "planned",
+  "zones": [
+   "toes",
+   "heel",
+   "skin"
+  ],
+  "related": [
+   "wound-care",
+   "diabetic-foot-ulcers",
+   "venous-ulcers",
+   "diabetic-foot-care",
+   "skin-infections"
+  ]
+ },
  "arthritis": {
   "title": "Arthritis of the foot and ankle",
   "shortTitle": "Arthritis",
@@ -141,6 +160,26 @@
    "vitamin-b12-injections",
    "custom-orthotics",
    "ingrown-toenail-removal"
+  ]
+ },
+ "diabetic-foot-ulcers": {
+  "title": "Diabetic foot ulcers",
+  "group": "wound",
+  "order": 410,
+  "source": "planned",
+  "zones": [
+   "ball",
+   "toes",
+   "heel",
+   "skin"
+  ],
+  "related": [
+   "wound-care",
+   "diabetic-foot-care",
+   "custom-orthotics",
+   "digital-x-ray",
+   "skin-infections",
+   "arterial-wounds"
   ]
  },
  "diagnostic-ultrasound": {
@@ -403,6 +442,25 @@
   ],
   "related": []
  },
+ "pressure-injuries": {
+  "title": "Pressure injuries of the heel and foot",
+  "shortTitle": "Pressure injuries",
+  "group": "wound",
+  "order": 420,
+  "source": "planned",
+  "zones": [
+   "heel",
+   "ankle",
+   "skin"
+  ],
+  "related": [
+   "wound-care",
+   "diabetic-foot-ulcers",
+   "arterial-wounds",
+   "skin-infections",
+   "digital-x-ray"
+  ]
+ },
  "prp-injections": {
   "title": "PRP injections",
   "group": "nonsurgical",
@@ -507,6 +565,22 @@
    "tendon-injuries"
   ]
  },
+ "venous-ulcers": {
+  "title": "Venous ulcers near the ankle",
+  "shortTitle": "Venous ulcers",
+  "group": "wound",
+  "order": 440,
+  "source": "planned",
+  "zones": [
+   "ankle",
+   "skin"
+  ],
+  "related": [
+   "wound-care",
+   "arterial-wounds",
+   "skin-infections"
+  ]
+ },
  "vitamin-b12-injections": {
   "title": "Vitamin B12 injections",
   "shortTitle": "B12 injections",
@@ -516,6 +590,24 @@
   "zones": [],
   "related": [
    "diabetic-foot-care"
+  ]
+ },
+ "wound-care": {
+  "title": "Wound care",
+  "group": "wound",
+  "order": 400,
+  "source": "planned",
+  "zones": [
+   "skin"
+  ],
+  "related": [
+   "diabetic-foot-ulcers",
+   "pressure-injuries",
+   "arterial-wounds",
+   "venous-ulcers",
+   "diabetic-foot-care",
+   "skin-infections",
+   "digital-x-ray"
   ]
  }
 }

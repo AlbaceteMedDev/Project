@@ -420,7 +420,7 @@
     font-size: 11pt;
   }
 
-  /* Anything marked data-noprint, and the site furniture, stays off paper. */
+  /* Anything marked data-noprint, and the site furniture, stays off the printed page. */
   [data-noprint],
   [popover],
   dialog {

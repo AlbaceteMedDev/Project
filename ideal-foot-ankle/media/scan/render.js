@@ -415,7 +415,6 @@ const norm = (v) => {
   return v.map((x) => x / l);
 };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 export async function createRenderer(canvas, { volume = '../.cache/foot-vol', look: lookJson } = {}) {
   if (!lookJson) throw new Error('media/look.json is missing');

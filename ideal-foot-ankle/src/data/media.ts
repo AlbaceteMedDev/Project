@@ -78,7 +78,7 @@ export type MediaView =
   | 'low side'
   | 'stage';
 
-export type MediaAspect = '3:2' | '4:5' | '1:1' | '16:9' | '2:3' | '3:5' | '8:3' | '20:9';
+export type MediaAspect = '3:2' | '4:5' | '1:1' | '16:9' | '2:3' | '8:3' | '20:9';
 export type MediaScale = 'close' | 'mid' | 'wide';
 
 /** still: tiles, cards and panels. finder-base: under the finder's zone outlines. hero-*: the home hero. */
@@ -219,7 +219,7 @@ export const media = [
   {
     id: 'scan-ankle',
     src: scanAnkle,
-    alt: 'Contour scan of an ankle seen close from the outer side, the joint lit.',
+    alt: 'Contour scan of an ankle seen close from the outer side, the ankle bone and the joint lit.',
     medium: 'scan',
     subject: 'ankle',
     zones: ['ankle'],
@@ -258,7 +258,7 @@ export const media = [
   {
     id: 'scan-nails',
     src: scanNails,
-    alt: 'Contour scan of the tips of the toes seen close from above, the nails lit.',
+    alt: 'Contour scan of the tips of the toes seen close from above, the five toenails outlined in light.',
     medium: 'scan',
     subject: 'toenails',
     zones: ['toenails', 'toes'],
@@ -532,7 +532,7 @@ export const media = [
     medium: 'scan',
     subject: 'whole-foot',
     zones: [],
-    view: 'inner side',
+    view: 'three-quarter',
     aspect: '16:9',
     scale: 'wide',
     role: 'hero-poster',
@@ -546,7 +546,7 @@ export const media = [
     subject: 'whole-foot',
     zones: [],
     view: 'three-quarter',
-    aspect: '1:1',
+    aspect: '2:3',
     scale: 'wide',
     role: 'hero-portrait',
     focus: '50% 50%',
@@ -572,7 +572,7 @@ export const media = [
     subject: 'footprint',
     zones: [],
     view: 'three-quarter',
-    aspect: '3:5',
+    aspect: '2:3',
     scale: 'wide',
     role: 'hero-portrait',
     focus: '50% 35%',
@@ -598,7 +598,7 @@ export const media = [
     subject: 'big-toe-joint',
     zones: ['big-toe-joint', 'ball', 'toes'],
     view: 'three-quarter',
-    aspect: '3:5',
+    aspect: '2:3',
     scale: 'close',
     role: 'hero-portrait',
     focus: '50% 35%',

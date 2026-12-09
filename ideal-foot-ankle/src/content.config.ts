@@ -18,10 +18,20 @@ const services = defineCollection({
     title: z.string(),
     /** Short label for tight spaces (nav, chips). Defaults to title. */
     shortTitle: z.string().optional(),
-    group: z.enum(['condition', 'surgical', 'nonsurgical', 'diagnostic']),
+    /**
+     * 'wound': the wound care service area (a hub page plus one page per wound type). It is planned,
+     * not yet offered: every 'wound' entry carries source 'planned' until the practice confirms it.
+     */
+    group: z.enum(['condition', 'surgical', 'nonsurgical', 'diagnostic', 'wound']),
     order: z.number(),
-    /** 'current-site': on idealpodiatry.com. 'legacy-domain': only seen on the older astoriapodiatrist.com. */
-    source: z.enum(['current-site', 'legacy-domain']),
+    /**
+     * 'current-site': on idealpodiatry.com. 'legacy-domain': only seen on the older astoriapodiatrist.com.
+     * 'planned': a service the practice is considering and has not confirmed. Planned pages render only
+     * in preview builds until `practice.offers` in src/data/practice.ts confirms them (for wound care,
+     * `practice.offers.woundCare === 'yes'`). Their copy describes the care in general terms and never
+     * says the practice provides it.
+     */
+    source: z.enum(['current-site', 'legacy-domain', 'planned']),
     /** Conditions only: where on the foot this usually shows up. Drives the finder. */
     zones: z.array(z.enum(zoneIds)).default([]),
     /** Slugs of related services. Conditions point at treatments, treatments at conditions. */

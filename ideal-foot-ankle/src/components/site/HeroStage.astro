@@ -22,6 +22,7 @@
  *                      the pointer rests on the words or the controls, while keyboard focus is inside, while
  *                      the tab is hidden or the stage is off screen, and stops for good on Pause or after any
  *                      manual change. Play starts it again (stills only where film is not allowed).
+ *                      The current chapter's progress bar is the timer (Web Animations, --hero-interval).
  *
  * Contrast: every line of text sits on a shade of the stage colour of at least 72% (the --scrim token),
  * tied to the text column, so it keeps 4.5:1 over any frame. The header lies over the top of the stage
@@ -245,6 +246,9 @@ const WIDE = '(min-width: 62rem)';
     #running = false;
     #holds = new Set<string>();
     #ready = false;
+    /** The timer: an animation of the current chapter's progress bar. Web Animations, so the site-wide
+        reduced-motion rule (which clamps CSS animations to nothing) cannot turn it into an instant loop. */
+    #timer: Animation | undefined;
     chapters: HTMLElement[] = [];
     frames: HTMLElement[] = [];
     tabs: HTMLButtonElement[] = [];
@@ -268,6 +272,7 @@ const WIDE = '(min-width: 62rem)';
       toggle.addEventListener('click', () => {
         this.#running = !this.#running;
         this.#render();
+        this.#runTimer(false);
       });
       this.querySelector('[data-prev]')?.addEventListener('click', () => this.#go(this.#index - 1, true));
       this.querySelector('[data-next]')?.addEventListener('click', () => this.#go(this.#index + 1, true));
@@ -277,12 +282,6 @@ const WIDE = '(min-width: 62rem)';
         event.preventDefault();
         this.#go(this.#index + (event.key === 'ArrowRight' ? 1 : -1), true);
         this.tabs[this.#index]?.focus();
-      });
-
-      // The progress bar of the current chapter is the timer.
-      pager.addEventListener('animationend', (event) => {
-        const fill = this.tabs[this.#index]?.querySelector('[data-fill]');
-        if (event.target === fill && this.#running && this.#holds.size === 0) this.#go(this.#index + 1, false);
       });
 
       // Hold the timer, not the film, while the pointer rests on the words or the controls.
@@ -307,6 +306,7 @@ const WIDE = '(min-width: 62rem)';
       const onEnvironment = () => {
         if (!this.#motionAllowed && REDUCE.matches) this.#running = false;
         this.#render();
+        this.#runTimer(false);
       };
       WIDE.addEventListener('change', onEnvironment);
       REDUCE.addEventListener('change', onEnvironment);
@@ -318,6 +318,7 @@ const WIDE = '(min-width: 62rem)';
 
       this.classList.add('is-enhanced');
       this.#render();
+      this.#runTimer(true);
     }
 
     get #motionAllowed() {
@@ -328,7 +329,43 @@ const WIDE = '(min-width: 62rem)';
       if (on) this.#holds.add(reason);
       else this.#holds.delete(reason);
       this.classList.toggle('is-held', this.#holds.size > 0);
+      this.#runTimer(false);
       this.#syncFilm(false);
+    }
+
+    /** Seconds per chapter, from --hero-interval on the element (CSS), in milliseconds. */
+    get #interval() {
+      const raw = getComputedStyle(this).getPropertyValue('--hero-interval').trim();
+      const value = parseFloat(raw);
+      if (!Number.isFinite(value) || value <= 0) return 9000;
+      return raw.endsWith('ms') ? value : value * 1000;
+    }
+
+    /*
+      Start, pause or resume the timer. fresh: start the current chapter's bar from zero.
+      Pause freezes the bar where it is; Play resumes it. A held stage (pointer, focus, hidden, off
+      screen) pauses it the same way.
+    */
+    #runTimer(fresh: boolean) {
+      if (fresh) {
+        this.#timer?.cancel();
+        this.#timer = undefined;
+      }
+      if (!this.#running) {
+        this.#timer?.pause();
+        return;
+      }
+      if (!this.#timer) {
+        const fill = this.tabs[this.#index]?.querySelector('[data-fill]');
+        if (!fill) return;
+        const timer = fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: this.#interval, easing: 'linear', fill: 'both' });
+        timer.onfinish = () => {
+          if (this.#timer === timer && this.#running) this.#go(this.#index + 1, false);
+        };
+        this.#timer = timer;
+      }
+      if (this.#holds.size > 0) this.#timer.pause();
+      else if (this.#timer.playState === 'paused') this.#timer.play();
     }
 
     #go(target: number, byVisitor: boolean) {
@@ -342,6 +379,7 @@ const WIDE = '(min-width: 62rem)';
         if (status) status.textContent = `Chapter ${this.#index + 1} of ${n}: ${name}`;
       }
       this.#render();
+      this.#runTimer(true);
     }
 
     #render() {
@@ -427,6 +465,7 @@ const WIDE = '(min-width: 62rem)';
   .hero {
     --hero-h: clamp(35rem, 100svh - var(--header-h) - var(--ribbon-h) - var(--dock-h), 56.25rem);
     --copy-max: 36rem;
+    --hero-interval: 9s; /* time per chapter while the stage runs; the script reads it */
 
     position: relative;
     display: grid;
@@ -728,28 +767,6 @@ const WIDE = '(min-width: 62rem)';
   .hero__tab.is-done .hero__fill {
     transform: scaleX(1);
     opacity: 0.5;
-  }
-
-  /* The timer: about 9 seconds per chapter. It pauses while anything holds the stage. */
-  .hero.is-running .hero__tab[aria-current='true'] .hero__fill {
-    animation-name: hero-progress;
-    animation-duration: 9s;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-  }
-
-  .hero.is-running.is-held .hero__tab[aria-current='true'] .hero__fill {
-    animation-play-state: paused;
-  }
-
-  @keyframes hero-progress {
-    from {
-      transform: scaleX(0);
-    }
-
-    to {
-      transform: scaleX(1);
-    }
   }
 
   .hero__arrows {

@@ -9,7 +9,7 @@
  *   node media/shoot.mjs --list               print the shot list and exit
  *   node media/shoot.mjs --draft              quick small previews into media/.cache/draft/, nothing shipped
  *   node media/shoot.mjs --draft --draft-size 1600   drafts at another long edge (default 800)
- *   node media/shoot.mjs --jobs 3             renderer pages working at once (default 2)
+ *   node media/shoot.mjs --jobs 4             renderer pages working at once (default 3), each in its own browser
  *   node media/shoot.mjs --keep-frames        reuse loop frames already in media/.cache/frames/
  *
  * Stills go to src/assets/media/<id>.webp, loops to public/media/<id>.mp4 and .webm with a poster
@@ -46,7 +46,7 @@ const opt = {
   keepFrames: flag('keep-frames'),
   mediums: values('medium'),
   shots: values('shot'),
-  jobs: Number(values('jobs')[0] ?? 2),
+  jobs: Number(values('jobs')[0] ?? 3),
   draftSize: Number(values('draft-size')[0] ?? 800),
 };
 const known = ['stills-only', 'loops-only', 'list', 'draft', 'draft-size', 'keep-frames', 'medium', 'shot', 'jobs'];
@@ -87,9 +87,13 @@ const { chromium } = require('playwright');
 const sharp = require('sharp');
 if (selected.some((s) => s.renderer === 'scan')) await bake();
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+/* One browser per renderer page: software WebGL runs in the browser's single GPU process, so pages
+ * sharing a browser render one after another. Separate browsers render side by side. */
+const browsers = [];
 const PAGES = { scan: 'scan/render.html', relief: 'relief/render.html' };
 async function openPage(renderer) {
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  browsers.push(browser);
   const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
   page.on('console', (m) => { if (m.type() === 'error' && !/look\.json/.test(m.text())) console.error(`[${renderer}]`, m.text()); });
   page.on('pageerror', (e) => console.error(`[${renderer}] page error:`, e.message));
@@ -210,6 +214,6 @@ try {
   for (const s of selected.filter((x) => x.kind === 'loop')) await shootLoop(s);
   console.log(`done: ${selected.length} shot${selected.length === 1 ? '' : 's'} in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 } finally {
-  await browser.close();
+  await Promise.all(browsers.map((b) => b.close()));
   server.close();
 }

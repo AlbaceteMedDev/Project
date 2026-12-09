@@ -10,6 +10,9 @@ this folder. Nothing here runs on the site: the site ships the files these progr
   contour lines and fine points.
 - `shoot.mjs` re-shoots everything. `shots.mjs` is the shot list; cameras and gains live in
   `scan/shots.mjs` and `relief/shots.mjs`.
+- `look.json` is the shared look; `lib/look.js` turns it into numbers and holds the room both
+  renderers draw (haze, out-of-focus discs, dark glossy floor, pool of light, the accent ramp);
+  `lib/post.js` is the finishing pass both use (bloom, vignette, stage colour, tone curve, grain).
 - `sheet.mjs` makes contact sheets for review.
 
 The pictures are illustrations. They are not patient data, and every page that shows one says so
@@ -27,7 +30,8 @@ node media/shoot.mjs --medium scan        # one medium: scan | relief | abstract
 node media/shoot.mjs --shot scan-sole     # one shot by id; repeat the flag, or use a wildcard: --shot 'finder-*'
 node media/shoot.mjs --list               # print the shot list
 node media/shoot.mjs --draft              # small quick previews in media/.cache/draft/, nothing shipped
-node media/shoot.mjs --jobs 3             # renderer pages working at once (default 2)
+node media/shoot.mjs --draft --draft-size 1600   # previews at another long edge
+node media/shoot.mjs --jobs 4             # renderer pages working at once (default 3), each in its own browser
 node media/shoot.mjs --keep-frames        # reuse loop frames already in media/.cache/frames/
 ```
 
@@ -41,7 +45,7 @@ Output:
 | What | Where | Format |
 |---|---|---|
 | Stills and finder bases | `src/assets/media/<id>.webp` | lossless WebP, a source for the picture pipeline |
-| Hero posters, hero stills for phones | `src/assets/media/hero-*-poster.webp`, `hero-*-portrait.webp` | WebP quality 86 |
+| Hero posters, hero stills for phones, closing still | `src/assets/media/hero-*-poster.webp`, `hero-*-portrait.webp` (1200 x 1800), `closing.webp` | WebP quality 86: these may be served as they are |
 | Hero loops | `public/media/hero-*.mp4`, `hero-*.webm` | H.264 (yuv420p, faststart, no audio) at most 2.5 MB; VP9, smaller |
 
 `media/.cache/` holds the baked foot volume, loop frames and drafts. It is not committed and is
@@ -105,9 +109,12 @@ Ids are file names without the extension. Pages use them through `getMedia(id)` 
 | `hero-relief` | `public/media/hero-relief.mp4`, `.webm`; `hero-relief-poster.webp`; `hero-relief-portrait.webp` |
 | `hero-forefoot` | `public/media/hero-forefoot.mp4`, `.webm`; `hero-forefoot-poster.webp`; `hero-forefoot-portrait.webp` |
 
-Loops are 1600 x 900, 10 to 12 seconds, seamless: every moving value is a sine or cosine of a
-whole multiple of the loop phase. The subject sits on the right two thirds; the left 45 percent
-stays dark for text.
+Loops are 1600 x 900, 10 to 12 seconds at 30 fps, seamless: every moving value is a sine or
+cosine of a whole multiple of the loop phase, and frame i is drawn at phase i / frames, so the
+last frame flows into the first. Motion is slow: the camera swings at most 30 degrees over the
+whole loop. The subject sits in the right half; the left 45 percent stays dark for white text
+(the scan's hero ring is drawn smaller, `ringR: 0.53`, so it keeps out of that zone). The loop
+is rotated so that it starts on the poster frame (`posterAt`).
 
 ## Framing of the finder bases
 
@@ -153,8 +160,8 @@ Useful landmarks, in model units:
 | big-toe joint | (0.135, 0.075, 0.715) | (-0.122, 0.742) |
 | ball of the foot | (-0.01, 0.02, 0.7) | (0.052, 0.706) |
 | tip of the big toe | (0.12, 0.05, 0.99) | (-0.128, 0.99) |
-| inner ankle bone | (0.095, 0.31, 0.262) | not on the sole |
-| outer ankle bone | (-0.098, 0.27, 0.228) | not on the sole |
+| inner ankle bone | (0.104, 0.305, 0.262) | not on the sole |
+| outer ankle bone | (-0.112, 0.262, 0.222) | not on the sole |
 | Achilles tendon | (0, 0.3, 0.07) | not on the sole |
 | top of the foot | (0.02, 0.2, 0.52) | not on the sole |
 
@@ -164,16 +171,40 @@ Useful landmarks, in model units:
 
 ## The look
 
-Both renderers are deterministic and work in linear light, with bloom and a filmic curve at the
-end. Each shot is a plain object; the parameters that set the look of a shot are:
+Both renderers read `media/look.json` and draw the room around the subject with the same code
+(`lib/look.js`), then finish the frame with the same pass (`lib/post.js`). A scan still and a
+relief still are two subjects on one set, shot by one camera.
+
+| Key | Value | What it does |
+|---|---|---|
+| `stage` | `#05070b` | the colour black lands on after the tone curve; finder bases are exactly this colour |
+| `accent.glow` | `#3ba4ff` | the azure light every line is drawn in |
+| `accent.core` | `#e9f5ff` | the near-white blue of the hottest lines (one hue for both media) |
+| `accent.deep` | `#1c63c8` | the dim end of the azure, and the pool of light on the floor |
+| `line.weight` | 1.1 | line width in pixels per 900 pixels of frame height, the same in both media |
+| `exposure` | 1.3 | before the tone curve `1 - exp(-x * exposure)` |
+| `bloom` | strength 0.42, threshold 0.3, five levels | one glow for both |
+| `bokeh` | 4 discs, radius 0.15, spread 0.55, intensity 0.017 | a few large faint discs in the accent, behind the subject; sizes are in frame half-heights, so a disc is the same size in every shot |
+| `floor` | reflection 1, pool 1 (radius 0.55 foot lengths), haze 1, haze falloff 16 | the dark glossy floor: a dim mirror of the room, a soft pool of light under the subject, a thin haze at the horizon |
+| `vignette` | 0.55 | |
+| `grain` | 1.2 | fine grain, in 1/255 steps |
+
+Line weight: the scan draws hard-edged lines `line.weight * height / 900` pixels wide. The relief
+draws each contour as a chain of soft round points; its point sizes are scaled so the visible width
+matches (`LINE_REF` in `relief/renderer.js`, set by comparing 100 percent crops of both at the
+same output size).
+
+Motifs that stay per medium: the scan stands on one thin ring of light (`ring`, `ringR`) and has a
+sheet of light that can cross it (`sweep`); the relief has its sensor lattice on the plate, faint
+(`gain.floor`), and a bar of light that can cross the terrain (`scan`).
+
+Per shot, the parameters that set the look are:
 
 | Parameter | Scan (`scan/shots.mjs`) | Relief (`relief/shots.mjs`) |
 |---|---|---|
-| Stage colour | `stage` (sRGB, the colour black lands on), `sky`, `haze` | `stage`, `ambient`, `glow`, `glowRadius` |
-| Line weight | `lineW` (model units), `spacing` between slices | point sizes in the shader, `gain.contour`, `gain.major` |
-| Light on a zone | `hi`, `hiScale`, `hiGain`; `sweep`, `sweepOn` for the scan sheet | `spot`; `scan` for the bar of light |
-| Bloom | `bloom`, `bloomThresh` | `bloom` |
-| Room lights (bokeh) | `bokeh`, `bokehClusters`, `bokehGain`, `bokehAz` | `lights`, `gain.lights` |
-| Floor | `floor`, `ring`, reflection in the shader | `gain.floor`, `gain.floorRadius`, `mirror` |
-| Lens | `fov`, `aperture`, `focus`, `shift`, `ortho` | `fov`, `aperture`, `focusAt`, `shift`, `ortho` |
-| Finish | `exposure`, `vignette`, `grain` | `exposure`, `vignette`, `grain` |
+| Where the discs sit | `bokehAt: [x, y]` in frame half-heights from the middle; `bokeh: false` | the same |
+| Light on a zone | `hi`, `hiScale`, `hiGain` | `spot` |
+| Toenail outlines | `nails` (0 to switch off) | not drawn |
+| Floor | `floor: false` (no floor), `ring`, `ringR`, `reflect`, `floorMirror`, `pool` | `mirror` (the terrain's image in the plate), `floorMirror`, `pool`, `gain.floor` |
+| Lens | `fov`, `aperture`, `focus`, `shift` (frame half-heights), `ortho` | `fov`, `aperture`, `focusAt`, `shift` (NDC), `ortho` |
+| Finish | `exposure`, `vignette`, `grain`, `stage` override (finder bases) | the same, and `bloom` (0.5 = the look's bloom) |

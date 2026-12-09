@@ -1,214 +1,707 @@
 ---
 /**
- * Styleguide. Every token and primitive on one page, in both colour schemes. Not linked from navigation,
- * not indexed, not in the sitemap. Contrast figures are measured at build time from tokens.css.
+ * Styleguide. Every token and every primitive on one page, on the page surface and on a stage, in both
+ * colour schemes (switch the scheme in the footer, or let the device decide). Not linked from the
+ * navigation, not indexed, not in the sitemap.
+ *
+ * The token tables are read from tokens.css when the site is built, and the build stops if a token has
+ * no place on this page, so the page cannot fall behind the file. Contrast figures come from the same
+ * check that `npm run contrast` runs.
  */
-import Specimens from '../components/site/Specimens.astro';
-import PageHead from '../components/ui/PageHead.astro';
 import Base from '../layouts/Base.astro';
-import { PAIRS, checkAll, contrast, parseTokens } from '../styles/contrast.mjs';
+import Button from '../components/ui/Button.astro';
+import CallControl from '../components/ui/CallControl.astro';
+import Callout from '../components/ui/Callout.astro';
+import Card from '../components/ui/Card.astro';
+import Checkbox from '../components/ui/Checkbox.astro';
+import Crumbs from '../components/ui/Breadcrumbs.astro';
+import Details from '../components/ui/Details.astro';
+import Field from '../components/ui/Field.astro';
+import Figures from '../components/ui/Figures.astro';
+import Icon from '../components/ui/Icon.astro';
+import Lifestyle from '../components/ui/Lifestyle.astro';
+import Media from '../components/ui/Media.astro';
+import MediaTile from '../components/ui/MediaTile.astro';
+import NumberedList from '../components/ui/NumberedList.astro';
+import PageHead from '../components/ui/PageHead.astro';
+import PhoneLink from '../components/ui/PhoneLink.astro';
+import Prose from '../components/ui/Prose.astro';
+import SafetyNote from '../components/ui/SafetyNote.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import Select from '../components/ui/Select.astro';
+import Stage from '../components/ui/Stage.astro';
+import Statement from '../components/ui/Statement.astro';
+import StoryCard from '../components/ui/StoryCard.astro';
+import Tag from '../components/ui/Tag.astro';
+import { iconNames } from '../components/ui/icons';
+import { getLifestyle, lifestyleDisclosure } from '../data/lifestyle';
+import { getMedia, illustrationNote } from '../data/media';
+import { offices } from '../data/practice';
+import { zones } from '../data/zones';
+import { getConditions, getServices, getTreatments, groupMeta, servicePath, treatmentGroups } from '../lib/services';
+import { PAIRS, checkAll, parseTokens, toHex } from '../styles/contrast.mjs';
 import tokensCss from '../styles/tokens.css?raw';
+
+// ---------- Tokens, read from tokens.css ----------
+
+interface TokenLine {
+  name: string;
+  value: string;
+  note: string;
+}
+
+/** Every custom property declared in tokens.css, first declaration wins, with its trailing comment. */
+const declared = new Map<string, TokenLine>();
+for (const line of tokensCss.split('\n')) {
+  const match = /^\s*(--[a-z0-9-]+):\s*([^;]+);\s*(?:\/\*\s*(.*?)\s*\*\/)?\s*$/.exec(line);
+  if (!match) continue;
+  const [, name = '', value = '', note = ''] = match;
+  if (!declared.has(name)) declared.set(name, { name, value: value.trim(), note });
+}
 
 const tokens = parseTokens(tokensCss);
 const rows = checkAll(tokens);
-const failures = rows.filter((r) => !r.pass).length;
-const schemes = ['light', 'dark'] as const;
+const failures = rows.filter((r) => !r.pass);
 
-const roles: { name: string; use: string }[] = [
-  { name: 'paper', use: 'Page background' },
-  { name: 'paper-deep', use: 'Alternate bands, footer' },
-  { name: 'card', use: 'Cards, fields, plates' },
-  { name: 'ink', use: 'Body text and headings' },
-  { name: 'ink-2', use: 'Secondary text' },
-  { name: 'ink-3', use: 'Tertiary text, captions' },
-  { name: 'rule', use: 'Decorative hairlines only' },
-  { name: 'rule-strong', use: 'Rules that open a section' },
-  { name: 'border', use: 'Control and field boundaries (3:1)' },
-  { name: 'clay', use: 'Accent text, links, italic emphasis' },
-  { name: 'clay-deep', use: 'Stronger accent text, hover' },
-  { name: 'clay-fill', use: 'Filled buttons: the one primary action in a view' },
-  { name: 'clay-fill-hover', use: 'Filled button, hover' },
-  { name: 'on-clay', use: 'Text on a clay fill' },
-  { name: 'clay-tint', use: 'Tint panels, highlights' },
-  { name: 'focus', use: 'Focus outline on paper, deep paper, card' },
-  { name: 'focus-on-clay', use: 'Focus outline on a clay surface' },
-  { name: 'night', use: 'The night band' },
-  { name: 'night-ink', use: 'Text on the night band' },
-  { name: 'night-ink-2', use: 'Secondary text on the night band' },
-  { name: 'night-clay', use: 'Accent on the night band' },
-  { name: 'night-rule', use: 'Hairlines on the night band' },
-  { name: 'night-border', use: 'Control borders on the night band' },
-  { name: 'night-focus', use: 'Focus outline on the night band' },
-  { name: 'night-fill', use: 'Filled buttons on the night band' },
-  { name: 'night-fill-hover', use: 'Filled button on the night band, hover' },
-  { name: 'night-on-fill', use: 'Text and focus on a night fill' },
-  { name: 'night-tint', use: 'Tint panels and selected text on the night band' },
-  { name: 'plate', use: 'Plate ground' },
-  { name: 'plate-ink', use: 'Plate labels and notes' },
-  { name: 'plate-line', use: 'Plate frame and ticks' },
-  { name: 'plate-grid', use: 'Plate measuring grid' },
-  { name: 'scale-1', use: 'Light to Firm, step 1 (light)' },
-  { name: 'scale-2', use: 'Light to Firm, step 2' },
-  { name: 'scale-3', use: 'Light to Firm, step 3' },
-  { name: 'scale-4', use: 'Light to Firm, step 4' },
-  { name: 'scale-5', use: 'Light to Firm, step 5' },
-  { name: 'scale-6', use: 'Light to Firm, step 6 (firm)' },
-];
-
-function ratio(scheme: 'light' | 'dark', fg: string, bg: string): string {
-  const a = tokens[scheme][fg];
-  const b = tokens[scheme][bg];
-  return a && b ? contrast(a.rgb, b.rgb).toFixed(1) : 'n/a';
+const roleUse: Record<string, string> = {
+  bg: 'Page',
+  'bg-soft': 'Alternate bands, cards',
+  'bg-sunk': 'Wells, disabled controls',
+  line: 'Decorative hairlines only',
+  'line-strong': 'Field and control boundaries',
+  heading: 'Headings, titles, pressed toggles',
+  'heading-soft': 'The quiet half of a statement (large text only)',
+  text: 'Running text',
+  muted: 'Hints, captions, breadcrumbs',
+  link: 'Links',
+  accent: 'Category labels, markers',
+  'accent-soft': 'Tint panels, urgent callouts',
+  alert: 'Form errors only',
+  focus: 'Focus outline',
+  'btn-bg': 'Primary button fill',
+  'btn-fg': 'Primary button label',
+  'btn-hover-bg': 'Primary button fill, hover',
+  'btn-hover-fg': 'Primary button label, hover',
+  'selection-bg': 'Selected text, fill',
+  'selection-fg': 'Selected text',
+};
+const roleNames = Object.keys(roleUse);
+for (const [name, tok] of Object.entries(tokens.light)) {
+  // Translucent layers (the backdrop) have their own table below.
+  if (tok.alpha === 1 && !roleUse[name]) throw new Error(`styleguide: the role token --${name} has no description here.`);
 }
 
-const type = [
-  { token: '--fs-hero', range: '44 to 116px', cls: 'hero-title', sample: 'Hero' },
-  { token: '--fs-display', range: '36 to 72px', cls: 'display', sample: 'Display' },
-  { token: '--fs-title', range: '30 to 48px', cls: 'title', sample: 'Title' },
-  { token: '--fs-h3', range: '24 to 34px', cls: '', heading: true, sample: 'Heading three' },
-  { token: '--fs-h4', range: '19 to 22px', cls: '', heading: true, sample: 'Heading four' },
-  { token: '--fs-lede', range: '19 to 23px', cls: '', sample: 'Lede paragraph' },
-  { token: '--fs-body', range: '17 to 19px', cls: '', sample: 'Body text' },
-  { token: '--fs-small', range: '15px', cls: '', sample: 'Captions, hints, footer' },
-  { token: '--fs-label', range: '14px', cls: '', sample: 'Tags, eyebrows, kind labels' },
-  { token: '--fs-micro', range: '13px floor', cls: '', sample: 'Plate labels, legal lines, counters' },
+/** Sections of the token tables. A token that matches none stops the build. */
+const tokenGroups: { id: string; title: string; test: (name: string) => boolean }[] = [
+  { id: 'palette', title: 'Palette', test: (n) => n.startsWith('--c-') },
+  { id: 'roles', title: 'Colour roles', test: (n) => roleNames.includes(n.slice(2)) },
+  { id: 'layers', title: 'Scrims and backdrop', test: (n) => /^--(scrim|backdrop)/.test(n) },
+  { id: 'type', title: 'Type', test: (n) => /^--(font|w-|t-|lh-|ls-|text-scale)/.test(n) },
+  { id: 'space', title: 'Space', test: (n) => /^--(s-\d|section|gutter|gap)/.test(n) },
+  { id: 'layout', title: 'Layout', test: (n) => /^--(container|measure|header-h|ribbon-h|dock-h)/.test(n) },
+  { id: 'shape', title: 'Shape and controls', test: (n) => /^--(r-|target|control-h|border|focus-)/.test(n) },
+  { id: 'motion', title: 'Motion', test: (n) => /^--(dur|ease|zoom)/.test(n) },
+  { id: 'z', title: 'Layers', test: (n) => n.startsWith('--z-') },
+];
+const byGroup = new Map(tokenGroups.map((g) => [g.id, [] as TokenLine[]]));
+for (const token of declared.values()) {
+  const group = tokenGroups.find((g) => g.test(token.name));
+  if (!group) throw new Error(`styleguide: ${token.name} is declared in tokens.css but has no section on the styleguide.`);
+  byGroup.get(group.id)!.push(token);
+}
+const group = (id: string): TokenLine[] => byGroup.get(id) ?? [];
+
+const hexOf = (scheme: 'light' | 'dark' | 'stage' | 'stage2', name: string): string => {
+  const tok = tokens[scheme][name];
+  return tok ? toHex(tok.rgb) : 'n/a';
+};
+const ratioOf = (scheme: 'light' | 'dark' | 'stage', fg: string, bg: string): string => {
+  const row = rows.find((r) => r.scheme === scheme && r.fg === fg && r.bg === bg);
+  return row ? row.ratio.toFixed(2) : '';
+};
+
+const typeTokens = group('type').filter((t) => t.name.startsWith('--t-'));
+const weights = group('type').filter((t) => t.name.startsWith('--w-'));
+const otherType = group('type').filter((t) => !t.name.startsWith('--t-') && !t.name.startsWith('--w-'));
+const spaceTokens = group('space');
+const radii = group('shape').filter((t) => t.name.startsWith('--r-'));
+const controls = group('shape').filter((t) => !t.name.startsWith('--r-'));
+
+const rowGroups = [
+  { id: 'light', title: 'Frame, light scheme', list: rows.filter((r) => r.scheme === 'light') },
+  { id: 'dark', title: 'Frame, dark scheme', list: rows.filter((r) => r.scheme === 'dark') },
+  { id: 'stage', title: 'Stage, and words over pictures', list: rows.filter((r) => r.scheme === 'stage') },
+  { id: 'stage2', title: 'Second stage tone', list: rows.filter((r) => r.scheme === 'stage2') },
+];
+const pairCount = PAIRS.frame.length * 2 + PAIRS.stage.length * 2 + PAIRS.media.length;
+
+// ---------- Content for the primitives, all from the site's data ----------
+
+const conditions = await getConditions();
+const treatments = await getTreatments();
+const services = await getServices();
+const service = (id: string) => {
+  const found = services.find((s) => s.id === id);
+  if (!found) throw new Error(`styleguide: no service "${id}".`);
+  return found;
+};
+
+const figures = [
+  { value: offices.length, label: offices.length === 1 ? 'Office' : 'Offices', detail: offices.map((o) => `${o.name}, ${o.region}`), href: '/locations/', linkLabel: 'All locations' },
+  { value: conditions.length, label: 'Conditions', detail: groupMeta.condition.blurb },
+  { value: treatments.length, label: 'Treatments and tests', detail: treatmentGroups.map((g) => groupMeta[g].label) },
+  { value: zones.length, label: 'Areas of the foot', detail: 'In the Where does it hurt? finder' },
 ];
 
-const spaces = ['--space-1', '--space-2', '--space-3', '--space-4', '--space-5', '--space-6', '--space-7', '--space-8', '--space-9', '--space-10', '--gutter', '--edge', '--section-tight', '--section'];
-const radii = ['--radius-1', '--radius-2', '--radius-3', '--radius-pill'];
-const other = [
-  { group: 'Rule and border weights', items: ['--rule-w: 1px', '--rule-w-strong: 2px', '--border-w: 1.5px', '--focus-w: 3px', '--focus-offset: 3px'] },
-  { group: 'Controls', items: ['--tap: 2.75rem (44px minimum target)', '--control-h: 3rem', '--header-h: 4.75rem (4rem under 48rem)', '--dock-h: set while the dock is on screen'] },
-  { group: 'Layers', items: ['--z-base: 0', '--z-raised: 10', '--z-sticky: 100', '--z-dock: 200', '--z-overlay: 300'] },
-  { group: 'Motion', items: ['--ease', '--ease-out', '--ease-in-out', '--dur-1: 120ms', '--dur-2: 200ms', '--dur-3: 320ms', '--dur-4: 600ms (all 0ms with reduced motion)'] },
-  { group: 'Widths', items: ['--wrap: 84rem', '--wrap-narrow: 40rem', '--measure: 29.75em (about 66 characters; every paragraph is capped at it)', '--measure-lede: 24.5em (about 55 characters of lede)'] },
+/*
+  The bento, as it lays out on a wide screen: the large tile takes two rows on the left; two medium
+  tiles stack on the right; three small tiles run underneath. Every pair of tiles that touch differ
+  in subject, scale and tone (checked below).
+*/
+const sports = service('sports-injuries');
+const orthotics = service('custom-orthotics');
+const bento = [
+  { lifestyle: 'park-walk-couple', size: 'lg', href: '/conditions/', title: groupMeta.condition.plural, text: groupMeta.condition.blurb },
+  { lifestyle: 'soccer-strike', size: 'md', href: servicePath(sports), title: sports.data.title, text: sports.data.summary },
+  { lifestyle: 'orthotics-still-life', size: 'md', href: servicePath(orthotics), title: orthotics.data.title, text: orthotics.data.summary },
+  { lifestyle: 'crosswalk-commute', size: 'sm', href: '/locations/', title: 'Locations', text: offices.map((o) => o.name).join(', ') },
+  { lifestyle: 'tennis-slide', size: 'sm', href: '/where-does-it-hurt/', title: 'Where does it hurt?', text: 'Point to the spot and see what it could be' },
+  { lifestyle: 'avenue-crossing-wide', size: 'sm', href: '/new-patients/', title: 'New patients', text: 'What to bring and what to expect' },
+] as const;
+const bentoNeighbours: [number, number][] = [
+  [0, 1], [0, 2], [1, 2], [0, 3], [0, 4], [2, 4], [2, 5], [3, 4], [4, 5],
 ];
+for (const [a, b] of bentoNeighbours) {
+  const p = getLifestyle(bento[a]!.lifestyle);
+  const q = getLifestyle(bento[b]!.lifestyle);
+  if (p.scale === q.scale || p.tone === q.tone || p.themes[0] === q.themes[0]) {
+    throw new Error(`styleguide: bento neighbours ${p.id} and ${q.id} must differ in subject, scale and tone.`);
+  }
+}
+
+const stories = [
+  { lifestyle: 'runner-lacing', entry: service('plantar-fasciitis') },
+  { lifestyle: 'gardener', entry: service('arthritis') },
+  { lifestyle: 'dancer-studio', entry: service('ankle-sprains') },
+  { lifestyle: 'subway-stairs', entry: service('shockwave-therapy') },
+];
+for (let i = 1; i < stories.length; i += 1) {
+  const p = getLifestyle(stories[i - 1]!.lifestyle);
+  const q = getLifestyle(stories[i]!.lifestyle);
+  if (p.scale === q.scale || p.tone === q.tone || p.themes[0] === q.themes[0]) {
+    throw new Error(`styleguide: story neighbours ${p.id} and ${q.id} must differ in subject, scale and tone.`);
+  }
+}
+
+const scan = getMedia('scan-forefoot');
+const relief = getMedia('relief-plan');
+const band = getMedia('abstract-band');
+const office = offices[0]!;
+
+const markers = ['none', 'open', 'half', 'solid', 'target', 'square'] as const;
+const surfaces = [
+  { id: 'page', title: 'On the page' },
+  { id: 'stage', title: 'On a stage' },
+] as const;
 ---
 
-<Base title="Styleguide" description="Design tokens and interface primitives for the practice website: colour roles with measured contrast, type, spacing and every component." noindex hideDock>
-  <section class="section sg">
-    <div class="wrap stack" style="--stack-gap: var(--section-tight)">
-      <PageHead eyebrow="Foundation" title="Styleguide" lede="Every token and primitive, in the light and the dark scheme. Contrast figures are measured from the tokens when the site is built.">
-        <Fragment slot="meta">
-          <span>This head is the PageHead primitive: rule, label, title, lede and this meta row on one left edge.</span>
-        </Fragment>
-      </PageHead>
+<Base
+  title="Styleguide"
+  description="Design tokens and interface primitives for the practice website: colour roles with measured contrast, type, space, and every component on the page surface and on a stage."
+  noindex
+  hideDock
+>
+  <div class="sg">
+    <section class="section" aria-labelledby="sg-title">
+      <div class="wrap stack" style="--stack-gap: var(--s-8)">
+        <PageHead id="sg-title" category="Foundation" title="Styleguide">
+          <Fragment slot="lead">
+            Every token and every primitive, on the page surface and on a stage. Switch the colour scheme in
+            the footer to see the frame change; stages, tiles and pictures stay dark in both.
+          </Fragment>
+          <Fragment slot="meta">
+            <Tag marker="solid">Albert Sans</Tag>
+            <Tag marker="open">{declared.size} tokens</Tag>
+            <Tag marker="half">{failures.length === 0 ? `${pairCount} contrast pairs pass` : `${failures.length} contrast pairs fail`}</Tag>
+          </Fragment>
+        </PageHead>
 
-      <section class="stack" aria-labelledby="sg-colour">
-        <h2 id="sg-colour">Colour roles</h2>
-        <p class="measure text-2">
-          {`Each role shows its light and dark value and its measured contrast against paper and card in each scheme. ${PAIRS.length} text and boundary pairs are checked per scheme; ${failures === 0 ? 'all of them pass' : `${failures} fail`}. Text needs 4.5:1; large text, focus outlines and control boundaries need 3:1.`}
-        </p>
-        <ul class="sg-roles">
+        <!-- ================= Colour ================= -->
+        <section class="stack" aria-labelledby="sg-colour">
+          <SectionHead id="sg-colour" title="Colour" lead="A white and black frame that follows the colour scheme, true-dark stages that do not, and one accent: azure, the light of the scan." />
+
+          <h3 class="h4">Palette</h3>
+          <ul class="sg-swatches" role="list">
+            {
+              group('palette').map((t) => (
+                <li class="sg-swatch">
+                  <span class="sg-chip" style={`background: var(${t.name})`} data-keep-colors aria-hidden="true" />
+                  <code>{t.name}</code>
+                  <span class="sg-meta">{t.value}{t.note && `. ${t.note}`}</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <h3 class="h4">Roles</h3>
+          <p>
+            Components use only these names. Each chip shows the light scheme, the dark scheme and a stage. The figures
+            are contrast against the page colour of the same surface.
+          </p>
+          <div class="sg-scroll" role="region" aria-label="Colour roles" tabindex="0">
+            <table class="sg-table">
+              <thead>
+                <tr>
+                  <th scope="col">Role</th>
+                  <th scope="col">Use</th>
+                  <th scope="col">Light</th>
+                  <th scope="col">Dark</th>
+                  <th scope="col">Stage</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  roleNames.map((name) => (
+                    <tr>
+                      <th scope="row"><code>--{name}</code></th>
+                      <td>{roleUse[name]}</td>
+                      <td>
+                        <span class="sg-chip sg-chip--sm" style={`color-scheme: light; background: var(--${name})`} data-keep-colors aria-hidden="true" />
+                        <code>{hexOf('light', name)}</code> <span class="sg-meta">{ratioOf('light', name, 'bg')}</span>
+                      </td>
+                      <td>
+                        <span class="sg-chip sg-chip--sm" style={`color-scheme: dark; background: var(--${name})`} data-keep-colors aria-hidden="true" />
+                        <code>{hexOf('dark', name)}</code> <span class="sg-meta">{ratioOf('dark', name, 'bg')}</span>
+                      </td>
+                      <td>
+                        <span class="stage sg-chip sg-chip--sm" style={`background: var(--${name})`} data-keep-colors aria-hidden="true" />
+                        <code>{hexOf('stage', name)}</code> <span class="sg-meta">{ratioOf('stage', name, 'bg')}</span>
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="h4">Scrims and backdrop</h3>
+          <ul class="sg-swatches" role="list">
+            {
+              group('layers').map((t) => (
+                <li class="sg-swatch">
+                  <span class="sg-chip sg-chip--over" data-keep-colors aria-hidden="true">
+                    <span style={`background: var(${t.name})`} />
+                  </span>
+                  <code>{t.name}</code>
+                  <span class="sg-meta">{t.value}{t.note && `. ${t.note}`}</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <h3 class="h4" id="sg-pairs">Checked pairs</h3>
+          <p>
+            {`${rows.length} pairs, measured from tokens.css when the site is built. Text needs 4.5:1; large bold text, focus outlines and control boundaries need 3:1. Words over a picture are measured on the scrim laid over a white frame, the worst a picture can do.`}
+            {failures.length === 0 ? ' All of them pass.' : ` ${failures.length} fail.`}
+          </p>
           {
-            roles.map((role) => (
-              <li class="sg-role">
-                <div class="sg-swatches" aria-hidden="true">
-                  {schemes.map((scheme) => <span class="sg-swatch" style={`color-scheme:${scheme};background:var(--${role.name})`} data-keep-colors />)}
+            rowGroups.map((g) => (
+              <Details summary={`${g.title}: ${g.list.length} pairs`} name="sg-pairs">
+                <div class="sg-scroll" role="region" aria-label={g.title} tabindex="0">
+                  <table class="sg-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Foreground</th>
+                        <th scope="col">Background</th>
+                        <th scope="col">Ratio</th>
+                        <th scope="col">Needs</th>
+                        <th scope="col">Where</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {g.list.map((r) => (
+                        <tr>
+                          <td><code>{r.fg}</code></td>
+                          <td><code>{r.bg}</code></td>
+                          <td class="tnum">{r.pass ? r.ratio.toFixed(2) : `${r.ratio.toFixed(2)} (fails)`}</td>
+                          <td class="tnum">{r.min}</td>
+                          <td>{r.use}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-                <p class="sg-role__name">
-                  <code>--{role.name}</code>
-                </p>
-                <p class="sg-role__use">{role.use}</p>
-                <dl class="sg-role__nums">
-                  {
-                    schemes.map((scheme) => (
-                      <div>
-                        <dt>{scheme}</dt>
-                        <dd>
-                          {ratio(scheme, role.name, 'paper')} on paper, {ratio(scheme, role.name, 'card')} on card
-                        </dd>
-                      </div>
-                    ))
-                  }
-                </dl>
-              </li>
+              </Details>
             ))
           }
-        </ul>
-      </section>
+        </section>
 
-      <section class="stack" aria-labelledby="sg-pairs">
-        <h2 id="sg-pairs">Checked pairs</h2>
-        <ul class="sg-pairs">
-          {
-            PAIRS.map(([fg, bg, min, use]) => (
+        <!-- ================= Type ================= -->
+        <section class="stack" aria-labelledby="sg-type">
+          <SectionHead id="sg-type" title="Type" lead="One family, Albert Sans, a variable font from 100 to 900. Every size multiplies by the text-size setting; nothing renders below 13px." />
+          <ul class="sg-type" role="list">
+            {
+              typeTokens.map((t) => (
+                <li>
+                  <p class="sg-sample" style={`font-size: var(${t.name})`} data-token={t.name}>
+                    {t.name === '--t-figure' ? '37' : t.name === '--t-label' ? 'Condition' : 'Feet first'}
+                  </p>
+                  <p class="sg-meta">
+                    <code>{t.name}</code> {t.note}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="cluster sg-weights" role="list">
+            {
+              weights.map((t) => (
+                <li>
+                  <span style={`font-weight: var(${t.name})`}>Albert Sans</span>
+                  <code>{t.name}: {t.value}</code>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="sg-list" role="list">
+            {otherType.map((t) => (
               <li>
-                <code>{fg}</code> on <code>{bg}</code>
-                <span class="text-2">
-                  {use}. Light {ratio('light', fg, bg)}, dark {ratio('dark', fg, bg)} (needs {min}).
-                </span>
+                <code>{t.name}: {t.value}</code>
+                {t.note && <span class="sg-meta"> {t.note}</span>}
               </li>
-            ))
-          }
-        </ul>
-      </section>
+            ))}
+          </ul>
+          <div class="stack sg-classes">
+            <p class="display">Display</p>
+            <p class="h1">Heading one</p>
+            <p class="h2">Heading two</p>
+            <p class="h3">Heading three</p>
+            <p class="h4">Heading four</p>
+            <p class="label">Category label</p>
+            <p class="lead">A lead paragraph sets the scene in two or three lines and is held to a shorter measure than running text.</p>
+            <p>
+              Running text at 17px, set at 1.6 and capped at 33em, about seventy characters a line. <a href="/new-patients/">A link</a>
+              keeps its underline. <strong>Bold</strong> is the only emphasis.
+            </p>
+            <p class="fine">Fine print: 13px, the floor.</p>
+          </div>
+        </section>
 
-      <section class="stack" aria-labelledby="sg-type">
-        <h2 id="sg-type">Type scale</h2>
-        <p class="measure text-2">Fraunces for display, Atkinson Hyperlegible Next for text and interface. Sizes are fluid and multiply by the text-size setting. Nothing renders below 13px.</p>
-        <ul class="sg-type">
-          {
-            type.map((t) => (
-              <li>
-                <p class={t.cls || undefined} style={t.cls ? undefined : `font-size:var(${t.token})${'heading' in t ? ';font-family:var(--font-display);font-weight:var(--weight-heading);line-height:var(--lh-heading)' : ''}`}>
-                  {t.sample}
-                </p>
-                <p class="sg-meta">
-                  <code>{t.token}</code> {t.range}
-                </p>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
+        <!-- ================= Space, shape, motion ================= -->
+        <section class="stack" aria-labelledby="sg-space">
+          <SectionHead id="sg-space" title="Space, shape and motion" />
+          <ul class="sg-spaces" role="list">
+            {
+              spaceTokens.map((t) => (
+                <li>
+                  <code>{t.name}</code>
+                  <span class="sg-bar" style={`inline-size: var(${t.name})`} aria-hidden="true" />
+                  <span class="sg-meta">{t.value}{t.note && `. ${t.note}`}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="cluster sg-radii" role="list">
+            {
+              radii.map((t) => (
+                <li>
+                  <span class="sg-radius" style={`border-radius: var(${t.name})`} aria-hidden="true" />
+                  <code>{t.name}</code>
+                  <span class="sg-meta">{t.value}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="grid" style="--grid-min: 16rem">
+            {
+              [
+                { title: 'Layout', list: group('layout') },
+                { title: 'Controls', list: controls },
+                { title: 'Motion', list: group('motion') },
+                { title: 'Layers', list: group('z') },
+              ].map((g) => (
+                <div class="stack" style="--stack-gap: var(--s-2)">
+                  <h3 class="h4">{g.title}</h3>
+                  <ul class="sg-list" role="list">
+                    {g.list.map((t) => (
+                      <li>
+                        <code>{t.name}: {t.value}</code>
+                        {t.note && <span class="sg-meta"> {t.note}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </div>
+          <p class="sg-meta">Under reduced motion every duration is 0 and the hover zoom is 1.</p>
+        </section>
+      </div>
+    </section>
 
-      <section class="stack" aria-labelledby="sg-space">
-        <h2 id="sg-space">Space, shape and motion</h2>
-        <ul class="sg-spaces">
-          {
-            spaces.map((s) => (
-              <li>
-                <code>{s}</code>
-                <span class="sg-bar" style={`width:var(${s})`} aria-hidden="true" />
-              </li>
-            ))
-          }
-        </ul>
-        <ul class="cluster sg-radii">
-          {
-            radii.map((r) => (
-              <li>
-                <span class="sg-radius" style={`border-radius:var(${r})`} aria-hidden="true" />
-                <code>{r}</code>
-              </li>
-            ))
-          }
-        </ul>
-        <div class="grid" style="--grid-min: 15rem">
-          {
-            other.map((o) => (
-              <div>
-                <h3 class="sg-h3">{o.group}</h3>
-                <ul class="sg-list">
-                  {o.items.map((item) => <li><code>{item}</code></li>)}
-                </ul>
+    <!-- ================= Controls, on the page and on a stage ================= -->
+    {
+      surfaces.map((surface) => {
+        const p = surface.id;
+        const onStage = surface.id === 'stage';
+        const body = (
+          <div class="stack" style="--stack-gap: var(--s-8)">
+            <SectionHead id={`sg-controls-${p}`} title={`Controls, ${surface.title.toLowerCase()}`} lead={onStage ? 'Inside a stage every role points at the stage palette, so the same components need no second set of styles.' : 'Pills at least 44px tall, fields fully bordered, labels always visible.'} />
+
+            <section class="stack" aria-labelledby={`sg-buttons-${p}`}>
+              <h3 class="h4" id={`sg-buttons-${p}`}>Buttons</h3>
+              <div class="cluster">
+                <Button variant="primary" href="/request-appointment/">Request an appointment</Button>
+                <Button variant="secondary" href="/locations/">Find an office</Button>
+                <Button variant="link" href="/conditions/">Learn more</Button>
               </div>
-            ))
-          }
-        </div>
-      </section>
+              <div class="cluster">
+                <Button variant="onStage" href="/request-appointment/">On stage</Button>
+                <Button variant="onStageSecondary" href="/locations/">On stage, outline</Button>
+                <CallControl variant={onStage ? 'onStageSecondary' : 'secondary'} />
+              </div>
+              <p class="sg-meta">Sizes: small (44px), default (48px), large (56px).</p>
+              <div class="cluster">
+                <Button variant="primary" size="sm">Small</Button>
+                <Button variant="primary">Default</Button>
+                <Button variant="primary" size="lg">Large</Button>
+                <Button variant="secondary" size="sm">Small</Button>
+                <Button variant="secondary" size="lg">Large</Button>
+                <Button variant="secondary" icon="phone">With an icon</Button>
+                <Button variant="primary" iconEnd="arrow-right">Icon after</Button>
+              </div>
+              <p class="sg-meta">States: rest, hover, focus, disabled. Hover and focus are drawn here as they appear on the real control.</p>
+              {
+                (['primary', 'secondary', 'link', 'onStage', 'onStageSecondary'] as const).map((variant) => (
+                  <div class="cluster sg-states">
+                    <span class="sg-meta sg-states__name">{variant}</span>
+                    <Button variant={variant}>Rest</Button>
+                    <Button variant={variant} class="sg-hover" tabindex="-1">Hover</Button>
+                    <Button variant={variant} class="sg-focus" tabindex="-1">Focus</Button>
+                    <Button variant={variant} disabled>Disabled</Button>
+                  </div>
+                ))
+              }
+              <div class="cluster sg-states">
+                <span class="sg-meta sg-states__name">toggle</span>
+                <Button size="sm" aria-pressed="true">Pressed</Button>
+                <Button size="sm" aria-pressed="false">Not pressed</Button>
+                <Button size="sm" aria-pressed="false" class="sg-hover" tabindex="-1">Hover</Button>
+              </div>
+              <div class="cluster sg-states">
+                <span class="sg-meta sg-states__name">icon</span>
+                <button class="icon-btn" type="button" aria-label="Close"><Icon name="close" /></button>
+                <button class="icon-btn" type="button" aria-label="Search"><Icon name="search" /></button>
+                <a class="text-link" href="/doctors/">A text link</a>
+              </div>
+              <div class="sg-narrow">
+                <Button variant="primary" full href="/request-appointment/">Full width</Button>
+              </div>
+            </section>
 
-      {
-        schemes.map((scheme) => (
-          <section class="sg-scheme" style={`color-scheme:${scheme}`} aria-labelledby={`sg-${scheme}`}>
-            <h2 id={`sg-${scheme}`}>Primitives, {scheme} scheme</h2>
-            <Specimens prefix={scheme} />
+            <section class="stack" aria-labelledby={`sg-forms-${p}`}>
+              <h3 class="h4" id={`sg-forms-${p}`}>Form controls</h3>
+              <form class="sg-form" action="/styleguide/" method="get" aria-labelledby={`sg-forms-${p}`}>
+                <Field label="Full name" name={`${p}-name`} autocomplete="name" required hint="As it appears on your insurance card." />
+                <Field label="Phone" name={`${p}-phone`} type="tel" autocomplete="tel" optional />
+                <div class="field" data-invalid>
+                  <label for={`${p}-email-bad`}>Email</label>
+                  <p class="field__hint" id={`${p}-email-bad-hint`}>We reply to this address.</p>
+                  <input id={`${p}-email-bad`} name={`${p}-email-bad`} type="email" value="name@" aria-invalid="true" aria-describedby={`${p}-email-bad-hint ${p}-email-bad-error`} data-error={`${p}-email-bad-error`} />
+                  <p class="field__error" id={`${p}-email-bad-error`}>Enter an email address like name@example.com.</p>
+                </div>
+                <Select
+                  label="Office"
+                  name={`${p}-office`}
+                  options={[{ value: '', label: 'Any office' }, ...offices.map((o) => ({ value: o.id, label: `${o.name}, ${o.region}` }))]}
+                />
+                <Field label="What is going on?" name={`${p}-note`} multiline rows={3} hint="A sentence is enough." />
+                <fieldset class="stack" style="--stack-gap: var(--s-2)">
+                  <legend>Best time to call</legend>
+                  <Checkbox type="radio" name={`${p}-time`} value="morning" label="Morning" checked />
+                  <Checkbox type="radio" name={`${p}-time`} value="afternoon" label="Afternoon" hint="Noon to 5pm" />
+                </fieldset>
+                <Checkbox name={`${p}-consent`} label="Text me a reminder" hint="Standard message rates apply." />
+                <fieldset class="stack" style="--stack-gap: var(--s-2)">
+                  <legend>Where does it hurt?</legend>
+                  <div class="cluster">
+                    {zones.slice(0, 4).map((z, i) => <Checkbox chip name={`${p}-zone`} value={z.id} label={z.label} checked={i === 0} />)}
+                  </div>
+                </fieldset>
+                <div class="cluster">
+                  <Button variant="primary" type="submit">Send</Button>
+                  <Button variant="secondary" type="reset">Clear</Button>
+                </div>
+              </form>
+            </section>
+
+            <section class="stack" aria-labelledby={`sg-tags-${p}`}>
+              <h3 class="h4" id={`sg-tags-${p}`}>Tags</h3>
+              <div class="cluster">
+                {markers.map((m) => <Tag marker={m}>{m === 'none' ? 'No marker' : m}</Tag>)}
+              </div>
+              <div class="cluster">
+                {markers.slice(1, 4).map((m) => <Tag marker={m} boxed>Boxed {m}</Tag>)}
+                <Tag marker="target" href="/where-does-it-hurt/">A tag that is a link</Tag>
+              </div>
+            </section>
+
+            <section class="stack" aria-labelledby={`sg-notes-${p}`}>
+              <h3 class="h4" id={`sg-notes-${p}`}>Callouts and safety notes</h3>
+              <div class="grid" style="--grid-min: 18rem">
+                <Callout title="A note">The soft panel holds a short aside with a bold first line.</Callout>
+                <Callout tone="urgent" title="Call now if">The pale accent panel says when not to wait for an appointment.</Callout>
+                <Callout tone="unconfirmed" title="Awaiting confirmation">The dashed outline marks a detail the practice has not confirmed.</Callout>
+              </div>
+              <SafetyNote />
+              <SafetyNote variant="boxed" />
+            </section>
+
+            <section class="stack" aria-labelledby={`sg-cards-${p}`}>
+              <h3 class="h4" id={`sg-cards-${p}`}>Cards</h3>
+              <div class="grid" style="--grid-min: 14rem">
+                <Card><h4 class="h4">Soft</h4><p>The default card on the page.</p></Card>
+                <Card tone="page"><h4 class="h4">Page</h4><p>For a card on a soft band.</p></Card>
+                <Card tone="tint"><h4 class="h4">Tint</h4><p>The pale accent.</p></Card>
+                <Card tone="outline"><h4 class="h4">Outline</h4><p>No fill, a hairline.</p></Card>
+                <Card href="/doctors/"><h4 class="h4">A card that is a link</h4><p>The whole card is the target.</p></Card>
+              </div>
+            </section>
+
+            <section class="stack" aria-labelledby={`sg-lists-${p}`}>
+              <h3 class="h4" id={`sg-lists-${p}`}>Steps, questions and text</h3>
+              <div class="grid" style="--grid-min: 20rem">
+                <NumberedList>
+                  <li><h4 class="h4">A step</h4><p>Each number sits in a small disc.</p></li>
+                  <li><h4 class="h4">The next step</h4><p>A line joins the discs.</p></li>
+                  <li><h4 class="h4">The last step</h4><p>Each step can hold a heading and paragraphs.</p></li>
+                </NumberedList>
+                <div>
+                  <Details summary="Is this page indexed?" name={`${p}-faq`} open>
+                    <p>No. The styleguide is for the people who build the site.</p>
+                  </Details>
+                  <Details summary="Where do the figures come from?" name={`${p}-faq`}>
+                    <p>From the site's data: the offices, the services and the areas in the finder.</p>
+                  </Details>
+                </div>
+              </div>
+              <Prose lead>
+                <p>Prose sets long text: the first paragraph can be a lead.</p>
+                <h3>A heading inside prose</h3>
+                <p>Paragraphs keep to the measure and links, like <a href="/accessibility/">the accessibility statement</a>, keep their underline.</p>
+                <ul>
+                  <li>A list item</li>
+                  <li>Another list item</li>
+                </ul>
+              </Prose>
+            </section>
+
+            <section class="stack" aria-labelledby={`sg-phones-${p}`}>
+              <h3 class="h4" id={`sg-phones-${p}`}>Phone links and breadcrumbs</h3>
+              <p>Inline: call <PhoneLink office={office} /> to book.</p>
+              <div class="grid" style="--grid-min: 16rem">
+                <PhoneLink office={office} variant="line" />
+                <PhoneLink office={office} variant="row" />
+                <PhoneLink office={office} variant="block" />
+              </div>
+              <PhoneLink office={office} variant="display" />
+              <Crumbs items={[{ label: 'Conditions', href: '/conditions/' }, { label: 'Bunions' }]} label={`Breadcrumb example, ${surface.title.toLowerCase()}`} />
+              <ul class="cluster sg-icons" role="list">
+                {iconNames.map((name) => (
+                  <li><Icon name={name} size="1.5rem" /><code>{name}</code></li>
+                ))}
+              </ul>
+            </section>
+
+            <section class="stack" aria-labelledby={`sg-figures-${p}`}>
+              <h3 class="h4" id={`sg-figures-${p}`}>Figures and statement</h3>
+              <Figures items={figures} aria-labelledby={`sg-figures-${p}`} />
+              <Statement text="Foot and ankle care across New York." soft={`${offices.length} offices, one team.`} />
+            </section>
+          </div>
+        );
+        return onStage ? (
+          <Stage aria-labelledby={`sg-controls-${p}`}>{body}</Stage>
+        ) : (
+          <section class="section" aria-labelledby={`sg-controls-${p}`}>
+            <div class="wrap">{body}</div>
           </section>
-        ))
-      }
-    </div>
-  </section>
+        );
+      })
+    }
+
+    <!-- ================= Pictures ================= -->
+    <section class="section" aria-labelledby="sg-pictures">
+      <div class="wrap stack" style="--stack-gap: var(--s-7)">
+        <SectionHead id="sg-pictures" title="Pictures" lead="Tiles and story cards carry the lifestyle set; renders of the scan carry the clinical side. Neighbours differ in subject, scale and tone.">
+          <a slot="aside" class="btn btn--link" href="/conditions/">See all conditions <Icon name="arrow-right" /></a>
+        </SectionHead>
+
+        <h3 class="h4">Bento: six media tiles</h3>
+        <ul class="bento" role="list">
+          {bento.map((t, i) => <MediaTile lifestyle={t.lifestyle} size={t.size} href={t.href} title={t.title} text={t.text} loading={i === 0 ? 'eager' : 'lazy'} />)}
+        </ul>
+        <p class="fine">{lifestyleDisclosure}</p>
+
+        <h3 class="h4">Story cards</h3>
+        <ul class="stories" role="list">
+          {stories.map((s) => <StoryCard lifestyle={s.lifestyle} href={servicePath(s.entry)} category={groupMeta[s.entry.data.group].label} title={s.entry.data.title} text={s.entry.data.summary} />)}
+        </ul>
+
+        <h3 class="h4">Media and lifestyle</h3>
+        <div class="grid" style="--grid-min: 18rem">
+          <figure class="stack" style="--stack-gap: var(--s-2)">
+            <Media src={scan.src} alt={scan.alt} focus={scan.focus} aspect="4:5" radius="card" sizes="(min-width: 68rem) 30vw, (min-width: 40rem) 45vw, 100vw" />
+            <figcaption class="fine">Media, 4:5, card radius. {illustrationNote}</figcaption>
+          </figure>
+          <figure class="stack" style="--stack-gap: var(--s-2)">
+            <Lifestyle id="shoe-fitting" aspect="4:5" radius="tile" sizes="(min-width: 68rem) 30vw, (min-width: 40rem) 45vw, 100vw" />
+            <figcaption class="fine">Lifestyle, 4:5, tile radius.</figcaption>
+          </figure>
+          <figure class="stack" style="--stack-gap: var(--s-2)">
+            <Media src={band.src} alt="" focus={band.focus} aspect="1:1" sizes="(min-width: 68rem) 30vw, (min-width: 40rem) 45vw, 100vw" />
+            <figcaption class="fine">Media, 1:1, no radius, decorative.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <Stage scrim="start" aria-labelledby="sg-stage-start" style="--stage-min: 32rem">
+      <Lifestyle slot="media" id="promenade-dawn-wide" sizes="100vw" fill />
+      <div class="stack sg-stage-copy">
+        <p class="label">Stage with a picture</p>
+        <h2 class="h2" id="sg-stage-start">The scrim lies under the words</h2>
+        <p class="lead">On a wide screen it holds full strength under the column at the start and fades beyond it.</p>
+        <div class="cluster">
+          <Button variant="primary" href="/request-appointment/">Request an appointment</Button>
+          <Button variant="secondary" href="/locations/">Find an office</Button>
+        </div>
+      </div>
+    </Stage>
+
+    <Stage tone="stage-2" scrim="bottom" aria-labelledby="sg-stage-bottom" style="--stage-min: 30rem">
+      <Media slot="media" src={relief.src} alt={relief.alt} focus={relief.focus} sizes="100vw" fill />
+      <div class="stack sg-stage-copy">
+        <h2 class="h2" id="sg-stage-bottom">Second tone, scrim at the foot</h2>
+        <p>{illustrationNote}</p>
+        <div class="cluster">
+          <Tag marker="solid">Heel</Tag>
+          <Tag marker="half">Arch</Tag>
+          <Button variant="link" href="/where-does-it-hurt/">Where does it hurt?</Button>
+        </div>
+      </div>
+    </Stage>
+
+    <Stage scrim="full" aria-labelledby="sg-stage-full">
+      <Media slot="media" src={band.src} alt="" focus={band.focus} sizes="100vw" fill />
+      <div class="stack sg-stage-copy">
+        <h2 class="h2" id="sg-stage-full">Scrim over the whole stage</h2>
+        <ul class="stories" role="list">
+          {stories.slice(0, 2).map((s) => <StoryCard lifestyle={s.lifestyle} href={servicePath(s.entry)} category={groupMeta[s.entry.data.group].label} title={s.entry.data.title} text={s.entry.data.summary} />)}
+        </ul>
+      </div>
+    </Stage>
+  </div>
 </Base>
 
 <style>
@@ -217,153 +710,223 @@ const other = [
     font-size: max(13px, 0.875em);
   }
 
-  .sg-roles {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-    gap: var(--space-4);
-    padding: 0;
-    list-style: none;
-  }
-
-  .sg-role {
-    display: grid;
-    gap: var(--space-1);
-    align-content: start;
-    padding: var(--space-3);
-    border: var(--rule-w) solid var(--rule);
-    border-radius: var(--radius-2);
-    background: var(--card);
-    font-size: var(--fs-small);
+  .sg-meta {
+    color: var(--muted);
+    font-size: var(--t-fine);
+    line-height: 1.45;
   }
 
   .sg-swatches {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    height: 3rem;
-    border: var(--rule-w) solid var(--border);
-    border-radius: var(--radius-1);
-    overflow: hidden;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--s-5) var(--gap);
   }
 
-  .sg-role__name {
-    font-weight: 600;
+  .sg-swatch {
+    display: grid;
+    align-content: start;
+    gap: var(--s-1);
   }
 
-  .sg-role__use,
-  .sg-role__nums {
-    color: var(--ink-2);
-    font-size: var(--fs-micro);
-    line-height: 1.4;
-  }
-
-  .sg-role__nums div {
-    display: flex;
-    gap: 0.5em;
-  }
-
-  .sg-role__nums dt {
-    min-width: 2.75em;
-    font-weight: 600;
-  }
-
-  .sg-pairs {
-    columns: 24rem;
-    column-gap: var(--gutter);
-    padding: 0;
-    font-size: var(--fs-small);
-    list-style: none;
-  }
-
-  .sg-pairs li {
-    padding-block: var(--space-2);
-    border-top: var(--rule-w) solid var(--rule);
-    break-inside: avoid;
-  }
-
-  .sg-pairs span {
+  .sg-chip {
     display: block;
-    font-size: var(--fs-micro);
+    block-size: 4rem;
+    border-radius: var(--r-sm);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .sg-chip--sm {
+    display: inline-block;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-inline-end: var(--s-2);
+    border-radius: var(--r-xs);
+    vertical-align: middle;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  /* A translucent layer over a white half and a black half. */
+  .sg-chip--over {
+    position: relative;
+    overflow: clip;
+    background: linear-gradient(90deg, var(--c-white) 50%, var(--c-ink) 50%);
+  }
+
+  .sg-chip--over > span {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sg-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border-radius: var(--r-sm);
+  }
+
+  .sg-table {
+    inline-size: 100%;
+    min-inline-size: 40rem;
+    border-collapse: collapse;
+    font-size: var(--t-small);
+  }
+
+  .sg-table :is(th, td) {
+    padding: var(--s-2) var(--s-3);
+    border-block-end: 1px solid var(--line);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .sg-table thead th {
+    color: var(--muted);
+    font-weight: var(--w-semibold);
   }
 
   .sg-type {
     display: grid;
-    gap: var(--space-4);
-    padding: 0;
-    list-style: none;
+    gap: var(--s-5);
   }
 
-  .sg-type li {
-    padding-block-start: var(--space-3);
-    border-top: var(--rule-w) solid var(--rule);
+  .sg-sample {
+    max-inline-size: none;
+    color: var(--heading);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-heading);
   }
 
-  .sg-meta {
-    color: var(--ink-2);
-    font-size: var(--fs-micro);
+  .sg-sample[data-token='--t-lead'],
+  .sg-sample[data-token='--t-body'],
+  .sg-sample[data-token='--t-body-lg'],
+  .sg-sample[data-token='--t-ui'],
+  .sg-sample[data-token='--t-small'],
+  .sg-sample[data-token='--t-tag'],
+  .sg-sample[data-token='--t-fine'] {
+    font-weight: var(--w-regular);
+    letter-spacing: 0;
+  }
+
+  .sg-sample[data-token='--t-label'] {
+    color: var(--accent);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+  }
+
+  .sg-weights li {
+    display: grid;
+    gap: var(--s-1);
+    font-size: var(--t-h4);
+  }
+
+  .sg-weights code {
+    color: var(--muted);
+  }
+
+  .sg-list {
+    display: grid;
+    gap: var(--s-2);
+    font-size: var(--t-small);
   }
 
   .sg-spaces {
     display: grid;
-    gap: var(--space-2);
-    padding: 0;
-    font-size: var(--fs-small);
-    list-style: none;
+    gap: var(--s-3);
   }
 
   .sg-spaces li {
     display: grid;
-    grid-template-columns: 9rem minmax(0, 1fr);
+    grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+    gap: var(--s-1) var(--s-4);
     align-items: center;
-    gap: var(--space-3);
+  }
+
+  .sg-spaces .sg-meta {
+    grid-column: 2;
   }
 
   .sg-bar {
     display: block;
-    max-width: 100%;
-    height: 0.75rem;
-    background: var(--clay-fill);
+    max-inline-size: 100%;
+    block-size: 0.75rem;
+    border-radius: var(--r-pill);
+    background: var(--accent);
   }
 
   .sg-radii {
-    padding: 0;
-    font-size: var(--fs-small);
-    list-style: none;
+    --cluster-gap: var(--s-6);
   }
 
   .sg-radii li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
+    display: grid;
+    gap: var(--s-1);
+    justify-items: start;
   }
 
   .sg-radius {
     display: block;
-    width: 3.5rem;
-    height: 2.25rem;
-    border: var(--border-w) solid var(--border);
-    background: var(--card);
+    inline-size: 6rem;
+    block-size: 4.5rem;
+    border: var(--border) solid var(--line-strong);
+    background: var(--bg-soft);
   }
 
-  .sg-h3 {
-    font-family: var(--font-sans);
-    font-size: var(--fs-body);
-    font-weight: var(--weight-strong);
-    letter-spacing: 0;
+  .sg-states {
+    --cluster-gap: var(--s-3);
   }
 
-  .sg-list {
-    padding: 0;
-    font-size: var(--fs-small);
-    list-style: none;
+  .sg-states__name {
+    min-inline-size: 9rem;
   }
 
-  .sg-scheme {
+  .sg-narrow {
+    max-inline-size: 22rem;
+  }
+
+  .sg-form {
     display: grid;
-    gap: var(--space-6);
-    padding: var(--space-5) clamp(1rem, 3vw, 2.5rem) var(--space-7);
-    border: var(--border-w) solid var(--border);
-    border-radius: var(--radius-3);
-    background: var(--paper);
-    color: var(--ink);
+    gap: var(--s-5);
+    max-inline-size: var(--container-narrow);
+  }
+
+  .sg-form fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .sg-form legend {
+    margin-block-end: var(--s-2);
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .sg-icons {
+    --cluster-gap: var(--s-4) var(--s-5);
+  }
+
+  .sg-icons li {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-1);
+    min-inline-size: 5.5rem;
+    color: var(--heading);
+  }
+
+  .sg-stage-copy {
+    max-inline-size: 44rem;
+  }
+</style>
+
+<style is:global>
+  /* Hover and focus, drawn on a control that is not hovered or focused, so the states sit side by side. */
+  .sg .btn.sg-hover {
+    border-color: var(--_bd-hover);
+    background: var(--_bg-hover);
+    color: var(--_fg-hover);
+  }
+
+  .sg .sg-focus {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: var(--focus-offset);
   }
 </style>

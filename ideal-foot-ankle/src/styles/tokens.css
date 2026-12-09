@@ -121,8 +121,7 @@
   buttons, links, tags, fields and focus outlines keep working without a second set of component
   styles. A role added above needs a line here.
 */
-.stage,
-.on-night /* TEMPORARY: the retired name, until its last caller has moved to .stage */ {
+.stage {
   color-scheme: dark;
 
   --bg: #05070b;
@@ -270,7 +269,7 @@ html[data-text='larger'] {
   }
 }
 
-/* Paper is white in print, whatever the scheme on screen. */
+/* The page is white in print, whatever the scheme on screen. */
 @media print {
   /* The second selector outranks a stored html[data-scheme='dark'], so dark roles never print. */
   html,
@@ -287,99 +286,4 @@ html[data-text='larger'] {
     --muted: black;
     --link: black;
   }
-}
-
-/*
-  TEMPORARY aliases: names from the retired look, kept only until every caller has moved to the names
-  above. Do not use them in new code.
-*/
-:root {
-  --paper: var(--bg);
-  --paper-deep: var(--bg-soft);
-  --card: var(--bg-soft);
-  --ink: var(--heading);
-  --ink-2: var(--text);
-  --ink-3: var(--muted);
-  --rule: var(--line);
-  --rule-strong: var(--heading);
-  --clay: var(--link);
-  --clay-deep: var(--link);
-  --clay-fill: var(--btn-bg);
-  --clay-fill-hover: var(--btn-hover-bg);
-  --on-clay: var(--btn-fg);
-  --clay-tint: var(--accent-soft);
-  --focus-on-clay: var(--btn-fg);
-  --night: var(--c-stage);
-  --night-ink: var(--c-stage-text);
-  --night-ink-2: var(--c-stage-soft);
-  --night-clay: var(--c-azure-300);
-  --night-rule: var(--c-stage-line);
-  --night-border: var(--c-stage-border);
-  --night-focus: var(--c-azure-300);
-  --night-fill: var(--c-white);
-  --night-fill-hover: var(--c-azure-300);
-  --night-on-fill: var(--c-ink);
-  --night-tint: var(--c-stage-3);
-  --overlay: var(--backdrop);
-  --shadow-color: transparent;
-  --shadow-1: none;
-  --shadow-2: none;
-
-  --font-display: var(--font);
-  --font-display-lg: var(--font);
-  --font-hero: var(--font);
-  --font-sans: var(--font);
-  --fs-micro: var(--t-fine);
-  --fs-label: var(--t-tag);
-  --fs-small: var(--t-small);
-  --fs-body: var(--t-body);
-  --fs-lede: var(--t-lead);
-  --fs-h4: var(--t-h4);
-  --fs-h3: var(--t-h3);
-  --fs-title: var(--t-h2);
-  --fs-display: var(--t-h1);
-  --fs-hero: var(--t-display);
-  --fs-numeral: var(--t-figure);
-  --lh-display: var(--lh-tight);
-  --lh-ui: 1.25;
-  --tracking-hero: var(--ls-display);
-  --tracking-display: var(--ls-heading);
-  --tracking-label: var(--ls-label);
-  --weight-display: var(--w-bold);
-  --weight-heading: var(--w-bold);
-  --weight-body: var(--w-regular);
-  --weight-strong: var(--w-bold);
-
-  --space-1: var(--s-1);
-  --space-2: var(--s-2);
-  --space-3: var(--s-3);
-  --space-4: var(--s-4);
-  --space-5: var(--s-5);
-  --space-6: var(--s-6);
-  --space-7: var(--s-7);
-  --space-8: var(--s-8);
-  --space-9: var(--s-9);
-  --space-10: 8rem;
-  --edge: var(--gutter);
-  --wrap: var(--container);
-  --wrap-narrow: var(--container-narrow);
-  --measure-lede: var(--measure-lead);
-
-  --radius-1: var(--r-xs);
-  --radius-2: var(--r-sm);
-  --radius-3: var(--r-card);
-  --radius-pill: var(--r-pill);
-  --rule-w: 1px;
-  --rule-w-strong: 2px;
-  --border-w: var(--border);
-  --tap: var(--target);
-
-  --z-sticky: var(--z-header);
-  --z-overlay: var(--z-over);
-  --ease-in-out: var(--ease);
-  --ease-out: var(--ease);
-  --dur-1: var(--dur-fast);
-  --dur-2: var(--dur-fast);
-  --dur-3: var(--dur);
-  --dur-4: var(--dur-zoom);
 }
