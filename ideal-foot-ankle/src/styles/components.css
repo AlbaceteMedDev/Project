@@ -1541,12 +1541,15 @@
     letter-spacing: -0.01em;
   }
 
+  /* Each detail line is its own entry: a gap between entries, so one that wraps on a phone still reads as one. */
   .figure__detail {
+    display: grid;
+    row-gap: 0.4em;
     max-width: 17rem;
     margin-block-start: var(--s-2);
     color: var(--muted);
     font-size: var(--t-small);
-    line-height: 1.55;
+    line-height: 1.4;
   }
 
   .figure__detail > span {

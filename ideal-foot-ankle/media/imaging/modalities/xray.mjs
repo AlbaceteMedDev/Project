@@ -33,80 +33,98 @@ export function landmark(phantom, names, fallback) {
   return fallback;
 }
 
-/** The radiographic views (spec 3.3). Each returns a projection geometry for the phantom. */
+/** The radiographic views (spec 3.3). Each returns a projection geometry for the phantom.
+ * `fit` lists landmarks whose projected bounding box is centred in the field (the collimated
+ * field is moved, the central ray is not), `fitAxes` limits the centring to u and/or v. */
 export const VIEWS = {
   'foot-dp': {
     label: 'Foot, dorsoplantar (AP), weight-bearing, 15° cranial tube angle',
     region: 'foot', fieldMm: [150, 290], pixelMm: 0.25,
+    fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'phalanxDistal5.tip', 'metatarsalHead5', 'metatarsalHead1', 'fifthMetatarsalStyloid', 'medialMalleolusTip'],
     geometry(P) {
-      const target = landmark(P, ['metatarsal-2-base', 'mt2-base', 'cuneiform-intermediate'], [0.03, 0.15, 0.47]);
+      const target = landmark(P, ['metatarsalBase2', 'joint.tmt2', 'metatarsal-2-base'], [0.03, 0.15, 0.47]);
       const dir = v3.norm([0, -Math.cos(15 * DEG), -Math.sin(15 * DEG)]);
-      return floorDetector(target, dir, { u: [1, 0, 0], v: [0, 0, -1], center: [0.0, 0.5] });
+      return floorDetector(target, dir, { u: [1, 0, 0], v: [0, 0, -1], center: null });
     },
   },
   'foot-lat': {
     label: 'Foot, lateral, weight-bearing (mediolateral)',
-    region: 'foot', fieldMm: [300, 190], pixelMm: 0.25,
+    region: 'foot', fieldMm: [330, 210], pixelMm: 0.275,
+    fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'medialCalcanealTubercle'],
+    fitAxes: 'u',
     geometry(P) {
-      const target = landmark(P, ['cuneiform-intermediate', 'navicular'], [0.0, 0.13, 0.45]);
-      return wallDetector([target[0], target[1], target[2]], [-1, 0, 0], { u: [0, 0, -1], v: [0, -1, 0], plane: -0.24, centerUV: [0.47, 0.36] });
+      const target = landmark(P, ['joint.naviculocuneiform', 'navicularTuberosity'], [0.0, 0.13, 0.45]);
+      // the floor sits ~20 mm above the lower edge of the field
+      const g = wallDetector(target, [-1, 0, 0], { u: [0, 0, -1], v: [0, -1, 0], plane: -0.24, centerUV: null });
+      g.detCenter = [g.detCenter[0], (210 / 2 - 20) * MM, g.detCenter[2]];
+      return g;
     },
   },
   'foot-obl': {
     label: 'Foot, medial oblique 35°',
-    region: 'foot', fieldMm: [160, 290], pixelMm: 0.25,
+    region: 'foot', fieldMm: [140, 290], pixelMm: 0.25,
+    fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'phalanxDistal5.tip', 'metatarsalHead1', 'metatarsalHead5', 'fifthMetatarsalStyloid', 'medialCalcanealTubercle'],
     geometry(P) {
-      const target = landmark(P, ['cuboid', 'cuneiform-lateral'], [-0.02, 0.12, 0.45]);
+      const target = landmark(P, ['joint.cuneocuboid', 'cuboidTuberosity'], [-0.02, 0.12, 0.45]);
       const th = 35 * DEG;
+      // the foot is turned medially 35° on the cassette: the beam sees it from dorsolateral
       const dir = v3.norm([Math.sin(th), -Math.cos(th), 0]);
       const u = v3.norm([Math.cos(th), Math.sin(th), 0]);
-      return obliqueDetector(target, dir, u, [0, 0, -1], 0.06, [0.0, 0.5]);
+      return obliqueDetector(target, dir, u, [0, 0, -1], 0.06, null);
     },
   },
   'ankle-ap': {
     label: 'Ankle, AP, weight-bearing',
-    region: 'ankle', fieldMm: [160, 200], pixelMm: 0.2,
+    region: 'ankle', fieldMm: [160, 190], pixelMm: 0.2,
     geometry(P) {
       const target = ankleCentre(P);
-      return wallDetector(target, [0, 0, -1], { u: [1, 0, 0], v: [0, -1, 0], plane: -0.06, centerUV: null, centerY: 0.2 });
+      const g = wallDetector(target, [0, 0, -1], { u: [1, 0, 0], v: [0, -1, 0], plane: -0.06, centerUV: null });
+      g.detCenter = [g.detCenter[0], target[1] + 48 * MM, g.detCenter[2]];
+      return g;
     },
   },
   'ankle-mortise': {
     label: 'Ankle, mortise (internal rotation)',
-    region: 'ankle', fieldMm: [160, 200], pixelMm: 0.2,
+    region: 'ankle', fieldMm: [160, 190], pixelMm: 0.2,
     geometry(P) {
       const target = ankleCentre(P);
-      const mm = landmark(P, ['medial-malleolus-tip', 'medial-malleolus'], [0.075, 0.23, 0.27]);
-      const lm = landmark(P, ['lateral-malleolus-tip', 'lateral-malleolus'], [-0.075, 0.2, 0.235]);
-      let ang = Math.atan2(mm[2] - lm[2], mm[0] - lm[0]) / DEG; // rotation that makes the beam perpendicular
-      ang = clamp(ang, 15, 20);
+      const ang = VIEWS['ankle-mortise'].angle(P);
       const dir = rotate([0, 0, -1], [0, 1, 0], -ang * DEG);
       const u = rotate([1, 0, 0], [0, 1, 0], -ang * DEG);
-      return obliqueDetector(target, v3.norm(dir), v3.norm(u), [0, -1, 0], 0.3, null, 0.2);
+      const g = obliqueDetector(target, v3.norm(dir), v3.norm(u), [0, -1, 0], 0.3, null);
+      g.detCenter = [g.detCenter[0], target[1] + 48 * MM, g.detCenter[2]];
+      return g;
     },
     angle(P) {
-      const mm = landmark(P, ['medial-malleolus-tip', 'medial-malleolus'], [0.075, 0.23, 0.27]);
-      const lm = landmark(P, ['lateral-malleolus-tip', 'lateral-malleolus'], [-0.075, 0.2, 0.235]);
+      const mm = landmark(P, ['medialMalleolusTip', 'medial-malleolus'], [0.075, 0.23, 0.27]);
+      const lm = landmark(P, ['lateralMalleolusTip', 'lateral-malleolus'], [-0.075, 0.2, 0.235]);
       return clamp(Math.atan2(mm[2] - lm[2], mm[0] - lm[0]) / DEG, 15, 20);
     },
   },
   'ankle-lat': {
     label: 'Ankle, lateral (mediolateral)',
     region: 'ankle', fieldMm: [200, 200], pixelMm: 0.2,
+    fit: ['calcanealTuberosityPosterior', 'talarHead', 'joint.calcaneocuboid', 'navicularTuberosity'],
+    fitAxes: 'u',
     geometry(P) {
       const target = ankleCentre(P);
-      return wallDetector(target, [-1, 0, 0], { u: [0, 0, -1], v: [0, -1, 0], plane: -0.24, centerUV: null, centerY: 0.2 });
+      const g = wallDetector(target, [-1, 0, 0], { u: [0, 0, -1], v: [0, -1, 0], plane: -0.24, centerUV: null });
+      g.detCenter = [g.detCenter[0], target[1] + 25 * MM, g.detCenter[2]];
+      return g;
     },
   },
   'sesamoid-axial': {
     label: 'Forefoot, sesamoid axial (tangential to the metatarsal heads)',
     region: 'forefoot', fieldMm: [130, 80], pixelMm: 0.15,
+    fit: ['metatarsalHead1', 'metatarsalHead5', 'sesamoidMedial', 'metatarsalHeadPlantar1', 'metatarsalHeadPlantar5'],
     geometry(P) {
-      const head1 = landmark(P, ['metatarsal-1-head', 'mt1-head'], [0.115, 0.05, 0.71]);
+      const head1 = landmark(P, ['metatarsalHead1', 'metatarsal-1-head'], [0.115, 0.05, 0.71]);
       const dec = 12 * DEG;
-      const dir = v3.norm([0, -Math.sin(dec), Math.cos(dec)]);
+      // beam runs from the toes towards the heel, tangential to the plantar surface of the heads
+      const dir = v3.norm([0, -Math.sin(dec), -Math.cos(dec)]);
       const target = [0.0, head1[1] - 0.005, head1[2]];
-      const g = obliqueDetector(target, dir, [1, 0, 0], v3.cross([1, 0, 0], dir).map((c) => -c), 0.3, null, 0);
+      // image up = dorsal, medial on the viewer's right
+      const g = obliqueDetector(target, dir, [1, 0, 0], v3.norm(v3.cross(dir, [1, 0, 0])), 0.3, null);
       // the toes are dorsiflexed out of the beam and the heel is lifted in the real projection:
       // integrate only a slab from 40 mm behind the heads to the metatarsophalangeal joints
       g.slab = { n: [0, 0, 1], min: head1[2] - 40 * MM, max: head1[2] + 9 * MM };
@@ -116,8 +134,11 @@ export const VIEWS = {
   'calcaneal-axial': {
     label: 'Hindfoot, calcaneal axial (Harris), weight-bearing, 45°',
     region: 'hindfoot', fieldMm: [110, 160], pixelMm: 0.15,
+    fit: ['calcanealTuberosityLower', 'calcanealTuberosityPosterior', 'sustentaculumTali', 'peronealTubercle', 'joint.subtalarPosterior', 'medialCalcanealTubercle'],
     geometry(P) {
-      const target = landmark(P, ['calcaneus-body', 'calcaneus'], [-0.005, 0.085, 0.14]);
+      const a = landmark(P, ['calcanealTuberosityMiddle'], [-0.005, 0.05, 0.03]);
+      const b = landmark(P, ['joint.subtalarPosterior', 'sustentaculumTali'], [0.0, 0.12, 0.17]);
+      const target = v3.mul(v3.add(a, b), 0.5);
       const dir = v3.norm([0, -Math.sin(45 * DEG), Math.cos(45 * DEG)]);
       return floorDetector(target, dir, { u: [1, 0, 0], v: [0, 0, -1], center: null });
     },
@@ -125,9 +146,26 @@ export const VIEWS = {
 };
 
 function ankleCentre(P) {
-  const a = landmark(P, ['ankle-joint-centre', 'ankle-joint-center', 'talar-dome', 'talus-dome'], null);
+  const a = landmark(P, ['joint.ankle', 'talarDomeTop', 'ankle-joint-centre'], null);
   if (a) return a;
   return [0.0, 0.27, 0.25];
+}
+
+/** Move the detector centre in its plane so the projected bounding box of `names` is centred. */
+function fitField(P, g, view, pixelMm) {
+  if (!view.fit) return g;
+  const pts = view.fit.map((n) => landmark(P, [n], null)).filter(Boolean);
+  if (pts.length < 2) return g;
+  const pr = projector(g, view.fieldMm, pixelMm);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of pts) {
+    const [x, y] = pr.project(p);
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  const axes = view.fitAxes || 'uv';
+  const du = axes.includes('u') ? ((x0 + x1) / 2 - (pr.w / 2 - 0.5)) * pixelMm * MM : 0;
+  const dv = axes.includes('v') ? ((y0 + y1) / 2 - (pr.h / 2 - 0.5)) * pixelMm * MM : 0;
+  return { ...g, detCenter: v3.add(g.detCenter, v3.add(v3.mul(pr.U, du), v3.mul(pr.V, dv))) };
 }
 
 /** Detector on the floor (cassette under the foot), central ray through target along dir. */
@@ -345,10 +383,11 @@ export async function lineIntegrals(vol, mu, proj, { threads = 3 } = {}) {
   const occ = vol.occupied;
   const bbMin = occ.lo.map((v) => Math.max(0, v - 1));
   const bbMax = occ.hi.map((v, i) => Math.min(vol.dims[i] - 1.001, v + 1));
-  // the leg continues above the phantom top (mirror-repeated top 24 mm) up to 1.0 L
+  // the leg continues above the phantom top (mirror-repeated top 24 mm) up to 0.75 L, about the
+  // upper edge of a collimated foot/ankle field
   const jTop = occ.hi[1] - 4 * MM / vol.h;
   const fold = 24 * MM / vol.h;
-  bbMax[1] = (1.0 - vol.origin[1]) / vol.h;
+  bbMax[1] = Math.max(bbMax[1], (0.75 - vol.origin[1]) / vol.h);
   const base = {
     muSab: mu.buffer, dims: vol.dims, origin: vol.origin, h: vol.h, w, h2: h / 2,
     src: proj.source, det: proj.pixelPos(w / 2 - 0.5, h / 2 - 0.5), U: proj.U, V: proj.V, pm, slab: proj.slab, bbMin, bbMax, jTop, fold,
@@ -371,34 +410,35 @@ export async function lineIntegrals(vol, mu, proj, { threads = 3 } = {}) {
 /* ---------- detector and processing ---------- */
 
 /** Convert line integrals to a processed radiograph in [0, 1]. */
-export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 2600, look = {} } = {}) {
+export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 24000, look = {} } = {}) {
   const N = w * h;
   const rand = gaussian(mulberry32(seed));
-  // transmitted intensity with scatter (broad halo) and quantum noise
+  // transmitted intensity with scatter (broad halo)
   const T = new Float32Array(N);
   for (let i = 0; i < N; i++) T[i] = Math.exp(-L[i]);
   const scat = blur(T, w, h, 12 / pixelMm);
-  const E = new Float32Array(N);
-  const sf = look.scatter ?? 0.12;
-  for (let i = 0; i < N; i++) {
-    const e = T[i] * (1 - sf) + scat[i] * sf;
-    const noise = Math.sqrt(Math.max(e, 1e-6) / photons) * rand();
-    E[i] = Math.max(1e-6, e + noise);
-  }
-  // log signal (proportional to attenuation), slight detector blur
+  const sf = look.scatter ?? 0.1;
+  // log signal (proportional to attenuation) with quantum noise: sigma_D = 1 / sqrt(photons * E)
   let D = new Float32Array(N);
-  for (let i = 0; i < N; i++) D[i] = -Math.log(E[i]);
-  D = blur(D, w, h, 0.08 / pixelMm);
-  // range compression of the large-scale signal, then unsharp mask for detail
-  const big = blur(D, w, h, (look.rangeMm ?? 18) / pixelMm);
-  const small = blur(D, w, h, 1.2 / pixelMm);
-  const rc = look.range ?? 0.42, us = look.unsharp ?? 0.55;
-  const ref = look.ref ?? 3.0;
-  const out = new Float32Array(N);
-  const D0 = look.d0 ?? 2.6, W = look.width ?? 1.45;
   for (let i = 0; i < N; i++) {
-    const comp = big[i] > ref ? (big[i] - ref) * rc : 0;
-    let d = D[i] - comp;
+    const e = Math.max(1e-7, T[i] * (1 - sf) + scat[i] * sf);
+    const sd = Math.min(0.12, 1 / Math.sqrt(photons * e));
+    D[i] = -Math.log(e) + sd * rand();
+  }
+  D = blur(D, w, h, 0.09 / pixelMm);
+  // range compression of the large-scale signal, then unsharp mask for detail
+  const big = blur(D, w, h, (look.rangeMm ?? 20) / pixelMm);
+  const small = blur(D, w, h, 1.2 / pixelMm);
+  const rc = look.range ?? 0.68, us = look.unsharp ?? 0.6;
+  const ref = look.ref ?? 2.0, knee = look.knee ?? 1.3;
+  const out = new Float32Array(N);
+  const D0 = look.d0 ?? 2.15, W = look.width ?? 1.25;
+  for (let i = 0; i < N; i++) {
+    // the large-scale level above `ref` is compressed and saturates at ref + knee, so thick
+    // regions (hindfoot under the leg) keep their local detail instead of burning out
+    const b = big[i];
+    const level = b > ref ? ref + knee * (1 - Math.exp(-((b - ref) * (1 - rc)) / knee)) : b;
+    let d = D[i] - b + level;
     d += us * (D[i] - small[i]);
     // film-like characteristic curve: toe, linear part, shoulder
     const x = (d - D0) / W;
@@ -417,8 +457,8 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
 export async function renderXray(vol, ctx, viewId, opts = {}) {
   const view = VIEWS[viewId];
   if (!view) throw new Error(`unknown x-ray view ${viewId}`);
-  const g = view.geometry(ctx.phantom);
   const px = opts.draft ? view.pixelMm * 1.6 : view.pixelMm;
+  const g = fitField(ctx.phantom, view.geometry(ctx.phantom), view, px);
   const proj = projector(g, view.fieldMm, px);
   const mu = muVolume(vol, ctx.tissues, ctx.phantom);
   const L = await lineIntegrals(vol, mu, proj, { threads: opts.threads ?? 3 });

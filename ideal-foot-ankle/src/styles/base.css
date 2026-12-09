@@ -476,8 +476,16 @@
     --dock-h: 4.5rem;
   }
 
-  body.has-dock {
+  /* The room is made inside the dark footer where there is one, so the page never ends in a pale strip
+     under it once the dock steps aside. */
+  body.has-dock:not(:has(#site-footer)) {
     padding-block-end: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-dock #site-footer::after {
+    content: '';
+    display: block;
+    block-size: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -488,5 +496,9 @@
 
   body.has-dock {
     padding-block-end: 0;
+  }
+
+  body.has-dock #site-footer::after {
+    content: none;
   }
 }

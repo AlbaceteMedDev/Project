@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 // The home stage (src/components/site/HeroStage.astro, <ifa-hero>): Pause, reduced motion, Save-Data and
 // small screens, inert chapters, the state without JavaScript, and the contrast of the words over the
@@ -243,6 +243,27 @@ async function lightestPixel(page: Page, png: Buffer): Promise<number[]> {
   }, png.toString('base64'));
 }
 
+/**
+ * Contrast of one element's text against the lightest pixel behind it: the text (and any border) is made
+ * transparent, the element's box is photographed, and the lightest pixel is compared with the text colour.
+ */
+async function measure(page: Page, target: Locator, label: string): Promise<{ line: string; ratio: number }> {
+  const colour = await target.evaluate((el) => getComputedStyle(el).color);
+  const rgb = (colour.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
+  const box = await target.boundingBox();
+  expect(box, `${label} has a box`).not.toBeNull();
+  await target.evaluate((el) => el.setAttribute('data-measure', ''));
+  const veil = await page.addStyleTag({
+    content: '[data-measure], [data-measure] * { color: transparent !important; text-shadow: none !important; border-color: transparent !important; }',
+  });
+  const png = await page.screenshot({ clip: box!, animations: 'disabled' });
+  await veil.evaluate((el) => el.remove());
+  await target.evaluate((el) => el.removeAttribute('data-measure'));
+  const bg = await lightestPixel(page, png);
+  const r = ratio(rgb, bg);
+  return { line: `${label}: ${r.toFixed(2)}:1 (text rgb(${rgb.join(',')}), lightest behind rgb(${bg.join(',')}))`, ratio: r };
+}
+
 test.describe('home stage: contrast of the words over the pictures', () => {
   test('every line of every chapter keeps at least 4.5:1 against the lightest pixel behind it', async ({ page }) => {
     test.setTimeout(60_000);
@@ -264,27 +285,37 @@ test.describe('home stage: contrast of the words over the pictures', () => {
       await page.waitForTimeout(1200); // the cross-fade of the frames
 
       for (const selector of ['.hero__title', '.hero__text', '.hero__note']) {
-        const line = chapter.locator(selector);
-        const colour = await line.evaluate((el) => getComputedStyle(el).color);
-        const rgb = (colour.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
-        const box = await line.boundingBox();
-        expect(box, `${selector} of chapter ${k + 1} has a box`).not.toBeNull();
-
-        await page.addStyleTag({ content: `[data-chapter]:nth-child(${k + 1}) ${selector} { color: transparent !important; text-shadow: none !important; }` });
-        const png = await page.screenshot({ clip: box!, animations: 'disabled' });
-        await page.evaluate((sel) => {
-          const styles = [...document.querySelectorAll('style')].filter((s) => s.textContent?.includes(`${sel} { color: transparent`));
-          styles.forEach((s) => s.remove());
-        }, selector);
-
-        const bg = await lightestPixel(page, png);
-        const r = ratio(rgb, bg);
-        results.push(`chapter ${k + 1} ${selector}: ${r.toFixed(2)}:1 (text rgb(${rgb.join(',')}), lightest behind rgb(${bg.join(',')}))`);
-        if (r < 4.5) failures.push(results.at(-1)!);
+        const { line, ratio: r } = await measure(page, chapter.locator(selector), `chapter ${k + 1} ${selector}`);
+        results.push(line);
+        if (r < 4.5) failures.push(line);
       }
     }
     test.info().annotations.push({ type: 'contrast', description: results.join('\n') });
     console.log(results.join('\n'));
     expect(failures, 'lines under 4.5:1').toEqual([]);
+  });
+
+  test('the header laid over the stage keeps its words at 4.5:1 against the lightest pixel behind them', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await ready(page);
+    await handsOff(page);
+    await expect(page.locator('.site-header')).toHaveAttribute('data-over-stage', '');
+    await page.waitForTimeout(600); // the bar's colour transition
+
+    const targets = page.locator('.site-header :is(.logo--text, .site-nav a, .call-control)').locator('visible=true');
+    const count = await targets.count();
+    expect(count, 'header words measured').toBeGreaterThanOrEqual(2);
+    const results: string[] = [];
+    const failures: string[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const target = targets.nth(i);
+      const name = (await target.innerText()).trim().replace(/\s+/g, ' ');
+      const { line, ratio: r } = await measure(page, target, `header "${name}"`);
+      results.push(line);
+      if (r < 4.5) failures.push(line);
+    }
+    console.log(results.join('\n'));
+    expect(failures, 'header words under 4.5:1').toEqual([]);
   });
 });

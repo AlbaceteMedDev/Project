@@ -316,3 +316,97 @@ export function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/* ---------- lofted bodies ---------- */
+
+/** Catmull-Rom interpolation of station values (non-uniform t, clamped ends). */
+function crInterp(ts, vs, t) {
+  const n = ts.length;
+  if (t <= ts[0]) return vs[0];
+  if (t >= ts[n - 1]) return vs[n - 1];
+  let i = 0;
+  while (i < n - 2 && t > ts[i + 1]) i++;
+  const f = (t - ts[i]) / (ts[i + 1] - ts[i]);
+  const p0 = vs[i > 0 ? i - 1 : i], p1 = vs[i], p2 = vs[i + 1], p3 = vs[i + 2 < n ? i + 2 : i + 1];
+  const f2 = f * f, f3 = f2 * f;
+  return 0.5 * (2 * p1 + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f2 + (-p0 + 3 * p1 - 3 * p2 + p3) * f3);
+}
+
+/**
+ * Loft along a -> b: superelliptic cross-sections whose half-height rv (along v, closest to `up`),
+ * half-width rw (along w = u x v), centre offsets cv, cw, exponent n (2 ellipse .. 4 rounded
+ * rectangle) and taper (w widens with +v when > 0) are interpolated between stations
+ * [{ t: 0..1, rv, rw, cv, cw, n, taper }]. The ends are rounded with the smaller radius.
+ */
+export class Loft {
+  constructor(a, b, up, stations) {
+    const F = frame(sub(b, a), up);
+    this.ax = a[0]; this.ay = a[1]; this.az = a[2];
+    this.ux = F.u[0]; this.uy = F.u[1]; this.uz = F.u[2];
+    this.vx = F.v[0]; this.vy = F.v[1]; this.vz = F.v[2];
+    this.wx = F.w[0]; this.wy = F.w[1]; this.wz = F.w[2];
+    this.len = len(sub(b, a));
+    const st = stations.map((s) => ({ t: s.t, rv: s.rv, rw: s.rw, cv: s.cv || 0, cw: s.cw || 0, n: s.n || 2, taper: s.taper || 0 }));
+    this.ts = st.map((s) => s.t);
+    this.rv = st.map((s) => s.rv); this.rw = st.map((s) => s.rw);
+    this.cv = st.map((s) => s.cv); this.cw = st.map((s) => s.cw);
+    this.n = st.map((s) => s.n); this.tp = st.map((s) => s.taper);
+    let m = 0;
+    for (const s of st) m = Math.max(m, s.rv + Math.abs(s.cv), (s.rw + Math.abs(s.cw)) * (1 + Math.abs(s.taper)));
+    this.box = boxUnion(boxAround(a, m), boxAround(b, m));
+    this.frame = F;
+  }
+  /** Local point at axial fraction t with offsets (v, w). */
+  at(t, v = 0, w = 0) {
+    return [
+      this.ax + this.ux * t * this.len + this.vx * v + this.wx * w,
+      this.ay + this.uy * t * this.len + this.vy * v + this.wy * w,
+      this.az + this.uz * t * this.len + this.vz * v + this.wz * w,
+    ];
+  }
+  d(x, y, z) {
+    const px = x - this.ax, py = y - this.ay, pz = z - this.az;
+    const s = px * this.ux + py * this.uy + pz * this.uz;
+    let t = s / this.len;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const ds = s - t * this.len;
+    const rv = crInterp(this.ts, this.rv, t), rw0 = crInterp(this.ts, this.rw, t);
+    const cv = crInterp(this.ts, this.cv, t), cw = crInterp(this.ts, this.cw, t);
+    const n = crInterp(this.ts, this.n, t), tp = crInterp(this.ts, this.tp, t);
+    const pv = px * this.vx + py * this.vy + pz * this.vz - cv;
+    const pw = px * this.wx + py * this.wy + pz * this.wz - cw;
+    let qv = pv / rv;
+    const k = qv < -1 ? -1 : qv > 1 ? 1 : qv;
+    const rw = rw0 * (1 + tp * k);
+    const av = Math.abs(qv), aw = Math.abs(pw / rw);
+    const e = n === 2 ? Math.sqrt(av * av + aw * aw) : Math.pow(Math.pow(av, n) + Math.pow(aw, n), 1 / n);
+    const rm = rv < rw ? rv : rw;
+    if (ds === 0) return (e - 1) * rm;
+    const q = ds / rm;
+    return (Math.sqrt(e * e + q * q) - 1) * rm;
+  }
+}
+
+/** Superellipsoid with radii r = [ru, rv, rw] on frame F and exponent n (2 = ellipsoid). */
+export class SuperEllipsoid {
+  constructor(c, r, n = 3, F = null) {
+    this.cx = c[0]; this.cy = c[1]; this.cz = c[2];
+    this.a = r[0]; this.b = r[1]; this.c = r[2];
+    this.n = n;
+    const f = F || { u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
+    this.ux = f.u[0]; this.uy = f.u[1]; this.uz = f.u[2];
+    this.vx = f.v[0]; this.vy = f.v[1]; this.vz = f.v[2];
+    this.wx = f.w[0]; this.wy = f.w[1]; this.wz = f.w[2];
+    this.rm = Math.min(r[0], r[1], r[2]);
+    this.box = boxAround(c, Math.hypot(r[0], r[1], r[2]));
+  }
+  d(x, y, z) {
+    const px = x - this.cx, py = y - this.cy, pz = z - this.cz;
+    const lx = Math.abs((px * this.ux + py * this.uy + pz * this.uz) / this.a);
+    const ly = Math.abs((px * this.vx + py * this.vy + pz * this.vz) / this.b);
+    const lz = Math.abs((px * this.wx + py * this.wy + pz * this.wz) / this.c);
+    const n = this.n;
+    const e = Math.pow(Math.pow(lx, n) + Math.pow(ly, n) + Math.pow(lz, n), 1 / n);
+    return (e - 1) * this.rm;
+  }
+}

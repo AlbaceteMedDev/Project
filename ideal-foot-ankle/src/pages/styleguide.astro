@@ -380,8 +380,7 @@ const surfaces = [
             <p class="label">Category label</p>
             <p class="lead">A lead paragraph sets the scene in two or three lines and is held to a shorter measure than running text.</p>
             <p>
-              Running text at 17px, set at 1.6 and capped at 33em, about seventy characters a line.
-              <a href="/new-patients/">A link</a>{' '}keeps its underline. <strong>Bold</strong> is the only emphasis.
+              Running text at 17px, set at 1.6 and capped at 33em, about seventy characters a line.{' '}<a href="/new-patients/">A link</a>{' '}keeps its underline. <strong>Bold</strong> is the only emphasis.
             </p>
             <p class="fine">Fine print: 13px, the floor.</p>
           </div>
@@ -791,6 +790,11 @@ const surfaces = [
     font-weight: var(--w-semibold);
   }
 
+  /* Token names stay whole; on a phone the table scrolls sideways instead. */
+  .sg-table th[scope='row'] {
+    white-space: nowrap;
+  }
+
   /* A subsection heading inside a section's stack gets more room above than the stack's own gap. */
   .stack > h3:not(:first-child) {
     margin-block-start: var(--s-6);
@@ -867,20 +871,28 @@ const surfaces = [
     gap: var(--s-3);
   }
 
+  /* On a phone: name and value on one line, the bar full width beneath. */
   .sg-spaces li {
     display: grid;
-    grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
-    gap: var(--s-1) var(--s-4);
-    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-1) var(--s-3);
+    align-items: baseline;
   }
 
-  .sg-spaces .sg-meta {
-    grid-column: 2;
+  .sg-spaces .sg-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
   @media (width >= 48rem) {
     .sg-spaces li {
       grid-template-columns: 10rem minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: center;
+    }
+
+    .sg-spaces .sg-bar {
+      grid-column: 2;
+      grid-row: 1;
     }
 
     .sg-spaces .sg-meta {
