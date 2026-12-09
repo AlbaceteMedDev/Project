@@ -3,7 +3,7 @@
  *
  * The bases are parallel projections, 2000 x 2000 px, 1400 px per foot length, with the model
  * point (x 0, y 0.33, z 0.5) at the centre (media/scan/shots.mjs FINDER, src/finder/views.ts).
- * The guide shows the central 1500 px square (CROP), so a point's place is a percentage of that.
+ * The guide shows a 4:3 window of each base (GUIDE_CROP), so a point's place is a percentage of that.
  *
  * Model frame: a RIGHT foot, x medial positive, y up from the floor, z heel (0) to big-toe tip (1).
  * Screen directions per base, from the cameras in media/scan/shots.mjs:
@@ -16,7 +16,7 @@
  * Plain data and pure functions: pages and the browser both import this file.
  */
 import type { HotspotView } from '../data/hotspots';
-import { BASE_SIZE, CROP, PX_PER_UNIT } from './views';
+import { BASE_SIZE, PX_PER_UNIT } from './views';
 
 export type GuideView = 'inner' | 'outer' | 'sole' | 'back' | 'top';
 
@@ -51,9 +51,34 @@ export function basePixel(view: GuideView, [x, y, z]: readonly [number, number, 
   }
 }
 
-/** Percent position (0..100) of a model point within the cropped base the guide shows. */
+/**
+ * The 4:3 window of each 2000 px base the guide shows, in base pixels. The side views sit low, where
+ * the foot is; the plan views and the back keep the whole length of the foot in frame.
+ */
+export const GUIDE_CROP: Record<GuideView, { x: number; y: number; w: number; h: number }> = {
+  inner: { x: 250, y: 520, w: 1500, h: 1125 },
+  outer: { x: 250, y: 520, w: 1500, h: 1125 },
+  sole: { x: 0, y: 250, w: 2000, h: 1500 },
+  top: { x: 0, y: 250, w: 2000, h: 1500 },
+  back: { x: 0, y: 330, w: 2000, h: 1500 },
+};
+
+/** Percent position (0..100) of a model point within the window the guide shows. */
 export function guidePercent(view: GuideView, at: readonly [number, number, number]): [number, number] {
   const [px, py] = basePixel(view, at);
+  const c = GUIDE_CROP[view];
   const round = (v: number) => Math.round(v * 100) / 100;
-  return [round(((px - CROP.x) / CROP.size) * 100), round(((py - CROP.y) / CROP.size) * 100)];
+  return [round(((px - c.x) / c.w) * 100), round(((py - c.y) / c.h) * 100)];
+}
+
+/** Where the whole base sits in the window, as CSS percentages of the window. */
+export function guideFrame(view: GuideView): { left: number; top: number; width: number; height: number } {
+  const c = GUIDE_CROP[view];
+  const round = (v: number) => Math.round(v * 1000) / 1000;
+  return { left: round((-c.x / c.w) * 100), top: round((-c.y / c.h) * 100), width: round((BASE_SIZE / c.w) * 100), height: round((BASE_SIZE / c.h) * 100) };
+}
+
+/** Diameter of a hotspot's glow, as a percentage of the window width. */
+export function haloPercent(view: GuideView, radius: number): number {
+  return Math.round(((radius * PX_PER_UNIT * 3.2) / GUIDE_CROP[view].w) * 100 * 100) / 100;
 }

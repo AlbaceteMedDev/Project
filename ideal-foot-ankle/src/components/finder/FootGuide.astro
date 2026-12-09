@@ -27,7 +27,7 @@ import topBase from '../../assets/media/finder-top.webp';
 import backBase from '../../assets/media/finder-back.webp';
 import { hotspots, linkSlug, shownSlugs, ILLUSTRATION_LINE, type Hotspot } from '../../data/hotspots';
 import { zones } from '../../data/zones';
-import { guideViews, guidePercent, type GuideView } from '../../finder/guide-views';
+import { guideFrame, guidePercent, guideViews, haloPercent, type GuideView } from '../../finder/guide-views';
 import { servicePath, woundCareShown } from '../../lib/services';
 import Button from '../ui/Button.astro';
 import CallControl from '../ui/CallControl.astro';
@@ -57,7 +57,7 @@ const bases: Record<GuideView, ImageMetadata> = { inner: innerBase, outer: outer
 const views = guideViews.filter((v) => spots.some((h) => h.views.includes(v.shows)));
 const firstView = views.find((v) => first.views.includes(v.shows)) ?? views[0];
 
-/* The base fills 4/3 of the box so its central 1500 px square (CROP) fills the box. */
+/* Each base is placed so its 4:3 window (GUIDE_CROP) fills the figure. */
 const pictures = await Promise.all(
   views.map(async (v) => {
     const widths = [640, 960, 1400, 2000];
@@ -65,7 +65,8 @@ const pictures = await Promise.all(
       getImage({ src: bases[v.id], widths, format: 'avif' }),
       getImage({ src: bases[v.id], widths, format: 'webp' }),
     ]);
-    return { id: v.id, avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, src: webp.src };
+    const f = guideFrame(v.id);
+    return { id: v.id, avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, src: webp.src, style: `--l:${f.left}%;--t:${f.top}%;--w:${f.width}%;--h:${f.height}%` };
   }),
 );
 
@@ -109,7 +110,7 @@ const markers = views.map((v) => ({
     .filter((h) => h.views.includes(v.shows))
     .map((h) => {
       const [x, y] = guidePercent(v.id, h.anchor.at);
-      return { h, x, y, side: x > 62 ? 'start' : 'end', halo: Math.round(((h.radius * 1400) / 1500) * 320 * 100) / 100 };
+      return { h, x, y, side: x > 62 ? 'start' : 'end', halo: haloPercent(v.id, h.radius) };
     }),
 }));
 
@@ -141,9 +142,9 @@ const Hs = level === 2 ? 'h4' : 'h5';
         <div class="guide__figure" data-figure>
           {
             pictures.map((p) => (
-              <picture class="guide__base" data-base={p.id} data-active={p.id === firstView.id ? '' : undefined}>
-                <source type="image/avif" srcset={p.avif} sizes="(min-width: 62rem) 46rem, 133vw" />
-                <img src={p.src} srcset={p.webp} sizes="(min-width: 62rem) 46rem, 133vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
+              <picture class="guide__base" data-base={p.id} data-active={p.id === firstView.id ? '' : undefined} style={p.style}>
+                <source type="image/avif" srcset={p.avif} sizes="(min-width: 62rem) 60rem, 140vw" />
+                <img src={p.src} srcset={p.webp} sizes="(min-width: 62rem) 60rem, 140vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
               </picture>
             ))
           }
@@ -243,7 +244,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
                       {checks.map((l, i) => (
                         <>
                           {i > 0 && (i === checks.length - 1 ? ' or ' : ', ')}
-                          <a href={l.href}>{l.title.toLowerCase()}</a>
+                          <a href={l.href}>{l.title}</a>
                         </>
                       ))}
                       .
@@ -404,7 +405,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
       align-items: start;
     }
 
-    .guide__cards {
+    .guide__visual {
       position: sticky;
       top: calc(var(--header-h, 4rem) + var(--s-4));
     }
@@ -472,7 +473,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
 
   .guide__figure {
     position: relative;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: var(--r-tile);
     background: var(--c-stage);
@@ -481,7 +482,10 @@ const Hs = level === 2 ? 'h4' : 'h5';
 
   .guide__base {
     position: absolute;
-    inset: -16.6667%;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+    height: var(--h);
     display: none;
   }
 

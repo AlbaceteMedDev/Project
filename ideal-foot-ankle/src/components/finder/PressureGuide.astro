@@ -1,0 +1,543 @@
+---
+/**
+ * PressureGuide. "What your footprint can show": the pressure print of the sole with a heat glow for
+ * each region, and a switch between the patterns in src/data/pressure-patterns.ts. Each pattern's card
+ * says what it means, where the load moves against a typical foot, which spots it can make sore,
+ * and what can help.
+ *
+ * Levels are drawing values on one scale shared by every pattern; they are never shown as numbers.
+ * The glow positions come from src/finder/pressure-regions.ts on the finder-sole base.
+ *
+ * Without JavaScript  the typical pattern, and every card in a list.
+ * With JavaScript     a pattern switch, one card at a time, glows that ease between patterns.
+ *
+ * Props
+ *   only?   Pattern ids to show. Default: all.
+ *   start?  Pattern whose card opens first. Default: the first shown.
+ */
+import { getImage } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import soleBase from '../../assets/media/finder-sole.webp';
+import { hotspots, linkSlug, shownSlugs, ILLUSTRATION_LINE } from '../../data/hotspots';
+import { pressurePatterns, pressureRegions } from '../../data/pressure-patterns';
+import { heat, pressFrame, regionBox, regionShape } from '../../finder/pressure-regions';
+import { servicePath, woundCareShown } from '../../lib/services';
+import Button from '../ui/Button.astro';
+import CallControl from '../ui/CallControl.astro';
+import SafetyNote from '../ui/SafetyNote.astro';
+
+interface Props {
+  only?: string[];
+  start?: string;
+}
+const { only, start } = Astro.props;
+
+const patterns = only ? pressurePatterns.filter((p) => only.includes(p.id)) : pressurePatterns;
+if (patterns.length === 0) throw new Error('PressureGuide: no patterns to show');
+const first = patterns.find((p) => p.id === start) ?? patterns[0];
+
+const widths = [640, 960, 1400, 2000];
+const [avif, webp] = await Promise.all([getImage({ src: soleBase, widths, format: 'avif' }), getImage({ src: soleBase, widths, format: 'webp' })]);
+const f = pressFrame();
+const frame = `--l:${f.left}%;--t:${f.top}%;--w:${f.width}%;--h:${f.height}%`;
+const boxes = Object.fromEntries(pressureRegions.map((r) => [r, regionBox(r)]));
+
+const pages = async (slugs: readonly string[]) => {
+  const out: { title: string; href: string }[] = [];
+  for (const slug of shownSlugs(slugs, woundCareShown)) {
+    const entry = await getEntry('services', slug);
+    if (entry) out.push({ title: entry.data.title, href: servicePath(entry) });
+  }
+  return out;
+};
+const list = (items: string[]) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+
+const cards = await Promise.all(
+  patterns.map(async (p) => ({
+    p,
+    higher: list(p.load.filter((l) => l.vsTypical === 'higher').map((l) => regionShape[l.region].name)),
+    lower: list(p.load.filter((l) => l.vsTypical === 'lower').map((l) => regionShape[l.region].name)),
+    spots: p.linkedTo.hotspots.map((id) => hotspots.find((h) => h.id === id)?.label).filter(Boolean) as string[],
+    read: await pages(p.linkedTo.slugs.filter((s) => linkSlug(s, woundCareShown))),
+    helps: await pages(p.helps),
+  })),
+);
+
+const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<section class="press stage" aria-labelledby={`${uid}-title`}>
+  <div class="wrap press__in">
+    <header class="press__head">
+      <h2 class="press__title" id={`${uid}-title`}>What your footprint can show.</h2>
+      <p class="press__lead">
+        The shape of a foot changes where it carries weight. Choose a pattern to see where the load moves, which spots it can make sore, and what
+        can help.
+      </p>
+    </header>
+
+    <ifa-press class="press__grid" data-start={first.id}>
+      <div class="press__visual">
+        <div class="press__switch" role="group" aria-label="Pressure pattern" data-switch hidden>
+          {
+            patterns.map((p) => (
+              <button class="press__btn" type="button" data-pattern-btn={p.id} aria-pressed={p.id === first.id ? 'true' : 'false'}>
+                {p.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="press__figure">
+          <picture class="press__base" style={frame}>
+            <source type="image/avif" srcset={avif.srcSet.attribute} sizes="(min-width: 62rem) 62rem, 180vw" />
+            <img src={webp.src} srcset={webp.srcSet.attribute} sizes="(min-width: 62rem) 62rem, 180vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
+          </picture>
+          <div class="press__heat" aria-hidden="true">
+            {
+              pressureRegions.map((r) => {
+                const b = boxes[r];
+                const loads = Object.fromEntries(patterns.map((p) => [p.id, p.load.find((l) => l.region === r)!]));
+                const now = loads[first.id];
+                return (
+                  <span
+                    class="press__glow"
+                    data-region={r}
+                    data-levels={JSON.stringify(Object.fromEntries(patterns.map((p) => [p.id, [heat(loads[p.id].level), loads[p.id].level, loads[p.id].vsTypical]])))}
+                    style={`--x:${b.x}%;--y:${b.y}%;--gw:${b.w}%;--gh:${b.h}%;--c:${heat(now.level)};--lv:${now.level}`}
+                    data-shift={now.vsTypical}
+                  />
+                );
+              })
+            }
+          </div>
+        </div>
+
+        <div class="press__legend" aria-hidden="true">
+          <span>Less load</span>
+          <span class="press__ramp"></span>
+          <span>More load</span>
+        </div>
+        <p class="press__note">{ILLUSTRATION_LINE} The glow shows the direction of change reported in studies, not measured values.</p>
+      </div>
+
+      <div class="press__cards">
+        {
+          cards.map(({ p, higher, lower, spots, read, helps }) => (
+            <article class="press__card" data-card={p.id} data-active={p.id === first.id ? '' : undefined} aria-labelledby={`${uid}-${p.id}`}>
+              <p class="press__kicker">Pressure pattern</p>
+              <h3 class="press__card-title" id={`${uid}-${p.id}`}>
+                {p.label}
+              </h3>
+              <p class="press__what">{p.what}</p>
+
+              {(higher || lower) && (
+                <dl class="press__shift">
+                  {higher && (
+                    <div>
+                      <dt>More load under</dt>
+                      <dd>{higher}</dd>
+                    </div>
+                  )}
+                  {lower && (
+                    <div>
+                      <dt>Less load under</dt>
+                      <dd>{lower}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+
+              {spots.length > 0 && (
+                <div class="press__block">
+                  <h4 class="press__h">Spots it can make sore</h4>
+                  <ul class="press__tags">
+                    {spots.map((s) => (
+                      <li>{s}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(read.length > 0 || helps.length > 0) && (
+                <div class="press__block">
+                  {read.length > 0 && (
+                    <>
+                      <h4 class="press__h">Read about it</h4>
+                      <ul class="press__links">
+                        {read.map((l) => (
+                          <li>
+                            <a class="press__pill" href={l.href}>
+                              {l.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {helps.length > 0 && (
+                    <>
+                      <h4 class="press__h">What can help</h4>
+                      <ul class="press__links">
+                        {helps.map((l) => (
+                          <li>
+                            <a class="press__pill" href={l.href}>
+                              {l.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              )}
+
+              <details class="press__more">
+                <summary>How this picture was drawn</summary>
+                <p>{p.loadBasis}</p>
+              </details>
+              <details class="press__more">
+                <summary>Sources ({p.sources.length})</summary>
+                <ol>
+                  {p.sources.map((s) => (
+                    <li>{s.url ? <a href={s.url} rel="noopener">{s.title}</a> : s.title}</li>
+                  ))}
+                </ol>
+              </details>
+
+              <div class="press__actions">
+                <CallControl variant="onStage" label="Call an office" />
+                <Button href="/request-appointment/" variant="onStageSecondary" arrow={false}>
+                  Request an appointment
+                </Button>
+              </div>
+              <SafetyNote class="press__safety" />
+            </article>
+          ))
+        }
+      </div>
+      <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
+    </ifa-press>
+  </div>
+</section>
+
+<script>
+  /** <ifa-press>: one pattern at a time. The glows take their colour and size from data-levels. */
+  class IfaPress extends HTMLElement {
+    connectedCallback() {
+      this.classList.add('is-live');
+      this.querySelector<HTMLElement>('[data-switch]')?.removeAttribute('hidden');
+      this.addEventListener('click', (event) => {
+        const btn = (event.target as HTMLElement).closest<HTMLElement>('[data-pattern-btn]');
+        if (btn) this.show(btn.dataset.patternBtn!, true);
+      });
+      this.show(this.dataset.start!, false);
+    }
+
+    show(id: string, announce: boolean) {
+      this.querySelectorAll<HTMLElement>('[data-pattern-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.patternBtn === id)));
+      this.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => c.toggleAttribute('data-active', c.dataset.card === id));
+      this.querySelectorAll<HTMLElement>('[data-region]').forEach((g) => {
+        const levels = JSON.parse(g.dataset.levels || '{}') as Record<string, [string, number, string]>;
+        const hit = levels[id];
+        if (!hit) return;
+        g.style.setProperty('--c', hit[0]);
+        g.style.setProperty('--lv', String(hit[1]));
+        g.dataset.shift = hit[2];
+      });
+      if (announce) {
+        const name = this.querySelector(`[data-card="${id}"] .press__card-title`)?.textContent?.trim();
+        const status = this.querySelector<HTMLElement>('[data-status]');
+        if (status) status.textContent = `Showing ${name}.`;
+      }
+    }
+  }
+  if (!customElements.get('ifa-press')) customElements.define('ifa-press', IfaPress);
+</script>
+
+<style>
+  .press__in {
+    display: grid;
+    gap: var(--s-6);
+    padding-block: var(--section);
+    border-top: 1px solid var(--line);
+  }
+
+  .press__head {
+    display: grid;
+    gap: var(--s-3);
+    max-width: var(--measure-lead, 40rem);
+  }
+
+  .press__title {
+    color: var(--heading);
+    font-size: var(--t-h1);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+  }
+
+  .press__lead {
+    color: var(--muted);
+    font-size: var(--t-lead);
+  }
+
+  .press__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  @media (width >= 62rem) {
+    .press__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .press__visual {
+      position: sticky;
+      top: calc(var(--header-h, 4rem) + var(--s-4));
+    }
+  }
+
+  .press__visual {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .press__switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .press__switch[hidden] {
+    display: none;
+  }
+
+  .press__btn {
+    min-height: var(--target, 44px);
+    padding-inline: var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--t-small);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+  }
+
+  .press__btn:hover {
+    border-color: var(--heading);
+  }
+
+  .press__btn[aria-pressed='true'] {
+    background: var(--heading);
+    border-color: var(--heading);
+    color: var(--bg);
+  }
+
+  .press__figure {
+    position: relative;
+    width: min(100%, calc(min(68vh, 46rem) * 0.75));
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: var(--r-tile);
+    background: var(--c-stage);
+    isolation: isolate;
+  }
+
+  .press__base {
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+    height: var(--h);
+  }
+
+  .press__base img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .press__heat {
+    position: absolute;
+    inset: 0;
+    filter: blur(5px) saturate(1.2);
+  }
+
+  /* One glow per region: colour and size follow the drawing level. */
+  .press__glow {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--gw) * (1 + 0.5 * var(--lv)));
+    height: calc(var(--gh) * (1 + 0.5 * var(--lv)));
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 45%, transparent) 55%, transparent);
+    mix-blend-mode: screen;
+    opacity: calc(0.35 + 0.6 * var(--lv));
+    transition:
+      width 600ms var(--ease),
+      height 600ms var(--ease),
+      opacity 600ms var(--ease),
+      background 600ms var(--ease);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press__glow {
+      transition: none;
+    }
+  }
+
+  .press__legend {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+
+  .press__ramp {
+    flex: 0 1 12rem;
+    height: 0.5rem;
+    border-radius: var(--r-pill);
+    background: linear-gradient(90deg, rgb(40 90 255), rgb(47 211 255) 35%, rgb(255 225 77) 60%, rgb(255 138 61) 80%, rgb(255 59 59));
+  }
+
+  .press__note {
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+
+  .press__cards {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .press__card {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
+  }
+
+  .is-live .press__card:not([data-active]) {
+    display: none;
+  }
+
+  .press__kicker {
+    color: var(--accent);
+    font-size: var(--t-label);
+    font-weight: var(--w-semibold);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+  }
+
+  .press__card-title {
+    margin-top: calc(var(--s-4) * -1);
+    color: var(--heading);
+    font-size: var(--t-h2);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+  }
+
+  .press__what {
+    font-size: var(--t-body-lg, var(--t-body));
+  }
+
+  .press__shift {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .press__shift div {
+    display: grid;
+    gap: var(--s-1);
+    padding-inline-start: var(--s-4);
+    border-inline-start: 2px solid rgb(255 138 61);
+  }
+
+  .press__shift div + div {
+    border-inline-start-color: rgb(47 211 255);
+  }
+
+  .press__shift dt,
+  .press__h {
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .press__block {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .press__tags,
+  .press__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .press__tags li {
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--r-pill);
+    background: var(--bg-sunk);
+    font-size: var(--t-small);
+  }
+
+  .press__pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-inline: var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    color: var(--text);
+    font-size: var(--t-small);
+    font-weight: var(--w-medium);
+    text-decoration: none;
+  }
+
+  .press__pill:hover {
+    border-color: var(--accent);
+  }
+
+  .press__more {
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .press__more summary {
+    min-height: var(--target, 44px);
+    display: flex;
+    align-items: center;
+    color: var(--text);
+    cursor: pointer;
+    font-weight: var(--w-semibold);
+  }
+
+  .press__more ol {
+    display: grid;
+    gap: var(--s-1);
+    padding-inline-start: var(--s-5);
+    list-style: decimal;
+  }
+
+  .press__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  .press__safety {
+    font-size: var(--t-small);
+  }
+</style>
