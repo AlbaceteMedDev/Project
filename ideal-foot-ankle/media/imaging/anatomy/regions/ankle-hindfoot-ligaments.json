@@ -298,9 +298,9 @@
    "bone": "talus",
    "description": "Sulcus tali, the groove on the underside of the talus between the posterior and middle facets that roofs the tarsal canal: upper attachment of the interosseous talocalcaneal ligament.",
    "approx": [
-    0.0102,
-    0.2258,
-    0.2599
+    -0.0083,
+    0.2263,
+    0.2585
    ]
   },
   {
@@ -308,9 +308,9 @@
    "bone": "calcaneus",
    "description": "Sulcus calcanei, the groove on the upper calcaneus between the posterior and middle facets that floors the tarsal canal: lower attachment of the interosseous talocalcaneal ligament.",
    "approx": [
-    0.0066,
-    0.1923,
-    0.2548
+    -0.0066,
+    0.2026,
+    0.259
    ]
   },
   {
@@ -318,9 +318,9 @@
    "bone": "calcaneus",
    "description": "Notch (coronoid fossa) between the anterior and middle calcaneal facets: origin of the medioplantar oblique and inferoplantar longitudinal parts of the spring ligament.",
    "approx": [
-    0.0432,
-    0.1943,
-    0.3099
+    0.0263,
+    0.1921,
+    0.3075
    ]
   },
   {
@@ -328,9 +328,9 @@
    "bone": "navicular",
    "description": "Dorsolateral corner of the navicular next to the talonavicular joint: insertion of the calcaneonavicular limb of the bifurcate ligament.",
    "approx": [
-    0.0043,
-    0.2252,
-    0.3884
+    0.0023,
+    0.2172,
+    0.3881
    ]
   }
  ],
@@ -2734,6 +2734,1959 @@
     "hermans2010",
     "lee2005",
     "golano2010",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "interosseous-talocalcaneal-ligament",
+   "name": "Interosseous talocalcaneal ligament",
+   "plainName": "Ligament inside the tunnel between the talus and heel bone",
+   "aka": [
+    "ITCL",
+    "ligament of the tarsal canal",
+    "ligamentum talocalcaneum interosseum"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "thin, nearly vertical band in the medial part of the tarsal canal, just in front of the posterior talocalcaneal joint",
+    "thicknessMm": {
+     "value": 2.1,
+     "range": [
+      1.3,
+      2.9
+     ],
+     "sourceIds": [
+      "kim2017"
+     ]
+    },
+    "widthMm": {
+     "value": 2.9,
+     "range": [
+      1.7,
+      4
+     ],
+     "sourceIds": [
+      "kim2017"
+     ]
+    },
+    "lengthMm": {
+     "value": 10,
+     "range": [
+      6,
+      15
+     ],
+     "sourceIds": [
+      "michels2023",
+      "li2013"
+     ],
+     "note": "Estimate: the canal height it spans; no measured length in these sources."
+    },
+    "path": [
+     {
+      "anchor": "calcaneusSulcusCalcanei",
+      "offsetMm": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "note": "origin in the sulcus calcanei in front of the posterior facet"
+     },
+     {
+      "anchor": "calcaneusSulcusCalcanei",
+      "offsetMm": [
+       -0.3,
+       3,
+       0
+      ],
+      "note": "rises almost vertically in the medial tarsal canal"
+     },
+     {
+      "anchor": "talusSulcusTali",
+      "offsetMm": [
+       0,
+       -0.1,
+       0
+      ],
+      "note": "inserts in the sulcus tali"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "calcaneusSulcusCalcanei",
+    "note": "Sulcus calcanei, the floor of the tarsal canal in front of the posterior facet."
+   },
+   "insertion": {
+    "anchor": "talusSulcusTali",
+    "note": "Sulcus tali, the roof of the tarsal canal."
+   },
+   "relations": [
+    {
+     "type": "medial-to",
+     "target": "cervical-ligament"
+    },
+    {
+     "type": "anterior-to",
+     "target": "subtalar-joint-capsule"
+    },
+    {
+     "type": "medial-to",
+     "target": "anterior-capsular-ligament-of-subtalar-joint"
+    },
+    {
+     "type": "arises-from",
+     "target": "calcaneusSulcusCalcanei"
+    },
+    {
+     "type": "inserts-on",
+     "target": "talusSulcusTali"
+    }
+   ],
+   "function": "Ties the talus to the calcaneus at the centre of subtalar movement; it limits the heel rolling inward and helps keep the subtalar joint stable.",
+   "clinical": [
+    {
+     "note": "Injured in about half of acute inversion sprains in one series and often torn in progressive collapsing foot deformity; injury can leave the subtalar joint unstable and is easily missed.",
+     "services": [
+      "ankle-sprains",
+      "flat-feet-high-arches",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "tochigi1998",
+      "kim2023",
+      "michels2023"
+     ]
+    }
+   ],
+   "variation": "Band-like in about 92% of feet; with the medial root of the inferior extensor retinaculum it forms a V-shape in the canal. Older texts use the name for all the ligaments in the canal and sinus together, giving a breadth of 2.5 cm.",
+   "modalities": {
+    "mri": "Thin dark band crossing the tarsal canal from the calcaneus up to the talus on coronal and sagittal images, about 2 mm thick, surrounded by bright canal fat on T1.",
+    "us": "Too deep to show reliably.",
+    "ct": "Not separable from the canal fat.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin, upright band in the tunnel between the talus and the heel bone, surrounded by fat.",
+   "sourceIds": [
+    "kim2017",
+    "jotoku2006",
+    "li2013",
+    "michels2021",
+    "michels2023",
+    "yamaguchi2018",
+    "tochigi1998",
+    "kim2023",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "cervical-ligament",
+   "name": "Cervical ligament",
+   "plainName": "Neck ligament of the talus in the sinus tarsi",
+   "aka": [
+    "ligamentum cervicis",
+    "talocalcaneal cervical ligament",
+    "anterior talocalcaneal ligament (older texts)",
+    "ligamentum talocalcaneum anterius"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "strong fan- or band-shaped striated ligament at about 45 degrees in the sinus tarsi",
+    "thicknessMm": {
+     "value": 3,
+     "range": [
+      2,
+      5
+     ],
+     "sourceIds": [
+      "kim2017",
+      "li2013"
+     ],
+     "note": "Estimate: described as the main ligament of the sinus tarsi; thickness not measured in these sources."
+    },
+    "widthMm": {
+     "value": 14.5,
+     "range": [
+      11.4,
+      19.5
+     ],
+     "sourceIds": [
+      "michels2021"
+     ],
+     "note": "About 13.6 mm at the talus and 15.8 mm at the calcaneus."
+    },
+    "lengthMm": {
+     "value": 16,
+     "range": [
+      12.4,
+      21.4
+     ],
+     "sourceIds": [
+      "michels2021"
+     ],
+     "note": "Anterior border 13.9 mm and posterior border 18.5 mm (means)."
+    },
+    "path": [
+     {
+      "anchor": "calcaneusSinusTarsiFloor",
+      "offsetMm": [
+       0,
+       0.2,
+       0
+      ],
+      "note": "origin on the floor of the sinus tarsi"
+     },
+     {
+      "anchor": "calcaneusSinusTarsiFloor",
+      "offsetMm": [
+       2.5,
+       4.5,
+       3
+      ],
+      "note": "rises obliquely forward and inward across the sinus tarsi"
+     },
+     {
+      "anchor": "talarNeckLateral",
+      "offsetMm": [
+       -3.1,
+       -7.8,
+       -1.1
+      ],
+      "note": "inserts on the inferolateral talar neck (cervical tubercle)"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "calcaneusSinusTarsiFloor",
+    "note": "Upper surface of the calcaneus in the sinus tarsi, medial to the extensor digitorum brevis origin."
+   },
+   "insertion": {
+    "anchor": "talarNeckLateral",
+    "note": "Inferolateral talar neck (cervical tubercle)."
+   },
+   "relations": [
+    {
+     "type": "lateral-to",
+     "target": "interosseous-talocalcaneal-ligament"
+    },
+    {
+     "type": "anterior-to",
+     "target": "interosseous-talocalcaneal-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "calcaneusSinusTarsiFloor"
+    },
+    {
+     "type": "inserts-on",
+     "target": "talarNeckLateral"
+    },
+    {
+     "type": "contained-in",
+     "target": "talocalcaneonavicular-joint-capsule"
+    }
+   ],
+   "function": "The strongest ligament between the talus and calcaneus in the sinus tarsi; it limits the heel rolling inward and holds the talar neck to the calcaneus.",
+   "clinical": [
+    {
+     "note": "Torn in inversion sprains and in sinus tarsi syndrome (pain on the outer side of the foot in front of the ankle), where MRI shows ligament tears, altered sinus fat and thickened joint lining.",
+     "services": [
+      "ankle-sprains",
+      "sports-injuries",
+      "diagnostic-ultrasound"
+     ],
+     "sourceIds": [
+      "lee2008",
+      "tochigi1998"
+     ]
+    },
+    {
+     "note": "Torn in about 60% of feet with progressive collapsing foot deformity on MRI, against about 11% of controls.",
+     "services": [
+      "flat-feet-high-arches"
+     ],
+     "sourceIds": [
+      "kim2023"
+     ]
+    }
+   ],
+   "variation": "Single fan or several separate bundles; older texts call the ligament in this position the anterior talocalcaneal ligament.",
+   "modalities": {
+    "mri": "Fan- or band-shaped striated dark bundles crossing the sinus tarsi at about 45 degrees on sagittal and coronal images, outlined by bright fat on T1.",
+    "us": "Partly seen through the lateral sinus tarsi opening as a fibrillar band deep to the extensor digitorum brevis.",
+    "ct": "Not separable from sinus fat.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A strong fan of fibres slanting across the fatty hollow on the outer side of the hindfoot, from the heel bone up to the neck of the talus.",
+   "sourceIds": [
+    "michels2021",
+    "michels2023",
+    "kim2017",
+    "li2013",
+    "yamaguchi2018",
+    "lee2008",
+    "tochigi1998",
+    "kim2023",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "anterior-capsular-ligament-of-subtalar-joint",
+   "name": "Anterior capsular ligament of the posterior talocalcaneal joint",
+   "plainName": "Front wall ligament of the main subtalar joint",
+   "aka": [
+    "anterior capsular ligament",
+    "ACaL",
+    "anterior capsule of the posterior subtalar joint"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "short vertical rectangle forming the front wall of the posterior talocalcaneal joint",
+    "thicknessMm": {
+     "value": 2.2,
+     "range": [
+      1.7,
+      2.7
+     ],
+     "sourceIds": [
+      "kim2017"
+     ]
+    },
+    "widthMm": {
+     "value": 8.8,
+     "range": [
+      7.3,
+      10.3
+     ],
+     "sourceIds": [
+      "kim2017"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "calcaneusSulcusCalcanei",
+      "offsetMm": [
+       -6,
+       1.9,
+       -1.3
+      ],
+      "note": "calcaneal attachment at the front edge of the posterior facet"
+     },
+     {
+      "anchor": "talusSulcusTali",
+      "offsetMm": [
+       -5.5,
+       -0.3,
+       -0.8
+      ],
+      "note": "talar attachment at the front edge of the posterior facet"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "calcaneusSulcusCalcanei",
+    "note": "Calcaneus at the front edge of the posterior facet."
+   },
+   "insertion": {
+    "anchor": "talusSulcusTali",
+    "note": "Talus at the front edge of the posterior facet."
+   },
+   "relations": [
+    {
+     "type": "lateral-to",
+     "target": "interosseous-talocalcaneal-ligament"
+    },
+    {
+     "type": "posterior-to",
+     "target": "cervical-ligament"
+    },
+    {
+     "type": "contained-in",
+     "target": "subtalar-joint-capsule"
+    }
+   ],
+   "function": "A thickening of the front of the posterior subtalar joint capsule that adds to the restraint of the talus on the calcaneus.",
+   "clinical": [
+    {
+     "note": "Can be injured with the other sinus tarsi ligaments in inversion sprains and subtalar instability.",
+     "services": [
+      "ankle-sprains"
+     ],
+     "sourceIds": [
+      "michels2023"
+     ]
+    }
+   ],
+   "variation": "Present in about 95% of feet.",
+   "modalities": {
+    "mri": "Short dark vertical band just in front of the posterior subtalar joint on sagittal images, about 2 mm thick.",
+    "us": "Not reliably seen.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A short upright band forming the front wall of the main joint between the talus and heel bone.",
+   "sourceIds": [
+    "kim2017",
+    "jotoku2006",
+    "michels2021",
+    "michels2023",
+    "yamaguchi2018"
+   ]
+  },
+  {
+   "id": "lateral-talocalcaneal-ligament",
+   "name": "Lateral talocalcaneal ligament",
+   "plainName": "Outer talus-to-heel ligament",
+   "aka": [
+    "LTCL",
+    "ligamentum talocalcaneum laterale"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "short flat band in front of and deep to the calcaneofibular ligament",
+    "thicknessMm": {
+     "value": 1.5,
+     "range": [
+      1,
+      2.5
+     ],
+     "sourceIds": [
+      "golano2010",
+      "gray1918"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "widthMm": {
+     "value": 4,
+     "range": [
+      2,
+      6
+     ],
+     "sourceIds": [
+      "golano2010",
+      "gray1918"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "lengthMm": {
+     "value": 12,
+     "range": [
+      8,
+      18
+     ],
+     "sourceIds": [
+      "golano2010",
+      "gray1918"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "path": [
+     {
+      "anchor": "talarLateralProcess",
+      "offsetMm": [
+       0.1,
+       0.1,
+       0.3
+      ],
+      "note": "origin on the lateral process of the talus"
+     },
+     {
+      "anchor": "talarLateralProcess",
+      "offsetMm": [
+       -3,
+       -5,
+       -4
+      ],
+      "note": "runs down and back over the lateral posterior subtalar joint"
+     },
+     {
+      "anchor": "calcaneusLateralWallCFL",
+      "offsetMm": [
+       -0.8,
+       4,
+       10
+      ],
+      "note": "inserts on the lateral calcaneus in front of the calcaneofibular ligament"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "talarLateralProcess",
+    "note": "Lateral process of the talus below the fibular facet."
+   },
+   "insertion": {
+    "anchor": "calcaneusLateralWallCFL",
+    "note": "Lateral calcaneus, in front of and deeper than the calcaneofibular ligament insertion."
+   },
+   "relations": [
+    {
+     "type": "anterior-to",
+     "target": "calcaneofibular-ligament"
+    },
+    {
+     "type": "medial-to",
+     "target": "calcaneofibular-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "talarLateralProcess"
+    }
+   ],
+   "function": "Ties the lateral process of the talus to the calcaneus, reinforcing the outer side of the posterior subtalar joint.",
+   "clinical": [
+    {
+     "note": "May be injured with the calcaneofibular ligament in inversion sprains; fractures of the lateral talar process can involve its attachment.",
+     "services": [
+      "ankle-sprains",
+      "fractures"
+     ],
+     "sourceIds": [
+      "golano2010"
+     ]
+    }
+   ],
+   "variation": "Reinforces the calcaneofibular ligament in about 35%, runs as a separate band in about 23% and is absent in about 42% of feet in one series.",
+   "modalities": {
+    "mri": "Thin dark band from the lateral talar process to the calcaneus on coronal images, just in front of the calcaneofibular ligament; often not separable.",
+    "us": "Occasionally seen as a thin band deep and anterior to the calcaneofibular ligament.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A short band from the outer knob of the talus down to the side of the heel bone, just in front of the calcaneofibular ligament.",
+   "sourceIds": [
+    "golano2010",
+    "pereira2020",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "medial-talocalcaneal-ligament",
+   "name": "Medial talocalcaneal ligament",
+   "plainName": "Inner talus-to-heel ligament",
+   "aka": [
+    "MTCL",
+    "ligamentum talocalcaneum mediale"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "thin band behind the sustentaculum tali",
+    "thicknessMm": {
+     "value": 1.5,
+     "range": [
+      1,
+      2.5
+     ],
+     "sourceIds": [
+      "gray1918"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "widthMm": {
+     "value": 4,
+     "range": [
+      2,
+      6
+     ],
+     "sourceIds": [
+      "gray1918"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "path": [
+     {
+      "anchor": "talarPosteriorTubercleMedial",
+      "offsetMm": [
+       0.9,
+       -1.7,
+       0.1
+      ],
+      "note": "origin on the medial tubercle of the posterior talar process"
+     },
+     {
+      "anchor": "talarPosteriorTubercleMedial",
+      "offsetMm": [
+       1.6,
+       -4.2,
+       2.6
+      ],
+      "note": "follows the surface of the talus between the neighbouring points"
+     },
+     {
+      "anchor": "talarPosteriorTubercleMedial",
+      "offsetMm": [
+       3,
+       -5,
+       12
+      ],
+      "note": "runs forward and down along the inner side of the posterior subtalar joint"
+     },
+     {
+      "anchor": "sustentaculumTali",
+      "offsetMm": [
+       -8.8,
+       1.6,
+       -6.7
+      ],
+      "note": "inserts on the back of the sustentaculum tali"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "talarPosteriorTubercleMedial",
+    "note": "Medial tubercle of the posterior talar process."
+   },
+   "insertion": {
+    "anchor": "sustentaculumTali",
+    "note": "Back of the sustentaculum tali, blending with the plantar calcaneonavicular (spring) ligament."
+   },
+   "relations": [
+    {
+     "type": "arises-from",
+     "target": "talarPosteriorTubercleMedial"
+    },
+    {
+     "type": "inserts-on",
+     "target": "sustentaculumTali"
+    },
+    {
+     "type": "deep-to",
+     "target": "superficial-posterior-tibiotalar-ligament"
+    }
+   ],
+   "function": "Ties the back of the talus to the shelf of the heel bone on the inner side and closes the inner side of the posterior subtalar joint.",
+   "clinical": [
+    {
+     "note": "Lies next to the flexor hallucis longus tunnel and can be involved in posteromedial ankle pain after injury.",
+     "services": [
+      "ankle-sprains",
+      "tendon-injuries"
+     ],
+     "sourceIds": [
+      "golano2010"
+     ]
+    }
+   ],
+   "variation": "Size and separation from the capsule vary; not always seen as a separate band.",
+   "modalities": {
+    "mri": "Thin dark band between the medial talar tubercle and the sustentaculum on coronal and sagittal images; often blends with the capsule.",
+    "us": "Not reliably seen.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin band on the inner side joining the back of the talus to the shelf of the heel bone.",
+   "sourceIds": [
+    "gray1918",
+    "golano2010"
+   ]
+  },
+  {
+   "id": "posterior-talocalcaneal-ligament",
+   "name": "Posterior talocalcaneal ligament",
+   "plainName": "Back talus-to-heel ligament",
+   "aka": [
+    "PTCL",
+    "ligamentum talocalcaneum posterius"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "short band behind the posterior subtalar joint",
+    "thicknessMm": {
+     "value": 1.5,
+     "range": [
+      1,
+      2.5
+     ],
+     "sourceIds": [
+      "gray1918"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "lengthMm": {
+     "value": 8,
+     "range": [
+      5,
+      12
+     ],
+     "sourceIds": [
+      "gray1918"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "path": [
+     {
+      "anchor": "talarPosteriorTubercleLateral",
+      "offsetMm": [
+       0,
+       -1.1,
+       -0.2
+      ],
+      "note": "origin on the lateral tubercle of the posterior talar process"
+     },
+     {
+      "anchor": "talarPosteriorTubercleLateral",
+      "offsetMm": [
+       0.5,
+       -4,
+       -2.5
+      ],
+      "note": "runs down behind the posterior subtalar joint"
+     },
+     {
+      "anchor": "talarPosteriorTubercleLateral",
+      "offsetMm": [
+       0.8,
+       -8.4,
+       -2.6
+      ],
+      "note": "inserts on the upper calcaneus behind the posterior facet"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "talarPosteriorTubercleLateral",
+    "note": "Lateral tubercle of the posterior talar process."
+   },
+   "insertion": {
+    "anchor": "calcaneus",
+    "note": "Upper and medial calcaneus just behind the posterior facet."
+   },
+   "relations": [
+    {
+     "type": "arises-from",
+     "target": "talarPosteriorTubercleLateral"
+    },
+    {
+     "type": "posterior-to",
+     "target": "interosseous-talocalcaneal-ligament"
+    },
+    {
+     "type": "plantar-to",
+     "target": "posterior-talofibular-ligament"
+    }
+   ],
+   "function": "Closes the back of the posterior subtalar joint between the talus and calcaneus.",
+   "clinical": [
+    {
+     "note": "Can be involved in posterior ankle impingement and lateral talar process or os trigonum injuries.",
+     "services": [
+      "ankle-arthroscopy",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "golano2010"
+     ]
+    }
+   ],
+   "variation": "Short and variable; partly forms the floor of the flexor hallucis longus groove.",
+   "modalities": {
+    "mri": "Short dark band behind the posterior subtalar joint on sagittal images.",
+    "us": "Not reliably seen.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A short band at the back of the joint between the talus and heel bone.",
+   "sourceIds": [
+    "gray1918",
+    "golano2010"
+   ]
+  },
+  {
+   "id": "superomedial-calcaneonavicular-ligament",
+   "name": "Superomedial calcaneonavicular ligament",
+   "plainName": "Spring ligament (main sling under the talar head)",
+   "aka": [
+    "SMCNL",
+    "superomedial part of the spring ligament",
+    "spring ligament",
+    "plantar calcaneonavicular ligament",
+    "ligamentum calcaneonaviculare plantare"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "broad hammock that wraps the medial and plantar talar head; its deep surface carries a fibrocartilage facet that articulates with the talar head",
+    "thicknessMm": {
+     "value": 3.2,
+     "range": [
+      2,
+      5
+     ],
+     "sourceIds": [
+      "mengiardi2005",
+      "mengiardi2016"
+     ]
+    },
+    "widthMm": {
+     "value": 15,
+     "range": [
+      10.3,
+      20
+     ],
+     "sourceIds": [
+      "patil2007"
+     ],
+     "note": "About 20 mm at the sustentaculum, narrowing to about 10 mm at the navicular."
+    },
+    "lengthMm": {
+     "value": 38,
+     "range": [
+      33.4,
+      42.5
+     ],
+     "sourceIds": [
+      "patil2007"
+     ],
+     "note": "Lengths of its two borders."
+    },
+    "path": [
+     {
+      "anchor": "sustentaculumTali",
+      "offsetMm": [
+       -2,
+       1.1,
+       4.1
+      ],
+      "note": "origin on the anterior margin of the sustentaculum tali"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       10,
+       -11,
+       1
+      ],
+      "note": "cradles the plantar-medial talar head (fibrocartilage facet on its deep surface)"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       15,
+       -5,
+       7
+      ],
+      "note": "wraps up the medial side of the talar head"
+     },
+     {
+      "anchor": "navicularTuberosity",
+      "offsetMm": [
+       -2.4,
+       13.3,
+       -3.4
+      ],
+      "note": "inserts on the superomedial navicular"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "sustentaculumTali",
+    "note": "Anterior margin of the sustentaculum tali (medial edge of the middle facet)."
+   },
+   "insertion": {
+    "anchor": "navicularTuberosity",
+    "note": "Superomedial navicular, above and behind the tuberosity."
+   },
+   "relations": [
+    {
+     "type": "medial-to",
+     "target": "talarHead",
+     "at": "talarHead"
+    },
+    {
+     "type": "dorsal-to",
+     "target": "inferoplantar-longitudinal-calcaneonavicular-ligament"
+    },
+    {
+     "type": "medial-to",
+     "target": "medioplantar-oblique-calcaneonavicular-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "sustentaculumTali"
+    },
+    {
+     "type": "inserts-on",
+     "target": "navicularTuberosity"
+    },
+    {
+     "type": "contained-in",
+     "target": "talocalcaneonavicular-joint-capsule"
+    }
+   ],
+   "function": "Forms the inner and lower part of the socket for the talar head, holding the head up and in place and supporting the inner arch; the deltoid ligament blends into it.",
+   "clinical": [
+    {
+     "note": "Stretched or torn in progressive collapsing foot deformity (adult acquired flatfoot), usually after the tibialis posterior tendon fails; on MRI a thickness over 5 mm or under 2 mm suggests injury.",
+     "services": [
+      "flat-feet-high-arches",
+      "tendon-injuries",
+      "custom-orthotics"
+     ],
+     "sourceIds": [
+      "mengiardi2016",
+      "kim2023"
+     ]
+    }
+   ],
+   "variation": "Always present; the tibialis posterior tendon runs directly over it with a 1-3 mm gliding layer in between.",
+   "modalities": {
+    "mri": "Dark sling around the medial talar head on axial and coronal images, about 3 mm thick, seen in all normal feet; it lies just deep to the tibialis posterior tendon.",
+    "us": "Fibrillar band deep to the tibialis posterior tendon between the sustentaculum and the navicular, seen on a coronal-oblique view below the medial malleolus.",
+    "ct": "Not separable from the tibialis posterior tendon.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A broad sling under and around the inner side of the talar head, lying right under the tibialis posterior tendon.",
+   "sourceIds": [
+    "mengiardi2005",
+    "mengiardi2016",
+    "patil2007",
+    "taniguchi2003",
+    "kim2023",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "medioplantar-oblique-calcaneonavicular-ligament",
+   "name": "Medioplantar oblique calcaneonavicular ligament",
+   "plainName": "Spring ligament (slanting lower band)",
+   "aka": [
+    "MPOCNL",
+    "third ligament of the spring ligament complex",
+    "medioplantar oblique part of the spring ligament",
+    "spring ligament",
+    "plantar calcaneonavicular ligament",
+    "ligamentum calcaneonaviculare plantare"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "striated band running obliquely forward and inward under the talar head",
+    "thicknessMm": {
+     "value": 2.8,
+     "range": [
+      2,
+      4
+     ],
+     "sourceIds": [
+      "mengiardi2005"
+     ],
+     "note": "Mean from MRI; the range is an estimate."
+    },
+    "widthMm": {
+     "value": 5.4,
+     "range": [
+      2.7,
+      8.1
+     ],
+     "sourceIds": [
+      "patil2007"
+     ],
+     "note": "About 8.1 mm at the calcaneus and 2.7 mm at the navicular."
+    },
+    "lengthMm": {
+     "value": 22.4,
+     "range": [
+      21.2,
+      23.6
+     ],
+     "sourceIds": [
+      "patil2007"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "calcaneusInterfacetNotch",
+      "offsetMm": [
+       0,
+       -0.1,
+       0.2
+      ],
+      "note": "origin in the notch between the anterior and middle calcaneal facets"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       8,
+       -16,
+       3
+      ],
+      "note": "runs forward and inward under the talar head"
+     },
+     {
+      "anchor": "navicularTuberosity",
+      "offsetMm": [
+       -4,
+       0.2,
+       -3.7
+      ],
+      "note": "inserts on the plantar side of the navicular tuberosity"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "calcaneusInterfacetNotch",
+    "note": "Notch (coronoid fossa) between the anterior and middle calcaneal facets."
+   },
+   "insertion": {
+    "anchor": "navicularTuberosity",
+    "note": "Plantar side of the navicular tuberosity."
+   },
+   "relations": [
+    {
+     "type": "plantar-to",
+     "target": "superomedial-calcaneonavicular-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "calcaneusInterfacetNotch"
+    },
+    {
+     "type": "inserts-on",
+     "target": "navicularTuberosity"
+    }
+   ],
+   "function": "Ties the calcaneus to the navicular tuberosity under the talar head, adding to the support of the head and inner arch.",
+   "clinical": [
+    {
+     "note": "Can be torn or thickened with the rest of the spring ligament complex in collapsing flatfoot.",
+     "services": [
+      "flat-feet-high-arches",
+      "custom-orthotics"
+     ],
+     "sourceIds": [
+      "mengiardi2005",
+      "mengiardi2016"
+     ]
+    }
+   ],
+   "variation": "Seen on MRI in about 60 of 78 normal feet; recognised as a separate component only in more recent studies.",
+   "modalities": {
+    "mri": "Striated dark band under the talar head on axial and coronal images, about 3 mm thick.",
+    "us": "Deep; rarely shown.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A striped band slanting forward under the talar head from the heel bone to the knob of the navicular.",
+   "sourceIds": [
+    "taniguchi2003",
+    "mengiardi2005",
+    "patil2007",
+    "mengiardi2016"
+   ]
+  },
+  {
+   "id": "inferoplantar-longitudinal-calcaneonavicular-ligament",
+   "name": "Inferoplantar longitudinal calcaneonavicular ligament",
+   "plainName": "Spring ligament (short straight lower band)",
+   "aka": [
+    "IPLCNL",
+    "inferior calcaneonavicular ligament",
+    "inferoplantar longitudinal part of the spring ligament",
+    "spring ligament",
+    "plantar calcaneonavicular ligament",
+    "ligamentum calcaneonaviculare plantare"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "short thick straight band, the thickest part of the complex",
+    "thicknessMm": {
+     "value": 4,
+     "range": [
+      3,
+      5
+     ],
+     "sourceIds": [
+      "mengiardi2005"
+     ],
+     "note": "Mean from MRI; the range is an estimate."
+    },
+    "widthMm": {
+     "value": 4.3,
+     "range": [
+      3.4,
+      5.2
+     ],
+     "sourceIds": [
+      "patil2007"
+     ]
+    },
+    "lengthMm": {
+     "value": 18,
+     "range": [
+      12,
+      26
+     ],
+     "sourceIds": [
+      "patil2007",
+      "mengiardi2005"
+     ],
+     "note": "Estimate: no reliable length in these sources."
+    },
+    "path": [
+     {
+      "anchor": "calcaneusInterfacetNotch",
+      "offsetMm": [
+       -0.9,
+       -0.5,
+       0
+      ],
+      "note": "origin in the notch between the anterior and middle facets"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       0,
+       -16,
+       4
+      ],
+      "note": "runs straight forward below the talar head"
+     },
+     {
+      "anchor": "navicularPlantar",
+      "offsetMm": [
+       -0.5,
+       -1.9,
+       -2.3
+      ],
+      "note": "inserts on the plantar beak of the navicular"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "calcaneusInterfacetNotch",
+    "note": "Notch between the anterior and middle calcaneal facets, lateral to the medioplantar oblique ligament."
+   },
+   "insertion": {
+    "anchor": "navicularPlantar",
+    "note": "Plantar surface (beak) of the navicular."
+   },
+   "relations": [
+    {
+     "type": "lateral-to",
+     "target": "medioplantar-oblique-calcaneonavicular-ligament"
+    },
+    {
+     "type": "plantar-to",
+     "target": "superomedial-calcaneonavicular-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "calcaneusInterfacetNotch"
+    },
+    {
+     "type": "inserts-on",
+     "target": "navicularPlantar"
+    }
+   ],
+   "function": "A short, thick, straight band holding the navicular to the calcaneus on the sole side of the talar head.",
+   "clinical": [
+    {
+     "note": "Part of the spring ligament complex that fails in collapsing flatfoot, though less often than the superomedial part.",
+     "services": [
+      "flat-feet-high-arches"
+     ],
+     "sourceIds": [
+      "mengiardi2016"
+     ]
+    }
+   ],
+   "variation": "Seen on MRI in about 71 of 78 normal feet.",
+   "modalities": {
+    "mri": "Short thick dark band on sagittal and coronal images below the talar head, about 4 mm thick.",
+    "us": "Deep; rarely shown.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A short, thick band under the talar head running straight forward from the heel bone to the navicular.",
+   "sourceIds": [
+    "mengiardi2005",
+    "patil2007",
+    "taniguchi2003",
+    "mengiardi2016"
+   ]
+  },
+  {
+   "id": "bifurcate-ligament-calcaneonavicular-part",
+   "name": "Calcaneonavicular part of bifurcate ligament",
+   "plainName": "Y-ligament on top of the midfoot (branch to the navicular)",
+   "aka": [
+    "bifurcate ligament, calcaneonavicular limb",
+    "lateral calcaneonavicular ligament",
+    "Chopart's ligament (part)",
+    "ligamentum calcaneonaviculare (ligamenti bifurcati)"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "cord-like limb (cord-shaped in about two thirds), the longer and thicker limb of the Y",
+    "thicknessMm": {
+     "value": 3.2,
+     "range": [
+      1.7,
+      4.8
+     ],
+     "sourceIds": [
+      "kafka2019"
+     ]
+    },
+    "widthMm": {
+     "value": 8.2,
+     "range": [
+      6.6,
+      9.7
+     ],
+     "sourceIds": [
+      "kafka2019"
+     ],
+     "note": "About 9.7 mm near the calcaneus and 6.6 mm at the navicular."
+    },
+    "lengthMm": {
+     "value": 22.7,
+     "range": [
+      18.6,
+      26.8
+     ],
+     "sourceIds": [
+      "kafka2019"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "calcaneusAnteriorProcess",
+      "offsetMm": [
+       2.1,
+       5.1,
+       -5.9
+      ],
+      "note": "common origin of the bifurcate ligament on the dorsal anterior calcaneus"
+     },
+     {
+      "anchor": "calcaneusAnteriorProcess",
+      "offsetMm": [
+       7,
+       7,
+       2
+      ],
+      "note": "runs forward and inward over the lateral talar head"
+     },
+     {
+      "anchor": "navicularDorsolateral",
+      "offsetMm": [
+       -0.1,
+       0,
+       -0.2
+      ],
+      "note": "inserts on the dorsolateral corner of the navicular"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "calcaneusAnteriorProcess",
+    "note": "Deep hollow on the dorsal surface of the anterior calcaneus (anterior process), shared with the calcaneocuboid limb."
+   },
+   "insertion": {
+    "anchor": "navicularDorsolateral",
+    "note": "Dorsolateral corner of the navicular."
+   },
+   "relations": [
+    {
+     "type": "medial-to",
+     "target": "bifurcate-ligament-calcaneocuboid-part"
+    },
+    {
+     "type": "lateral-to",
+     "target": "dorsal-talonavicular-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "calcaneusAnteriorProcess"
+    },
+    {
+     "type": "inserts-on",
+     "target": "navicularDorsolateral"
+    }
+   ],
+   "function": "Ties the front of the calcaneus to the navicular across the outer side of the talonavicular joint; with the other limb it holds the two rows of the midfoot together.",
+   "clinical": [
+    {
+     "note": "Sprained when the foot is forced down and inward, often alongside or instead of an ankle sprain and easily overlooked; it can pull a flake off the anterior process of the calcaneus.",
+     "services": [
+      "ankle-sprains",
+      "fractures",
+      "digital-x-ray"
+     ],
+     "sourceIds": [
+      "kafka2019"
+     ]
+    }
+   ],
+   "variation": "The two limbs diverge at about 30 degrees; this limb is cord-like in about 68% of feet.",
+   "modalities": {
+    "mri": "Dark band on sagittal and axial images from the anterior process to the navicular, just dorsal to the talar head.",
+    "us": "Fibrillar Y-shaped band seen with the probe over the anterior process on the dorsolateral foot; the anterior process is the bony landmark.",
+    "ct": "Not separable; CT shows anterior process avulsion fractures.",
+    "xray": "Not seen; an avulsion fracture of the anterior process of the calcaneus on the oblique or lateral view is an indirect sign."
+   },
+   "whatYouSee": "The inner arm of a small Y-shaped ligament on top of the midfoot, running from the front of the heel bone to the navicular.",
+   "sourceIds": [
+    "kafka2019",
+    "baumbach2022",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "bifurcate-ligament-calcaneocuboid-part",
+   "name": "Calcaneocuboid part of bifurcate ligament",
+   "plainName": "Y-ligament on top of the midfoot (branch to the cuboid)",
+   "aka": [
+    "bifurcate ligament, calcaneocuboid limb",
+    "medial calcaneocuboid ligament",
+    "Chopart's ligament (part)"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "short flat limb (flat in about 83%)",
+    "thicknessMm": {
+     "value": 1.5,
+     "range": [
+      0.8,
+      2.2
+     ],
+     "sourceIds": [
+      "kafka2019"
+     ]
+    },
+    "widthMm": {
+     "value": 7.5,
+     "range": [
+      6.8,
+      8.2
+     ],
+     "sourceIds": [
+      "kafka2019"
+     ]
+    },
+    "lengthMm": {
+     "value": 10.9,
+     "range": [
+      8.4,
+      13.4
+     ],
+     "sourceIds": [
+      "kafka2019"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "calcaneusAnteriorProcess",
+      "offsetMm": [
+       2.1,
+       5.1,
+       -5.9
+      ],
+      "note": "common origin with the calcaneonavicular limb"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       5,
+       7,
+       3
+      ],
+      "note": "crosses the dorsomedial calcaneocuboid joint"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       5.4,
+       6.6,
+       7.8
+      ],
+      "note": "inserts on the dorsomedial angle of the cuboid"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "calcaneusAnteriorProcess",
+    "note": "Common origin with the calcaneonavicular limb on the dorsal anterior calcaneus."
+   },
+   "insertion": {
+    "anchor": "joint.calcaneocuboid",
+    "note": "Dorsomedial angle of the cuboid."
+   },
+   "relations": [
+    {
+     "type": "lateral-to",
+     "target": "bifurcate-ligament-calcaneonavicular-part"
+    },
+    {
+     "type": "medial-to",
+     "target": "dorsal-calcaneocuboid-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "calcaneusAnteriorProcess"
+    }
+   ],
+   "function": "Ties the front of the calcaneus to the inner top corner of the cuboid, reinforcing the calcaneocuboid joint.",
+   "clinical": [
+    {
+     "note": "Injured with the calcaneonavicular limb in plantarflexion-inversion injuries of the midfoot.",
+     "services": [
+      "ankle-sprains",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "kafka2019"
+     ]
+    }
+   ],
+   "variation": "Absent in about 9% of feet in one study and about 38% in another.",
+   "modalities": {
+    "mri": "Short dark band on axial images from the anterior process to the dorsomedial cuboid; often thin and hard to see.",
+    "us": "The outer arm of the Y, seen with the calcaneonavicular limb on a dorsolateral view.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "The outer, shorter arm of the small Y-shaped ligament, running to the top of the cuboid.",
+   "sourceIds": [
+    "kafka2019",
+    "baumbach2022",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "dorsal-talonavicular-ligament",
+   "name": "Dorsal talonavicular ligament",
+   "plainName": "Top ligament between the talus and navicular",
+   "aka": [
+    "talonavicular ligament",
+    "ligamentum talonaviculare"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "broad thin band over the top of the talonavicular joint",
+    "thicknessMm": {
+     "value": 1.5,
+     "range": [
+      1,
+      2.5
+     ],
+     "sourceIds": [
+      "gray1918"
+     ],
+     "note": "Estimate: described as a broad, thin band; not measured in these sources."
+    },
+    "widthMm": {
+     "value": 15,
+     "range": [
+      10,
+      20
+     ],
+     "sourceIds": [
+      "gray1918"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "lengthMm": {
+     "value": 20,
+     "range": [
+      14,
+      26
+     ],
+     "sourceIds": [
+      "gray1918"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "path": [
+     {
+      "anchor": "talus.axisNeck",
+      "offsetMm": [
+       1,
+       10.4,
+       16.6
+      ],
+      "note": "origin on the dorsal talar neck"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       -1,
+       11,
+       13
+      ],
+      "note": "crosses the dorsal talonavicular joint"
+     },
+     {
+      "anchor": "talarHead",
+      "offsetMm": [
+       -2,
+       5,
+       22
+      ],
+      "note": "inserts on the dorsal surface of the navicular"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "talus.axisNeck",
+    "note": "Dorsal surface of the talar neck."
+   },
+   "insertion": {
+    "anchor": "talarHead",
+    "note": "Dorsal surface of the navicular."
+   },
+   "relations": [
+    {
+     "type": "medial-to",
+     "target": "bifurcate-ligament-calcaneonavicular-part"
+    },
+    {
+     "type": "dorsal-to",
+     "target": "talarHead",
+     "at": "talarHead"
+    },
+    {
+     "type": "contained-in",
+     "target": "talocalcaneonavicular-joint-capsule"
+    }
+   ],
+   "function": "Reinforces the top of the talonavicular joint capsule and limits the navicular sliding down on the talar head.",
+   "clinical": [
+    {
+     "note": "Thin and covered by the extensor tendons; injuries to the top of the midfoot can involve it together with the nearby bifurcate ligament.",
+     "services": [
+      "ankle-sprains"
+     ],
+     "sourceIds": [
+      "gray1918",
+      "kafka2019"
+     ]
+    }
+   ],
+   "variation": "Thickness and width vary; it blends with the joint capsule and is covered by the extensor tendons.",
+   "modalities": {
+    "mri": "Thin dark line over the dorsal talonavicular joint on sagittal images.",
+    "us": "Thin bright band over the dorsal talonavicular joint under the extensor tendons.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin, broad band over the top of the joint between the talus and the navicular.",
+   "sourceIds": [
+    "gray1918",
+    "doring2018",
+    "kafka2019"
+   ]
+  },
+  {
+   "id": "dorsal-calcaneocuboid-ligament",
+   "name": "Dorsal calcaneocuboid ligament",
+   "plainName": "Top outer ligament between the heel bone and cuboid",
+   "aka": [
+    "superior calcaneocuboid ligament",
+    "dorsolateral calcaneocuboid ligament",
+    "ligamentum calcaneocuboideum dorsale"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "thin broad band over the dorsolateral calcaneocuboid joint",
+    "thicknessMm": {
+     "value": 1.5,
+     "range": [
+      1,
+      2.5
+     ],
+     "sourceIds": [
+      "gray1918",
+      "baumbach2022"
+     ],
+     "note": "Estimate: described as thin but broad; not measured in these sources."
+    },
+    "widthMm": {
+     "value": 12,
+     "range": [
+      8,
+      16
+     ],
+     "sourceIds": [
+      "gray1918",
+      "baumbach2022"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "path": [
+     {
+      "anchor": "calcaneusAnteriorProcess",
+      "offsetMm": [
+       -6.5,
+       2.8,
+       -3.3
+      ],
+      "note": "origin on the dorsolateral anterior calcaneus"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       -5,
+       6,
+       1
+      ],
+      "note": "crosses the dorsolateral calcaneocuboid joint"
+     },
+     {
+      "anchor": "joint.calcaneocuboid",
+      "offsetMm": [
+       -5.7,
+       7.3,
+       6
+      ],
+      "note": "inserts on the dorsal cuboid"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "calcaneusAnteriorProcess",
+    "note": "Dorsolateral surface of the anterior calcaneus."
+   },
+   "insertion": {
+    "anchor": "joint.calcaneocuboid",
+    "note": "Dorsal surface of the cuboid."
+   },
+   "relations": [
+    {
+     "type": "lateral-to",
+     "target": "bifurcate-ligament-calcaneocuboid-part"
+    },
+    {
+     "type": "contained-in",
+     "target": "calcaneocuboid-joint-capsule"
+    }
+   ],
+   "function": "Reinforces the top and outer side of the calcaneocuboid joint capsule.",
+   "clinical": [
+    {
+     "note": "Lies next to the bifurcate ligament, so midfoot inversion injuries that strain the bifurcate ligament can involve it too.",
+     "services": [
+      "ankle-sprains",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "baumbach2022",
+      "kafka2019"
+     ]
+    }
+   ],
+   "variation": "Absent as a distinct band in about a quarter of feet in one study.",
+   "modalities": {
+    "mri": "Thin dark line over the dorsolateral calcaneocuboid joint.",
+    "us": "Thin bright band over the dorsolateral calcaneocuboid joint, next to the bifurcate ligament.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin, broad band over the top outer side of the joint between the heel bone and the cuboid.",
+   "sourceIds": [
+    "gray1918",
+    "baumbach2022",
+    "doring2018"
+   ]
+  },
+  {
+   "id": "long-plantar-ligament",
+   "name": "Long plantar ligament",
+   "plainName": "Long ligament under the heel bone and cuboid",
+   "aka": [
+    "LPL",
+    "ligamentum plantare longum",
+    "superficial plantar calcaneocuboid ligament"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "long flat band, hourglass-shaped in most feet, the longest ligament of the tarsus",
+    "thicknessMm": {
+     "value": 2,
+     "range": [
+      1.5,
+      2.5
+     ],
+     "sourceIds": [
+      "edama2021"
+     ]
+    },
+    "widthMm": {
+     "value": 14,
+     "range": [
+      11.6,
+      16.4
+     ],
+     "sourceIds": [
+      "edama2021"
+     ]
+    },
+    "lengthMm": {
+     "value": 44.3,
+     "range": [
+      38.4,
+      50.2
+     ],
+     "sourceIds": [
+      "edama2021"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "medialCalcanealTubercle",
+      "offsetMm": [
+       -8.2,
+       4.3,
+       13.3
+      ],
+      "note": "origin on the plantar calcaneus in front of the tubercles"
+     },
+     {
+      "anchor": "calcaneusPlantarAnteriorTubercle",
+      "offsetMm": [
+       3.2,
+       -13,
+       -23.5
+      ],
+      "note": "runs forward along the plantar calcaneus"
+     },
+     {
+      "anchor": "calcaneusPlantarAnteriorTubercle",
+      "offsetMm": [
+       0.1,
+       -9.5,
+       -1.9
+      ],
+      "note": "passes below the anterior tubercle, superficial to the short plantar ligament"
+     },
+     {
+      "anchor": "cuboidTuberosity",
+      "offsetMm": [
+       13,
+       1.4,
+       -2
+      ],
+      "note": "attaches to the ridge of the cuboid behind the peroneal groove"
+     },
+     {
+      "anchor": "cuboidPeronealGrooveMedial",
+      "offsetMm": [
+       0.5,
+       -3.3,
+       -0.1
+      ],
+      "note": "superficial fibres cross the peroneus longus groove toward the bases of metatarsals 2-4"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "medialCalcanealTubercle",
+    "note": "Plantar surface of the calcaneus in front of the medial and lateral tubercles, reaching the anterior tubercle."
+   },
+   "insertion": {
+    "anchor": "cuboidPeronealGrooveMedial",
+    "note": "Ridge of the cuboid behind the peroneal groove; superficial fibres continue over the groove to the bases of metatarsals 2-4."
+   },
+   "relations": [
+    {
+     "type": "plantar-to",
+     "target": "short-plantar-ligament"
+    },
+    {
+     "type": "superficial-to",
+     "target": "short-plantar-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "medialCalcanealTubercle"
+    },
+    {
+     "type": "inserts-on",
+     "target": "cuboidPeronealGrooveMedial"
+    }
+   ],
+   "function": "Ties the plantar calcaneus to the cuboid and metatarsal bases, helping hold up the outer longitudinal arch; its fibres roof the groove for the peroneus longus tendon, making a tunnel.",
+   "clinical": [
+    {
+     "note": "Helps hold up the outer arch, so it is put under strain when the arch flattens.",
+     "services": [
+      "flat-feet-high-arches",
+      "custom-orthotics"
+     ],
+     "sourceIds": [
+      "edama2021"
+     ]
+    },
+    {
+     "note": "Forms the floor of the tunnel for the peroneus longus tendon under the cuboid, so problems there can involve both.",
+     "services": [
+      "tendon-injuries"
+     ],
+     "sourceIds": [
+      "gray1918"
+     ]
+    }
+   ],
+   "variation": "Rectangular in about 12%, hourglass in about 62% and triangular in about 26% of feet.",
+   "modalities": {
+    "mri": "Long dark band under the calcaneus and cuboid on sagittal and coronal images, superficial to the short plantar ligament.",
+    "us": "Bright fibrillar band on the plantar calcaneus and cuboid, deep to the plantar muscles.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A long, flat band under the heel bone running forward to the cuboid and the bases of the middle toes.",
+   "sourceIds": [
+    "edama2021",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "short-plantar-ligament",
+   "name": "Plantar calcaneocuboid ligament",
+   "plainName": "Short ligament under the heel bone and cuboid",
+   "aka": [
+    "short plantar ligament",
+    "SPL",
+    "ligamentum calcaneocuboideum plantare"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "short wide band deep to the long plantar ligament, one to three bundles",
+    "thicknessMm": {
+     "value": 1.5,
+     "range": [
+      0.8,
+      1.6
+     ],
+     "sourceIds": [
+      "edama2021"
+     ]
+    },
+    "widthMm": {
+     "value": 12,
+     "range": [
+      6.3,
+      12.3
+     ],
+     "sourceIds": [
+      "edama2021"
+     ]
+    },
+    "lengthMm": {
+     "value": 22,
+     "range": [
+      17.7,
+      24
+     ],
+     "sourceIds": [
+      "edama2021"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "calcaneusPlantarAnteriorTubercle",
+      "offsetMm": [
+       2.2,
+       -4,
+       2.1
+      ],
+      "note": "origin on the anterior tubercle of the calcaneus"
+     },
+     {
+      "anchor": "calcaneusPlantarAnteriorTubercle",
+      "offsetMm": [
+       -2.8,
+       -4.8,
+       9.2
+      ],
+      "note": "crosses the plantar calcaneocuboid joint"
+     },
+     {
+      "anchor": "calcaneusPlantarAnteriorTubercle",
+      "offsetMm": [
+       -4.7,
+       -9.4,
+       13.1
+      ],
+      "note": "follows the surface of the cuboid between the neighbouring points"
+     },
+     {
+      "anchor": "cuboidTuberosity",
+      "offsetMm": [
+       12.9,
+       1.9,
+       -7.1
+      ],
+      "note": "inserts on the plantar cuboid behind the peroneal groove"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "calcaneusPlantarAnteriorTubercle",
+    "note": "Anterior tubercle of the calcaneus and the depression in front of it."
+   },
+   "insertion": {
+    "anchor": "cuboidTuberosity",
+    "note": "Plantar surface of the cuboid behind the peroneal groove."
+   },
+   "relations": [
+    {
+     "type": "deep-to",
+     "target": "long-plantar-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "calcaneusPlantarAnteriorTubercle"
+    }
+   ],
+   "function": "Holds the plantar calcaneocuboid joint together and supports the outer arch.",
+   "clinical": [
+    {
+     "note": "Works with the long plantar ligament to support the outer arch; both are loaded when the arch flattens.",
+     "services": [
+      "flat-feet-high-arches"
+     ],
+     "sourceIds": [
+      "edama2021"
+     ]
+    }
+   ],
+   "variation": "One bundle in about 26%, two in about 60% and three in about 14% of feet.",
+   "modalities": {
+    "mri": "Short dark band on the plantar calcaneocuboid joint, deep to the long plantar ligament and separated from it by fat.",
+    "us": "Deep to the long plantar ligament; seldom separated from it.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A short, wide band under the joint between the heel bone and the cuboid, under cover of the long plantar ligament.",
+   "sourceIds": [
+    "edama2021",
     "gray1918"
    ]
   }

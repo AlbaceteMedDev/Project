@@ -470,6 +470,7 @@ const report = {
   angles: {
     calcanealInclinationDeg: r2(angles.calcanealInclination.deg, 1),
     boehlerDeg: r2(angles.boehler.deg, 1),
+    boehlerPoints: { tuberosity: angles.boehler.tub.map((v) => r2(v)), posteriorFacet: angles.boehler.fac.map((v) => r2(v)), anteriorProcess: angles.boehler.ant.map((v) => r2(v)) },
     m1DeclinationDeg: r2(angles.m1Declination, 1),
     talusFirstMetatarsalLateralDeg: r2(angles.talusM1Lateral, 1),
     halluxValgusDeg: r2(angles.hva, 1),

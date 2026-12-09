@@ -426,23 +426,22 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
     D[i] = -Math.log(e) + sd * rand();
   }
   D = blur(D, w, h, 0.09 / pixelMm);
-  // pointwise logarithmic compression above `a` (thick and overlapping regions), then range
-  // compression of the large-scale level and an unsharp mask for detail
+  // pointwise logarithmic compression of thick and overlapping regions
   const ca = look.compA ?? 3.0, cs = look.compS ?? 2.0;
   for (let i = 0; i < N; i++) if (D[i] > ca) D[i] = ca + cs * Math.log(1 + (D[i] - ca) / cs);
   const big = blur(D, w, h, (look.rangeMm ?? 20) / pixelMm);
   const small = blur(D, w, h, 1.2 / pixelMm);
-  const rc = look.range ?? 0.5, us = look.unsharp ?? 0.7;
-  const ref = look.ref ?? 3.0, knee = look.knee ?? 1.2;
+  const us = look.unsharp ?? 0.7;
+  const Lmax = look.levelMax ?? 3.4, tau = look.levelTau ?? 2.2;
   const out = new Float32Array(N);
-  const D0 = look.d0 ?? 2.8, W = look.width ?? 1.6;
+  const D0 = look.d0 ?? 2.3, W = look.width ?? 1.4, detail = look.detail ?? 1.3;
   const toe = 1 / (1 + Math.exp((D0 / W) * 2.2));
   for (let i = 0; i < N; i++) {
-    // the large-scale level above `ref` is compressed and saturates at ref + knee, so thick
-    // regions (hindfoot under the leg) keep their local detail instead of burning out
+    // the large-scale level saturates (thin parts lifted, thick overlaps held below white) and the
+    // local deviation from it is amplified, as in multi-scale radiograph processing
     const bb = big[i];
-    const level = bb > ref ? ref + knee * (1 - Math.exp(-((bb - ref) * (1 - rc)) / knee)) : bb;
-    let d = D[i] - bb + level;
+    const level = Lmax * (1 - Math.exp(-bb / tau));
+    let d = level + detail * (D[i] - bb);
     d += us * (D[i] - small[i]);
     // film-like characteristic curve: toe, linear part, shoulder
     const x = (d - D0) / W;

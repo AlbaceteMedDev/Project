@@ -54,7 +54,7 @@ export default {
         who: 'you',
         what: 'Rest with the foot raised for the rest of the day. Wear an open-toed or roomy shoe home.',
         when: 'The first 12 to 24 hours',
-        why: 'Resting and raising the toe at first eases throbbing and bleeding.',
+        why: 'Resting the toe, and raising it if you can, is advised for the first 12 to 24 hours after the procedure.',
         sourceIds: ['mayeaux2019'],
       },
       {

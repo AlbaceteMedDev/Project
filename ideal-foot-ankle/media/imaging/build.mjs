@@ -26,7 +26,7 @@ import { renderSection, SECTIONS } from './modalities/section.mjs';
 import { seriesPlanes } from './modalities/slices.mjs';
 import {
   surveyStructures, projectionLabels, sliceLabels, usLabels, VISIBLE, hvAngle, imAngle, mearyAngle, calcanealPitch,
-  tnCoverage, thicknessAcross, regionOverlay,
+  tnCoverage, thicknessAcross, regionOverlay, tissueExtent,
 } from './overlays.mjs';
 import { exportAll } from './export.mjs';
 import { contactSheet, overlayCheck } from './sheets.mjs';
@@ -140,11 +140,11 @@ async function buildXray(S, vol, ctx, survey, out, opt) {
   const r = await renderXray(vol, ctx, S.view, { draft: opt.draft, threads: opt.threads });
   const dir = seriesDir(out, S.id);
   await writeGray(join(dir, '000.png'), r.img, r.w, r.h);
-  const geom = { kind: 'projection', w: r.w, h: r.h, project: r.proj.project, pixelMm: r.proj.pixelMm };
+  const geom = { kind: 'projection', w: r.w, h: r.h, project: r.proj.project, pixelMm: r.proj.pixelMm, magnification: r.proj.magnification };
   const labels = projectionLabels(ctx, survey, geom, { visible: VISIBLE.xray });
   const measures = [];
   for (const m of S.measures || []) {
-    const fn = { hva: hvAngle, ima: imAngle, meary: mearyAngle, 'calcaneal-pitch': calcanealPitch, 'tn-coverage': tnCoverage }[m];
+    const fn = { hva: hvAngle, ima: imAngle, meary: mearyAngle, 'calcaneal-pitch': calcanealPitch, 'tn-coverage': tnCoverage, 'fracture-gap': fractureGap }[m];
     const v = fn && fn(ctx, survey, geom);
     if (v) measures.push(v);
   }
@@ -183,7 +183,7 @@ async function buildCt(S, vol, ctx, survey, out, opt) {
       id, modality: 'ct', view: null, plane: S.plane, sequence: null, window: { name: win, ...WINDOWS[win] },
       width: 448, height: 448, pixelSpacingMm: planes[0].pixelMm, sliceThicknessMm: 1, sliceSpacingMm: S.spacingMm, slices: planes.length, keySlice: key,
       planeGeometry: { normal: planes[0].n, u: planes[0].u, v: planes[0].v, fovMm: S.fovMm, centres: planes.map((p) => p.center) },
-      stages: { 'normal/normal': { src: `${id}/{NNN}.png`, overlays: { pain: null, treated: null, labels: sl[key].labels, measures: [], slices: sl }, alt: altText('ct', `CT, ${S.plane}, ${win} window`, sl[key].labels) } },
+      stages: { 'normal/normal': { src: `${id}/{NNN}.png`, overlays: { pain: null, treated: null, labels: sl[key].labels, measures: sliceMeasures(S, ctx, survey, planes[key]), slices: sl }, alt: altText('ct', `CT, ${S.plane}, ${win} window`, sl[key].labels) } },
     });
   }
   return res;
@@ -200,7 +200,7 @@ async function buildMri(S, vol, ctx, survey, out, opt) {
     const id = `${S.id}-${seq}`;
     const dir = seriesDir(out, id);
     for (let i = 0; i < planes.length; i++) await writeGray(join(dir, pad3(i) + '.png'), imgs[seq][i], 448, 448);
-    const measures = [];
+    const measures = sliceMeasures(S, ctx, survey, planes[key]);
     res.push({
       id, modality: 'mri', view: S.label || null, plane: S.plane, sequence: { id: seq, label: SEQUENCES[seq].label, TR: SEQUENCES[seq].TR, TE: SEQUENCES[seq].TE, TI: SEQUENCES[seq].TI ?? null },
       window: null, width: 448, height: 448, pixelSpacingMm: planes[0].pixelMm, sliceThicknessMm: 3, sliceSpacingMm: S.spacingMm,
@@ -230,6 +230,21 @@ async function buildUs(S, ctx, survey, out, opt) {
     imageArea: { x: r.layout.x0, y: r.layout.y0, w: r.layout.iw, h: r.layout.ih },
     stages: { 'normal/normal': { src: `${S.id}/000.png`, overlays: { pain: null, treated: null, labels, measures }, alt: altText('us', 'Ultrasound, ' + PROBES[S.probe].label, labels) } },
   };
+}
+
+/** Lesion measurements shared by every modality (geometry from the posed phantom). */
+function fractureGap(ctx, survey, geom) {
+  return tissueExtent(ctx, ['fractureLine', 'fracture'], geom, { id: 'fracture-gap', label: 'Fracture gap', kind: 'gap' });
+}
+function neuromaSize(ctx, survey, geom) {
+  return tissueExtent(ctx, ['neuroma'], geom, { id: 'neuroma-size', label: 'Neuroma size', kind: 'size' });
+}
+const LESION_MEASURES = { 'fracture-gap': fractureGap, 'neuroma-size': neuromaSize };
+
+/** Measurements on the key slice of a CT or MRI series. */
+function sliceMeasures(S, ctx, survey, plane) {
+  const geom = { kind: 'slice', w: plane.w, h: plane.h, plane };
+  return (S.measures || []).map((m) => LESION_MEASURES[m] && LESION_MEASURES[m](ctx, survey, geom)).filter(Boolean);
 }
 
 function findId(survey, re) {
@@ -269,6 +284,7 @@ function usMeasure(kind, ctx, survey, geom, r) {
     if (y0 === null) return null;
     return thicknessAcross(ctx, id, geom, [x, y0 + 1], [0, 1], { id: 'achilles-thickness', label: 'Achilles AP thickness' });
   }
+  if (LESION_MEASURES[kind]) return LESION_MEASURES[kind](ctx, survey, geom);
   return null;
 }
 
