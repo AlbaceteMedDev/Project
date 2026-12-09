@@ -52,10 +52,9 @@ const cardLevel = (level + 1) as 3 | 4;
         aria-labelledby={`group-${group}-title`}
       >
         <div class="wrap svc-index__inner">
-          <div class="svc-index__head">
-            <KindTag group={group} />
-            <SectionHead id={`group-${group}-title`} level={level} title={meta.plural} lead={meta.blurb} />
-          </div>
+          <SectionHead id={`group-${group}-title`} level={level} title={meta.plural} lead={meta.blurb}>
+            <KindTag slot="aside" group={group} />
+          </SectionHead>
           <ServiceCards services={items} arrangement={arrangement!} level={cardLevel} />
         </div>
       </section>
@@ -84,12 +83,6 @@ const cardLevel = (level + 1) as 3 | 4;
   .svc-index__inner {
     display: grid;
     gap: var(--s-7);
-  }
-
-  .svc-index__head {
-    display: grid;
-    gap: var(--s-4);
-    justify-items: start;
   }
 
   .svc-compact {

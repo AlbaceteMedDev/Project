@@ -21,8 +21,9 @@
  *   class?, id?
  */
 import { illustrationNote, getMedia } from '../../data/media';
-import { groupMeta, servicePath, type Service } from '../../lib/services';
+import { servicePath, type Service } from '../../lib/services';
 import StoryCard from '../ui/StoryCard.astro';
+import { categoryOf } from './service-helpers';
 import { arrangeGrid, gridColumns, noBarefoot, rendersOnly, type Arrangement } from './service-media';
 
 interface Props {
@@ -37,20 +38,6 @@ interface Props {
 }
 
 const { services, layout = 'index', exclude = [], level = 3, pageSlug, arrangement, class: className, id } = Astro.props;
-
-/** The words above a card title. */
-function categoryOf(s: Service): string {
-  switch (s.data.group) {
-    case 'condition':
-      return 'Condition';
-    case 'diagnostic':
-      return 'Imaging';
-    case 'wound':
-      return groupMeta.wound.label;
-    default:
-      return 'Treatment';
-  }
-}
 
 const { pictures, checked } =
   arrangement ??
@@ -86,9 +73,9 @@ const sizes =
           data-pic-tone={pic.tone}
         >
           {render ? (
-            <StoryCard as="div" href={servicePath(s)} category={categoryOf(s)} title={s.data.title} text={s.data.summary} level={level} src={render.src} alt={render.alt} focus={render.focus} sizes={sizes} />
+            <StoryCard as="div" href={servicePath(s)} category={categoryOf(s.data.group)} title={s.data.title} text={s.data.summary} level={level} src={render.src} alt={render.alt} focus={render.focus} sizes={sizes} />
           ) : (
-            <StoryCard as="div" href={servicePath(s)} category={categoryOf(s)} title={s.data.title} text={s.data.summary} level={level} lifestyle={pic.id} sizes={sizes} />
+            <StoryCard as="div" href={servicePath(s)} category={categoryOf(s.data.group)} title={s.data.title} text={s.data.summary} level={level} lifestyle={pic.id} sizes={sizes} />
           )}
           {render && <p class="fine svc-cards__note">{illustrationNote}</p>}
         </li>

@@ -1,22 +1,36 @@
 ---
-// STUB: owned by package B
+/**
+ * /treatments/: the care track first, then the seventeen treatments in three groups, conservative care
+ * first (diagnostics, non-surgical and regenerative care, surgical care), each with its short lead and
+ * story cards. Wound care is never listed here.
+ */
 import CareTrack from '../../components/services/CareTrack.astro';
 import ServiceIndex from '../../components/services/ServiceIndex.astro';
 import PageHead from '../../components/ui/PageHead.astro';
 import Base from '../../layouts/Base.astro';
-import { treatmentGroups } from '../../lib/services';
+import { getTreatments } from '../../lib/services';
+
+const count = (await getTreatments()).length;
 ---
 
-<Base title="Treatments" description="Surgical care, non-surgical and regenerative care, and in-office diagnostics offered by the practice, each explained in plain language." breadcrumbs={[{ label: 'Treatments' }]}>
-  <section class="section">
-    <div class="wrap">
-      <PageHead title="Treatments" lead="Diagnostics, non-surgical care and surgical care." />
-      <ServiceIndex groups={[...treatmentGroups].reverse()} />
-    </div>
-  </section>
-  <section class="section band-soft">
-    <div class="wrap">
+<Base
+  title="Treatments"
+  description="In-office diagnostics, non-surgical and regenerative care, and surgical care for the foot and ankle, each explained in plain language."
+  breadcrumbs={[{ label: 'Treatments' }]}
+>
+  <div class="section treat-top">
+    <div class="wrap treat-top__inner">
+      <PageHead title="Treatments" lead={`${count} treatments and tests, from a first look in the office to surgery.`} />
       <CareTrack />
     </div>
-  </section>
+  </div>
+
+  <ServiceIndex groups={['diagnostic', 'nonsurgical', 'surgical']} startBand="soft" />
 </Base>
+
+<style>
+  .treat-top__inner {
+    display: grid;
+    gap: var(--s-8);
+  }
+</style>

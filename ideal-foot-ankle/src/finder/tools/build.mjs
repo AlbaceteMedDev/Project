@@ -8,6 +8,7 @@
  *   src/finder/geometry.generated.ts   zone outlines for each view, in the 2000 x 2000 pixel space of
  *                                      the finder bases (src/data/media.ts), and the sole's outline
  *   src/finder/foot-points.bin         the point cloud the live foot draws (10 bytes a point)
+ *   src/finder/pressure.generated.ts   the pressure field as GLSL, and the sole zones, for the live print
  *
  * Sole view: the pressure model (media/relief/foot.js). Every pixel inside the sole outline takes the
  * zone of the nearest zone ellipse; toenails count as toes, because nails do not show from below.
@@ -20,7 +21,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { footSDF, footNormal, zoneOf, ZONE_IDS } from '../../../media/scan/foot-sdf.mjs';
-import { soleSdf, ZONES as SOLE_ZONES } from '../../../media/relief/foot.js';
+import { soleSdf, glslField, ZONES as SOLE_ZONES } from '../../../media/relief/foot.js';
 import { isolines, simplify, smooth, ringArea } from '../contour.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -262,6 +263,23 @@ export const geometry: Record<FinderView, ViewGeometry> = ${JSON.stringify(geome
 `;
 writeFileSync(join(out, 'geometry.generated.ts'), ts);
 console.log(report.join('\n'));
+
+/* ---------- the pressure field for the live print ---------- */
+{
+  const order = ['toes', 'big-toe-joint', 'ball', 'arch', 'heel'];
+  const ellipses = order.map((id) => SOLE_ZONES[id].e);
+  // toenails sit at the tips of the toes; on the sole they count as toes
+  ellipses.push(SOLE_ZONES.toenails.e);
+  const pressureTs = `${header}
+/** The sole zones the live print can light, in the order of SOLE_ELLIPSES (the last is the toenails, counted as toes). */
+export const SOLE_ZONES = ${JSON.stringify(order)} as const;
+/** [cx, cy, rx, ry, rotation] in relief units (media/relief/foot.js). */
+export const SOLE_ELLIPSES: readonly (readonly [number, number, number, number, number])[] = ${JSON.stringify(ellipses)};
+/** footSdf, soleSdf, footPressure(p, weights) and relief(p), as GLSL (glslField in media/relief/foot.js). */
+export const PRESSURE_GLSL = ${JSON.stringify(glslField())};
+`;
+  writeFileSync(join(out, 'pressure.generated.ts'), pressureTs);
+}
 
 /* ---------- point cloud for the live foot ---------- */
 if (!process.argv.includes('--no-points')) {
