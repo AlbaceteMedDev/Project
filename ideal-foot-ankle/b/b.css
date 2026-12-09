@@ -2,7 +2,7 @@
    Forest, sage, cream and the logo's gold. Fraunces (display) + Figtree (text). */
 :root {
   --cream: #F6F3EA; --paper: #FCFBF7; --stone: #ECE8DC; --sage-soft: #E2E9D6;
-  --ink: #15302A; --ink-2: #3B5048; --sage: #5E7757; --line: rgba(21, 48, 42, .14);
+  --ink: #15302A; --ink-2: #3B5048; --sage: #546D4E; --line: rgba(21, 48, 42, .14);
   --gold: #A47C2C; --gold-lt: #E5C47F; --gold-btn: #EBD196;
   --serif: 'Fraunces', Georgia, serif; --sans: 'Figtree', system-ui, sans-serif;
   --wrap: 1260px; --r: 22px;
