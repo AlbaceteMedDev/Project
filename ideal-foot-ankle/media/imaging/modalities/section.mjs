@@ -71,28 +71,43 @@ export const SECTIONS = {
   'nail-transverse': {
     label: 'Nail unit, transverse section through the hallux tip',
     plane(P) {
-      const n = landmarkOf(P, ['hallux-nail-centre', 'hallux-nail-center', 'nail-1', 'hallux-nail'], [0.121, 0.0965, 0.953]);
-      const c = [n[0], n[1] - 7 * MM, n[2] - 2 * MM];
+      const { mid, dorsal } = halluxNail(P, 0.62);
+      // centred a little dorsal of the distal phalanx so the nail, the bone and the pulp all show
+      const c = [mid[0], mid[1] + dorsal * 0.35, mid[2]];
       return makePlane({ center: c, u: ORIENT.coronal.u, v: ORIENT.coronal.v, widthMm: 32, heightMm: 24, w: 1200, h: 900 });
     },
   },
   'nail-sagittal': {
     label: 'Nail unit, sagittal section through the hallux',
     plane(P) {
-      const n = landmarkOf(P, ['hallux-nail-centre', 'hallux-nail-center', 'nail-1', 'hallux-nail'], [0.121, 0.0965, 0.953]);
-      const c = [n[0], n[1] - 7 * MM, n[2] - 6 * MM];
+      const { mid, dorsal } = halluxNail(P, 0.45);
+      const c = [mid[0], mid[1] + dorsal * 0.35, mid[2]];
       return makePlane({ center: c, u: ORIENT.sagittal.u, v: ORIENT.sagittal.v, widthMm: 36, heightMm: 24, w: 1200, h: 800 });
     },
   },
   'skin-layers': {
     label: 'Skin layers of the plantar heel',
     plane(P) {
-      const t = landmarkOf(P, ['calcaneus-tuberosity-plantar', 'heel-plantar', 'plantar-heel'], [0.0, 0.03, 0.08]);
+      const t = landmarkOf(P, ['medialCalcanealTubercle', 'calcanealTuberosityLower', 'heel-plantar'], [0.0, 0.03, 0.08]);
       // find the plantar skin surface below the tuberosity
       return { find: [t[0], t[1], t[2] + 8 * MM], widthMm: 12, heightMm: 8, w: 1200, h: 800 };
     },
   },
 };
+
+/** A point along the hallux distal phalanx (fraction f from base to tip) and the distance from
+ * its axis up to the dorsal skin, in model units. */
+function halluxNail(P, f) {
+  const base = landmarkOf(P, ['phalanxDistal1.base'], [0.118, 0.05, 0.93]);
+  const tip = landmarkOf(P, ['phalanxDistal1.tip'], [0.118, 0.045, 0.985]);
+  const mid = base.map((b, i) => b + (tip[i] - b) * f);
+  const sdf = skinSdf(P);
+  let dorsal = 8 * MM;
+  if (sdf) {
+    for (let d = 0; d < 30 * MM; d += 0.1 * MM) if (sdf(mid[0], mid[1] + d, mid[2]) >= 0) { dorsal = d; break; }
+  }
+  return { mid, dorsal };
+}
 
 function skinSdf(phantom) {
   const s = phantom.sdf || {};
@@ -110,7 +125,8 @@ function shade(cls, X, Y, Z, depthMm, skinThick, surfN) {
       const thick = skinThick;
       const sc = thick > 2.5 ? 0.55 : 0.12;
       const epi = sc + (thick > 2.5 ? 0.35 : 0.1);
-      const wave = (thick > 2.5 ? 0.12 : 0.05) * Math.sin((X * surfN[0] + Z * surfN[2] + Y * surfN[1]) * 0 + (X + Z) * 9.0 + vnoise3(X * 2, Y * 2, Z * 2, 5) * 2.5);
+      // rete ridges: the epidermis-dermis junction undulates
+      const wave = (thick > 2.5 ? 0.12 : 0.05) * Math.sin((X + Z) * 9.0 + vnoise3(X * 2, Y * 2, Z * 2, 5) * 2.5);
       if (depthMm < sc) return mix(P.corneum, P.epidermis, smoothstep(sc * 0.6, sc, depthMm) * 0.5);
       if (depthMm < epi + wave) return P.epidermis;
       // dermis: papillary lighter, reticular denser

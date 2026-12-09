@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { primaryNav } from '../src/components/site/nav';
 import { distDir, notFoundFile, notFoundRoute, routeFile, routes, redirectRoutes } from './routes';
 
 // Checks that apply to every page in the build. Routes are read from the build directory (IFA_DIST, or
@@ -32,8 +33,9 @@ const FONT_BYTES_BUDGET = 120 * 1024;
 
 /**
  * Cumulative layout shift allowed while the web fonts arrive late. 0.1 is the limit for a "good" page.
- * With the fallbacks on the build machine every page measures under 0.03; the figure depends on the
- * local fallback faces, so the budget is the published limit and not the measured one.
+ * With the Albert Sans fallbacks on the build machine, at 1440px and 390px, the worst page measures
+ * 0.013; the figure depends on the local fallback faces, so the budget is the published limit and not
+ * the measured one.
  */
 const CLS_BUDGET = 0.1;
 
@@ -303,14 +305,9 @@ test.describe('layout stability', () => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  const destinations = [
-    { label: 'Where does it hurt?', path: '/where-does-it-hurt/' },
-    { label: 'Conditions', path: '/conditions/' },
-    { label: 'Treatments', path: '/treatments/' },
-    { label: 'Doctors', path: '/doctors/' },
-    { label: 'Locations', path: '/locations/' },
-    { label: 'New patients', path: '/new-patients/' },
-  ];
+  // The header's own list, so a renamed section is followed here rather than missed.
+  const destinations = primaryNav.map(({ label, href }) => ({ label, path: href }));
+  if (destinations.length < 4) throw new Error('the primary navigation lost its sections');
 
   test('header navigation links work', async ({ page }) => {
     for (const { label, path } of destinations) {
