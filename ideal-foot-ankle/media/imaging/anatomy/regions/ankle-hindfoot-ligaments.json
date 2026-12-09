@@ -1,0 +1,1054 @@
+{
+ "region": "ankle-hindfoot-ligaments",
+ "sources": [
+  {
+   "id": "gray1918",
+   "url": "https://archive.org/details/anatomyofhumanbo1918gray",
+   "supports": "Gray's Anatomy (20th ed., 1918, public domain): the classical description of the tibiofibular, ankle, talocalcaneal, talocalcaneonavicular and calcaneocuboid joints, their capsules and named ligaments (anterior and posterior tibiofibular, inferior transverse, interosseous, deltoid parts, ATFL, PTFL, CFL, talocalcaneal ligaments, plantar calcaneonavicular, dorsal talonavicular, bifurcated, dorsal calcaneocuboid, long and short plantar ligaments, interosseous membrane)."
+  },
+  {
+   "id": "golano2010",
+   "pmid": "20309522",
+   "doi": "10.1007/s00167-010-1100-x",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2855022/",
+   "supports": "Open-access anatomical review of the ankle ligaments: two-band ATFL (6-10 mm wide, origin about 10 mm above the fibular tip, upper band intra-articular), rounded 6-8 mm CFL about 20 mm long crossed by the peroneal tendons, PTFL and posterior intermalleolar ligament, deltoid bands, AITFL fascicles and the distal (Bassett) fascicle, PITFL superficial part and transverse ligament, interosseous ligament, lateral talocalcaneal ligament variants, the syndesmotic synovial recess and a posterior subtalar capsular recess."
+  },
+  {
+   "id": "hermans2010",
+   "pmid": "21108526",
+   "doi": "10.1111/j.1469-7580.2010.01302.x",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3039176/",
+   "supports": "Open-access systematic review of the distal tibiofibular syndesmosis: AITFL bundle lengths, widths and thickness, distal fascicle (Bassett) size and prevalence, PITFL width, thickness and fibre length, transverse ligament length, interosseous ligament thickness and width, syndesmotic recess size, injury frequency and imaging."
+  },
+  {
+   "id": "vega2020",
+   "pmid": "30374570",
+   "doi": "10.1007/s00167-018-5188-8",
+   "supports": "Cadaver study of the ATFL: two fascicles in all specimens; the superior fascicle is intra-articular and its attachment distance changes with ankle position; the inferior fascicle is extra-articular, shares its fibular origin with the CFL and is joined to it by arciform fibres (lateral fibulotalocalcaneal ligament complex)."
+  },
+  {
+   "id": "matsui2017",
+   "pmid": "27295109",
+   "doi": "10.1007/s00167-016-4194-y",
+   "supports": "Systematic review of ATFL and CFL size and footprints: ATFL 12-24.8 mm long and 5-11.1 mm wide, CFL 18.5-35.8 mm long and 4.6-7.6 mm wide, fibular origins measured from the fibular tip, talar and calcaneal footprints measured from the subtalar joint and peroneal tubercle."
+  },
+  {
+   "id": "taser2006",
+   "pmid": "16642279",
+   "doi": "10.1007/s00276-006-0112-1",
+   "supports": "Cadaver study of the lateral ankle ligaments: ATFL about 25 degrees to the horizontal and 47 degrees to the sagittal plane, PTFL almost horizontal, CFL about 40 degrees to the horizontal, angle between ATFL and CFL about 132 degrees."
+  },
+  {
+   "id": "ahmed2024",
+   "pmid": "38465086",
+   "doi": "10.7759/cureus.53826",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10924277/",
+   "supports": "Open-access cadaver measurements of ankle ligaments: ATFL 14 +/- 2.4 by 7.6 +/- 2.0 mm (single band in 53%), CFL 18.4 +/- 3.9 by 5.2 +/- 1.3 mm, PTFL 20.9 +/- 3.3 by 6.2 +/- 1.4 mm, AITFL 11.7 +/- 2.6 by 9.5 +/- 1.6 mm, PITFL 12.8 +/- 2.1 by 10.4 +/- 2 mm."
+  },
+  {
+   "id": "liu2015",
+   "pmid": "25384002",
+   "doi": "10.4085/1062-6050-49.3.77",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4495430/",
+   "supports": "Open-access ultrasound study: ATFL thickness about 1.95 +/- 0.29 mm in healthy ankles and about 2.2-2.3 mm after previous sprain."
+  },
+  {
+   "id": "yildizgoren2017",
+   "pmid": "30065479",
+   "doi": "10.1016/j.jmu.2017.03.001",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6029297/",
+   "supports": "Open-access ultrasound study: ATFL thickness 2.35 +/- 0.19 mm in healthy controls."
+  },
+  {
+   "id": "mun2020",
+   "pmid": "31104886",
+   "doi": "10.1016/j.jos.2019.05.001",
+   "supports": "MRI study: ATFL thickness about 2.3 +/- 0.6 mm in controls and thicker (about 3.8 mm) in chronic lateral ankle instability."
+  },
+  {
+   "id": "kumai2002",
+   "pmid": "12090392",
+   "doi": "10.1046/j.1469-7580.2002.00050.x",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1570702/",
+   "supports": "Open-access histology of the ATFL entheses: fibrocartilage where the ligament wraps around the talus; avulsion is less common at the talar end than at the fibular end."
+  },
+  {
+   "id": "pereira2020",
+   "pmid": "31776625",
+   "doi": "10.1007/s00167-019-05797-5",
+   "supports": "Cadaver study of CFL morphology: single bundle 44.7%, Y-shaped 27.7%, V-shaped 17%, with a lateral talocalcaneal ligament 10.6%; mean length about 30 mm."
+  },
+  {
+   "id": "ruzik2024",
+   "pmid": "38590202",
+   "doi": "10.1177/10711007241241073",
+   "supports": "Cadaver study of CFL types: band 48.3%, Y 9.2%, V 21.7%, two or three bands 20.8%."
+  },
+  {
+   "id": "campbell2014",
+   "pmid": "24740670",
+   "doi": "10.2106/JBJS.M.00870",
+   "supports": "Quantitative cadaver anatomy of the deltoid ligament: tibionavicular, tibiospring and deep posterior tibiotalar ligaments constant, the deep posterior tibiotalar the largest; origins measured from the intercollicular groove and insertions from the navicular tuberosity, the spring ligament and the posteromedial talar tubercle."
+  },
+  {
+   "id": "mengiardi2007",
+   "pmid": "17209165",
+   "doi": "10.1148/radiol.2423060055",
+   "supports": "MRI of the deltoid ligament in asymptomatic volunteers: thickness and visibility of the deep anterior tibiotalar, deep posterior tibiotalar (striated, 6-11 mm), tibionavicular, tibiospring and tibiocalcaneal ligaments."
+  },
+  {
+   "id": "yammine2017",
+   "pmid": "27807288",
+   "doi": "10.1177/1938640016675409",
+   "supports": "Meta-analysis of deltoid band prevalence: deep posterior tibiotalar 100%, tibiospring about 94%, tibionavicular about 90%, tibiocalcaneal 85%, superficial posterior tibiotalar about 80%, deep anterior tibiotalar about 63%; tibionavicular the longest and thinnest, deep posterior tibiotalar the shortest."
+  },
+  {
+   "id": "lim2025",
+   "pmid": "40303538",
+   "doi": "10.7759/cureus.81442",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12038298/",
+   "supports": "Open-access cadaver study and meta-analysis of deltoid band dimensions: superficial layer width about 15-20 mm; lengths of tibionavicular about 38.5 mm, tibiocalcaneal about 30-34 mm, deep posterior tibiotalar about 15-19 mm, deep anterior tibiotalar about 13-20 mm."
+  },
+  {
+   "id": "panchani2014",
+   "pmid": "24850164",
+   "doi": "10.1177/1071100714535766",
+   "supports": "Cadaver study showing the deltoid ligament may contain up to eight bands, with variable presence of the superficial posterior tibiotalar, tibiocalcaneal and deep anterior tibiotalar bands."
+  },
+  {
+   "id": "mengiardi2005",
+   "pmid": "16118154",
+   "doi": "10.1148/radiol.2371041065",
+   "supports": "MRI of the spring ligament complex in volunteers: superomedial (mean 3.2 mm, always seen), medioplantar oblique (2.8 mm, striated, seen in 60 of 78) and inferoplantar longitudinal (4.0 mm, seen in 71 of 78) ligaments."
+  },
+  {
+   "id": "mengiardi2016",
+   "pmid": "27077591",
+   "doi": "10.1055/s-0036-1580616",
+   "supports": "Review of spring ligament imaging: superomedial ligament thicker than 5 mm or thinner than 2 mm suggests injury; a 1-3 mm gliding layer separates it from the tibialis posterior tendon; lesions are mostly secondary to tibialis posterior dysfunction in adult acquired flatfoot."
+  },
+  {
+   "id": "patil2007",
+   "pmid": "17697659",
+   "doi": "10.3113/FAI.2007.0927",
+   "supports": "Cadaver measurements of the spring ligament complex: superomedial border lengths 42.5 and 33.4 mm, width 20.0 mm at the sustentaculum and 10.3 mm at the navicular; medioplantar oblique 21-24 mm long, 2.7-8.1 mm wide; inferoplantar longitudinal 3.4-5.2 mm wide."
+  },
+  {
+   "id": "taniguchi2003",
+   "pmid": "14630849",
+   "doi": "10.2106/00004623-200311000-00018",
+   "supports": "Cadaver study describing the third (medioplantar oblique) component of the spring ligament, running from the notch between the anterior and middle calcaneal facets to the navicular tuberosity."
+  },
+  {
+   "id": "kafka2019",
+   "pmid": "30891387",
+   "doi": "10.7759/cureus.3847",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6411328/",
+   "supports": "Open-access cadaver study of the bifurcate ligament: calcaneonavicular limb 22.7 +/- 4.1 mm long and 3.2 mm thick, calcaneocuboid limb 10.9 +/- 2.5 mm long and 1.5 mm thick, limb widths, absence of the calcaneocuboid limb in 9.4%, origin from the dorsal anterior calcaneus, injury by plantarflexion and inversion and avulsion of the anterior process."
+  },
+  {
+   "id": "baumbach2022",
+   "pmid": "35773180",
+   "doi": "10.1016/j.fas.2022.06.007",
+   "supports": "Cadaver study of the dorsal Chopart ligaments: the calcaneocuboid limb of the bifurcate ligament absent in 37.5% and the dorsal calcaneocuboid ligament absent in 25%."
+  },
+  {
+   "id": "edama2021",
+   "pmid": "33413502",
+   "doi": "10.1186/s13047-020-00443-7",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7792160/",
+   "supports": "Open-access cadaver study of the long and short plantar ligaments: long plantar about 44 mm long, 14 mm wide, 2 mm thick, hourglass shape in 62%; short plantar one to three bundles, superficial bundle about 21-24 mm long, 12 mm wide, 1.5 mm thick."
+  },
+  {
+   "id": "michels2021",
+   "pmid": "32169330",
+   "doi": "10.1016/j.fas.2020.03.002",
+   "supports": "Cadaver study of the subtalar ligaments: cervical ligament 13.9 +/- 1.5 mm (anterior) and 18.5 +/- 2.9 mm (posterior) long, 13.6 mm wide at the talus and 15.8 mm at the calcaneus; the anterior capsular ligament and interosseous talocalcaneal ligament smaller and consistent."
+  },
+  {
+   "id": "michels2023",
+   "pmid": "36970618",
+   "doi": "10.3389/fbioe.2023.1047134",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10036586/",
+   "supports": "Open-access study of the subtalar ligaments: the cervical ligament runs from the talar neck to the upper calcaneus in the sinus tarsi, the interosseous talocalcaneal ligament is vertical in the tarsal canal, and the anterior capsular ligament is a vertical rectangle; these ligaments stabilise the subtalar joint."
+  },
+  {
+   "id": "kim2017",
+   "pmid": "29162077",
+   "doi": "10.1186/s12891-017-1841-5",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5696773/",
+   "supports": "Open-access MRI study of the sinus tarsi ligaments: anterior capsular ligament 2.2 mm thick and 8.8 mm wide, interosseous talocalcaneal ligament 2.1 mm thick and 2.9 mm wide, CFL 2.3 mm and ATFL 3.6 mm thick in controls; the cervical ligament appears as fan- or band-shaped striated bundles."
+  },
+  {
+   "id": "jotoku2006",
+   "pmid": "16842721",
+   "supports": "Cadaver study of the tarsal canal and sinus: the interosseous talocalcaneal ligament is band-like in 92.5%, the anterior capsular ligament is present in 95%, and the interosseous talocalcaneal ligament and the medial root of the inferior extensor retinaculum form a V."
+  },
+  {
+   "id": "li2013",
+   "pmid": "23913369",
+   "supports": "Cadaver study of the sinus tarsi and tarsal canal ligaments: the cervical ligament is the main ligament of the sinus at about 45 degrees; the interosseous talocalcaneal ligament is a thin single band; a separate tarsal canal ligament is present in 20 of 32 feet."
+  },
+  {
+   "id": "yamaguchi2018",
+   "pmid": "30052059",
+   "supports": "Anatomical study describing three layers in the tarsal canal and sinus: the anterior capsule of the posterior talocalcaneal joint, the interosseous talocalcaneal ligament with the extensor retinaculum roots, and the posterior capsule of the talocalcaneonavicular joint including the cervical ligament."
+  },
+  {
+   "id": "lee2008",
+   "pmid": "19026205",
+   "supports": "MRI of sinus tarsi syndrome: tears of the cervical ligament, altered sinus fat and synovial thickening."
+  },
+  {
+   "id": "tochigi1998",
+   "pmid": "9840199",
+   "supports": "Arthroscopic or imaging study after inversion injury: lesions of the interosseous talocalcaneal ligament in 13 of 24 and of the cervical ligament in 12 of 24 ankles."
+  },
+  {
+   "id": "kim2023",
+   "pmid": "37737017",
+   "supports": "MRI study in progressive collapsing foot deformity: cervical ligament tears 60.3% (controls 10.9%), superomedial spring ligament 43.6% and interosseous talocalcaneal ligament 44.9%."
+  },
+  {
+   "id": "oh2006",
+   "pmid": "16554561",
+   "doi": "10.2214/AJR.04.1784",
+   "supports": "MRI study of the posterior intermalleolar ligament: present in 81.8%, with at least two bundles, narrowing laterally to attach with the PTFL in the malleolar fossa; appears as a string or stripes on coronal MRI."
+  },
+  {
+   "id": "lee2005",
+   "pmid": "15855369",
+   "supports": "Cadaver study of the anterior ankle capsule: it reaches 9.6 (4.9-27) mm above the anteroinferior tibial margin; the tibiofibular recess reaches 19.2 (12.7-38) mm above the margin and 13.4 (5.8-20.5) mm above the plafond dome."
+  },
+  {
+   "id": "nazarian1995",
+   "pmid": "7568837",
+   "supports": "Ultrasound study of normal ankles: small amounts of fluid in the anterior recess in 20 of 60 ankles and none in the posterior recess."
+  },
+  {
+   "id": "ogul2016",
+   "pmid": "27666628",
+   "supports": "MR arthrography study of the ankle: contrast leaks through the anterior, posterior and anterolateral recesses, most often along the flexor hallucis longus tendon sheath (24.6%)."
+  },
+  {
+   "id": "doring2018",
+   "pmid": "30173941",
+   "supports": "Ultrasound guide to the ligaments of the ankle and midfoot, which lie superficially enough to be shown and followed on ultrasound."
+  },
+  {
+   "id": "battaglia2015",
+   "pmid": "26793038",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4688555/",
+   "supports": "Open-access case report showing an ATFL tear, joint effusion with synovitis and anterior impingement on ultrasound."
+  }
+ ],
+ "newLandmarks": [
+  {
+   "id": "tibiaPosteriorTubercle",
+   "bone": "tibia",
+   "description": "Posterolateral tubercle of the distal tibia (Volkmann tubercle) at the back of the fibular notch, about 5-10 mm above the plafond: tibial attachment of the superficial posterior inferior tibiofibular ligament.",
+   "approx": [
+    -0.0299,
+    0.3448,
+    0.1945
+   ]
+  },
+  {
+   "id": "tibiaPosteriorPlafondMargin",
+   "bone": "tibia",
+   "description": "Middle of the posterior margin of the tibial plafond (posterior malleolus), just behind the articular cartilage: attachment of the inferior transverse tibiofibular ligament and the posterior ankle capsule.",
+   "approx": [
+    0.0047,
+    0.3066,
+    0.1772
+   ]
+  },
+  {
+   "id": "medialMalleolusIntercollicularGroove",
+   "bone": "tibia",
+   "description": "Intercollicular groove between the anterior and posterior colliculi of the medial malleolus, deep surface: origin of the deep posterior tibiotalar ligament.",
+   "approx": [
+    0.0777,
+    0.2846,
+    0.2468
+   ]
+  },
+  {
+   "id": "talusMedialBodyDeltoidImpression",
+   "bone": "talus",
+   "description": "Rough impression on the medial talar body below the comma-shaped medial facet: insertion of the deep posterior tibiotalar ligament.",
+   "approx": [
+    0.0542,
+    0.2636,
+    0.2029
+   ]
+  },
+  {
+   "id": "calcaneusSinusTarsiFloor",
+   "bone": "calcaneus",
+   "description": "Upper surface of the calcaneus in the sinus tarsi, in front of the posterior facet: attachment of the cervical ligament (with the extensor digitorum brevis origin and the lateral root of the inferior extensor retinaculum nearby).",
+   "approx": [
+    -0.0399,
+    0.2,
+    0.2741
+   ]
+  },
+  {
+   "id": "talusSulcusTali",
+   "bone": "talus",
+   "description": "Sulcus tali, the groove on the underside of the talus between the posterior and middle facets that roofs the tarsal canal: upper attachment of the interosseous talocalcaneal ligament.",
+   "approx": [
+    0.0102,
+    0.2258,
+    0.2599
+   ]
+  },
+  {
+   "id": "calcaneusSulcusCalcanei",
+   "bone": "calcaneus",
+   "description": "Sulcus calcanei, the groove on the upper calcaneus between the posterior and middle facets that floors the tarsal canal: lower attachment of the interosseous talocalcaneal ligament.",
+   "approx": [
+    0.0066,
+    0.1923,
+    0.2548
+   ]
+  },
+  {
+   "id": "calcaneusInterfacetNotch",
+   "bone": "calcaneus",
+   "description": "Notch (coronoid fossa) between the anterior and middle calcaneal facets: origin of the medioplantar oblique and inferoplantar longitudinal parts of the spring ligament.",
+   "approx": [
+    0.0432,
+    0.1943,
+    0.3099
+   ]
+  },
+  {
+   "id": "navicularDorsolateral",
+   "bone": "navicular",
+   "description": "Dorsolateral corner of the navicular next to the talonavicular joint: insertion of the calcaneonavicular limb of the bifurcate ligament.",
+   "approx": [
+    0.0043,
+    0.2252,
+    0.3884
+   ]
+  }
+ ],
+ "structures": [
+  {
+   "id": "anterior-talofibular-ligament",
+   "name": "Anterior talofibular ligament",
+   "plainName": "Front outer ankle ligament (upper band)",
+   "aka": [
+    "ATFL",
+    "ATFL superior fascicle",
+    "upper band of the anterior talofibular ligament",
+    "ligamentum talofibulare anterius"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "flat quadrilateral band; this entry is the larger upper band, the lower band is a separate entry",
+    "thicknessMm": {
+     "value": 2.1,
+     "range": [
+      1.6,
+      3.6
+     ],
+     "sourceIds": [
+      "liu2015",
+      "yildizgoren2017",
+      "mun2020",
+      "kim2017"
+     ]
+    },
+    "widthMm": {
+     "value": 7.6,
+     "range": [
+      5,
+      11.1
+     ],
+     "sourceIds": [
+      "ahmed2024",
+      "matsui2017",
+      "golano2010"
+     ],
+     "note": "Width measured for the whole ligament (both bands); the sources do not split it between the bands."
+    },
+    "lengthMm": {
+     "value": 15,
+     "range": [
+      12,
+      24.8
+     ],
+     "sourceIds": [
+      "ahmed2024",
+      "matsui2017",
+      "vega2020"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "lateralMalleolusAnterior",
+      "offsetMm": [
+       0,
+       -4.6,
+       -0.3
+      ],
+      "note": "upper-band origin on the anterior border of the lateral malleolus, about 10 mm above the tip"
+     },
+     {
+      "anchor": "lateralMalleolusAnterior",
+      "offsetMm": [
+       6,
+       -6,
+       4.5
+      ],
+      "note": "crosses the front of the lateral gutter forward and inward"
+     },
+     {
+      "anchor": "talarNeckLateral",
+      "offsetMm": [
+       -9.4,
+       -1.3,
+       -6
+      ],
+      "note": "inserts on the talar body just in front of the lateral malleolar facet"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "lateralMalleolusAnterior",
+    "note": "Anterior border of the lateral malleolus; the centre of the whole ATFL footprint lies about 10-14 mm above the fibular tip."
+   },
+   "insertion": {
+    "anchor": "talarNeckLateral",
+    "note": "Talar body just in front of the lateral malleolar articular facet, about 14-18 mm above the subtalar joint."
+   },
+   "relations": [
+    {
+     "type": "dorsal-to",
+     "target": "anterior-talofibular-ligament-inferior-band"
+    },
+    {
+     "type": "anterior-to",
+     "target": "calcaneofibular-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "fibula",
+     "at": "lateralMalleolusAnterior"
+    },
+    {
+     "type": "inserts-on",
+     "target": "talus",
+     "at": "talarNeckLateral"
+    },
+    {
+     "type": "contained-in",
+     "target": "ankle-joint-capsule"
+    }
+   ],
+   "function": "Stops the talus sliding forward out of the ankle mortise and limits inward rolling of the ankle when the foot points down. The upper band tightens as the foot points down.",
+   "clinical": [
+    {
+     "note": "The most often injured ankle ligament: an inversion sprain tears it first, and in about one in five sprains the calcaneofibular ligament tears too. Repeated sprains can leave the ankle loose (chronic lateral ankle instability).",
+     "services": [
+      "ankle-sprains",
+      "sports-injuries",
+      "diagnostic-ultrasound",
+      "kinesiology-taping"
+     ],
+     "sourceIds": [
+      "golano2010",
+      "mun2020"
+     ]
+    },
+    {
+     "note": "It is pulled off the fibula more often than off the talus; a small flake of bone (avulsion fragment) at the fibular tip can show on X-ray.",
+     "services": [
+      "fractures",
+      "digital-x-ray"
+     ],
+     "sourceIds": [
+      "kumai2002"
+     ]
+    },
+    {
+     "note": "After a sprain the ligament looks thicker on ultrasound and MRI; a torn ligament may look wavy, thin or absent, often with fluid in the front of the ankle joint.",
+     "services": [
+      "diagnostic-ultrasound"
+     ],
+     "sourceIds": [
+      "liu2015",
+      "mun2020",
+      "battaglia2015"
+     ]
+    }
+   ],
+   "variation": "Usually two bands separated by small branches of the perforating peroneal artery; a single band in about half of ankles in one series and three bands in a few. The upper band lies inside the joint capsule, the lower band outside it and joined to the calcaneofibular ligament.",
+   "modalities": {
+    "mri": "Thin dark (low-signal) band on all MRI sequences, seen on axial images at the level of the lateral malleolar fossa running from the fibula forward to the talus; about 2-3.6 mm thick in healthy ankles.",
+    "us": "Fibrillar, bright (hyperechoic) band between the fibular tip and the talus with the probe along the ligament; about 2 mm thick; it tightens visibly in an anterior drawer test.",
+    "ct": "Soft-tissue density, hard to separate from the capsule; CT shows avulsion flakes.",
+    "xray": "Not seen; an avulsion flake at the fibula or a talus that slides forward on a stress view are indirect signs."
+   },
+   "whatYouSee": "A thin, dark strap running forward from the front of the outer ankle bone to the talus.",
+   "sourceIds": [
+    "golano2010",
+    "vega2020",
+    "matsui2017",
+    "taser2006",
+    "ahmed2024",
+    "liu2015",
+    "yildizgoren2017",
+    "mun2020",
+    "kim2017",
+    "kumai2002",
+    "battaglia2015",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "anterior-talofibular-ligament-inferior-band",
+   "name": "Anterior talofibular ligament, inferior band",
+   "plainName": "Front outer ankle ligament (lower band)",
+   "aka": [
+    "ATFL inferior fascicle",
+    "lower band of the ATFL",
+    "part of the lateral fibulotalocalcaneal ligament complex"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "narrow flat band below the upper band",
+    "thicknessMm": {
+     "value": 2,
+     "range": [
+      1.5,
+      3
+     ],
+     "sourceIds": [
+      "vega2020",
+      "golano2010"
+     ],
+     "note": "Estimate: the sources describe this band but do not measure its thickness separately; range set conservatively from whole-ATFL thickness."
+    },
+    "widthMm": {
+     "value": 4,
+     "range": [
+      3,
+      6
+     ],
+     "sourceIds": [
+      "vega2020",
+      "golano2010"
+     ],
+     "note": "Estimate: the sources do not split the 6-10 mm ATFL width between the bands."
+    },
+    "lengthMm": {
+     "value": 10.6,
+     "range": [
+      8,
+      14
+     ],
+     "sourceIds": [
+      "vega2020"
+     ],
+     "note": "Value is the mean attachment distance of the inferior fascicle; the range is an estimate."
+    },
+    "path": [
+     {
+      "anchor": "lateralMalleolusTip",
+      "offsetMm": [
+       -0.1,
+       4.8,
+       6.8
+      ],
+      "note": "origin on the anterior border of the lateral malleolus, just above the tip, shared with the calcaneofibular ligament"
+     },
+     {
+      "anchor": "lateralMalleolusTip",
+      "offsetMm": [
+       6,
+       3.5,
+       10.5
+      ],
+      "note": "runs forward and inward below the upper band"
+     },
+     {
+      "anchor": "talarLateralProcess",
+      "offsetMm": [
+       6.5,
+       6.6,
+       6.8
+      ],
+      "note": "inserts on the talar body below the upper band"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "lateralMalleolusTip",
+    "note": "Anterior border of the lateral malleolus just above the tip, sharing its origin with the calcaneofibular ligament."
+   },
+   "insertion": {
+    "anchor": "talarLateralProcess",
+    "note": "Talar body just below and in front of the upper band insertion."
+   },
+   "relations": [
+    {
+     "type": "plantar-to",
+     "target": "anterior-talofibular-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "fibula",
+     "at": "lateralMalleolusTip"
+    },
+    {
+     "type": "inserts-on",
+     "target": "talus"
+    }
+   ],
+   "function": "Stays at an even length through ankle movement and works with the calcaneofibular ligament to hold the talus and calcaneus to the fibula.",
+   "clinical": [
+    {
+     "note": "Often spared when the upper band tears; because it stays outside the joint and joined to the calcaneofibular ligament, it may hold some stability after a sprain.",
+     "services": [
+      "ankle-sprains",
+      "ankle-arthroscopy"
+     ],
+     "sourceIds": [
+      "vega2020"
+     ]
+    }
+   ],
+   "variation": "Present in all ankles of the main source but merged with the upper band in some others; joined to the calcaneofibular ligament by arciform fibres.",
+   "modalities": {
+    "mri": "Thin dark (low-signal) band on all MRI sequences, just below the upper band on axial images; often not separable from it.",
+    "us": "Thin bright band below the upper band; may be shown as a separate fascicle with careful scanning.",
+    "ct": "Not usually separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A second, smaller strap just below the main front ligament, linked to the ligament that runs down to the heel bone.",
+   "sourceIds": [
+    "vega2020",
+    "golano2010",
+    "kumai2002"
+   ]
+  },
+  {
+   "id": "calcaneofibular-ligament",
+   "name": "Calcaneofibular ligament",
+   "plainName": "Outer ankle-to-heel ligament",
+   "aka": [
+    "CFL",
+    "ligamentum calcaneofibulare"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "tube",
+    "profile": "rounded cord",
+    "diameterMm": {
+     "value": 6,
+     "range": [
+      4.6,
+      8
+     ],
+     "sourceIds": [
+      "golano2010",
+      "matsui2017",
+      "ahmed2024"
+     ]
+    },
+    "lengthMm": {
+     "value": 20,
+     "range": [
+      14.5,
+      35.8
+     ],
+     "sourceIds": [
+      "golano2010",
+      "ahmed2024",
+      "matsui2017",
+      "pereira2020"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "lateralMalleolusTip",
+      "offsetMm": [
+       -0.3,
+       1.9,
+       5.4
+      ],
+      "note": "origin on the anterior border of the lateral malleolus just above the tip"
+     },
+     {
+      "anchor": "lateralMalleolusTip",
+      "offsetMm": [
+       -1,
+       -4,
+       -1
+      ],
+      "note": "passes just below the fibular tip, lateral to the talus and subtalar joint"
+     },
+     {
+      "anchor": "calcaneusLateralWallCFL",
+      "offsetMm": [
+       -0.5,
+       4.4,
+       4.8
+      ],
+      "note": "runs down and back on the lateral calcaneal wall, under the peroneal tendons"
+     },
+     {
+      "anchor": "calcaneusLateralWallCFL",
+      "offsetMm": [
+       0.6,
+       -0.1,
+       0.2
+      ],
+      "note": "inserts on the tubercle on the posterior part of the lateral calcaneal wall"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "lateralMalleolusTip",
+    "note": "Anterior border of the lateral malleolus just in front of and above the tip (about 5-8 mm above it), below the lower ATFL band."
+   },
+   "insertion": {
+    "anchor": "calcaneusLateralWallCFL",
+    "note": "Small tubercle on the back of the lateral calcaneal wall, behind and above the peroneal tubercle."
+   },
+   "relations": [
+    {
+     "type": "posterior-to",
+     "target": "anterior-talofibular-ligament-inferior-band"
+    },
+    {
+     "type": "arises-from",
+     "target": "fibula",
+     "at": "lateralMalleolusTip"
+    },
+    {
+     "type": "inserts-on",
+     "target": "calcaneus",
+     "at": "calcaneusLateralWallCFL"
+    },
+    {
+     "type": "lateral-to",
+     "target": "talarLateralProcess",
+     "at": "talarLateralProcess"
+    },
+    {
+     "type": "crosses",
+     "target": "subtalar-joint-capsule"
+    }
+   ],
+   "function": "The only lateral ligament that spans both the ankle and the subtalar joint; it limits inward tilting of the heel and talus, most of all when the foot is pulled up.",
+   "clinical": [
+    {
+     "note": "Torn together with the ATFL in more severe inversion sprains (about one in five); combined tears make the ankle and subtalar joint feel unstable.",
+     "services": [
+      "ankle-sprains",
+      "sports-injuries",
+      "diagnostic-ultrasound"
+     ],
+     "sourceIds": [
+      "golano2010"
+     ]
+    },
+    {
+     "note": "The peroneal tendons run directly over it, so CFL injury and peroneal tendon problems are often found together.",
+     "services": [
+      "tendon-injuries"
+     ],
+     "sourceIds": [
+      "golano2010"
+     ]
+    }
+   ],
+   "variation": "Single band in about half of ankles; Y-shaped, V-shaped or split into two or three bands in the rest; sometimes reinforced by a lateral talocalcaneal ligament.",
+   "modalities": {
+    "mri": "Thin dark (low-signal) band on all MRI sequences; usually shown on coronal and axial images as a cord deep to the peroneal tendons, below the fibular tip; often needs more than one slice because it runs obliquely.",
+    "us": "Bright fibrillar cord deep to the peroneal tendons; it lifts the tendons when the foot is pulled up.",
+    "ct": "Not separable from surrounding soft tissue.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A round cord running down and back from the tip of the outer ankle bone to the side of the heel bone, under the peroneal tendons.",
+   "sourceIds": [
+    "golano2010",
+    "matsui2017",
+    "ahmed2024",
+    "taser2006",
+    "pereira2020",
+    "ruzik2024",
+    "kim2017",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "posterior-talofibular-ligament",
+   "name": "Posterior talofibular ligament",
+   "plainName": "Back outer ankle ligament",
+   "aka": [
+    "PTFL",
+    "ligamentum talofibulare posterius"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "thick trapezoid, multifascicular, almost horizontal",
+    "thicknessMm": {
+     "value": 5,
+     "range": [
+      3,
+      7
+     ],
+     "sourceIds": [
+      "golano2010",
+      "gray1918"
+     ],
+     "note": "Estimate: described as the strongest and deepest lateral ligament but its thickness is not measured in these sources."
+    },
+    "widthMm": {
+     "value": 6.2,
+     "range": [
+      4.8,
+      7.6
+     ],
+     "sourceIds": [
+      "ahmed2024"
+     ]
+    },
+    "lengthMm": {
+     "value": 20.9,
+     "range": [
+      17.6,
+      24.2
+     ],
+     "sourceIds": [
+      "ahmed2024"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "lateralMalleolusPosterior",
+      "offsetMm": [
+       -1.7,
+       -3.4,
+       1.5
+      ],
+      "note": "origin in the malleolar fossa of the lateral malleolus"
+     },
+     {
+      "anchor": "lateralMalleolusPosterior",
+      "offsetMm": [
+       7,
+       -5,
+       -3.5
+      ],
+      "note": "runs almost horizontally inward and back behind the talus"
+     },
+     {
+      "anchor": "talarPosteriorTubercleLateral",
+      "offsetMm": [
+       -1.1,
+       0,
+       -0.2
+      ],
+      "note": "inserts on the lateral tubercle of the posterior talar process"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "lateralMalleolusPosterior",
+    "note": "Malleolar (digital) fossa on the inner back surface of the lateral malleolus."
+   },
+   "insertion": {
+    "anchor": "talarPosteriorTubercleLateral",
+    "note": "Posterolateral talus: lateral tubercle of the posterior process (or an os trigonum), lateral to the flexor hallucis longus groove."
+   },
+   "relations": [
+    {
+     "type": "posterior-to",
+     "target": "anterior-talofibular-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "fibula",
+     "at": "lateralMalleolusPosterior"
+    },
+    {
+     "type": "inserts-on",
+     "target": "talus",
+     "at": "talarPosteriorTubercleLateral"
+    },
+    {
+     "type": "plantar-to",
+     "target": "posterior-intermalleolar-ligament"
+    }
+   ],
+   "function": "Holds the back of the talus to the fibula and limits the talus rotating outward and sliding back; it tightens when the foot is pulled up.",
+   "clinical": [
+    {
+     "note": "Rarely torn except in severe sprains or dislocations; some fibres help form the tunnel of the flexor hallucis longus tendon, so it can be involved in posterior ankle pain and impingement.",
+     "services": [
+      "ankle-sprains",
+      "ankle-arthroscopy",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "golano2010"
+     ]
+    }
+   ],
+   "variation": "Insertion can include an os trigonum or a long lateral tubercle (Stieda process); some fibres continue to the tunnel of the flexor hallucis longus tendon.",
+   "modalities": {
+    "mri": "Thick striated band of mixed dark and intermediate signal with fat between its fascicles, almost horizontal on axial and coronal images behind the talus; the striation is normal.",
+    "us": "Deep behind the ankle; only partly seen with a posterior approach.",
+    "ct": "Not separable; CT shows the os trigonum or posterior process it attaches to.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thick, striped band lying almost flat behind the ankle, from the back of the outer ankle bone to the back of the talus.",
+   "sourceIds": [
+    "golano2010",
+    "ahmed2024",
+    "taser2006",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "posterior-intermalleolar-ligament",
+   "name": "Posterior intermalleolar ligament",
+   "plainName": "Small ligament between the back of the two ankle bones",
+   "aka": [
+    "PIML",
+    "tibial slip",
+    "marginal ligament of the posterior tibia"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "thin band of two or more bundles, narrowing laterally",
+    "thicknessMm": {
+     "value": 2,
+     "range": [
+      1,
+      3
+     ],
+     "sourceIds": [
+      "oh2006",
+      "golano2010"
+     ],
+     "note": "Estimate: the sources describe it as a string- or stripe-like band but give no thickness."
+    },
+    "widthMm": {
+     "value": 4,
+     "range": [
+      2,
+      6
+     ],
+     "sourceIds": [
+      "oh2006",
+      "golano2010"
+     ],
+     "note": "Estimate: not measured in these sources."
+    },
+    "path": [
+     {
+      "anchor": "lateralMalleolusPosterior",
+      "offsetMm": [
+       -1,
+       0.6,
+       1.6
+      ],
+      "note": "origin in the malleolar fossa with the posterior talofibular ligament"
+     },
+     {
+      "anchor": "lateralMalleolusPosterior",
+      "offsetMm": [
+       9,
+       2.5,
+       -5
+      ],
+      "note": "crosses the back of the talus obliquely inward and upward"
+     },
+     {
+      "anchor": "tibiaPosteriorPlafondMargin",
+      "offsetMm": [
+       6,
+       -5,
+       -1
+      ],
+      "note": "runs below the transverse ligament, behind the posterior talar dome"
+     },
+     {
+      "anchor": "medialMalleolusPosterior",
+      "offsetMm": [
+       -6.5,
+       5.1,
+       -1.6
+      ],
+      "note": "inserts on the posterior border of the medial malleolus at the tibialis posterior groove"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "lateralMalleolusPosterior",
+    "note": "Malleolar fossa, together with the posterior talofibular ligament."
+   },
+   "insertion": {
+    "anchor": "medialMalleolusPosterior",
+    "note": "Posterior border of the medial malleolus and the floor of the tibialis posterior groove, running obliquely between the transverse ligament above and the posterior talofibular ligament below."
+   },
+   "relations": [
+    {
+     "type": "between",
+     "target": "inferior-transverse-tibiofibular-ligament"
+    },
+    {
+     "type": "dorsal-to",
+     "target": "posterior-talofibular-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "fibula",
+     "at": "lateralMalleolusPosterior"
+    }
+   ],
+   "function": "A small reinforcing band of the back of the ankle capsule between the two malleoli.",
+   "clinical": [
+    {
+     "note": "Can be pinched between the tibia and talus when the foot points down, a cause of posterior ankle impingement in athletes and dancers.",
+     "services": [
+      "ankle-arthroscopy",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "golano2010",
+      "oh2006"
+     ]
+    }
+   ],
+   "variation": "Reported in 19-100% of ankles depending on method; seen on MRI in about 82%.",
+   "modalities": {
+    "mri": "Thin dark string or stripes on coronal images between the transverse ligament and the posterior talofibular ligament.",
+    "us": "Not reliably seen.",
+    "ct": "Not seen.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin dark string crossing the back of the ankle between the two ankle bones.",
+   "sourceIds": [
+    "oh2006",
+    "golano2010"
+   ]
+  }
+ ]
+}

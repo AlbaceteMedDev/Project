@@ -488,7 +488,7 @@ export default {
     },
     {
       id: 'bowes2016',
-      label: 'Bowes and Buckley, Current concepts review: fifth metatarsal fractures, World J Orthop 2016',
+      label: 'Bowes and Buckley, Fifth metatarsal fractures and current treatment, review, World J Orthop 2016',
       pmid: '28032031',
       doi: '10.5312/wjo.v7.i12.793',
       url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5155254/',
