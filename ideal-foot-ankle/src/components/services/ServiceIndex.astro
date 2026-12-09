@@ -1,0 +1,67 @@
+---
+/**
+ * STUB: owned by package B
+ *
+ * ServiceIndex. The index of care: every service in the given groups, each linking to its page.
+ *
+ * Props
+ *   groups?    ServiceGroup[]. Default: all four, conditions first.
+ *   variant?   'full' (default) | 'compact' (titles only)
+ */
+import { getByGroup, groupMeta, servicePath, shortTitle, type ServiceGroup } from '../../lib/services';
+
+interface Props {
+  groups?: ServiceGroup[];
+  variant?: 'full' | 'compact';
+}
+
+const { groups = ['condition', 'diagnostic', 'nonsurgical', 'surgical'], variant = 'full' } = Astro.props;
+const sections = await Promise.all(groups.map(async (group) => ({ group, meta: groupMeta[group], items: await getByGroup(group) })));
+---
+
+<div class="index-stub">
+  {
+    sections.map(({ group, meta, items }) => (
+      <section class="card card--plain" id={`group-${group}`} aria-labelledby={`group-${group}-title`}>
+        <h2 class="title" id={`group-${group}-title`}>{meta.plural}</h2>
+        {variant === 'full' && <p class="text-2">{meta.blurb}</p>}
+        <ul class="index-stub__list">
+          {
+            items.map((s) => (
+              <li>
+                <a href={servicePath(s)}>{variant === 'compact' ? shortTitle(s) : s.data.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .index-stub {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .index-stub__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    column-gap: var(--gutter);
+    margin-block-start: var(--space-4);
+  }
+
+  .index-stub__list a {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    border-top: var(--rule-w) solid var(--rule);
+    text-decoration: none;
+  }
+
+  .index-stub__list a:hover {
+    color: var(--clay-deep);
+    text-decoration: underline;
+  }
+</style>

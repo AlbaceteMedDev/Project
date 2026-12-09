@@ -1,0 +1,49 @@
+---
+/**
+ * STUB: owned by package A
+ *
+ * ArchExplorer. Flat, neutral and high arches side by side. The slider that redraws the print replaces
+ * these three static descriptions.
+ *
+ * Props
+ *   headingLevel?   2 | 3. Default 2.
+ */
+import PlateFrame from '../ui/PlateFrame.astro';
+import SafetyNote from '../ui/SafetyNote.astro';
+
+interface Props {
+  headingLevel?: 2 | 3;
+}
+
+const { headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const shapes = [
+  { name: 'Flat arch', text: 'Most of the sole touches the ground, including the inner edge.' },
+  { name: 'Neutral arch', text: 'The middle of the inner edge lifts clear of the ground.' },
+  { name: 'High arch', text: 'Only the heel, the outer edge and the forefoot touch the ground.' },
+];
+---
+
+<section class="arch-stub" aria-labelledby="arch-explorer-title">
+  <Heading class="title" id="arch-explorer-title">Three arch shapes</Heading>
+  <PlateFrame label="Plate III" title="Arch height" fig="Fig. 3" caption="How much of the sole meets the ground changes with the height of the arch." as="div">
+    <ol class="grid arch-stub__list">
+      {shapes.map((shape) => <li><strong>{shape.name}.</strong> {shape.text}</li>)}
+    </ol>
+  </PlateFrame>
+  <SafetyNote />
+</section>
+
+<style>
+  .arch-stub {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .arch-stub__list {
+    --grid-min: 12rem;
+    width: 100%;
+    padding: 0;
+    list-style: none;
+  }
+</style>

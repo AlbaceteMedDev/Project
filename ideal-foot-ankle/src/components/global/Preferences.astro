@@ -1,0 +1,80 @@
+---
+/**
+ * STUB: owned by package G
+ *
+ * Preferences. Text size (default, large, larger) and colour scheme (auto, light, dark), stored through
+ * lib/client/state.ts and applied to <html> before first paint by the layout. Rendered in the footer.
+ * Needs JavaScript; hidden without it (the browser's own zoom and the system scheme still apply).
+ * The element carries `defined-only`, so its buttons appear only once this script has defined
+ * <ifa-preferences>: if the script never runs, no dead buttons are shown. Keep that class.
+ * No props.
+ */
+---
+
+<ifa-preferences class="prefs defined-only">
+  <fieldset class="prefs__group">
+    <legend>Text size</legend>
+    <div class="cluster">
+      <button class="btn btn--sm" type="button" data-text="default" aria-pressed="true">Default</button>
+      <button class="btn btn--sm" type="button" data-text="large" aria-pressed="false">Large</button>
+      <button class="btn btn--sm" type="button" data-text="larger" aria-pressed="false">Larger</button>
+    </div>
+  </fieldset>
+  <fieldset class="prefs__group">
+    <legend>Appearance</legend>
+    <div class="cluster">
+      <button class="btn btn--sm" type="button" data-scheme="auto" aria-pressed="true">Match device</button>
+      <button class="btn btn--sm" type="button" data-scheme="light" aria-pressed="false">Light</button>
+      <button class="btn btn--sm" type="button" data-scheme="dark" aria-pressed="false">Dark</button>
+    </div>
+  </fieldset>
+</ifa-preferences>
+
+<script>
+  import { getScheme, getTextSize, setScheme, setTextSize, type Scheme, type TextSize } from '../../lib/client/state';
+
+  class Preferences extends HTMLElement {
+    connectedCallback() {
+      this.sync();
+      this.addEventListener('click', (event) => {
+        const button = event.target instanceof Element ? event.target.closest('button') : null;
+        if (!button) return;
+        if (button.dataset.text) setTextSize(button.dataset.text as TextSize);
+        if (button.dataset.scheme) setScheme(button.dataset.scheme as Scheme);
+        this.sync();
+      });
+    }
+
+    sync() {
+      const text = getTextSize();
+      const scheme = getScheme();
+      this.querySelectorAll<HTMLButtonElement>('button[data-text]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.text === text)));
+      this.querySelectorAll<HTMLButtonElement>('button[data-scheme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scheme === scheme)));
+    }
+  }
+
+  if (!customElements.get('ifa-preferences')) customElements.define('ifa-preferences', Preferences);
+</script>
+
+<style>
+  .prefs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-7);
+  }
+
+  .prefs__group {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .prefs legend {
+    font-size: var(--fs-small);
+  }
+
+  .prefs :global(.btn[aria-pressed='true']) {
+    --btn-bg: var(--ink);
+    --btn-fg: var(--paper);
+    --btn-bd: var(--ink);
+  }
+</style>

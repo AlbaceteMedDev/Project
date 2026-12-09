@@ -1,0 +1,125 @@
+/*
+  Self-hosted faces (see src/assets/fonts/README.md) and metric-matched local fallbacks.
+  The fallback faces only ever load a font that is already on the device.
+*/
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/atkinson-hyperlegible-next-var.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-var.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 300 500;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-italic-var.woff2') format('woff2');
+}
+
+/* Body fallbacks. Atkinson is within one percent of Arial's width; the vertical metrics differ more. */
+@font-face {
+  font-family: 'Atkinson Fallback Arial';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 99.6%;
+  ascent-override: 98.8%;
+  descent-override: 31.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Atkinson Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular');
+  size-adjust: 98.9%;
+  ascent-override: 99.5%;
+  descent-override: 32%;
+  line-gap-override: 0%;
+}
+
+/* Display fallbacks, tuned for Fraunces at heading sizes (optical size near 72). */
+@font-face {
+  font-family: 'Fraunces Fallback Georgia';
+  src: local('Georgia');
+  size-adjust: 93.4%;
+  ascent-override: 104.7%;
+  descent-override: 27.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback Georgia';
+  font-style: italic;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 93.4%;
+  ascent-override: 104.7%;
+  descent-override: 27.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback Times';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('Tinos'), local('Noto Serif');
+  size-adjust: 103.5%;
+  ascent-override: 94.5%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback Times';
+  font-style: italic;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('Tinos Italic');
+  size-adjust: 103.5%;
+  ascent-override: 94.5%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+
+/* Hero fallbacks. Above about 90px Fraunces switches to its narrow display cut, so the fallback shrinks more. */
+@font-face {
+  font-family: 'Fraunces Fallback Hero Georgia';
+  src: local('Georgia');
+  size-adjust: 82.8%;
+  ascent-override: 118.1%;
+  descent-override: 30.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback Hero Georgia';
+  font-style: italic;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 82.8%;
+  ascent-override: 118.1%;
+  descent-override: 30.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback Hero Times';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('Tinos'), local('Noto Serif');
+  size-adjust: 91.7%;
+  ascent-override: 106.7%;
+  descent-override: 27.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback Hero Times';
+  font-style: italic;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('Tinos Italic');
+  size-adjust: 91.7%;
+  ascent-override: 106.7%;
+  descent-override: 27.8%;
+  line-gap-override: 0%;
+}

@@ -1,0 +1,36 @@
+---
+/**
+ * CallControl. The labelled "Call" control that opens the call sheet (three office numbers).
+ *
+ * It renders two elements and CSS shows one of them:
+ *   a <button popovertarget="call-sheet"> where the Popover API exists (no script needed), and
+ *   a link to /locations/ everywhere else, including with JavaScript off in an older browser.
+ * The label is always visible text; it is never reduced to an icon.
+ *
+ * Props
+ *   label?     Default "Call"
+ *   variant?   Button variant: 'line' (default) | 'clay' | 'ink' | 'quiet'
+ *   size?      'md' (default) | 'sm' | 'lg'
+ *   full?      Stretch to the container width
+ *   class?
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  label?: string;
+  variant?: 'line' | 'clay' | 'ink' | 'quiet';
+  size?: 'sm' | 'md' | 'lg';
+  full?: boolean;
+  class?: string;
+}
+
+const { label = 'Call', variant = 'line', size = 'md', full = false, class: className } = Astro.props;
+const classes = ['btn', `btn--${variant}`, size !== 'md' && `btn--${size}`, full && 'btn--full', className];
+---
+
+<a class:list={[...classes, 'call-control', 'call-control--link']} href="/locations/" data-call-fallback>
+  <Icon name="phone" />{label}
+</a>
+<button class:list={[...classes, 'call-control', 'call-control--button']} type="button" popovertarget="call-sheet" aria-haspopup="dialog" data-call-open>
+  <Icon name="phone" />{label}
+</button>

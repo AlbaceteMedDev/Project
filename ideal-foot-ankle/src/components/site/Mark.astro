@@ -1,0 +1,40 @@
+---
+/**
+ * Mark. The practice mark: a footprint drawn as pressure contours. Takes the text colour.
+ *
+ * Props
+ *   size?    CSS length for the height. Default 2.25rem.
+ *   class?
+ */
+interface Props {
+  size?: string;
+  class?: string;
+}
+
+const { size = '2.25rem', class: className } = Astro.props;
+---
+
+<svg class:list={['mark', className]} viewBox="0 0 32 44" style={`height:${size}`} aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+    <path d="M16.6 42.8c5 0 7.6-4 7.3-9.2-.3-4.8 2.7-8.8 2.3-14.4-.4-5.2-4.7-8.4-10.2-7.9-5.7.5-10.1 3.5-9.7 8.5.3 3.9 4.9 5 5.3 9.7.4 4.3-2 6.8-1.3 9.9.6 2.3 3.2 3.4 6.3 3.4Z"></path>
+    <ellipse cx="16.8" cy="35.2" rx="3.7" ry="4.1"></ellipse>
+    <ellipse cx="15.7" cy="18.1" rx="6.3" ry="3.4" transform="rotate(-8 15.7 18.1)"></ellipse>
+  </g>
+  <g fill="currentColor">
+    <ellipse cx="8.2" cy="6.2" rx="3.2" ry="3.9" transform="rotate(-6 8.2 6.2)"></ellipse>
+    <ellipse cx="14.9" cy="4.3" rx="1.9" ry="2.5"></ellipse>
+    <ellipse cx="19.6" cy="4.9" rx="1.7" ry="2.25" transform="rotate(8 19.6 4.9)"></ellipse>
+    <ellipse cx="23.6" cy="6.8" rx="1.55" ry="2.05" transform="rotate(16 23.6 6.8)"></ellipse>
+    <ellipse cx="26.8" cy="9.8" rx="1.4" ry="1.8" transform="rotate(26 26.8 9.8)"></ellipse>
+    <ellipse cx="16.8" cy="35.5" rx="1.3" ry="1.5"></ellipse>
+    <ellipse cx="14.5" cy="18" rx="2.3" ry="1.15" transform="rotate(-8 14.5 18)"></ellipse>
+  </g>
+</svg>
+
+<style>
+  .mark {
+    flex: none;
+    width: auto;
+    color: var(--clay);
+  }
+</style>

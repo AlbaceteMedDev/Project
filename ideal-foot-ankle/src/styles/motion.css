@@ -1,0 +1,152 @@
+/*
+  Motion: page-to-page view transitions, scroll-driven reveal helpers, reduced-motion handling.
+  Nothing readable is ever dimmed: .reveal-rise and .reveal-rule move content, they do not fade it.
+  .reveal-mark does fade, and is for aria-hidden ornaments only. The helpers run on screen only, so a
+  printed page never catches an element part-way through its entry.
+*/
+
+/* Cross-document view transitions. Every page ships this rule, so both ends of a navigation opt in. */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+@supports (view-transition-name: none) {
+  /* One element per page carries each name: the header, and the single h1. */
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  main h1 {
+    view-transition-name: page-title;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+    animation-timing-function: var(--ease);
+  }
+
+  /* The header holds still above the cross-fade. */
+  ::view-transition-group(site-header) {
+    z-index: 2;
+    animation-duration: 0s;
+  }
+
+  ::view-transition-old(site-header) {
+    display: none;
+  }
+
+  ::view-transition-new(site-header) {
+    animation: none;
+  }
+
+  /* Titles differ in length from page to page: keep each snapshot at its natural size, never stretched. */
+  ::view-transition-group(page-title) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease);
+  }
+
+  ::view-transition-old(page-title),
+  ::view-transition-new(page-title) {
+    inline-size: auto;
+    block-size: auto;
+  }
+
+  ::view-transition-old(page-title) {
+    animation: 120ms var(--ease) both vt-out;
+  }
+
+  ::view-transition-new(page-title) {
+    animation: 280ms var(--ease) both vt-in;
+  }
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    translate: 0 0.4rem;
+  }
+}
+
+/*
+  Scroll-driven reveal helpers. Opt in with a class:
+    .reveal-rise   content settles upward a short way as it enters (opacity stays at 1)
+    .reveal-rule   a decorative rule draws from left to right
+    .reveal-mark   decorative, aria-hidden ornaments only: may fade
+  Without support, with reduced motion, or in print, the classes do nothing and content is simply there.
+
+  Write the animation as longhands here. The build's CSS minifier folds `animation` plus
+  `animation-timeline` into one shorthand that browsers reject, which silently turns the effect off.
+*/
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .reveal-rise {
+      animation-name: reveal-rise;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    .reveal-rule {
+      transform-origin: 0 50%;
+      animation-name: reveal-rule;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 28%;
+    }
+
+    .reveal-mark {
+      animation-name: reveal-mark;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+@keyframes reveal-rise {
+  from {
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes reveal-rule {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes reveal-mark {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: no animation or transition runs for longer than a frame. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

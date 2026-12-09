@@ -1,0 +1,182 @@
+/* Small layout helpers. Each one does a single job and reads its settings from custom properties. */
+
+@layer utilities {
+  /* Hidden from sight, still read by assistive technology. */
+  .visually-hidden:not(:focus, :active, :focus-within) {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  /* Centred page column with the side padding. --wrap-max sets the width. */
+  .wrap {
+    width: min(100% - 2 * var(--edge), var(--wrap-max, var(--wrap)));
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  .wrap--narrow {
+    --wrap-max: var(--wrap-narrow);
+  }
+
+  /*
+   * Vertical rhythm: children separated by --stack-gap. The setting is reset on the children, so a
+   * stack, cluster or grid nested inside another starts from its own default and not the parent's value.
+   */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-gap, var(--space-4));
+  }
+
+  .stack > * {
+    --stack-gap: initial;
+
+    min-width: 0;
+  }
+
+  /* Items in a row that wrap; --cluster-gap sets the gap. */
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cluster-gap, var(--space-3));
+  }
+
+  .cluster > * {
+    --cluster-gap: initial;
+  }
+
+  /* Equal columns that wrap when a column would drop below --grid-min. */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min, 16rem)), 1fr));
+    gap: var(--grid-gap, var(--gutter));
+  }
+
+  .grid > * {
+    --grid-min: initial;
+    --grid-gap: initial;
+
+    min-width: 0;
+  }
+
+  /* The twelve-column page grid of the prototype. Children place themselves with grid-column. */
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+
+  /* Page sections and bands. */
+  .section {
+    padding-block: var(--section);
+  }
+
+  .section--tight {
+    padding-block: var(--section-tight);
+  }
+
+  /* A page's first section opens closer to the header, and closer still under a breadcrumb trail. */
+  main > .section:first-child {
+    padding-block-start: var(--section-tight);
+  }
+
+  .site-crumbs + main > .section:first-child {
+    padding-block-start: var(--space-7);
+  }
+
+  @media (width < 48rem) {
+    .site-crumbs + main > .section:first-child {
+      padding-block-start: var(--space-5);
+    }
+  }
+
+  .band-deep {
+    background: var(--paper-deep);
+  }
+
+  /*
+    The night band. Inside it every colour role points at the night palette, so buttons, links, tags,
+    tint panels, selected text, rules and focus outlines keep working without a second set of
+    component styles. A role added to tokens.css needs a line here.
+  */
+  .on-night {
+    --paper: var(--night);
+    --paper-deep: var(--night);
+    --card: var(--night);
+    --ink: var(--night-ink);
+    --ink-2: var(--night-ink-2);
+    --ink-3: var(--night-ink-2);
+    --clay: var(--night-clay);
+    --clay-deep: var(--night-ink);
+    --clay-fill: var(--night-fill);
+    --clay-fill-hover: var(--night-fill-hover);
+    --on-clay: var(--night-on-fill);
+    --clay-tint: var(--night-tint);
+    --focus-on-clay: var(--night-on-fill);
+    --rule: var(--night-rule);
+    --rule-strong: var(--night-ink);
+    --border: var(--night-border);
+    --focus: var(--night-focus);
+    background: var(--night);
+    color: var(--night-ink);
+  }
+
+  /*
+    Line length. Paragraphs are capped at --measure by default (base.css). `.measure` caps anything
+    else, `.measure-lede` is the shorter line for large text, `.measure-none` lifts the cap from a
+    paragraph that is a layout box and not running text.
+  */
+  .measure {
+    max-width: var(--measure);
+  }
+
+  .measure-lede {
+    max-width: var(--measure-lede);
+  }
+
+  .measure-none {
+    max-width: none;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  /* Tabular figures for columns of numbers and for phone numbers that should not jiggle. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-2 {
+    color: var(--ink-2);
+  }
+
+  .text-small {
+    font-size: var(--fs-small);
+  }
+
+  /* Shown only when scripting is available, or only when it is not. The `js` class is set in <head>. */
+  html:not(.js) .js-only {
+    display: none !important;
+  }
+
+  html.js .no-js-only {
+    display: none !important;
+  }
+
+  /*
+    For a custom element whose controls only work once its script has run: hidden until the element is
+    defined. Stricter than .js-only, which only knows that scripting is switched on.
+  */
+  .defined-only:not(:defined) {
+    display: none !important;
+  }
+}

@@ -1,0 +1,22 @@
+---
+/**
+ * SafetyNote. The two lines that sit beside every interactive tool. The wording is fixed by the spec.
+ *
+ * Props
+ *   variant?     'plain' (default) | 'boxed'
+ *   urgentOnly?  Show only the urgent-care line
+ *   class?
+ */
+interface Props {
+  variant?: 'plain' | 'boxed';
+  urgentOnly?: boolean;
+  class?: string;
+}
+
+const { variant = 'plain', urgentOnly = false, class: className } = Astro.props;
+---
+
+<div class:list={['safety', variant === 'boxed' && 'safety--boxed', className]} role="note">
+  {!urgentOnly && <p class="safety__kind">Educational, not a diagnosis.</p>}
+  <p>Severe pain, an open wound, signs of infection, or diabetes with a foot wound: call an office now. For an emergency, call 911.</p>
+</div>

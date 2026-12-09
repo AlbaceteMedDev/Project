@@ -1,0 +1,54 @@
+---
+// STUB: owned by package B
+import { render } from 'astro:content';
+import KindTag from '../../components/services/KindTag.astro';
+import ZoneTag from '../../components/services/ZoneTag.astro';
+import Button from '../../components/ui/Button.astro';
+import PageHead from '../../components/ui/PageHead.astro';
+import Prose from '../../components/ui/Prose.astro';
+import { practice } from '../../data/practice';
+import Base from '../../layouts/Base.astro';
+import { getConditions, type Service } from '../../lib/services';
+
+export async function getStaticPaths() {
+  const services = await getConditions();
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+const { data } = service;
+const { Content } = await render(service);
+const description = data.summary.length > 40 ? data.summary : `${data.title}: what it is, how it is approached and when to call. ${practice.name}.`;
+---
+
+<Base title={data.title} description={description} ogType="article" breadcrumbs={[{ label: 'Conditions', href: '/conditions/' }, { label: data.title }]}>
+  <article class="section">
+    <div class="wrap stack" style="--stack-gap: var(--space-5)">
+      <PageHead title={data.title} lede={data.summary || undefined}>
+        <KindTag slot="kicker" group={data.group} />
+        <div slot="meta" class="cluster">
+          {data.zones.map((zone) => <ZoneTag zone={zone} />)}
+        </div>
+      </PageHead>
+      {
+        data.atAGlance.length > 0 && (
+          <Prose>
+            <ul>
+              {data.atAGlance.map((item) => <li>{item}</li>)}
+            </ul>
+          </Prose>
+        )
+      }
+      <Prose>
+        <Content />
+      </Prose>
+      <div class="cluster">
+        <Button href={`/request-appointment/?topic=${service.id}`} variant="clay" data-request-action>Request appointment</Button>
+      </div>
+    </div>
+  </article>
+</Base>

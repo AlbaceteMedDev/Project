@@ -1,0 +1,24 @@
+---
+/**
+ * Card. A quiet container.
+ *
+ * Props
+ *   tone?   'card' (default: lightest surface, hairline border) | 'paper' | 'deep' | 'tint' | 'plain' (top rule only)
+ *   as?     'div' (default) | 'article' | 'section' | 'li'
+ *   href?   Makes the whole card one link (<a>); keep the content to text
+ *   class?
+ *   Other attributes pass through.
+ */
+interface Props {
+  tone?: 'card' | 'paper' | 'deep' | 'tint' | 'plain';
+  as?: 'div' | 'article' | 'section' | 'li';
+  href?: string;
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const { tone = 'card', as = 'div', href, class: className, ...rest } = Astro.props;
+const Element = href ? 'a' : as;
+---
+
+<Element class:list={['card', tone !== 'card' && `card--${tone}`, className]} href={href} {...rest}><slot /></Element>

@@ -1,0 +1,185 @@
+---
+/**
+ * Base layout. Every page uses it.
+ *
+ * Props
+ *   title          Page title. " | Ideal Foot & Ankle Group" is appended unless the title names the practice.
+ *   description    Meta description (more than 40 characters).
+ *   breadcrumbs?   { label: string; href?: string }[]  Trail after "Home"; the last item is the current page.
+ *                  Renders the visible trail and BreadcrumbList JSON-LD.
+ *   jsonLd?        object | object[]  Extra JSON-LD for this page.
+ *   ogType?        'website' (default) | 'article'
+ *   hideDock?      Do not render the mobile Call / Request dock on this page.
+ *   hideClosing?   Do not render the closing call-to-action band (it renders on every page by default).
+ *   bodyClass?     Extra class on <body>.
+ *   noindex?       Keep this page out of search engines even on a live build (the styleguide).
+ *   italicTitle?   Set when the page's h1 uses clay italic emphasis above the fold: preloads the italic face.
+ *                  The italic is also preloaded on every page that renders the closing band, whose heading
+ *                  uses it; on a short page that band is in the first screen.
+ *
+ * Slot: the content of <main id="main">. The page supplies exactly one <h1>.
+ *
+ * Renders, in order: skip link, preview ribbon (while practice.preview), header, breadcrumbs, <main>,
+ * closing band, footer, dock, mobile menu, search dialog, call sheet, JSON-LD.
+ *
+ * <body> carries `has-dock` unless hideDock is set; base.css then reserves room for the dock on narrow
+ * screens through --dock-h, so the fixed bar never covers the end of the page or a focused control.
+ */
+import '../styles/tokens.css';
+import '../styles/fonts.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import '../styles/utilities.css';
+import '../styles/motion.css';
+
+import sansFont from '../assets/fonts/atkinson-hyperlegible-next-var.woff2?url';
+import displayFont from '../assets/fonts/fraunces-var.woff2?url';
+import italicFont from '../assets/fonts/fraunces-italic-var.woff2?url';
+
+import { practice } from '../data/practice';
+import { breadcrumbJsonLd, buildSeo, jsonLdString } from '../lib/seo';
+import { parseTokens, toHex } from '../styles/contrast.mjs';
+import tokensCss from '../styles/tokens.css?raw';
+
+import Dock from '../components/global/Dock.astro';
+import Search from '../components/global/Search.astro';
+import StructuredData from '../components/global/StructuredData.astro';
+import SiteBreadcrumbs from '../components/site/Breadcrumbs.astro';
+import CallSheet from '../components/site/CallSheet.astro';
+import Footer from '../components/site/Footer.astro';
+import Header from '../components/site/Header.astro';
+import MobileMenu from '../components/site/MobileMenu.astro';
+import PreviewRibbon from '../components/site/PreviewRibbon.astro';
+import SkipLink from '../components/site/SkipLink.astro';
+import ClosingBand from '../components/ui/ClosingBand.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  breadcrumbs?: { label: string; href?: string }[];
+  jsonLd?: object | object[];
+  ogType?: 'website' | 'article';
+  hideDock?: boolean;
+  hideClosing?: boolean;
+  bodyClass?: string;
+  noindex?: boolean;
+  italicTitle?: boolean;
+}
+
+const { title, description, breadcrumbs = [], jsonLd, ogType = 'website', hideDock = false, hideClosing = false, bodyClass, noindex = false, italicTitle = false } = Astro.props;
+
+const pathname = Astro.url.pathname;
+const seo = buildSeo({ title, description, pathname, ogType, noindex });
+const crumbsLd = breadcrumbJsonLd(breadcrumbs, pathname);
+const extraLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const ld = [...(crumbsLd ? [crumbsLd] : []), ...extraLd];
+
+// Browser chrome colour, taken from the paper token so it cannot drift from the page.
+const tokens = parseTokens(tokensCss);
+const themeLight = tokens.light.paper ? toHex(tokens.light.paper.rgb) : undefined;
+const themeDark = tokens.dark.paper ? toHex(tokens.dark.paper.rgb) : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="text-scale" content="scale" />
+    {themeLight && <meta name="theme-color" content={themeLight} media="(prefers-color-scheme: light)" data-theme="light" />}
+    {themeDark && <meta name="theme-color" content={themeDark} media="(prefers-color-scheme: dark)" data-theme="dark" />}
+    <script is:inline>
+      // Before first paint: mark scripting as available, apply the stored text size and colour scheme,
+      // and offer same-origin prefetch on hover where speculation rules exist.
+      (function () {
+        var root = document.documentElement;
+        // Every script on the site is a module, so a browser without module support keeps the
+        // no-script experience. If a script file then fails to load, go back to that experience
+        // too: `.js-only` controls disappear and the plain links underneath them take over.
+        if ('noModule' in HTMLScriptElement.prototype) root.classList.add('js');
+        addEventListener(
+          'error',
+          function (event) {
+            var el = event.target;
+            if (el && el.tagName === 'SCRIPT' && el.src) root.classList.remove('js');
+          },
+          true,
+        );
+        try {
+          var text = localStorage.getItem('ifa:text');
+          if (text === 'large' || text === 'larger') root.dataset.text = text;
+          var scheme = localStorage.getItem('ifa:scheme');
+          if (scheme === 'light' || scheme === 'dark') {
+            root.dataset.scheme = scheme;
+            var meta = document.querySelector('meta[name="color-scheme"]');
+            if (meta) meta.content = scheme;
+            var chosen = document.querySelector('meta[data-theme="' + scheme + '"]');
+            if (chosen) {
+              document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+                m.content = chosen.content;
+              });
+            }
+          }
+        } catch (e) {}
+        try {
+          if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+            var rules = document.createElement('script');
+            rules.type = 'speculationrules';
+            rules.textContent = JSON.stringify({
+              prefetch: [
+                {
+                  where: {
+                    and: [
+                      { href_matches: '/*' },
+                      { not: { href_matches: '/*.json' } },
+                      { not: { href_matches: '/*.xml' } },
+                      { not: { selector_matches: '[data-no-prefetch], [download], [target="_blank"]' } },
+                    ],
+                  },
+                  eagerness: 'moderate',
+                },
+              ],
+            });
+            document.head.appendChild(rules);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    {(italicTitle || !hideClosing) && <link rel="preload" href={italicFont} as="font" type="font/woff2" crossorigin />}
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={seo.canonical} />
+    {seo.robots && <meta name="robots" content={seo.robots} />}
+    {seo.meta.map((m) => (m.property ? <meta property={m.property} content={m.content} /> : <meta name={m.name} content={m.content} />))}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {!practice.preview && !noindex && <link rel="sitemap" href="/sitemap-index.xml" />}
+  </head>
+  <body class:list={[bodyClass, !hideDock && 'has-dock']}>
+    <SkipLink />
+    {practice.preview && <PreviewRibbon />}
+    <Header />
+    {breadcrumbs.length > 0 && <SiteBreadcrumbs items={breadcrumbs} />}
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {!hideClosing && <ClosingBand />}
+    <Footer />
+    {!hideDock && <Dock />}
+    <MobileMenu />
+    <Search />
+    <CallSheet />
+    <StructuredData />
+    {ld.map((item) => <script type="application/ld+json" is:inline set:html={jsonLdString(item)} />)}
+  </body>
+</html>
+
+<style is:global>
+  main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+// STUB: owned by package D
+import Prose from '../components/ui/Prose.astro';
+import PageHead from '../components/ui/PageHead.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Website privacy" description="What this website does with your information: it uses no analytics, no cookies and no third-party services, and nothing you enter leaves your device." breadcrumbs={[{ label: 'Privacy' }]}>
+  <section class="section">
+    <div class="wrap wrap--narrow">
+      <PageHead eyebrow="Privacy" title="Website privacy" />
+      <Prose lede>
+        <p>This website uses no analytics, no cookies and no third-party services. Nothing you enter leaves your device.</p>
+        <p>This page describes the website only. It is not the practice's Notice of Privacy Practices; ask an office for that notice.</p>
+      </Prose>
+    </div>
+  </section>
+</Base>

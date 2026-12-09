@@ -1,0 +1,28 @@
+---
+/**
+ * STUB: owned by package C
+ *
+ * OfficesBand. The three offices side by side, in the order of practice.ts.
+ *
+ * Props
+ *   headingLevel?   2 | 3. Default 2. Office names are set one level below.
+ */
+import { offices } from '../../data/practice';
+import SectionHead from '../ui/SectionHead.astro';
+import OfficeCard from './OfficeCard.astro';
+
+interface Props {
+  headingLevel?: 2 | 3;
+}
+
+const { headingLevel = 2 } = Astro.props;
+const names = offices.map((o) => o.name);
+const list = `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+---
+
+<section aria-labelledby="offices-band-title">
+  <SectionHead level={headingLevel} id="offices-band-title" eyebrow="Locations" title={`Offices in ${list}`} />
+  <div class="grid" style="--grid-min: 18rem">
+    {offices.map((office) => <OfficeCard office={office} headingLevel={headingLevel === 2 ? 3 : 3} />)}
+  </div>
+</section>

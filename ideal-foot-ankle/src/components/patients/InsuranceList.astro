@@ -1,0 +1,46 @@
+---
+/**
+ * STUB: owned by package D
+ *
+ * InsuranceList. The plans the practice lists, always followed by the confirm line.
+ *
+ * Props
+ *   variant?   'full' (default) | 'compact'
+ */
+import { insurancePlans } from '../../data/practice';
+
+interface Props {
+  variant?: 'full' | 'compact';
+}
+
+const { variant = 'full' } = Astro.props;
+---
+
+<div class="insurance-stub">
+  <ul class:list={['insurance-stub__list', variant === 'compact' && 'insurance-stub__list--compact']}>
+    {insurancePlans.map((plan) => <li>{plan}</li>)}
+  </ul>
+  <p><strong>Confirm your plan with the office before your visit.</strong></p>
+</div>
+
+<style>
+  .insurance-stub {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .insurance-stub__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: 0 var(--gutter);
+  }
+
+  .insurance-stub__list li {
+    padding-block: var(--space-2);
+    border-top: var(--rule-w) solid var(--rule);
+  }
+
+  .insurance-stub__list--compact {
+    font-size: var(--fs-small);
+  }
+</style>

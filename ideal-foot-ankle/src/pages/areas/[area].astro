@@ -1,0 +1,36 @@
+---
+// STUB: owned by package C
+import OfficeCard from '../../components/locations/OfficeCard.astro';
+import PageHead from '../../components/ui/PageHead.astro';
+import { areas, milesBetween, offices } from '../../data/practice';
+import Base from '../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  return areas.map((area) => ({ params: { area: area.id }, props: { area } }));
+}
+
+interface Props {
+  area: (typeof areas)[number];
+}
+
+const { area } = Astro.props;
+const ranked = offices.map((office) => ({ office, miles: milesBetween(area, office) })).sort((a, b) => a.miles - b.miles);
+---
+
+<Base title={`Podiatry near ${area.name}`} description={`The practice's offices nearest ${area.name}, ${area.region}, in order of approximate distance, with phone numbers and directions.`} breadcrumbs={[{ label: 'Locations', href: '/locations/' }, { label: area.name }]}>
+  <section class="section">
+    <div class="wrap">
+      <PageHead eyebrow={area.region} title={`Offices near ${area.name}`} lede="Distances are approximate, measured in a straight line from the centre of the area." />
+      <div class="grid" style="--grid-min: 18rem">
+        {
+          ranked.map(({ office, miles }) => (
+            <div class="stack">
+              <p class="eyebrow">About {Math.max(1, Math.round(miles))} {Math.round(miles) <= 1 ? 'mile' : 'miles'}</p>
+              <OfficeCard office={office} headingLevel={2} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

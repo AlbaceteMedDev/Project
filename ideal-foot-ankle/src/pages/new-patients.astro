@@ -1,0 +1,23 @@
+---
+// STUB: owned by package D
+import InsuranceChecker from '../components/patients/InsuranceChecker.astro';
+import VisitChecklist from '../components/patients/VisitChecklist.astro';
+import PageHead from '../components/ui/PageHead.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="New patients" description="What to bring to a first visit, and the insurance plans the practice lists. Confirm your plan with the office before your visit." breadcrumbs={[{ label: 'New patients' }]}>
+  <section class="section">
+    <div class="wrap stack" style="--stack-gap: var(--space-7)">
+      <PageHead eyebrow="New patients" title="Your first visit" lede="A short list of what is useful to bring, and the insurance plans the practice lists." />
+      <section class="stack" aria-labelledby="bring">
+        <h2 id="bring">What to bring</h2>
+        <VisitChecklist />
+      </section>
+      <section class="stack" id="insurance" aria-labelledby="insurance-title">
+        <h2 id="insurance-title">Insurance</h2>
+        <InsuranceChecker />
+      </section>
+    </div>
+  </section>
+</Base>

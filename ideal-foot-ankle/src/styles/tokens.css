@@ -1,0 +1,291 @@
+/*
+  Design tokens. The only file in the project that may contain a colour value.
+
+  Colour roles are oklch() pairs in light-dark(). The first block holds the light values for browsers
+  without light-dark() (they stay light); the @supports block below repeats each role as a light / dark pair.
+  `node src/styles/contrast.mjs` reads this file, checks every text and boundary pair in both schemes and
+  fails if the two blocks disagree. Change a value in both places.
+
+  User overrides, set before first paint by the inline script in layouts/Base.astro:
+    html[data-scheme="light" | "dark"]   forces a scheme
+    html[data-text="large" | "larger"]   scales every type token (see --text-scale)
+*/
+
+@layer reset, base, components, utilities;
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --paper: oklch(0.957 0.018 84); /* page */
+  --paper-deep: oklch(0.928 0.026 82); /* alternate bands, footer */
+  --card: oklch(0.982 0.010 84); /* cards, fields, plates */
+
+  /* Text */
+  --ink: oklch(0.245 0.022 48); /* body and headings */
+  --ink-2: oklch(0.40 0.028 50); /* secondary text */
+  --ink-3: oklch(0.47 0.03 52); /* tertiary text, captions; still 4.5:1 on every surface */
+
+  /* Lines */
+  --rule: oklch(0.83 0.03 75); /* decorative hairlines only; never the sole boundary of a control */
+  --rule-strong: oklch(0.245 0.022 48); /* ink rules that open a section */
+  --border: oklch(0.58 0.035 55); /* control and field boundaries; 3:1 on every surface */
+
+  /* Clay, the single accent */
+  --clay: oklch(0.50 0.135 38); /* accent text, links, italic emphasis */
+  --clay-deep: oklch(0.40 0.11 36); /* stronger accent text, hover */
+  --clay-fill: oklch(0.50 0.135 38); /* filled buttons, selected marks */
+  --clay-fill-hover: oklch(0.40 0.11 36);
+  --on-clay: oklch(0.982 0.010 84); /* text on --clay-fill */
+  --clay-tint: oklch(0.90 0.045 62); /* tint panels, highlights, selected rows */
+
+  /* Focus: a 3px outline. Surfaces that are not paper set --focus to their own value. */
+  --focus: oklch(0.40 0.11 36);
+  --focus-on-clay: oklch(0.982 0.010 84);
+
+  /* The night band (closing call to action). utilities.css maps the roles above onto these in .on-night. */
+  --night: oklch(0.225 0.02 48);
+  --night-ink: oklch(0.93 0.02 84);
+  --night-ink-2: oklch(0.76 0.025 80);
+  --night-clay: oklch(0.78 0.09 50);
+  --night-rule: oklch(0.36 0.02 50);
+  --night-border: oklch(0.60 0.03 60);
+  --night-focus: oklch(0.78 0.09 50);
+  --night-fill: oklch(0.64 0.135 42); /* filled buttons on the night band: terracotta, as on paper */
+  --night-fill-hover: oklch(0.70 0.12 44);
+  --night-on-fill: oklch(0.17 0.02 48); /* text and focus on --night-fill */
+  --night-tint: oklch(0.33 0.05 45); /* tint panels and selected text on the night band */
+
+  /* Plates (atlas figures) */
+  --plate: oklch(0.982 0.010 84);
+  --plate-ink: oklch(0.40 0.028 50);
+  --plate-line: oklch(0.245 0.022 48);
+  --plate-grid: oklch(0.90 0.02 80);
+
+  /* Light to Firm: the pressure scale, light contact to firm contact */
+  --scale-1: oklch(0.911 0.043 80);
+  --scale-2: oklch(0.857 0.068 74);
+  --scale-3: oklch(0.769 0.089 59);
+  --scale-4: oklch(0.658 0.116 47);
+  --scale-5: oklch(0.533 0.133 39);
+  --scale-6: oklch(0.412 0.112 35);
+
+  /* Translucent layers */
+  --overlay: oklch(0.2 0.02 48 / 0.55); /* dialog backdrops */
+  --shadow-color: oklch(0.2 0.02 48 / 0.16);
+}
+
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    color-scheme: light dark;
+
+    --paper: light-dark(oklch(0.957 0.018 84), oklch(0.205 0.018 50));
+    --paper-deep: light-dark(oklch(0.928 0.026 82), oklch(0.175 0.016 50));
+    --card: light-dark(oklch(0.982 0.010 84), oklch(0.255 0.02 50));
+
+    --ink: light-dark(oklch(0.245 0.022 48), oklch(0.93 0.02 84));
+    --ink-2: light-dark(oklch(0.40 0.028 50), oklch(0.82 0.025 80));
+    --ink-3: light-dark(oklch(0.47 0.03 52), oklch(0.72 0.028 78));
+
+    --rule: light-dark(oklch(0.83 0.03 75), oklch(0.36 0.02 55));
+    --rule-strong: light-dark(oklch(0.245 0.022 48), oklch(0.72 0.02 80));
+    --border: light-dark(oklch(0.58 0.035 55), oklch(0.60 0.03 60));
+
+    --clay: light-dark(oklch(0.50 0.135 38), oklch(0.78 0.09 50));
+    --clay-deep: light-dark(oklch(0.40 0.11 36), oklch(0.86 0.07 58));
+    --clay-fill: light-dark(oklch(0.50 0.135 38), oklch(0.64 0.135 42));
+    --clay-fill-hover: light-dark(oklch(0.40 0.11 36), oklch(0.70 0.12 44));
+    --on-clay: light-dark(oklch(0.982 0.010 84), oklch(0.17 0.02 48));
+    --clay-tint: light-dark(oklch(0.90 0.045 62), oklch(0.31 0.05 45));
+
+    --focus: light-dark(oklch(0.40 0.11 36), oklch(0.86 0.07 58));
+    --focus-on-clay: light-dark(oklch(0.982 0.010 84), oklch(0.17 0.02 48));
+
+    --night: light-dark(oklch(0.225 0.02 48), oklch(0.285 0.04 42));
+    --night-ink: light-dark(oklch(0.93 0.02 84), oklch(0.95 0.02 84));
+    --night-ink-2: light-dark(oklch(0.76 0.025 80), oklch(0.82 0.025 80));
+    --night-clay: light-dark(oklch(0.78 0.09 50), oklch(0.84 0.08 55));
+    --night-rule: light-dark(oklch(0.36 0.02 50), oklch(0.42 0.04 45));
+    --night-border: light-dark(oklch(0.60 0.03 60), oklch(0.68 0.04 55));
+    --night-focus: light-dark(oklch(0.78 0.09 50), oklch(0.86 0.07 58));
+    --night-fill: light-dark(oklch(0.64 0.135 42), oklch(0.66 0.135 42));
+    --night-fill-hover: light-dark(oklch(0.70 0.12 44), oklch(0.72 0.12 44));
+    --night-on-fill: light-dark(oklch(0.17 0.02 48), oklch(0.17 0.02 48));
+    --night-tint: light-dark(oklch(0.33 0.05 45), oklch(0.39 0.06 45));
+
+    --plate: light-dark(oklch(0.982 0.010 84), oklch(0.255 0.02 50));
+    --plate-ink: light-dark(oklch(0.40 0.028 50), oklch(0.82 0.025 80));
+    --plate-line: light-dark(oklch(0.245 0.022 48), oklch(0.93 0.02 84));
+    --plate-grid: light-dark(oklch(0.90 0.02 80), oklch(0.33 0.02 55));
+
+    --scale-1: light-dark(oklch(0.911 0.043 80), oklch(0.30 0.03 55));
+    --scale-2: light-dark(oklch(0.857 0.068 74), oklch(0.38 0.05 50));
+    --scale-3: light-dark(oklch(0.769 0.089 59), oklch(0.47 0.08 45));
+    --scale-4: light-dark(oklch(0.658 0.116 47), oklch(0.58 0.11 44));
+    --scale-5: light-dark(oklch(0.533 0.133 39), oklch(0.70 0.11 50));
+    --scale-6: light-dark(oklch(0.412 0.112 35), oklch(0.84 0.08 62));
+
+    --overlay: light-dark(oklch(0.2 0.02 48 / 0.55), oklch(0.1 0.01 48 / 0.7));
+    --shadow-color: light-dark(oklch(0.2 0.02 48 / 0.16), oklch(0 0 0 / 0.5));
+  }
+
+  html[data-scheme='light'] {
+    color-scheme: light;
+  }
+
+  html[data-scheme='dark'] {
+    color-scheme: dark;
+  }
+}
+
+:root {
+  /* Type families. The fallback faces are metric-matched in fonts.css. */
+  --font-display: 'Fraunces', 'Fraunces Fallback Georgia', 'Fraunces Fallback Times', Georgia, 'Times New Roman', serif;
+  --font-hero: var(--font-display);
+  --font-sans: 'Atkinson Hyperlegible Next', 'Atkinson Fallback Arial', 'Atkinson Fallback Roboto', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /*
+    Type scale. Every size is a fluid rem value times --text-scale, so browser zoom, the operating system
+    text size and the site's own text-size control all scale it. The root font size is never set.
+    Floor: --fs-micro never renders below 13px.
+  */
+  --text-scale: 1;
+  --fs-micro: calc(max(13px, 0.8125rem) * var(--text-scale)); /* 13: plate labels, legal, counters */
+  --fs-label: calc(0.875rem * var(--text-scale)); /* 14: tags, eyebrows, kind labels */
+  --fs-small: calc(0.9375rem * var(--text-scale)); /* 15: captions, hints, footer */
+  --fs-body: calc(clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem) * var(--text-scale)); /* 17 to 19 */
+  --fs-lede: calc(clamp(1.1875rem, 1.09rem + 0.42vw, 1.4375rem) * var(--text-scale)); /* 19 to 23 */
+  --fs-h4: calc(clamp(1.1875rem, 1.13rem + 0.28vw, 1.375rem) * var(--text-scale)); /* 19 to 22 */
+  --fs-h3: calc(clamp(1.5rem, 1.25rem + 0.9vw, 2.125rem) * var(--text-scale)); /* 24 to 34 */
+  --fs-title: calc(clamp(1.875rem, 1.45rem + 1.8vw, 3rem) * var(--text-scale)); /* 30 to 48 */
+  --fs-display: calc(clamp(2.25rem, 1.35rem + 3.5vw, 4.5rem) * var(--text-scale)); /* 36 to 72 */
+  --fs-hero: calc(clamp(2.75rem, 1rem + 6.3vw, 7.25rem) * var(--text-scale)); /* 44 to 116 */
+  --fs-numeral: calc(clamp(3rem, 2rem + 4vw, 6rem) * var(--text-scale)); /* decorative figures only */
+
+  --lh-tight: 1.02;
+  --lh-display: 1.08;
+  --lh-heading: 1.2;
+  --lh-body: 1.55;
+  --lh-ui: 1.25;
+
+  --tracking-hero: -0.012em; /* eased from the prototype so light pairs do not touch */
+  --tracking-display: -0.01em;
+  --tracking-label: 0.06em; /* for the small uppercase labels only */
+
+  --weight-display: 360;
+  --weight-heading: 420;
+  --weight-body: 400;
+  --weight-strong: 650;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --gutter: clamp(1rem, 0.4rem + 1.6vw, 2rem); /* between columns */
+  --edge: clamp(1.25rem, 0.2rem + 3.6vw, 4rem); /* page side padding */
+  --section: clamp(4rem, 2rem + 7vw, 8.5rem); /* vertical space between page sections */
+  --section-tight: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  --wrap: 84rem; /* widest content width */
+  --wrap-narrow: 40rem;
+  /*
+    Line length. A ch is the width of a zero, and a zero is wide in this face: 46ch of body text sets
+    about 66 characters, 38ch of lede about 55. base.css caps every paragraph at --measure.
+  */
+  --measure: 46ch; /* longest comfortable line of body text */
+  --measure-lede: 38ch; /* ledes and other large running text */
+
+  /* Shape */
+  --radius-1: 2px; /* marks, ticks */
+  --radius-2: 3px; /* fields, callouts, focus rings on bare links */
+  --radius-3: 3px; /* cards and panels: the same near-square corner; the pill is for controls only */
+  --radius-pill: 999px;
+  --rule-w: 1px;
+  --rule-w-strong: 2px;
+  --border-w: 1.5px;
+  --focus-w: 3px;
+  --focus-offset: 3px;
+
+  /* Controls */
+  --tap: 2.75rem; /* 44px minimum target */
+  --control-h: 3rem;
+  --header-h: 4.75rem;
+  --ribbon-h: 0rem;
+  --dock-h: 0rem; /* set by the dock while it is on screen */
+
+  /* Layers */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-dock: 200;
+  --z-overlay: 300;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-4: 600ms;
+
+  --shadow-1: 0 1px 2px var(--shadow-color);
+  --shadow-2: 0 12px 32px -8px var(--shadow-color);
+}
+
+@media (width < 48rem) {
+  :root {
+    --header-h: 4rem;
+  }
+}
+
+/* The site's text-size control. Fluid sizes keep their shape; everything grows together. */
+html[data-text='large'] {
+  --text-scale: 1.125;
+}
+
+html[data-text='larger'] {
+  --text-scale: 1.25;
+}
+
+/* The hero is set at a large optical size on wide screens; its fallback face is tuned separately. */
+@media (width >= 64rem) {
+  :root {
+    --font-hero: 'Fraunces', 'Fraunces Fallback Hero Georgia', 'Fraunces Fallback Hero Times', Georgia, 'Times New Roman', serif;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur-4: 0ms;
+  }
+}
+
+/* Paper is white in print, whatever the scheme on screen. */
+@media print {
+  /* The second selector outranks a stored html[data-scheme='dark'], so dark roles never print. */
+  html,
+  html[data-scheme] {
+    color-scheme: only light;
+  }
+
+  :root {
+    --paper: white;
+    --paper-deep: white;
+    --card: white;
+    --plate: white;
+    --ink: black;
+    --ink-2: black;
+    --ink-3: black;
+    --rule-strong: black;
+  }
+}

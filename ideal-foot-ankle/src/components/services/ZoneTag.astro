@@ -1,0 +1,21 @@
+---
+/**
+ * STUB: owned by package B
+ *
+ * ZoneTag. Names a foot zone and links to it in the finder.
+ *
+ * Props
+ *   zone   ZoneId
+ */
+import { zones, type ZoneId } from '../../data/zones';
+import Tag from '../ui/Tag.astro';
+
+interface Props {
+  zone: ZoneId;
+}
+
+const { zone } = Astro.props;
+const record = zones.find((z) => z.id === zone);
+---
+
+{record && <Tag boxed href={`/where-does-it-hurt/#zone-${record.id}`} data-zone={record.id}>{record.label}</Tag>}

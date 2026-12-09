@@ -1,0 +1,363 @@
+---
+/**
+ * Footer. Offices with addresses and tap-to-call numbers, the site navigation (the no-JavaScript target
+ * of the header's Menu control, id="footer-nav"), areas served, preferences, the practice's name set
+ * large in clay as a closing mark (decorative, hidden from assistive technology) and the legal row.
+ *
+ * No props.
+ *
+ * Widths
+ *   90rem and up     offices (seven columns) beside the link lists (five columns)
+ *   48rem to 90rem   two full-width rows: three offices across, then the three link lists across
+ *   under 48rem      offices stacked; Find care and The practice side by side; areas in two columns
+ * The office blocks share their rows (subgrid), so the three phone numbers sit on one line whether or
+ * not an office carries a note about its address.
+ */
+import { areas, offices, practice } from '../../data/practice';
+import Preferences from '../global/Preferences.astro';
+import PhoneLink from '../ui/PhoneLink.astro';
+import { addressCaution, cityLine, streetLine } from '../ui/office';
+import Mark from './Mark.astro';
+
+const year = new Date().getFullYear();
+const care = [
+  { label: 'Where does it hurt?', href: '/where-does-it-hurt/' },
+  { label: 'Conditions', href: '/conditions/' },
+  { label: 'Treatments', href: '/treatments/' },
+  { label: 'Request appointment', href: '/request-appointment/' },
+];
+const about = [
+  { label: 'Doctors', href: '/doctors/' },
+  { label: 'Locations', href: '/locations/' },
+  { label: 'New patients', href: '/new-patients/' },
+  { label: 'Insurance', href: '/new-patients/#insurance' },
+  { label: 'Pay a bill', href: '/pay/' },
+  { label: 'Contact', href: '/contact/' },
+];
+---
+
+<footer class="site-footer band-deep" id="site-footer">
+  <div class="wrap">
+    <div class="footer__brand">
+      <Mark size="2.75rem" />
+      <p>
+        <span class="footer__name">{practice.name}</span>
+        <span class="footer__desc">{practice.descriptor}</span>
+      </p>
+    </div>
+
+    <div class="footer__grid">
+      <section class="footer__offices" aria-labelledby="footer-offices">
+        <h2 class="eyebrow" id="footer-offices">Offices</h2>
+        <ul class="footer__office-list">
+          {
+            offices.map((office) => {
+              const caution = addressCaution(office);
+              return (
+                <li class="footer__office">
+                  <h3 class="footer__office-name">
+                    <a href={`/locations/${office.id}/`}>{office.name}</a>
+                  </h3>
+                  <address>
+                    {streetLine(office)}
+                    <br />
+                    {cityLine(office)}
+                  </address>
+                  {caution && <p class="footer__caution">{caution}</p>}
+                  <PhoneLink office={office} variant="line" />
+                </li>
+              );
+            })
+          }
+        </ul>
+        <p class="footer__hours">Hours vary by office and by day. Call for today's hours.</p>
+      </section>
+
+      <nav class="footer__nav" id="footer-nav" aria-label="Site" tabindex="-1">
+        <div>
+          <h2 class="eyebrow" id="footer-care">Find care</h2>
+          <ul aria-labelledby="footer-care">
+            {care.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2 class="eyebrow" id="footer-practice">The practice</h2>
+          <ul aria-labelledby="footer-practice">
+            {about.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          </ul>
+        </div>
+        <div class="footer__areas">
+          <h2 class="eyebrow" id="footer-areas">Areas served</h2>
+          <ul aria-labelledby="footer-areas">
+            {areas.map((area) => <li><a href={`/areas/${area.id}/`}>{area.name}</a></li>)}
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="footer__prefs" data-noprint>
+      <Preferences />
+    </div>
+
+    <p class="footer__word" aria-hidden="true" data-noprint>{practice.shortName}</p>
+
+    <div class="footer__legal">
+      <p>&copy; {year} {practice.name}</p>
+      <ul class="footer__legal-links">
+        <li><a href="/accessibility/">Accessibility</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+      <p class="footer__edu">The information on this site is educational. It is not a diagnosis or medical advice.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-8) var(--space-6);
+    font-size: var(--fs-small);
+  }
+
+  .site-footer a {
+    color: var(--ink);
+  }
+
+  .site-footer a:hover {
+    color: var(--clay-deep);
+  }
+
+  .footer__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block-end: var(--space-6);
+    border-bottom: var(--rule-w-strong) solid var(--rule-strong);
+  }
+
+  .footer__name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--weight-heading);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-display);
+  }
+
+  .footer__desc {
+    display: block;
+    margin-block-start: var(--space-1);
+    color: var(--ink-2);
+  }
+
+  .footer__grid {
+    display: grid;
+    gap: var(--space-7) var(--gutter);
+    padding-block: var(--space-6);
+  }
+
+  .footer__office-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+    gap: var(--space-4) var(--gutter);
+    margin-block-start: var(--space-4);
+  }
+
+  .footer__office {
+    display: grid;
+    gap: var(--space-1);
+    align-content: start;
+    justify-items: start;
+  }
+
+  /* Name, address, note, number: four shared rows, so the numbers line up across the offices. */
+  @supports (grid-template-rows: subgrid) {
+    .footer__office {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+
+    .footer__caution {
+      grid-row: 3;
+    }
+
+    .footer__office :global(.phone) {
+      grid-row: 4;
+    }
+  }
+
+  .footer__office-name {
+    font-size: var(--fs-h4);
+    line-height: 1.2;
+  }
+
+  .footer__office-name a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+
+  .footer__office address {
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  .footer__caution {
+    max-width: 24ch;
+    color: var(--ink-2);
+    font-size: var(--fs-micro);
+    line-height: 1.4;
+  }
+
+  .footer__hours {
+    margin-block-start: var(--space-4);
+    color: var(--ink-2);
+  }
+
+  .footer__nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--gutter);
+    align-content: start;
+  }
+
+  /* Phones: the two short lists share a row; the areas run across both columns under them. */
+  .footer__areas {
+    grid-column: 1 / -1;
+  }
+
+  .footer__areas ul {
+    columns: 2;
+    column-gap: var(--gutter);
+  }
+
+  .footer__areas li {
+    break-inside: avoid;
+  }
+
+  @media (width >= 48rem) {
+    .footer__nav {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .footer__areas {
+      grid-column: auto;
+    }
+
+    .footer__areas ul {
+      columns: auto;
+    }
+  }
+
+  .footer__nav:focus {
+    outline: none;
+  }
+
+  .footer__nav ul {
+    margin-block-start: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    text-decoration: none;
+  }
+
+  .footer__nav a:hover {
+    text-decoration: underline;
+  }
+
+  .footer__prefs {
+    padding-block: var(--space-4);
+    border-top: var(--rule-w) solid var(--rule);
+  }
+
+  /*
+    The closing mark: the practice's short name across the column in clay, as on the last page of an
+    atlas. Sized from the column (the name is about 8.1em wide at this weight), clipped if a fallback
+    face runs wide, and never read out: the name is real text at the top of the footer.
+  */
+  .site-footer > .wrap {
+    container-type: inline-size;
+  }
+
+  .footer__word {
+    max-width: none;
+    margin-block: var(--space-6) 0;
+    overflow: clip;
+    color: var(--clay);
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 11.9cqw, 11rem);
+    font-weight: var(--weight-display);
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-5);
+    padding-block-start: var(--space-3);
+    border-top: var(--rule-w-strong) solid var(--rule-strong);
+    color: var(--ink-2);
+    font-size: var(--fs-label);
+  }
+
+  .footer__legal-links {
+    display: flex;
+    gap: var(--space-5);
+  }
+
+  .footer__legal-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+
+  .footer__edu {
+    flex-basis: 100%;
+  }
+
+  @media (width >= 64rem) {
+    .footer__edu {
+      flex-basis: auto;
+      margin-inline-start: auto;
+    }
+  }
+
+  @media (width >= 90rem) {
+    .footer__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .footer__offices {
+      grid-column: 1 / span 7;
+    }
+
+    .footer__nav {
+      grid-column: 8 / span 5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .footer__word {
+      color: CanvasText;
+    }
+  }
+
+  @media print {
+    .site-footer {
+      padding-block: var(--space-5) 0;
+    }
+
+    .footer__nav,
+    .footer__legal-links {
+      display: none;
+    }
+  }
+</style>

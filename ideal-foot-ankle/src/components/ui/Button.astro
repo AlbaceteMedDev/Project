@@ -1,0 +1,52 @@
+---
+/**
+ * Button. Renders <a class="btn"> when `href` is set, otherwise <button class="btn">.
+ * At least 44px tall. The same classes (.btn, .btn--clay, ...) work on hand-written markup.
+ *
+ * Props
+ *   href?      Link target. Internal links end with "/".
+ *   variant?   'line' (default, bordered) | 'clay' (filled, the primary action) | 'ink' | 'quiet'
+ *   size?      'md' (default) | 'sm' | 'lg'
+ *   icon?      IconName shown before the label
+ *   iconEnd?   IconName shown after the label
+ *   full?      Stretch to the width of the container
+ *   type?      'button' (default) | 'submit' | 'reset', for the <button> form
+ *   class?     Extra classes
+ *   Any other attribute (id, data-*, aria-*, popovertarget, disabled, ...) is passed to the element.
+ *
+ * Slot: the label.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+interface Props {
+  href?: string;
+  variant?: 'line' | 'clay' | 'ink' | 'quiet';
+  size?: 'sm' | 'md' | 'lg';
+  icon?: IconName;
+  iconEnd?: IconName;
+  full?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const { href, variant = 'line', size = 'md', icon, iconEnd, full = false, type = 'button', class: className, ...rest } = Astro.props;
+const classes = ['btn', `btn--${variant}`, size !== 'md' && `btn--${size}`, full && 'btn--full', className];
+---
+
+{
+  href ? (
+    <a class:list={classes} href={href} {...rest}>
+      {icon && <Icon name={icon} />}
+      <slot />
+      {iconEnd && <Icon name={iconEnd} />}
+    </a>
+  ) : (
+    <button class:list={classes} type={type} {...rest}>
+      {icon && <Icon name={icon} />}
+      <slot />
+      {iconEnd && <Icon name={iconEnd} />}
+    </button>
+  )
+}

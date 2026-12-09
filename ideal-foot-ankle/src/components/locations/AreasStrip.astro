@@ -1,0 +1,22 @@
+---
+/**
+ * STUB: owned by package C
+ *
+ * AreasStrip. The neighbourhoods the site has a page for, as links. No props.
+ */
+import { areas } from '../../data/practice';
+---
+
+<nav class="areas-stub" aria-label="Areas served">
+  <p class="eyebrow">Areas served</p>
+  <ul class="cluster">
+    {areas.map((area) => <li><a class="tag tag--boxed" href={`/areas/${area.id}/`}>{area.name}</a></li>)}
+  </ul>
+</nav>
+
+<style>
+  .areas-stub {
+    display: grid;
+    gap: var(--space-3);
+  }
+</style>

@@ -1,0 +1,304 @@
+---
+/**
+ * Specimens. Every primitive in every variant and state, for the styleguide. Rendered once per colour
+ * scheme, so ids are prefixed. Not for use on other pages.
+ * Props: prefix (string, unique per instance).
+ */
+import { offices, practice } from '../../data/practice';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import Button from '../ui/Button.astro';
+import CallControl from '../ui/CallControl.astro';
+import Callout from '../ui/Callout.astro';
+import Card from '../ui/Card.astro';
+import Checkbox from '../ui/Checkbox.astro';
+import Details from '../ui/Details.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+import Field from '../ui/Field.astro';
+import Icon from '../ui/Icon.astro';
+import NumberedList from '../ui/NumberedList.astro';
+import PhoneLink from '../ui/PhoneLink.astro';
+import PlateFrame from '../ui/PlateFrame.astro';
+import Prose from '../ui/Prose.astro';
+import Rule from '../ui/Rule.astro';
+import SafetyNote from '../ui/SafetyNote.astro';
+import ScaleBar from '../ui/ScaleBar.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import Select from '../ui/Select.astro';
+import Tag from '../ui/Tag.astro';
+import { iconNames } from '../ui/icons';
+
+interface Props {
+  prefix: string;
+}
+
+const { prefix } = Astro.props;
+const office = offices[0]!;
+---
+
+<div class="specimens">
+  <section>
+    <h3 class="specimens__h">Display type</h3>
+    <p class="hero-title">Show us where it <em>hurts.</em></p>
+    <p class="display">Where does it <em>hurt?</em></p>
+    <p class="title">Care, from a first look to <em>surgery</em></p>
+    <p class="lede">A lede paragraph introduces a section in one or two sentences, set larger than body text and in the secondary ink.</p>
+    <p>Body text is Atkinson Hyperlegible Next. Numerals are unslashed: 0123456789, 1,000, 20 of 100, 10:30, Suite 400, O0o. Running emphasis is <em>the display italic</em> and <strong>a heavier weight</strong>.</p>
+  </section>
+
+  <section>
+    <h3 class="specimens__h">SectionHead and Eyebrow</h3>
+    <SectionHead eyebrow="Index of care" number="02" lede="The lede sits under the heading. On wide containers the eyebrow moves to a left column.">
+      A section opens with a <em>rule</em>
+      <p slot="aside">An optional aside holds a short note or an action.</p>
+    </SectionHead>
+    <Eyebrow number="03">Eyebrow with a number</Eyebrow>
+    <Eyebrow parts={[practice.specialty, practice.descriptor]} />
+    <p class="text-2 text-small">PageHead opens a page (see the top of this page); SectionHead opens the sections below it. An eyebrow given parts draws a hairline between them and shows only the first under 40rem.</p>
+  </section>
+
+  <section>
+    <h3 class="specimens__h">Buttons</h3>
+    <div class="cluster">
+      <Button variant="clay">Clay</Button>
+      <Button>Line</Button>
+      <Button variant="ink">Ink</Button>
+      <Button variant="quiet">Quiet</Button>
+      <Button variant="clay" disabled>Disabled</Button>
+    </div>
+    <div class="cluster">
+      <Button variant="clay" size="sm">Small</Button>
+      <Button variant="clay">Medium</Button>
+      <Button variant="clay" size="lg" iconEnd="arrow-right">Large with icon</Button>
+      <Button size="lg" icon="directions">Directions</Button>
+    </div>
+    <div class="cluster">
+      <Button href="/request-appointment/" variant="clay">Link as button</Button>
+      <CallControl />
+      <a class="text-link" href="/conditions/">Text link <Icon name="arrow-right" /></a>
+    </div>
+    <Button variant="clay" full>Full width</Button>
+  </section>
+
+  <section>
+    <h3 class="specimens__h">Tags</h3>
+    <div class="cluster">
+      <Tag>No marker</Tag>
+      <Tag marker="open">Open ring</Tag>
+      <Tag marker="half">Half</Tag>
+      <Tag marker="solid">Solid</Tag>
+      <Tag marker="target">Target</Tag>
+      <Tag marker="square">Diamond</Tag>
+    </div>
+    <div class="cluster">
+      <Tag boxed>Boxed</Tag>
+      <Tag boxed marker="solid">Boxed with marker</Tag>
+      <Tag boxed href="/where-does-it-hurt/#zone-heel">Boxed link</Tag>
+      <Tag href="/where-does-it-hurt/#zone-heel" marker="open">Plain link</Tag>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="specimens__h">Phone links</h3>
+    <p>Inline, on the baseline of its sentence: call <PhoneLink office={office} /> and ask for today's hours. The line keeps its height; the target is still 44px tall.</p>
+    <div><PhoneLink office={office} variant="line" /></div>
+    <PhoneLink office={office} variant="display" />
+    <ul class="specimens__plain">
+      {offices.map((o) => <li><PhoneLink office={o} variant="row" /></li>)}
+    </ul>
+    <PhoneLink office={office} variant="block" />
+  </section>
+
+  <section>
+    <h3 class="specimens__h">Rules</h3>
+    <Rule />
+    <Rule variant="strong" />
+    <Rule variant="ticks" />
+  </section>
+
+  <section>
+    <h3 class="specimens__h">Cards and callouts</h3>
+    <div class="grid" style="--grid-min: 11rem">
+      <Card><strong>Card.</strong> The lightest surface with a hairline border.</Card>
+      <Card tone="paper"><strong>Paper.</strong> For cards on a deeper band.</Card>
+      <Card tone="deep"><strong>Deep.</strong> The deeper paper.</Card>
+      <Card tone="tint"><strong>Tint.</strong> The clay tint.</Card>
+      <Card tone="plain"><strong>Plain.</strong> A top rule only.</Card>
+      <Card href="/conditions/"><strong>Linked card.</strong> The whole card is one link.</Card>
+    </div>
+    <Callout title="Note">A short aside set off from the text.</Callout>
+    <Callout tone="urgent" title="Call now">For anything that cannot wait.</Callout>
+    <Callout tone="unconfirmed" title="Awaiting confirmation">Please confirm the address and suite when you call.</Callout>
+    <SafetyNote />
+    <SafetyNote variant="boxed" />
+  </section>
+
+  <section>
+    <h3 class="specimens__h">Details, numbered list, breadcrumbs, prose</h3>
+    <div>
+      <Details summary="A question a patient might ask" name={`${prefix}-faq`}>
+        <p>The answer opens under the question. It works without JavaScript.</p>
+      </Details>
+      <Details summary="A second question, open by default" name={`${prefix}-faq`} open>
+        <p>Rows with the same name close each other.</p>
+      </Details>
+    </div>
+    <NumberedList>
+      <li>
+        <h4>First step</h4>
+        <p class="text-2">Each step has a display figure in clay.</p>
+      </li>
+      <li>
+        <h4>Second step</h4>
+        <p class="text-2">The list is an ordered list underneath.</p>
+      </li>
+    </NumberedList>
+    <Breadcrumbs label={`Breadcrumb sample ${prefix}`} items={[{ label: 'Conditions', href: '/conditions/' }, { label: 'Current page' }]} />
+    <Prose>
+      <h2>Prose heading</h2>
+      <p>Prose sets the rhythm for long text and holds it to a comfortable line length. <a href="/conditions/">Links are clay and underlined.</a></p>
+      <ul>
+        <li>Lists carry clay markers.</li>
+        <li>Items are spaced for reading.</li>
+      </ul>
+    </Prose>
+  </section>
+
+  <section>
+    <h3 class="specimens__h">Form controls</h3>
+    <form class="stack specimens__form" action="/styleguide/" method="get" novalidate>
+      <Field label="Full name" name={`${prefix}-name`} autocomplete="name" hint="Labels are body size, in sentence case." />
+      <Field label="Phone number" name={`${prefix}-tel`} type="tel" inputmode="tel" autocomplete="tel" placeholder="718-555-0100" />
+      <Field label="Email" name={`${prefix}-email`} type="email" autocomplete="email" optional hint="Type something that is not an address and leave the field to see the error." error="Enter an email address, for example name@example.com." />
+      <div class="field" data-invalid>
+        <label for={`${prefix}-invalid`}>A field with an error</label>
+        <input id={`${prefix}-invalid`} name={`${prefix}-invalid`} type="text" value="Not right" aria-invalid="true" aria-describedby={`${prefix}-invalid-error`} data-error={`${prefix}-invalid-error`} />
+        <p class="field__error" id={`${prefix}-invalid-error`}>Say what is wrong and how to fix it.</p>
+      </div>
+      <Select
+        label="Where does it hurt?"
+        name={`${prefix}-zone`}
+        value=""
+        options={[
+          { value: '', label: 'Not sure / something else' },
+          { value: 'heel', label: 'Heel' },
+          { value: 'arch', label: 'Arch' },
+        ]}
+      />
+      <Field label="Anything else we should know" name={`${prefix}-notes`} multiline optional placeholder="For example: heel pain" />
+      <fieldset class="stack">
+        <legend>Checkboxes and radios</legend>
+        <Checkbox label="A checkbox" name={`${prefix}-check`} checked />
+        <Checkbox label="A checkbox with a hint" name={`${prefix}-check2`} hint="The whole row is the target." />
+        <Checkbox type="radio" label="New patient" name={`${prefix}-kind`} value="new" checked />
+        <Checkbox type="radio" label="Returning patient" name={`${prefix}-kind`} value="returning" />
+      </fieldset>
+      <fieldset>
+        <legend>Choice chips</legend>
+        <div class="cluster">
+          <Checkbox chip label="Morning" name={`${prefix}-time`} value="am" checked />
+          <Checkbox chip label="Afternoon" name={`${prefix}-time`} value="pm" />
+          <Checkbox chip type="radio" label="Phone" name={`${prefix}-reach`} value="phone" checked />
+          <Checkbox chip type="radio" label="Email" name={`${prefix}-reach`} value="email" />
+        </div>
+      </fieldset>
+    </form>
+  </section>
+
+  <section>
+    <h3 class="specimens__h">PlateFrame and the Light to Firm scale</h3>
+    <div class="grid" style="--grid-min: 14rem">
+      <PlateFrame label="Plate I" title="With grid and ticks" fig="Fig. 1" caption="A caption names the figure and says what it shows." ratio="4 / 3" grid>
+        <svg viewBox="0 0 120 90" role="img" aria-label="Three nested contour rings" data-keep-colors>
+          <ellipse cx="60" cy="45" rx="46" ry="32" fill="var(--scale-2)"></ellipse>
+          <ellipse cx="60" cy="45" rx="30" ry="20" fill="var(--scale-4)"></ellipse>
+          <ellipse cx="60" cy="45" rx="14" ry="9" fill="var(--scale-6)"></ellipse>
+        </svg>
+        <ScaleBar slot="scale" />
+      </PlateFrame>
+      <PlateFrame label="Plate II" title="With notes" fig="Fig. 2" caption="Notes sit between the figure and the caption." as="div">
+        <p>Any content can sit on the stage.</p>
+        <Fragment slot="notes">
+          <p>Margin note one.</p>
+          <p>Margin note two.</p>
+        </Fragment>
+      </PlateFrame>
+    </div>
+    <ScaleBar vertical />
+  </section>
+
+  <section>
+    <h3 class="specimens__h">Icons</h3>
+    <ul class="specimens__icons">
+      {iconNames.map((name) => <li><Icon name={name} size="1.5rem" /><span>{name}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="on-night specimens__night">
+    <h3 class="specimens__h">On the night band</h3>
+    <p class="title">You have put up with it <em>long enough.</em></p>
+    <div class="cluster">
+      <Button variant="clay">Clay</Button>
+      <Button>Line</Button>
+      <a class="text-link" href="/where-does-it-hurt/">Text link</a>
+      <Tag marker="solid">Tag</Tag>
+    </div>
+    <PhoneLink office={office} variant="row" />
+    <Callout tone="urgent" title="Tint on the night band">Tint panels and selected text use the night tint. Select this sentence to check.</Callout>
+    <SafetyNote urgentOnly />
+  </section>
+</div>
+
+<style>
+  .specimens {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .specimens > section {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .specimens__h {
+    padding-block-end: var(--space-2);
+    border-bottom: var(--rule-w) solid var(--rule);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .specimens__plain {
+    padding: 0;
+    list-style: none;
+  }
+
+  .specimens__form {
+    --stack-gap: var(--space-5);
+
+    max-width: 30rem;
+  }
+
+  .specimens__icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: var(--space-2) var(--space-4);
+    padding: 0;
+    font-size: var(--fs-small);
+    list-style: none;
+  }
+
+  .specimens__icons li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .specimens__night {
+    padding: var(--space-5);
+    border-radius: var(--radius-3);
+  }
+</style>

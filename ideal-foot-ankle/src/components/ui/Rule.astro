@@ -1,0 +1,19 @@
+---
+/**
+ * Rule. A horizontal line.
+ *
+ * Props
+ *   variant?  'hair' (default) | 'strong' (ink, opens a section) | 'ticks' (a ruler edge)
+ *   reveal?   Draw it in as it scrolls into view (decorative; off with reduced motion)
+ *   class?
+ */
+interface Props {
+  variant?: 'hair' | 'strong' | 'ticks';
+  reveal?: boolean;
+  class?: string;
+}
+
+const { variant = 'hair', reveal = false, class: className } = Astro.props;
+---
+
+<hr class:list={['rule', variant !== 'hair' && `rule--${variant}`, reveal && 'reveal-rule', className]} />

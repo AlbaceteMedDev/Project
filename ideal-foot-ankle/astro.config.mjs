@@ -8,7 +8,8 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [sitemap()],
+  // The styleguide is a working page for the people building the site, not for search engines.
+  integrations: [sitemap({ filter: (page) => !/\/(styleguide|404)\/?$/.test(page) })],
   redirects: legacyRedirects,
-  prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
+  // Prefetch on hover comes from speculation rules, added behind a feature check in layouts/Base.astro.
 });

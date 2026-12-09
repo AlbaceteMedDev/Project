@@ -1,0 +1,27 @@
+---
+/**
+ * STUB: owned by package D
+ *
+ * VisitChecklist. What is useful to have with you at a first visit. No props.
+ */
+const items = ['A photo ID', 'Your insurance card', 'A list of the medicines you take', 'The shoes you wear most often'];
+---
+
+<ul class="checklist-stub">
+  {items.map((item) => <li>{item}</li>)}
+</ul>
+
+<style>
+  .checklist-stub {
+    max-width: var(--measure);
+    padding-inline-start: 1.25em;
+  }
+
+  .checklist-stub li {
+    padding-block: var(--space-1);
+  }
+
+  .checklist-stub li::marker {
+    color: var(--clay);
+  }
+</style>

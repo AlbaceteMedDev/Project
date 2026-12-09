@@ -1,0 +1,76 @@
+---
+/**
+ * PlateFrame. The atlas figure frame: a ruled head with the plate label, a bordered stage with
+ * registration ticks just outside its corners, optional margin notes and a "Fig." caption in the
+ * display italic. Use it for every figure, live or static. Stretched by a grid or flex parent, only
+ * the stage grows.
+ *
+ * Props
+ *   label?     Plate label, for example "Plate I". Shown in clay at the top left.
+ *   title?     Short descriptor at the top right, for example "Plantar pressure, right foot"
+ *   fig?       Caption prefix, for example "Fig. 1"
+ *   caption?   Caption text (or use the "caption" slot)
+ *   ratio?     CSS aspect-ratio for the figure box, for example "540 / 1060". Reserves the space so
+ *              a canvas or late image cannot shift the layout.
+ *   maxWidth?  CSS length limiting the figure box, for example "22rem"
+ *   ticks?     Corner ticks. Default true. They sit 6px outside the stage, so leave that much room.
+ *   grid?      Faint measuring grid behind the figure, whole cells only, with a centre axis. Default false.
+ *   bare?      No padding, border or plate colour on the stage (the content draws its own ground)
+ *   as?        'figure' (default) | 'div'. With 'div' the caption is a <p>.
+ *   id?, class?
+ *
+ * Slots: default (the figure), "notes" (margin notes or readouts), "scale" (for example <ScaleBar />),
+ * "caption" (rich caption).
+ */
+interface Props {
+  label?: string;
+  title?: string;
+  fig?: string;
+  caption?: string;
+  ratio?: string;
+  maxWidth?: string;
+  ticks?: boolean;
+  grid?: boolean;
+  bare?: boolean;
+  as?: 'figure' | 'div';
+  id?: string;
+  class?: string;
+}
+
+const { label, title, fig, caption, ratio, maxWidth, ticks = true, grid = false, bare = false, as: Tag = 'figure', id, class: className } = Astro.props;
+const Caption = Tag === 'figure' ? 'figcaption' : 'p';
+const hasCaption = Boolean(fig || caption) || Astro.slots.has('caption');
+const boxStyle = [ratio && `aspect-ratio:${ratio}`, maxWidth && `max-width:${maxWidth}`].filter(Boolean).join(';');
+---
+
+<Tag class:list={['plate', !ticks && 'plate--no-ticks', grid && 'plate--grid', bare && 'plate--bare', className]} id={id}>
+  {
+    (label || title) && (
+      <div class="plate__head">
+        {label && <span class="plate__label">{label}</span>}
+        {title && <span class="plate__title">{title}</span>}
+      </div>
+    )
+  }
+  <div class="plate__stage">
+    {
+      boxStyle ? (
+        <div class="plate__box" style={boxStyle}>
+          <slot />
+        </div>
+      ) : (
+        <slot />
+      )
+    }
+  </div>
+  {Astro.slots.has('notes') && <div class="plate__notes"><slot name="notes" /></div>}
+  {Astro.slots.has('scale') && <div class="plate__scale"><slot name="scale" /></div>}
+  {
+    hasCaption && (
+      <Caption class="plate__cap">
+        {fig && <span class="plate__fig">{fig}</span>}
+        <span><slot name="caption">{caption}</slot></span>
+      </Caption>
+    )
+  }
+</Tag>

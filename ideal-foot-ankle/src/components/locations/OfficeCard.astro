@@ -1,0 +1,69 @@
+---
+/**
+ * STUB: owned by package C
+ *
+ * OfficeCard. One office: address, one full-size number as one tap target, "Call <office>" and Directions.
+ * The note about an unconfirmed address comes after the number and the hours line, so the numbers of
+ * cards set side by side stay on one line. Keep that order (or share rows with subgrid) in the real card.
+ *
+ * Props
+ *   office          Office (from practice.ts)
+ *   headingLevel?   2 | 3. Default 3.
+ *   variant?        'card' (default) | 'compact'
+ */
+import { directionsHref, telHref, type Office } from '../../data/practice';
+import Button from '../ui/Button.astro';
+import PhoneLink from '../ui/PhoneLink.astro';
+import { HOURS_LINE, addressCaution, cityLine, streetLine } from '../ui/office';
+
+interface Props {
+  office: Office;
+  headingLevel?: 2 | 3;
+  variant?: 'card' | 'compact';
+}
+
+const { office, headingLevel = 3, variant = 'card' } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const caution = addressCaution(office);
+---
+
+<article class:list={['card', 'office-stub', variant === 'compact' && 'card--plain']} data-office={office.id}>
+  <p class="eyebrow">{office.region}</p>
+  <Heading class="office-stub__name"><a href={`/locations/${office.id}/`}>{office.name}</a></Heading>
+  <address>
+    {streetLine(office)}<br />
+    {cityLine(office)}
+  </address>
+  <PhoneLink office={office} variant="display" />
+  <p class="text-2 text-small">{HOURS_LINE}</p>
+  {caution && <p class="text-2 text-small">{caution}</p>}
+  {
+    variant === 'card' && (
+      <div class="cluster">
+        <Button href={telHref(office.phone)} variant="clay" icon="phone">Call {office.name}</Button>
+        <Button href={directionsHref(office)} icon="directions" rel="noopener">Directions<span class="visually-hidden"> to the {office.name} office</span></Button>
+      </div>
+    )
+  }
+</article>
+
+<style>
+  .office-stub {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    justify-items: start;
+  }
+
+  .office-stub__name {
+    font-size: var(--fs-title);
+  }
+
+  /* The name is a link: 44px tall like every other target. Keep this in the real card. */
+  .office-stub__name a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    text-decoration: none;
+  }
+</style>

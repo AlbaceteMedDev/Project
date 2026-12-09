@@ -1,0 +1,85 @@
+---
+/**
+ * STUB: owned by package G
+ *
+ * Dock. The fixed Call / Request bar on narrow screens, visible from first paint. The layout renders it
+ * unless a page sets hideDock, and <body class="has-dock"> reserves --dock-h of space for it.
+ * To build: hide it while an in-content request control ([data-request-action]), the closing band
+ * ([data-closing-band]) or the footer (#site-footer) is in view, and dial the remembered office directly.
+ * No props.
+ *
+ * Keep from this stub:
+ *   the label shortens to "Request" where "Request appointment" would not fit (narrow screens with a
+ *   larger text size); the full name stays in the accessibility tree;
+ *   the dock is not shown in windows under 30rem tall (base.css stops reserving room for it there);
+ *   data-dock on the root (base.css exempts its controls from the scroll padding).
+ */
+import Button from '../ui/Button.astro';
+import CallControl from '../ui/CallControl.astro';
+---
+
+<nav class="dock" aria-label="Quick actions" data-dock data-noprint>
+  <CallControl full />
+  <Button href="/request-appointment/" variant="clay" full>Request<span class="dock__more"> appointment</span></Button>
+</nav>
+
+<style>
+  .dock {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-dock);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: center;
+    min-height: var(--dock-h);
+    padding: var(--space-2) var(--edge) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    border-top: var(--rule-w) solid var(--rule);
+    background: var(--paper);
+  }
+
+  .dock :global(.btn) {
+    padding-inline: 1rem;
+    white-space: nowrap;
+  }
+
+  /* Where the whole label cannot fit, " appointment" is hidden from sight only. */
+  @media (width < 19rem) {
+    .dock__more {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width < 21.5rem) {
+    :global(html[data-text='large']) .dock__more {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width < 23rem) {
+    :global(html[data-text='larger']) .dock__more {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width >= 48rem), (height < 30rem) {
+    .dock {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,369 @@
+---
+/**
+ * Styleguide. Every token and primitive on one page, in both colour schemes. Not linked from navigation,
+ * not indexed, not in the sitemap. Contrast figures are measured at build time from tokens.css.
+ */
+import Specimens from '../components/site/Specimens.astro';
+import PageHead from '../components/ui/PageHead.astro';
+import Base from '../layouts/Base.astro';
+import { PAIRS, checkAll, contrast, parseTokens } from '../styles/contrast.mjs';
+import tokensCss from '../styles/tokens.css?raw';
+
+const tokens = parseTokens(tokensCss);
+const rows = checkAll(tokens);
+const failures = rows.filter((r) => !r.pass).length;
+const schemes = ['light', 'dark'] as const;
+
+const roles: { name: string; use: string }[] = [
+  { name: 'paper', use: 'Page background' },
+  { name: 'paper-deep', use: 'Alternate bands, footer' },
+  { name: 'card', use: 'Cards, fields, plates' },
+  { name: 'ink', use: 'Body text and headings' },
+  { name: 'ink-2', use: 'Secondary text' },
+  { name: 'ink-3', use: 'Tertiary text, captions' },
+  { name: 'rule', use: 'Decorative hairlines only' },
+  { name: 'rule-strong', use: 'Rules that open a section' },
+  { name: 'border', use: 'Control and field boundaries (3:1)' },
+  { name: 'clay', use: 'Accent text, links, italic emphasis' },
+  { name: 'clay-deep', use: 'Stronger accent text, hover' },
+  { name: 'clay-fill', use: 'Filled buttons: the one primary action in a view' },
+  { name: 'clay-fill-hover', use: 'Filled button, hover' },
+  { name: 'on-clay', use: 'Text on a clay fill' },
+  { name: 'clay-tint', use: 'Tint panels, highlights' },
+  { name: 'focus', use: 'Focus outline on paper, deep paper, card' },
+  { name: 'focus-on-clay', use: 'Focus outline on a clay surface' },
+  { name: 'night', use: 'The night band' },
+  { name: 'night-ink', use: 'Text on the night band' },
+  { name: 'night-ink-2', use: 'Secondary text on the night band' },
+  { name: 'night-clay', use: 'Accent on the night band' },
+  { name: 'night-rule', use: 'Hairlines on the night band' },
+  { name: 'night-border', use: 'Control borders on the night band' },
+  { name: 'night-focus', use: 'Focus outline on the night band' },
+  { name: 'night-fill', use: 'Filled buttons on the night band' },
+  { name: 'night-fill-hover', use: 'Filled button on the night band, hover' },
+  { name: 'night-on-fill', use: 'Text and focus on a night fill' },
+  { name: 'night-tint', use: 'Tint panels and selected text on the night band' },
+  { name: 'plate', use: 'Plate ground' },
+  { name: 'plate-ink', use: 'Plate labels and notes' },
+  { name: 'plate-line', use: 'Plate frame and ticks' },
+  { name: 'plate-grid', use: 'Plate measuring grid' },
+  { name: 'scale-1', use: 'Light to Firm, step 1 (light)' },
+  { name: 'scale-2', use: 'Light to Firm, step 2' },
+  { name: 'scale-3', use: 'Light to Firm, step 3' },
+  { name: 'scale-4', use: 'Light to Firm, step 4' },
+  { name: 'scale-5', use: 'Light to Firm, step 5' },
+  { name: 'scale-6', use: 'Light to Firm, step 6 (firm)' },
+];
+
+function ratio(scheme: 'light' | 'dark', fg: string, bg: string): string {
+  const a = tokens[scheme][fg];
+  const b = tokens[scheme][bg];
+  return a && b ? contrast(a.rgb, b.rgb).toFixed(1) : 'n/a';
+}
+
+const type = [
+  { token: '--fs-hero', range: '44 to 116px', cls: 'hero-title', sample: 'Hero' },
+  { token: '--fs-display', range: '36 to 72px', cls: 'display', sample: 'Display' },
+  { token: '--fs-title', range: '30 to 48px', cls: 'title', sample: 'Title' },
+  { token: '--fs-h3', range: '24 to 34px', cls: '', sample: 'Heading three' },
+  { token: '--fs-h4', range: '19 to 22px', cls: '', sample: 'Heading four' },
+  { token: '--fs-lede', range: '19 to 23px', cls: '', sample: 'Lede paragraph' },
+  { token: '--fs-body', range: '17 to 19px', cls: '', sample: 'Body text' },
+  { token: '--fs-small', range: '15px', cls: '', sample: 'Captions, hints, footer' },
+  { token: '--fs-label', range: '14px', cls: '', sample: 'Tags, eyebrows, kind labels' },
+  { token: '--fs-micro', range: '13px floor', cls: '', sample: 'Plate labels, legal lines, counters' },
+];
+
+const spaces = ['--space-1', '--space-2', '--space-3', '--space-4', '--space-5', '--space-6', '--space-7', '--space-8', '--space-9', '--space-10', '--gutter', '--edge', '--section-tight', '--section'];
+const radii = ['--radius-1', '--radius-2', '--radius-3', '--radius-pill'];
+const other = [
+  { group: 'Rule and border weights', items: ['--rule-w: 1px', '--rule-w-strong: 2px', '--border-w: 1.5px', '--focus-w: 3px', '--focus-offset: 3px'] },
+  { group: 'Controls', items: ['--tap: 2.75rem (44px minimum target)', '--control-h: 3rem', '--header-h: 4.75rem (4rem under 48rem)', '--dock-h: set while the dock is on screen'] },
+  { group: 'Layers', items: ['--z-base: 0', '--z-raised: 10', '--z-sticky: 100', '--z-dock: 200', '--z-overlay: 300'] },
+  { group: 'Motion', items: ['--ease', '--ease-out', '--ease-in-out', '--dur-1: 120ms', '--dur-2: 200ms', '--dur-3: 320ms', '--dur-4: 600ms (all 0ms with reduced motion)'] },
+  { group: 'Widths', items: ['--wrap: 84rem', '--wrap-narrow: 40rem', '--measure: 46ch (about 66 characters; every paragraph is capped at it)', '--measure-lede: 38ch (about 55 characters of lede)'] },
+];
+---
+
+<Base title="Styleguide" description="Design tokens and interface primitives for the practice website: colour roles with measured contrast, type, spacing and every component." noindex hideDock>
+  <section class="section sg">
+    <div class="wrap stack" style="--stack-gap: var(--section-tight)">
+      <PageHead eyebrow="Foundation" title="Styleguide" lede="Every token and primitive, in the light and the dark scheme. Contrast figures are measured from the tokens when the site is built.">
+        <Fragment slot="meta">
+          <span>This head is the PageHead primitive: rule, label, title, lede and this meta row on one left edge.</span>
+        </Fragment>
+      </PageHead>
+
+      <section class="stack" aria-labelledby="sg-colour">
+        <h2 id="sg-colour">Colour roles</h2>
+        <p class="measure text-2">
+          {`Each role shows its light and dark value and its measured contrast against paper and card in each scheme. ${PAIRS.length} text and boundary pairs are checked per scheme; ${failures === 0 ? 'all of them pass' : `${failures} fail`}. Text needs 4.5:1; large text, focus outlines and control boundaries need 3:1.`}
+        </p>
+        <ul class="sg-roles">
+          {
+            roles.map((role) => (
+              <li class="sg-role">
+                <div class="sg-swatches" aria-hidden="true">
+                  {schemes.map((scheme) => <span class="sg-swatch" style={`color-scheme:${scheme};background:var(--${role.name})`} data-keep-colors />)}
+                </div>
+                <p class="sg-role__name">
+                  <code>--{role.name}</code>
+                </p>
+                <p class="sg-role__use">{role.use}</p>
+                <dl class="sg-role__nums">
+                  {
+                    schemes.map((scheme) => (
+                      <div>
+                        <dt>{scheme}</dt>
+                        <dd>
+                          {ratio(scheme, role.name, 'paper')} on paper, {ratio(scheme, role.name, 'card')} on card
+                        </dd>
+                      </div>
+                    ))
+                  }
+                </dl>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="stack" aria-labelledby="sg-pairs">
+        <h2 id="sg-pairs">Checked pairs</h2>
+        <ul class="sg-pairs">
+          {
+            PAIRS.map(([fg, bg, min, use]) => (
+              <li>
+                <code>{fg}</code> on <code>{bg}</code>
+                <span class="text-2">
+                  {use}. Light {ratio('light', fg, bg)}, dark {ratio('dark', fg, bg)} (needs {min}).
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="stack" aria-labelledby="sg-type">
+        <h2 id="sg-type">Type scale</h2>
+        <p class="measure text-2">Fraunces for display, Atkinson Hyperlegible Next for text and interface. Sizes are fluid and multiply by the text-size setting. Nothing renders below 13px.</p>
+        <ul class="sg-type">
+          {
+            type.map((t) => (
+              <li>
+                <p class={t.cls || undefined} style={t.cls ? undefined : `font-size:var(${t.token})`}>
+                  {t.sample}
+                </p>
+                <p class="sg-meta">
+                  <code>{t.token}</code> {t.range}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="stack" aria-labelledby="sg-space">
+        <h2 id="sg-space">Space, shape and motion</h2>
+        <ul class="sg-spaces">
+          {
+            spaces.map((s) => (
+              <li>
+                <code>{s}</code>
+                <span class="sg-bar" style={`width:var(${s})`} aria-hidden="true" />
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="cluster sg-radii">
+          {
+            radii.map((r) => (
+              <li>
+                <span class="sg-radius" style={`border-radius:var(${r})`} aria-hidden="true" />
+                <code>{r}</code>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="grid" style="--grid-min: 15rem">
+          {
+            other.map((o) => (
+              <div>
+                <h3 class="sg-h3">{o.group}</h3>
+                <ul class="sg-list">
+                  {o.items.map((item) => <li><code>{item}</code></li>)}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      {
+        schemes.map((scheme) => (
+          <section class="sg-scheme" style={`color-scheme:${scheme}`} aria-labelledby={`sg-${scheme}`}>
+            <h2 id={`sg-${scheme}`}>Primitives, {scheme} scheme</h2>
+            <Specimens prefix={scheme} />
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sg code {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: max(13px, 0.875em);
+  }
+
+  .sg-roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .sg-role {
+    display: grid;
+    gap: var(--space-1);
+    align-content: start;
+    padding: var(--space-3);
+    border: var(--rule-w) solid var(--rule);
+    border-radius: var(--radius-2);
+    background: var(--card);
+    font-size: var(--fs-small);
+  }
+
+  .sg-swatches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 3rem;
+    border: var(--rule-w) solid var(--border);
+    border-radius: var(--radius-1);
+    overflow: hidden;
+  }
+
+  .sg-role__name {
+    font-weight: 600;
+  }
+
+  .sg-role__use,
+  .sg-role__nums {
+    color: var(--ink-2);
+    font-size: var(--fs-micro);
+    line-height: 1.4;
+  }
+
+  .sg-role__nums div {
+    display: flex;
+    gap: 0.5em;
+  }
+
+  .sg-role__nums dt {
+    min-width: 2.75em;
+    font-weight: 600;
+  }
+
+  .sg-pairs {
+    columns: 24rem;
+    column-gap: var(--gutter);
+    padding: 0;
+    font-size: var(--fs-small);
+    list-style: none;
+  }
+
+  .sg-pairs li {
+    padding-block: var(--space-2);
+    border-top: var(--rule-w) solid var(--rule);
+    break-inside: avoid;
+  }
+
+  .sg-pairs span {
+    display: block;
+    font-size: var(--fs-micro);
+  }
+
+  .sg-type {
+    display: grid;
+    gap: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .sg-type li {
+    padding-block-start: var(--space-3);
+    border-top: var(--rule-w) solid var(--rule);
+  }
+
+  .sg-meta {
+    color: var(--ink-2);
+    font-size: var(--fs-micro);
+  }
+
+  .sg-spaces {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    font-size: var(--fs-small);
+    list-style: none;
+  }
+
+  .sg-spaces li {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .sg-bar {
+    display: block;
+    max-width: 100%;
+    height: 0.75rem;
+    background: var(--clay-fill);
+  }
+
+  .sg-radii {
+    padding: 0;
+    font-size: var(--fs-small);
+    list-style: none;
+  }
+
+  .sg-radii li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .sg-radius {
+    display: block;
+    width: 3.5rem;
+    height: 2.25rem;
+    border: var(--border-w) solid var(--border);
+    background: var(--card);
+  }
+
+  .sg-h3 {
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    font-weight: var(--weight-strong);
+    letter-spacing: 0;
+  }
+
+  .sg-list {
+    padding: 0;
+    font-size: var(--fs-small);
+    list-style: none;
+  }
+
+  .sg-scheme {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-5) clamp(1rem, 3vw, 2.5rem) var(--space-7);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-3);
+    background: var(--paper);
+    color: var(--ink);
+  }
+</style>

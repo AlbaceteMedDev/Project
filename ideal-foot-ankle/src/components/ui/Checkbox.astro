@@ -1,0 +1,36 @@
+---
+/**
+ * Checkbox. A checkbox or radio with its label; the whole row is the 44px target.
+ *
+ * Props
+ *   label      Visible label
+ *   name       Form field name
+ *   value?     Submitted value. Default "on".
+ *   type?      'checkbox' (default) | 'radio'
+ *   chip?      Draw it as a bordered pill with a ring marker; chosen, it fills with ink and shows a tick
+ *   checked?, required?
+ *   hint?      Second line under the label (not with chip)
+ *   id?        Defaults to "f-<name>-<value>"
+ *   class?
+ */
+interface Props {
+  label: string;
+  name: string;
+  value?: string;
+  type?: 'checkbox' | 'radio';
+  chip?: boolean;
+  checked?: boolean;
+  required?: boolean;
+  hint?: string;
+  id?: string;
+  class?: string;
+}
+
+const { label, name, value = 'on', type = 'checkbox', chip = false, checked = false, required = false, hint, class: className } = Astro.props;
+const id = Astro.props.id ?? `f-${name}-${value}`.replace(/[^a-z0-9_-]+/gi, '-');
+---
+
+<label class:list={[chip ? 'choice' : 'check', className]} for={id}>
+  <input id={id} type={type} name={name} value={value} checked={checked} required={required} />
+  <span>{label}{hint && !chip && <span class="check__hint">{hint}</span>}</span>
+</label>

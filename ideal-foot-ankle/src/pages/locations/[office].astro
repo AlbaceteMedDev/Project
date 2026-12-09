@@ -1,0 +1,26 @@
+---
+// STUB: owned by package C
+import OfficeCard from '../../components/locations/OfficeCard.astro';
+import PageHead from '../../components/ui/PageHead.astro';
+import { offices, officeAddressLine, type Office } from '../../data/practice';
+import Base from '../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  return offices.map((office) => ({ params: { office: office.id }, props: { office } }));
+}
+
+interface Props {
+  office: Office;
+}
+
+const { office } = Astro.props;
+---
+
+<Base title={`${office.name} office`} description={`The ${office.name} office: ${officeAddressLine(office)}. Phone ${office.phone}. Call for today's hours.`} breadcrumbs={[{ label: 'Locations', href: '/locations/' }, { label: office.name }]}>
+  <section class="section">
+    <div class="wrap wrap--narrow">
+      <PageHead eyebrow={office.region} title={`${office.name} office`} />
+      <OfficeCard office={office} headingLevel={2} />
+    </div>
+  </section>
+</Base>

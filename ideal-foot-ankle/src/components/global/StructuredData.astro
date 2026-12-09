@@ -1,0 +1,45 @@
+---
+/**
+ * STUB: owned by package G
+ *
+ * StructuredData. Organisation JSON-LD for the practice, on every page: a MedicalClinic with the
+ * Podiatric specialty and the three offices from practice.ts. No hours (they are not confirmed).
+ *
+ * Props
+ *   extra?   object[]  Further JSON-LD objects to emit after the organisation.
+ */
+import { offices, practice } from '../../data/practice';
+import { absoluteUrl, jsonLdString } from '../../lib/seo';
+
+interface Props {
+  extra?: object[];
+}
+
+const { extra = [] } = Astro.props;
+
+const organisation = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalClinic',
+  '@id': absoluteUrl('/') + '#practice',
+  name: practice.name,
+  alternateName: [...practice.alsoKnownAs],
+  url: absoluteUrl('/'),
+  medicalSpecialty: 'Podiatric',
+  department: offices.map((office) => ({
+    '@type': 'MedicalClinic',
+    name: `${practice.name}, ${office.name}`,
+    url: absoluteUrl(`/locations/${office.id}/`),
+    telephone: office.phone,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: office.suite ? `${office.street}, ${office.suite}` : office.street,
+      addressLocality: office.city,
+      addressRegion: office.state,
+      postalCode: office.zip,
+      addressCountry: 'US',
+    },
+  })),
+};
+---
+
+{[organisation, ...extra].map((item) => <script type="application/ld+json" is:inline set:html={jsonLdString(item)} />)}

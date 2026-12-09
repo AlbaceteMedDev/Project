@@ -1,0 +1,49 @@
+---
+/**
+ * SectionHead. Opens a page section: a strong rule, an eyebrow, a display heading and an optional lede.
+ * On wide containers the eyebrow sits in a left column, as in the prototype's twelve-column heads.
+ *
+ * Props
+ *   title?     Heading text. For clay italic emphasis use the default slot instead: Show us where it <em>hurts.</em>
+ *   level?     1 | 2 | 3. Default 2. Use 1 for the page's single h1.
+ *   size?      'display' (default for level 1) | 'title' (default otherwise) | 'h3'
+ *   eyebrow?   Small label above the heading
+ *   number?    Section number shown in the eyebrow, for example "02"
+ *   lede?      One paragraph under the heading (or use the "lede" slot)
+ *   plain?     No rule above
+ *   id?        id for the heading, so the section can use aria-labelledby
+ *   class?
+ *
+ * Slots: default (heading content), "lede", "aside" (a narrow right-hand note or action).
+ */
+import Eyebrow from './Eyebrow.astro';
+
+interface Props {
+  title?: string;
+  level?: 1 | 2 | 3;
+  size?: 'display' | 'title' | 'h3';
+  eyebrow?: string;
+  number?: string;
+  lede?: string;
+  plain?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const { title, level = 2, eyebrow, number, lede, plain = false, id, class: className } = Astro.props;
+const size = Astro.props.size ?? (level === 1 ? 'display' : 'title');
+const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
+const hasAside = Astro.slots.has('aside');
+const hasLede = Boolean(lede) || Astro.slots.has('lede');
+---
+
+<header class:list={['section-head', plain && 'section-head--plain', className]}>
+  <div class:list={['section-head__grid', hasAside && 'section-head__grid--aside']}>
+    {(eyebrow || number) && <Eyebrow number={number}>{eyebrow}</Eyebrow>}
+    <div class="section-head__main">
+      <Heading class={size === 'h3' ? undefined : size} id={id}><slot>{title}</slot></Heading>
+      {hasLede && <p class="lede"><slot name="lede">{lede}</slot></p>}
+    </div>
+    {hasAside && <div class="section-head__aside"><slot name="aside" /></div>}
+  </div>
+</header>

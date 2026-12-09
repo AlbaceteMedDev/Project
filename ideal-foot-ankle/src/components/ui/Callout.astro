@@ -1,0 +1,26 @@
+---
+/**
+ * Callout. A short ruled note set off from the text: a 2px rule above, the title as a small label.
+ *
+ * Props
+ *   tone?    'note' (default: ink rule, no fill) | 'urgent' (clay rule on the tint: when to call now) |
+ *            'unconfirmed' (dashed rule: details awaiting confirmation by the practice)
+ *   title?   Label line above the text, set in small capitals
+ *   as?      'div' (default) | 'aside'
+ *   class?
+ * Slot: the text.
+ */
+interface Props {
+  tone?: 'note' | 'urgent' | 'unconfirmed';
+  title?: string;
+  as?: 'div' | 'aside';
+  class?: string;
+}
+
+const { tone = 'note', title, as: Tag = 'div', class: className } = Astro.props;
+---
+
+<Tag class:list={['callout', tone !== 'note' && `callout--${tone}`, className]}>
+  {title && <p class="callout__title">{title}</p>}
+  <div><slot /></div>
+</Tag>

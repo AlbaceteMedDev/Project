@@ -1,0 +1,33 @@
+---
+/**
+ * STUB: owned by package B
+ *
+ * CareTrack. "Care, from a first look to surgery": diagnostics, then non-surgical care, then surgical care.
+ * No props.
+ */
+import { groupMeta, treatmentGroups } from '../../lib/services';
+import NumberedList from '../ui/NumberedList.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import KindTag from './KindTag.astro';
+
+const order = [...treatmentGroups].reverse();
+---
+
+<section class="care-track" aria-labelledby="care-track-title">
+  <SectionHead id="care-track-title" eyebrow="How care proceeds" lede="Most foot and ankle problems are approached conservatively first. Your podiatrist will recommend what fits after an exam.">
+    Care, from a first look to <em>surgery</em>
+  </SectionHead>
+  <NumberedList>
+    {
+      order.map((group) => (
+        <li>
+          <h3>
+            <a href="/treatments/">{groupMeta[group].plural}</a>
+          </h3>
+          <p class="text-2">{groupMeta[group].blurb}</p>
+          <KindTag group={group} />
+        </li>
+      ))
+    }
+  </NumberedList>
+</section>

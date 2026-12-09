@@ -1,0 +1,43 @@
+---
+/**
+ * STUB: owned by package E
+ *
+ * RequestBuilder. The appointment request. No endpoint is configured, so nothing is sent: this stub
+ * says so and gives the office numbers. The stepwise builder replaces it.
+ *
+ * Props
+ *   variant?   'full' (default) | 'compact'
+ */
+import { offices } from '../../data/practice';
+import Callout from '../ui/Callout.astro';
+import PhoneLink from '../ui/PhoneLink.astro';
+import SafetyNote from '../ui/SafetyNote.astro';
+
+interface Props {
+  variant?: 'full' | 'compact';
+}
+
+const { variant = 'full' } = Astro.props;
+---
+
+<div class="request-stub" data-variant={variant} data-request-action>
+  <Callout title="Nothing on this page is sent anywhere.">To request an appointment, call the office you would like to visit.</Callout>
+  <ul class="request-stub__list">
+    {offices.map((office) => <li><PhoneLink office={office} variant="block" /></li>)}
+  </ul>
+  {variant === 'full' && <SafetyNote />}
+</div>
+
+<style>
+  .request-stub {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    max-width: 32rem;
+  }
+
+  .request-stub__list {
+    display: grid;
+    gap: var(--space-2);
+  }
+</style>

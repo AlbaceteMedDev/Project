@@ -1,0 +1,47 @@
+---
+/**
+ * Eyebrow. The small uppercase label above a heading, with an optional section number in clay.
+ *
+ * Props
+ *   number?  For example "01"
+ *   parts?   Two or more short labels set on one line with a drawn hairline between them, for example
+ *            ['Podiatry', 'Foot and ankle medicine and surgery']. Under 40rem only the first is shown;
+ *            the rest stays available to assistive technology. Use instead of the slot.
+ *   as?      'p' (default) | 'span' | 'div'
+ *   class?
+ * Slot: the label text (when `parts` is not given).
+ */
+interface Props {
+  number?: string;
+  parts?: string[];
+  as?: 'p' | 'span' | 'div';
+  class?: string;
+}
+
+const { number, parts, as: Tag = 'p', class: className } = Astro.props;
+const list = (parts ?? []).filter(Boolean);
+---
+
+{
+  list.length > 0 ? (
+    <Tag class:list={['eyebrow', 'eyebrow--parts', className]}>
+      {list.map((part, i) => (
+        <>
+          {i > 0 && <span class="eyebrow__sep" aria-hidden="true" />}
+          <span class="eyebrow__part">
+            {i === 0 && number && <span class="eyebrow__num">{number} </span>}
+            {part}
+            <span class="visually-hidden">.</span>
+          </span>
+        </>
+      ))}
+    </Tag>
+  ) : (
+    <Tag class:list={['eyebrow', className]}>
+      {number && <span class="eyebrow__num">{number}</span>}
+      <span>
+        <slot />
+      </span>
+    </Tag>
+  )
+}

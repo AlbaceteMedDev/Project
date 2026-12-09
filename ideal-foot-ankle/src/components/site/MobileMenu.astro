@@ -1,0 +1,277 @@
+---
+/**
+ * MobileMenu. The navigation dialog opened by the header's Menu control.
+ *
+ * No props. With JavaScript the Menu control opens this <dialog> as a modal (focus is trapped, Escape
+ * closes it, aria-expanded stays in step). Without JavaScript the Menu control is a plain link to the
+ * footer navigation, which lists the same destinations.
+ *
+ * Contents: Search and Close in the top row, the primary links, the "Not sure what it is? Where does
+ * it hurt?" shortcut, Request appointment, and each office number as a full-width tap-to-call control.
+ * On short screens the rows tighten so Request appointment is reached without scrolling.
+ */
+import { offices } from '../../data/practice';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import PhoneLink from '../ui/PhoneLink.astro';
+import { isCurrent, primaryNav } from './nav';
+
+const pathname = Astro.url.pathname;
+const links = primaryNav.filter((item) => item.href !== '/where-does-it-hurt/');
+---
+
+<dialog class="menu" id="site-menu" aria-labelledby="site-menu-title" data-noprint>
+  <div class="menu__inner">
+    <div class="menu__top">
+      <h2 class="eyebrow" id="site-menu-title">Menu</h2>
+      <div class="menu__tools">
+        <button class="btn btn--line js-only menu__search" type="button" data-search-open><Icon name="search" /><span class="menu__search-label">Search</span></button>
+        <form method="dialog">
+          <button class="btn btn--line" type="submit"><Icon name="close" />Close<span class="visually-hidden"> menu</span></button>
+        </form>
+      </div>
+    </div>
+
+    <nav aria-label="Menu">
+      <ul class="menu__links">
+        {
+          links.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}>
+                {item.label}
+                <Icon name="arrow-right" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="menu__shortcut" href="/where-does-it-hurt/">
+      <span class="menu__shortcut-q">Not sure what it is?</span>
+      <span class="menu__shortcut-a">Where does it hurt? <Icon name="arrow-right" /></span>
+    </a>
+
+    <Button href="/request-appointment/" variant="clay" size="lg" full>Request appointment</Button>
+
+    <div class="menu__calls">
+      <p class="eyebrow">Call an office</p>
+      <ul class="menu__call-list">
+        {offices.map((office) => <li><PhoneLink office={office} variant="block" /></li>)}
+      </ul>
+      <p class="menu__hours">Call for today's hours.</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  // Upgrade the Menu link to a dialog opener. If anything here fails, the link still goes to the footer navigation.
+  const dialog = document.getElementById('site-menu');
+  const openers = document.querySelectorAll<HTMLElement>('[data-menu-open]');
+
+  if (dialog instanceof HTMLDialogElement && typeof dialog.showModal === 'function') {
+    const setExpanded = (value: boolean) => openers.forEach((el) => el.setAttribute('aria-expanded', String(value)));
+
+    openers.forEach((opener) => {
+      opener.setAttribute('role', 'button');
+      opener.setAttribute('aria-haspopup', 'dialog');
+      opener.setAttribute('aria-controls', dialog.id);
+      opener.setAttribute('aria-expanded', 'false');
+      opener.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (!dialog.open) dialog.showModal();
+        setExpanded(true);
+      });
+      opener.addEventListener('keydown', (event) => {
+        if (event.key === ' ') {
+          event.preventDefault();
+          opener.click();
+        }
+      });
+    });
+
+    dialog.addEventListener('close', () => setExpanded(false));
+
+    dialog.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      // A press on the backdrop, a link or the search control closes the menu.
+      if (target === dialog || target.closest('a[href], [data-search-open]')) dialog.close();
+    });
+
+    // The menu belongs to the layouts that show a Menu control: close it if the window grows into the
+    // full navigation (86rem, or 100rem with large text) and no opener is on screen any more.
+    const closeIfNoOpener = () => {
+      if (dialog.open && [...openers].every((el) => el.getClientRects().length === 0)) dialog.close();
+    };
+    for (const query of ['(width >= 86rem)', '(width >= 100rem)']) window.matchMedia(query).addEventListener('change', closeIfNoOpener);
+  }
+</script>
+
+<style>
+  .menu {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(100%, 26rem);
+    height: 100dvh;
+    margin: 0;
+    overflow-y: auto;
+    border-inline-start: var(--rule-w) solid var(--rule);
+    background: var(--paper);
+    box-shadow: var(--shadow-2);
+    opacity: 0;
+    translate: 1.5rem 0;
+    transition:
+      opacity var(--dur-2) var(--ease),
+      translate var(--dur-3) var(--ease-out),
+      overlay var(--dur-3) allow-discrete,
+      display var(--dur-3) allow-discrete;
+  }
+
+  .menu[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .menu[open] {
+      opacity: 0;
+      translate: 1.5rem 0;
+    }
+  }
+
+  .menu::backdrop {
+    background: var(--overlay);
+  }
+
+  .menu__inner {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-4) var(--edge) var(--space-7);
+  }
+
+  .menu__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .menu__tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* On the narrowest screens the search control keeps its icon and its accessible name only. */
+  @media (width < 22.5rem) {
+    .menu__search-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .menu__search {
+      padding-inline: 0.75rem;
+    }
+  }
+
+  .menu__links {
+    border-top: var(--rule-w-strong) solid var(--rule-strong);
+  }
+
+  .menu__links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 3.5rem;
+    padding-block: var(--space-2);
+    border-bottom: var(--rule-w) solid var(--rule);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--weight-heading);
+    line-height: 1.15;
+    text-decoration: none;
+  }
+
+  .menu__links a :global(.icon) {
+    color: var(--clay);
+    font-size: 1.125rem;
+  }
+
+  .menu__links a[aria-current='page'] {
+    color: var(--clay);
+  }
+
+  .menu__shortcut {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-3);
+    background: var(--clay-tint);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .menu__shortcut-q {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+
+  .menu__shortcut-a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-style: italic;
+    line-height: 1.15;
+  }
+
+  .menu__shortcut:hover .menu__shortcut-a {
+    color: var(--clay-deep);
+  }
+
+  .menu__calls {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .menu__call-list {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .menu__hours {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+
+  /* Short screens: tighter rows, so Request appointment and the first number need no scrolling. */
+  @media (height < 44rem) {
+    .menu__inner {
+      gap: var(--space-4);
+      padding-block-start: var(--space-3);
+    }
+
+    .menu__links a {
+      min-height: 3rem;
+      padding-block: var(--space-1);
+      font-size: var(--fs-h4);
+    }
+
+    .menu__shortcut {
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .menu__shortcut-a {
+      font-size: var(--fs-h4);
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+// STUB: owned by package C
+import OfficeCard from '../../components/locations/OfficeCard.astro';
+import OfficeFinder from '../../components/locations/OfficeFinder.astro';
+import { officeNames } from '../../components/ui/office';
+import PageHead from '../../components/ui/PageHead.astro';
+import { offices } from '../../data/practice';
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Locations" description={`Addresses, phone numbers and directions for the ${officeNames()} offices. Call for today's hours.`} breadcrumbs={[{ label: 'Locations' }]}>
+  <section class="section">
+    <div class="wrap stack" style="--stack-gap: var(--space-7)">
+      <PageHead eyebrow="Locations" title="Offices" lede="Each number rings the office directly. Call for today's hours." />
+      <div class="grid" style="--grid-min: 18rem">
+        {
+          offices.map((office) => (
+            <div id={office.id}>
+              <OfficeCard office={office} headingLevel={2} />
+            </div>
+          ))
+        }
+      </div>
+      <OfficeFinder />
+    </div>
+  </section>
+</Base>

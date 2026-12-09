@@ -1,0 +1,74 @@
+---
+/**
+ * STUB: owned by package G
+ *
+ * Search. A dialog opened by any element with data-search-open, by "/" and by Ctrl or Cmd + K.
+ * To build: type-ahead over /search.json (services, offices, areas, pages).
+ * No props.
+ */
+import Icon from '../ui/Icon.astro';
+---
+
+<dialog class="search" id="site-search" aria-labelledby="site-search-title" data-noprint>
+  <div class="search__inner">
+    <div class="search__top">
+      <h2 class="title" id="site-search-title">Search</h2>
+      <form method="dialog">
+        <button class="btn btn--line" type="submit"><Icon name="close" />Close<span class="visually-hidden"> search</span></button>
+      </form>
+    </div>
+    <p class="text-2">Browse by section while search is being built.</p>
+    <ul class="search__links">
+      <li><a class="text-link" href="/where-does-it-hurt/">Where does it hurt?</a></li>
+      <li><a class="text-link" href="/conditions/">Conditions</a></li>
+      <li><a class="text-link" href="/treatments/">Treatments</a></li>
+      <li><a class="text-link" href="/locations/">Locations</a></li>
+    </ul>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('site-search');
+  if (dialog instanceof HTMLDialogElement && typeof dialog.showModal === 'function') {
+    const open = () => {
+      if (!dialog.open) dialog.showModal();
+    };
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('[data-search-open]')) open();
+      if (target === dialog) dialog.close();
+    });
+    document.addEventListener('keydown', (event) => {
+      // Autofill and some extensions dispatch keydown events with no key. Keep this guard in the real search.
+      if (typeof event.key !== 'string') return;
+      const el = event.target;
+      const typing = el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+      if ((event.key === '/' && !typing && !event.ctrlKey && !event.metaKey) || (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey))) {
+        event.preventDefault();
+        open();
+      }
+    });
+  }
+</script>
+
+<style>
+  .search {
+    width: min(100% - 2rem, 40rem);
+    margin: 10vh auto auto;
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-3);
+  }
+
+  .search__inner {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+
+  .search__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+</style>

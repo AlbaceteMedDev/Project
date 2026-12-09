@@ -1,0 +1,25 @@
+---
+/**
+ * ScaleBar. The Light to Firm key for the pressure map: six clay steps between two words.
+ *
+ * Props
+ *   from?      Default "Light"
+ *   to?        Default "Firm"
+ *   vertical?  Stack it as a column (plate margins)
+ *   class?
+ */
+interface Props {
+  from?: string;
+  to?: string;
+  vertical?: boolean;
+  class?: string;
+}
+
+const { from = 'Light', to = 'Firm', vertical = false, class: className } = Astro.props;
+---
+
+<div class:list={['scale-bar', vertical && 'scale-bar--vertical', className]} role="img" aria-label={`Pressure scale, from ${from.toLowerCase()} to ${to.toLowerCase()}`}>
+  <span aria-hidden="true">{from}</span>
+  <span class="scale-bar__steps" aria-hidden="true" data-keep-colors><span></span><span></span><span></span><span></span><span></span><span></span></span>
+  <span aria-hidden="true">{to}</span>
+</div>

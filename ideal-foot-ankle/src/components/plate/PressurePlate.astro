@@ -1,0 +1,69 @@
+---
+/**
+ * STUB: owned by package A
+ *
+ * PressurePlate. The plantar pressure map in its atlas frame. This stub draws a static footprint;
+ * the live map, readouts and gait gauge replace it. The frame reserves the figure's aspect ratio.
+ *
+ * The hero figure's width is min(21rem, 30svh); a page can set --plate-figure-max on an ancestor to
+ * change it (the home page does on short screens, so the caption stays above the fold).
+ *
+ * Props
+ *   variant    'hero' | 'figure'
+ *   plate?     Plate label, for example "Plate I"
+ *   caption?   Caption text
+ */
+import PlateFrame from '../ui/PlateFrame.astro';
+import ScaleBar from '../ui/ScaleBar.astro';
+
+interface Props {
+  variant: 'hero' | 'figure';
+  plate?: string;
+  caption?: string;
+}
+
+const { variant, plate = 'Plate I', caption = 'An illustration of standing pressure under a right foot. Not a patient record.' } = Astro.props;
+---
+
+<PlateFrame label={plate} title="Plantar pressure, right foot" fig="Fig. 1" caption={caption} ratio="540 / 1060" maxWidth={variant === 'hero' ? 'var(--plate-figure-max, min(21rem, 30svh))' : '15rem'} grid class={`pressure-plate pressure-plate--${variant}`}>
+  <svg viewBox="0 0 540 1060" role="img" aria-label="Drawing of the pressure under a right foot. Pressure is highest under the heel, the ball of the foot and the big toe; the arch lifts clear of the ground." data-keep-colors>
+    <g class="pp-body">
+      <ellipse cx="274" cy="888" rx="125" ry="144"></ellipse>
+      <path d="M300 780 367 390" stroke-width="200" stroke-linecap="round"></path>
+      <ellipse cx="270" cy="326" rx="188" ry="100" transform="rotate(13 270 326)"></ellipse>
+      <circle cx="160" cy="302" r="78"></circle>
+      <circle cx="410" cy="380" r="56"></circle>
+      <ellipse cx="144" cy="128" rx="60" ry="74"></ellipse>
+      <ellipse cx="248" cy="120" rx="33" ry="48"></ellipse>
+      <ellipse cx="318" cy="144" rx="30" ry="43"></ellipse>
+      <ellipse cx="378" cy="180" rx="27.5" ry="38.500"></ellipse>
+      <ellipse cx="426" cy="227" rx="25.500" ry="33.500"></ellipse>
+    </g>
+    <g class="pp-mid">
+      <ellipse cx="274" cy="892" rx="92" ry="108"></ellipse>
+      <ellipse cx="262" cy="322" rx="150" ry="68" transform="rotate(13 262 322)"></ellipse>
+      <ellipse cx="144" cy="130" rx="40" ry="52"></ellipse>
+    </g>
+    <g class="pp-firm">
+      <ellipse cx="274" cy="896" rx="56" ry="68"></ellipse>
+      <ellipse cx="250" cy="318" rx="96" ry="38" transform="rotate(13 250 318)"></ellipse>
+      <ellipse cx="144" cy="132" rx="20" ry="28"></ellipse>
+    </g>
+  </svg>
+  <ScaleBar slot="scale" />
+</PlateFrame>
+
+<style>
+  .pp-body {
+    fill: var(--scale-2);
+    stroke: var(--scale-2);
+  }
+
+  .pp-mid {
+    fill: var(--scale-4);
+  }
+
+  .pp-firm {
+    fill: var(--scale-6);
+  }
+</style>
