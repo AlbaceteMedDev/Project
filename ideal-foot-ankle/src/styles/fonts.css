@@ -1,213 +1,60 @@
 /*
-  Self-hosted faces (see src/assets/fonts/README.md) and metric-matched local fallbacks.
-  The fallback faces only ever load a font that is already on the device.
+  The self-hosted face (see src/assets/fonts/README.md) and its metric-matched local fallbacks.
+  One family, Albert Sans, sets headings, body and controls. The fallback faces only ever load a font
+  that is already on the device.
 */
 
 @font-face {
-  font-family: 'Atkinson Hyperlegible Next';
+  font-family: 'Albert Sans';
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('../assets/fonts/atkinson-hyperlegible-next-var.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 300 600;
-  font-display: swap;
-  src: url('../assets/fonts/fraunces-var.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Fraunces';
-  font-style: italic;
-  font-weight: 300 500;
-  font-display: swap;
-  src: url('../assets/fonts/fraunces-italic-var.woff2') format('woff2');
-}
-
-/* Body fallbacks. Atkinson is within one percent of Arial's width; the vertical metrics differ more. */
-@font-face {
-  font-family: 'Atkinson Fallback Arial';
-  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo'), local('Helvetica Neue'), local('Helvetica');
-  size-adjust: 99.6%;
-  ascent-override: 98.8%;
-  descent-override: 31.7%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Atkinson Fallback Roboto';
-  src: local('Roboto'), local('Roboto Regular');
-  size-adjust: 98.9%;
-  ascent-override: 99.5%;
-  descent-override: 32%;
-  line-gap-override: 0%;
+  src: url('../assets/fonts/albert-sans-latin-wght-normal.woff2') format('woff2');
 }
 
 /*
-  Display fallbacks. Fraunces changes width with its optical size and its weight: against Times, the
-  roman at display weight runs 11% wide near 36px, 4% wide at 72px and 8% narrow from about 90px up;
-  the heavier heading weight runs another 4% wide; the italic is 5 to 7% narrower than the roman. One
-  adjusted face cannot follow that, so there are three tiers, each with its own italic, and tokens.css
-  picks the tier by size and screen width:
-
-    Text      headings and running italics up to about 50px (--font-display), in two weight ranges
-    Display   page titles from 64rem, where they reach 57 to 72px (--font-display-lg)
-    Hero      the home title from 64rem, where it passes 80px (--font-hero)
-
-  Each figure is the median over this site's own headings, measured in a browser against the shipped
-  files with Liberation Serif, which has the metrics of Times New Roman. The Georgia figures are the
-  Times figures scaled by the ratio of the two romans (0.9024); Georgia itself was not available to
-  measure. Vertical overrides keep the Fraunces ascent (97.8%) and descent (25.5%) at every size-adjust.
+  Fallbacks. Until the web font arrives the text is set in a local face adjusted to the same average
+  character width and the same ascent and descent, so lines break in the same places and nothing
+  below them moves. Albert Sans grows wider with weight faster than Arial's bold does, so the regular
+  and bold ranges are adjusted separately. src/assets/fonts/README.md records how the figures were
+  measured.
 */
-
-/* Text tier */
 @font-face {
-  font-family: 'Fraunces Fallback Text Georgia';
-  font-weight: 300 399;
-  src: local('Georgia');
-  size-adjust: 100.2%;
-  ascent-override: 97.6%;
-  descent-override: 25.4%;
+  font-family: 'Albert Sans Fallback';
+  font-weight: 100 549;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 99.5%;
+  ascent-override: 95%;
+  descent-override: 25%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Fraunces Fallback Text Georgia';
-  font-weight: 400 700;
-  src: local('Georgia');
-  size-adjust: 104.2%;
-  ascent-override: 93.9%;
-  descent-override: 24.4%;
+  font-family: 'Albert Sans Fallback';
+  font-weight: 550 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold'), local('Helvetica Neue Bold'), local('Helvetica Bold');
+  size-adjust: 99.5%;
+  ascent-override: 95%;
+  descent-override: 25%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Fraunces Fallback Text Georgia';
-  font-style: italic;
-  font-weight: 300 700;
-  src: local('Georgia Italic'), local('Georgia-Italic');
-  size-adjust: 94.3%;
-  ascent-override: 103.7%;
-  descent-override: 27%;
+  font-family: 'Albert Sans Fallback Roboto';
+  font-weight: 100 549;
+  src: local('Roboto'), local('Roboto Regular');
+  size-adjust: 99.5%;
+  ascent-override: 95%;
+  descent-override: 25%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Fraunces Fallback Text Times';
-  font-weight: 300 399;
-  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('Tinos'), local('Noto Serif');
-  size-adjust: 111%;
-  ascent-override: 88.1%;
-  descent-override: 22.9%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback Text Times';
-  font-weight: 400 700;
-  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('Tinos'), local('Noto Serif');
-  size-adjust: 115.5%;
-  ascent-override: 84.7%;
-  descent-override: 22%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback Text Times';
-  font-style: italic;
-  font-weight: 300 700;
-  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('Tinos Italic');
-  size-adjust: 104.5%;
-  ascent-override: 93.6%;
-  descent-override: 24.4%;
-  line-gap-override: 0%;
-}
-
-/* Display tier */
-@font-face {
-  font-family: 'Fraunces Fallback Georgia';
-  font-weight: 300 700;
-  src: local('Georgia');
-  size-adjust: 93.8%;
-  ascent-override: 104.3%;
-  descent-override: 27.1%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback Georgia';
-  font-style: italic;
-  font-weight: 300 700;
-  src: local('Georgia Italic'), local('Georgia-Italic');
-  size-adjust: 87.5%;
-  ascent-override: 111.8%;
-  descent-override: 29.1%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback Times';
-  font-weight: 300 700;
-  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('Tinos'), local('Noto Serif');
-  size-adjust: 104%;
-  ascent-override: 94%;
-  descent-override: 24.5%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback Times';
-  font-style: italic;
-  font-weight: 300 700;
-  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('Tinos Italic');
-  size-adjust: 97%;
-  ascent-override: 100.8%;
-  descent-override: 26.2%;
-  line-gap-override: 0%;
-}
-
-/* Hero tier */
-@font-face {
-  font-family: 'Fraunces Fallback Hero Georgia';
-  font-weight: 300 700;
-  src: local('Georgia');
-  size-adjust: 82.8%;
-  ascent-override: 118.1%;
-  descent-override: 30.7%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback Hero Georgia';
-  font-style: italic;
-  font-weight: 300 700;
-  src: local('Georgia Italic'), local('Georgia-Italic');
-  size-adjust: 80.8%;
-  ascent-override: 121%;
-  descent-override: 31.5%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback Hero Times';
-  font-weight: 300 700;
-  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('Tinos'), local('Noto Serif');
-  size-adjust: 91.7%;
-  ascent-override: 106.7%;
-  descent-override: 27.8%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback Hero Times';
-  font-style: italic;
-  font-weight: 300 700;
-  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('Tinos Italic');
-  size-adjust: 89.5%;
-  ascent-override: 109.3%;
-  descent-override: 28.4%;
+  font-family: 'Albert Sans Fallback Roboto';
+  font-weight: 550 900;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 99.5%;
+  ascent-override: 95%;
+  descent-override: 25%;
   line-gap-override: 0%;
 }

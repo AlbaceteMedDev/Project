@@ -1,10 +1,19 @@
 /*
   Design tokens. The only file in the project that may contain a colour value.
 
-  Colour roles are oklch() pairs in light-dark(). The first block holds the light values for browsers
-  without light-dark() (they stay light); the @supports block below repeats each role as a light / dark pair.
-  `node src/styles/contrast.mjs` reads this file, checks every text and boundary pair in both schemes and
-  fails if the two blocks disagree. Change a value in both places.
+  The frame is neutral white, cool grey and near-black and follows the colour scheme. Stages (hero,
+  finder, closing band, footer, picture tiles) are true dark in both schemes. The one accent is azure,
+  the colour of the scan light.
+
+  How colour is written here
+    --c-*            the raw palette, as hex
+    role tokens      --bg, --text, --accent ... written once as light values for browsers without
+                     light-dark() (they stay light) and again as light / dark pairs in the @supports
+                     block below. Change a value in both places.
+    .stage           remaps every role token to the stage palette, in both schemes
+
+  `node src/styles/contrast.mjs` reads this file, checks every text and control pair in both schemes
+  and on a stage, and fails if the two blocks disagree.
 
   User overrides, set before first paint by the inline script in layouts/Base.astro:
     html[data-scheme="light" | "dark"]   forces a scheme
@@ -16,117 +25,86 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces */
-  --paper: oklch(0.957 0.018 84); /* page */
-  --paper-deep: oklch(0.928 0.026 82); /* alternate bands, footer */
-  --card: oklch(0.982 0.010 84); /* cards, fields, plates */
+  /* ---- raw palette ---- */
+  --c-white: #ffffff;
+  --c-grey-50: #f4f5f7;
+  --c-grey-100: #e9ebef;
+  --c-grey-200: #d9dce2;
+  --c-grey-400: #a3a8b1;
+  --c-grey-500: #636872;
+  --c-grey-700: #33363d;
+  --c-ink: #0f1114;
+  --c-stage: #05070b; /* true dark: hero, finder, closing, footer */
+  --c-stage-2: #0c0f15; /* panels on a stage */
+  --c-stage-3: #171b24; /* raised controls on a stage */
+  --c-stage-line: #2a303c; /* dividers on a stage */
+  --c-stage-border: #808794; /* control boundaries on a stage */
+  --c-stage-text: #ffffff;
+  --c-stage-bright: #e6e9ee; /* lead text over media */
+  --c-stage-soft: #c5cad3; /* secondary text on a stage */
+  --c-stage-mute: #99a0ac; /* tertiary text on a stage */
 
-  /* Text */
-  --ink: oklch(0.245 0.022 48); /* body and headings */
-  --ink-2: oklch(0.40 0.028 50); /* secondary text */
-  --ink-3: oklch(0.47 0.03 52); /* tertiary text, captions; still 4.5:1 on every surface */
+  --c-azure-200: #b9deff;
+  --c-azure-300: #7cc4ff; /* links and focus on a stage */
+  --c-azure-400: #3ba4ff; /* the luminous accent */
+  --c-azure-500: #1285ee; /* focus ring on white */
+  --c-azure-600: #0b6fd3; /* button hover on white, white label */
+  --c-azure-700: #085aad; /* links on white */
 
-  /* Lines */
-  --rule: oklch(0.83 0.03 75); /* decorative hairlines only; never the sole boundary of a control */
-  --rule-strong: oklch(0.245 0.022 48); /* ink rules that open a section */
-  --border: oklch(0.58 0.035 55); /* control and field boundaries; 3:1 on every surface */
+  /* ---- role colours: the frame follows the colour scheme, stages do not ---- */
+  --bg: #ffffff; /* page */
+  --bg-soft: #f4f5f7; /* alternate bands, cards */
+  --bg-sunk: #e9ebef; /* wells, pressed and selected controls */
+  --line: #d9dce2; /* decorative hairlines only; never the sole boundary of a control */
+  --line-strong: #7a808b; /* control and field boundaries; 3:1 on every surface */
+  --heading: #0f1114;
+  --heading-soft: #7c818b; /* the quiet half of a statement; large text only (3:1) */
+  --text: #33363d;
+  --muted: #636872;
+  --link: #085aad;
+  --accent: #0b6fd3;
+  --accent-soft: #e6f1fd; /* tint panels, selected rows */
+  --alert: #b42318; /* form errors only: a status colour, not an accent */
+  --focus: #1285ee;
+  --btn-bg: #17191d;
+  --btn-fg: #ffffff;
+  --btn-hover-bg: #0b6fd3;
+  --btn-hover-fg: #ffffff;
+  --selection-bg: #b9deff;
+  --selection-fg: #0f1114;
 
-  /* Clay, the single accent */
-  --clay: oklch(0.50 0.135 38); /* accent text, links, italic emphasis */
-  --clay-deep: oklch(0.40 0.11 36); /* stronger accent text, hover */
-  --clay-fill: oklch(0.50 0.135 38); /* filled buttons, selected marks */
-  --clay-fill-hover: oklch(0.40 0.11 36);
-  --on-clay: oklch(0.982 0.010 84); /* text on --clay-fill */
-  --clay-tint: oklch(0.90 0.045 62); /* tint panels, highlights, selected rows */
-
-  /* Focus: a 3px outline. Surfaces that are not paper set --focus to their own value. */
-  --focus: oklch(0.40 0.11 36);
-  --focus-on-clay: oklch(0.982 0.010 84);
-
-  /* The night band (closing call to action). utilities.css maps the roles above onto these in .on-night. */
-  --night: oklch(0.225 0.02 48);
-  --night-ink: oklch(0.93 0.02 84);
-  --night-ink-2: oklch(0.76 0.025 80);
-  --night-clay: oklch(0.78 0.09 50);
-  --night-rule: oklch(0.36 0.02 50);
-  --night-border: oklch(0.60 0.03 60);
-  --night-focus: oklch(0.78 0.09 50);
-  --night-fill: oklch(0.64 0.135 42); /* filled buttons on the night band: terracotta, as on paper */
-  --night-fill-hover: oklch(0.70 0.12 44);
-  --night-on-fill: oklch(0.17 0.02 48); /* text and focus on --night-fill */
-  --night-tint: oklch(0.33 0.05 45); /* tint panels and selected text on the night band */
-
-  /* Plates (atlas figures) */
-  --plate: oklch(0.982 0.010 84);
-  --plate-ink: oklch(0.40 0.028 50);
-  --plate-line: oklch(0.245 0.022 48);
-  --plate-grid: oklch(0.90 0.02 80);
-
-  /* Light to Firm: the pressure scale, light contact to firm contact */
-  --scale-1: oklch(0.911 0.043 80);
-  --scale-2: oklch(0.857 0.068 74);
-  --scale-3: oklch(0.769 0.089 59);
-  --scale-4: oklch(0.658 0.116 47);
-  --scale-5: oklch(0.533 0.133 39);
-  --scale-6: oklch(0.412 0.112 35);
-
-  /* Translucent layers */
-  --overlay: oklch(0.2 0.02 48 / 0.55); /* dialog backdrops */
-  --shadow-color: oklch(0.2 0.02 48 / 0.16);
+  /* Translucent layers. Scrims are the stage colour at three strengths; text over a picture sits on one. */
+  --scrim-strong: rgb(5 7 11 / 0.9);
+  --scrim: rgb(5 7 11 / 0.72);
+  --scrim-none: rgb(5 7 11 / 0);
+  --backdrop: rgb(5 7 11 / 0.5); /* dialog and popover backdrops */
 }
 
 @supports (color: light-dark(#fff, #000)) {
   :root {
     color-scheme: light dark;
 
-    --paper: light-dark(oklch(0.957 0.018 84), oklch(0.205 0.018 50));
-    --paper-deep: light-dark(oklch(0.928 0.026 82), oklch(0.175 0.016 50));
-    --card: light-dark(oklch(0.982 0.010 84), oklch(0.255 0.02 50));
-
-    --ink: light-dark(oklch(0.245 0.022 48), oklch(0.93 0.02 84));
-    --ink-2: light-dark(oklch(0.40 0.028 50), oklch(0.82 0.025 80));
-    --ink-3: light-dark(oklch(0.47 0.03 52), oklch(0.72 0.028 78));
-
-    --rule: light-dark(oklch(0.83 0.03 75), oklch(0.36 0.02 55));
-    --rule-strong: light-dark(oklch(0.245 0.022 48), oklch(0.72 0.02 80));
-    --border: light-dark(oklch(0.58 0.035 55), oklch(0.60 0.03 60));
-
-    --clay: light-dark(oklch(0.50 0.135 38), oklch(0.78 0.09 50));
-    --clay-deep: light-dark(oklch(0.40 0.11 36), oklch(0.86 0.07 58));
-    --clay-fill: light-dark(oklch(0.50 0.135 38), oklch(0.64 0.135 42));
-    --clay-fill-hover: light-dark(oklch(0.40 0.11 36), oklch(0.70 0.12 44));
-    --on-clay: light-dark(oklch(0.982 0.010 84), oklch(0.17 0.02 48));
-    --clay-tint: light-dark(oklch(0.90 0.045 62), oklch(0.31 0.05 45));
-
-    --focus: light-dark(oklch(0.40 0.11 36), oklch(0.86 0.07 58));
-    --focus-on-clay: light-dark(oklch(0.982 0.010 84), oklch(0.17 0.02 48));
-
-    --night: light-dark(oklch(0.225 0.02 48), oklch(0.285 0.04 42));
-    --night-ink: light-dark(oklch(0.93 0.02 84), oklch(0.95 0.02 84));
-    --night-ink-2: light-dark(oklch(0.76 0.025 80), oklch(0.82 0.025 80));
-    --night-clay: light-dark(oklch(0.78 0.09 50), oklch(0.84 0.08 55));
-    --night-rule: light-dark(oklch(0.36 0.02 50), oklch(0.42 0.04 45));
-    --night-border: light-dark(oklch(0.60 0.03 60), oklch(0.68 0.04 55));
-    --night-focus: light-dark(oklch(0.78 0.09 50), oklch(0.86 0.07 58));
-    --night-fill: light-dark(oklch(0.64 0.135 42), oklch(0.66 0.135 42));
-    --night-fill-hover: light-dark(oklch(0.70 0.12 44), oklch(0.72 0.12 44));
-    --night-on-fill: light-dark(oklch(0.17 0.02 48), oklch(0.17 0.02 48));
-    --night-tint: light-dark(oklch(0.33 0.05 45), oklch(0.39 0.06 45));
-
-    --plate: light-dark(oklch(0.982 0.010 84), oklch(0.255 0.02 50));
-    --plate-ink: light-dark(oklch(0.40 0.028 50), oklch(0.82 0.025 80));
-    --plate-line: light-dark(oklch(0.245 0.022 48), oklch(0.93 0.02 84));
-    --plate-grid: light-dark(oklch(0.90 0.02 80), oklch(0.33 0.02 55));
-
-    --scale-1: light-dark(oklch(0.911 0.043 80), oklch(0.30 0.03 55));
-    --scale-2: light-dark(oklch(0.857 0.068 74), oklch(0.38 0.05 50));
-    --scale-3: light-dark(oklch(0.769 0.089 59), oklch(0.47 0.08 45));
-    --scale-4: light-dark(oklch(0.658 0.116 47), oklch(0.58 0.11 44));
-    --scale-5: light-dark(oklch(0.533 0.133 39), oklch(0.70 0.11 50));
-    --scale-6: light-dark(oklch(0.412 0.112 35), oklch(0.84 0.08 62));
-
-    --overlay: light-dark(oklch(0.2 0.02 48 / 0.55), oklch(0.1 0.01 48 / 0.7));
-    --shadow-color: light-dark(oklch(0.2 0.02 48 / 0.16), oklch(0 0 0 / 0.5));
+    --bg: light-dark(#ffffff, #0d0f13);
+    --bg-soft: light-dark(#f4f5f7, #14171d);
+    --bg-sunk: light-dark(#e9ebef, #1a1e26);
+    --line: light-dark(#d9dce2, #2b303a);
+    --line-strong: light-dark(#7a808b, #7d8490);
+    --heading: light-dark(#0f1114, #f4f5f7);
+    --heading-soft: light-dark(#7c818b, #8a909b);
+    --text: light-dark(#33363d, #c9cdd5);
+    --muted: light-dark(#636872, #9aa0ab);
+    --link: light-dark(#085aad, #7cc4ff);
+    --accent: light-dark(#0b6fd3, #3ba4ff);
+    --accent-soft: light-dark(#e6f1fd, #10233a);
+    --alert: light-dark(#b42318, #ff9a8f);
+    --focus: light-dark(#1285ee, #7cc4ff);
+    --btn-bg: light-dark(#17191d, #f4f5f7);
+    --btn-fg: light-dark(#ffffff, #0f1114);
+    --btn-hover-bg: light-dark(#0b6fd3, #7cc4ff);
+    --btn-hover-fg: light-dark(#ffffff, #0f1114);
+    --selection-bg: light-dark(#b9deff, #3ba4ff);
+    --selection-fg: light-dark(#0f1114, #0f1114);
+    --backdrop: light-dark(rgb(5 7 11 / 0.5), rgb(5 7 11 / 0.7));
   }
 
   html[data-scheme='light'] {
@@ -138,120 +116,132 @@
   }
 }
 
+/*
+  A stage is dark in both colour schemes. Inside it every role token points at the stage palette, so
+  buttons, links, tags, fields and focus outlines keep working without a second set of component
+  styles. A role added above needs a line here.
+*/
+.stage {
+  color-scheme: dark;
+
+  --bg: #05070b;
+  --bg-soft: #0c0f15;
+  --bg-sunk: #171b24;
+  --line: #2a303c;
+  --line-strong: #808794;
+  --heading: #ffffff;
+  --heading-soft: #99a0ac;
+  --text: #c5cad3;
+  --muted: #99a0ac;
+  --link: #7cc4ff;
+  --accent: #3ba4ff;
+  --accent-soft: #171b24;
+  --alert: #ff9a8f;
+  --focus: #7cc4ff;
+  --btn-bg: #ffffff;
+  --btn-fg: #0f1114;
+  --btn-hover-bg: #7cc4ff;
+  --btn-hover-fg: #0f1114;
+  --selection-bg: #3ba4ff;
+  --selection-fg: #0f1114;
+
+  background: var(--bg);
+  color: var(--text);
+}
+
 :root {
-  /* Type families. The fallback faces are metric-matched in fonts.css. */
-  /*
-    Fraunces changes width with its optical size, so its local fallbacks come in three tiers (fonts.css).
-    --font-display is the Text tier, right for headings and italics up to about 50px. Type set at
-    --fs-display uses --font-display-lg and the home title --font-hero; both follow the Text tier on
-    small screens and switch tier below, where those sizes grow past it.
-  */
-  --font-display: 'Fraunces', 'Fraunces Fallback Text Georgia', 'Fraunces Fallback Text Times', Georgia, 'Times New Roman', serif;
-  --font-display-lg: var(--font-display);
-  --font-hero: var(--font-display);
-  --font-sans: 'Atkinson Hyperlegible Next', 'Atkinson Fallback Arial', 'Atkinson Fallback Roboto', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* ---- type: one family. The fallback faces are metric-matched in fonts.css. ---- */
+  --font: 'Albert Sans', 'Albert Sans Fallback', 'Albert Sans Fallback Roboto', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-semibold: 600;
+  --w-bold: 700;
 
   /*
-    Type scale. Every size is a fluid rem value times --text-scale, so browser zoom, the operating system
+    Type scale. Every size is a rem value times --text-scale, so browser zoom, the operating system
     text size and the site's own text-size control all scale it. The root font size is never set.
-    Floor: --fs-micro never renders below 13px.
+    Floor: --t-fine and --t-label never render below 13px.
   */
   --text-scale: 1;
-  --fs-micro: calc(max(13px, 0.8125rem) * var(--text-scale)); /* 13: plate labels, legal, counters */
-  --fs-label: calc(0.875rem * var(--text-scale)); /* 14: tags, eyebrows, kind labels */
-  --fs-small: calc(0.9375rem * var(--text-scale)); /* 15: captions, hints, footer */
-  --fs-body: calc(clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem) * var(--text-scale)); /* 17 to 19 */
-  --fs-lede: calc(clamp(1.1875rem, 1.09rem + 0.42vw, 1.4375rem) * var(--text-scale)); /* 19 to 23 */
-  --fs-h4: calc(clamp(1.1875rem, 1.13rem + 0.28vw, 1.375rem) * var(--text-scale)); /* 19 to 22 */
-  --fs-h3: calc(clamp(1.5rem, 1.25rem + 0.9vw, 2.125rem) * var(--text-scale)); /* 24 to 34 */
-  --fs-title: calc(clamp(1.875rem, 1.45rem + 1.8vw, 3rem) * var(--text-scale)); /* 30 to 48 */
-  --fs-display: calc(clamp(2.25rem, 1.35rem + 3.5vw, 4.5rem) * var(--text-scale)); /* 36 to 72 */
-  --fs-hero: calc(clamp(2.75rem, 1rem + 6.3vw, 7.25rem) * var(--text-scale)); /* 44 to 116 */
-  --fs-numeral: calc(clamp(3rem, 2rem + 4vw, 6rem) * var(--text-scale)); /* decorative figures only */
+  --t-display: calc(clamp(2.75rem, 1.55rem + 3.9vw, 4.5rem) * var(--text-scale)); /* 44 to 72: hero headline */
+  --t-h1: calc(clamp(2.5rem, 1.6rem + 3.2vw, 4rem) * var(--text-scale)); /* 40 to 64: page titles */
+  --t-h2: calc(clamp(2rem, 1.45rem + 1.9vw, 3rem) * var(--text-scale)); /* 32 to 48: section titles */
+  --t-h3: calc(1.5rem * var(--text-scale)); /* 24: card titles */
+  --t-h4: calc(1.25rem * var(--text-scale)); /* 20: headings inside text, questions */
+  --t-statement: calc(clamp(1.875rem, 0.9rem + 3.6vw, 4rem) * var(--text-scale)); /* 30 to 64 */
+  --t-figure: calc(clamp(4.5rem, 2.6rem + 6.4vw, 8rem) * var(--text-scale)); /* 72 to 128: numerals */
+  --t-figure-label: calc(clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem) * var(--text-scale));
+  --t-lead: calc(clamp(1.125rem, 1rem + 0.5vw, 1.5rem) * var(--text-scale)); /* 18 to 24 */
+  --t-body: calc(1.0625rem * var(--text-scale)); /* 17 */
+  --t-body-lg: calc(1.1875rem * var(--text-scale)); /* 19: article copy */
+  --t-ui: calc(1rem * var(--text-scale)); /* 16: buttons, card text */
+  --t-small: calc(0.9375rem * var(--text-scale)); /* 15: hints, captions, footer */
+  --t-tag: calc(0.875rem * var(--text-scale)); /* 14: tags, breadcrumbs */
+  --t-fine: calc(max(13px, 0.8125rem) * var(--text-scale)); /* 13: the floor */
+  --t-label: calc(max(13px, 0.8125rem) * var(--text-scale)); /* 13 bold capitals: card categories only */
 
-  --lh-tight: 1.02;
-  --lh-display: 1.08;
-  --lh-heading: 1.2;
-  --lh-body: 1.55;
-  --lh-ui: 1.25;
+  --lh-tight: 1.08;
+  --lh-heading: 1.16;
+  --lh-snug: 1.35;
+  --lh-body: 1.6;
+  --ls-display: -0.022em;
+  --ls-heading: -0.015em;
+  --ls-label: 0.08em; /* 1px at 13px */
 
-  --tracking-hero: -0.012em; /* eased from the prototype so light pairs do not touch */
-  --tracking-display: -0.01em;
-  --tracking-label: 0.06em; /* for the small uppercase labels only */
-
-  --weight-display: 360;
-  --weight-heading: 420;
-  --weight-body: 400;
-  --weight-strong: 650;
-
-  /* Space */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 6rem;
-  --space-10: 8rem;
-  --gutter: clamp(1rem, 0.4rem + 1.6vw, 2rem); /* between columns */
-  --edge: clamp(1.25rem, 0.2rem + 3.6vw, 4rem); /* page side padding */
-  --section: clamp(4rem, 2rem + 7vw, 8.5rem); /* vertical space between page sections */
-  --section-tight: clamp(2.5rem, 1.5rem + 4vw, 5rem);
-  --wrap: 84rem; /* widest content width */
-  --wrap-narrow: 40rem;
+  /* ---- space ---- */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --section: clamp(4.5rem, 2.5rem + 6.5vw, 7.5rem); /* 72 to 120 between sections */
+  --section-tight: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); /* 40 to 72: the top of a page, compact bands */
+  --gutter: clamp(1.25rem, 0.2rem + 4.4vw, 5rem); /* 20 to 80: page margin */
+  --container: 90rem; /* 1440 */
+  --container-narrow: 46rem; /* a single column of text or a form */
+  --gap: clamp(1rem, 0.7rem + 1vw, 1.5rem); /* grid gap, 16 to 24 */
   /*
-    Line length, in em of the text it caps: 29.75em of body text sets about 66 characters, 24.5em of
-    lede about 55. Deliberately not in ch: a ch is the width of the zero in whichever face is showing,
-    and the fallback's zero is a sixth narrower than the web font's, so a ch measure changes width when
-    the font arrives and every paragraph reflows. base.css caps every paragraph at --measure.
+    Line length, in em of the text it caps: 33em of body text sets about 70 characters, 26em of lead
+    about 55. Deliberately not in ch: a ch is the width of the zero in whichever face is showing, so a
+    ch measure changes width when the web font arrives and every paragraph reflows. base.css caps every
+    paragraph at --measure.
   */
-  --measure: 29.75em; /* longest comfortable line of body text */
-  --measure-lede: 24.5em; /* ledes and other large running text */
-
-  /* Shape */
-  --radius-1: 2px; /* marks, ticks */
-  --radius-2: 3px; /* fields, callouts, focus rings on bare links */
-  --radius-3: 3px; /* cards and panels: the same near-square corner; the pill is for controls only */
-  --radius-pill: 999px;
-  --rule-w: 1px;
-  --rule-w-strong: 2px;
-  --border-w: 1.5px;
-  --focus-w: 3px;
-  --focus-offset: 3px;
-
-  /* Controls */
-  --tap: 2.75rem; /* 44px minimum target */
-  --control-h: 3rem;
-  --header-h: 4.75rem;
+  --measure: 33em; /* longest comfortable line of running text */
+  --measure-lead: 26em; /* leads and other large running text */
+  --header-h: clamp(4rem, 3.6rem + 1.2vw, 4.75rem); /* 64 to 76 */
   --ribbon-h: 0rem;
   --dock-h: 0rem; /* set by the dock while it is on screen */
 
-  /* Layers */
+  /* ---- shape ---- */
+  --r-pill: 999px;
+  --r-tile: 1.75rem; /* 28: tiles, stage panels */
+  --r-card: 1.25rem; /* 20: cards, pictures */
+  --r-sm: 0.75rem; /* 12: fields, list rows, small panels */
+  --r-xs: 0.375rem; /* 6: tick boxes, focus rings on bare links */
+  --target: 2.75rem; /* 44 minimum target */
+  --control-h: 3rem; /* 48: buttons and fields */
+  --border: 1.5px;
+  --focus-w: 3px;
+  --focus-offset: 3px;
+
+  /* ---- motion ---- */
+  --dur-fast: 0.2s;
+  --dur: 0.3s;
+  --dur-zoom: 0.45s; /* picture zoom on hover */
+  --dur-fade: 1s; /* hero chapter cross-fade */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --zoom: 1.04;
+
+  /* ---- layers ---- */
   --z-base: 0;
   --z-raised: 10;
-  --z-sticky: 100;
-  --z-dock: 200;
-  --z-overlay: 300;
-
-  /* Motion */
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-1: 120ms;
-  --dur-2: 200ms;
-  --dur-3: 320ms;
-  --dur-4: 600ms;
-
-  --shadow-1: 0 1px 2px var(--shadow-color);
-  --shadow-2: 0 12px 32px -8px var(--shadow-color);
-}
-
-@media (width < 48rem) {
-  :root {
-    --header-h: 4rem;
-  }
+  --z-header: 50;
+  --z-dock: 55;
+  --z-over: 60;
 }
 
 /* The site's text-size control. Fluid sizes keep their shape; everything grows together. */
@@ -263,20 +253,13 @@ html[data-text='larger'] {
   --text-scale: 1.25;
 }
 
-/* Page titles and the home title reach larger optical sizes on wide screens; their fallbacks switch tier. */
-@media (width >= 64rem) {
-  :root {
-    --font-display-lg: 'Fraunces', 'Fraunces Fallback Georgia', 'Fraunces Fallback Times', Georgia, 'Times New Roman', serif;
-    --font-hero: 'Fraunces', 'Fraunces Fallback Hero Georgia', 'Fraunces Fallback Hero Times', Georgia, 'Times New Roman', serif;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --dur-1: 0ms;
-    --dur-2: 0ms;
-    --dur-3: 0ms;
-    --dur-4: 0ms;
+    --dur-fast: 0s;
+    --dur: 0s;
+    --dur-zoom: 0s;
+    --dur-fade: 0s;
+    --zoom: 1;
   }
 }
 
@@ -289,13 +272,107 @@ html[data-text='larger'] {
   }
 
   :root {
-    --paper: white;
-    --paper-deep: white;
-    --card: white;
-    --plate: white;
-    --ink: black;
-    --ink-2: black;
-    --ink-3: black;
-    --rule-strong: black;
+    --bg: white;
+    --bg-soft: white;
+    --bg-sunk: white;
+    --heading: black;
+    --text: black;
+    --muted: black;
+    --link: black;
   }
+}
+
+/*
+  TEMPORARY aliases: names from the retired look, kept only until every caller has moved to the names
+  above. Do not use them in new code.
+*/
+:root {
+  --paper: var(--bg);
+  --paper-deep: var(--bg-soft);
+  --card: var(--bg-soft);
+  --ink: var(--heading);
+  --ink-2: var(--text);
+  --ink-3: var(--muted);
+  --rule: var(--line);
+  --rule-strong: var(--heading);
+  --clay: var(--link);
+  --clay-deep: var(--link);
+  --clay-fill: var(--btn-bg);
+  --clay-fill-hover: var(--btn-hover-bg);
+  --on-clay: var(--btn-fg);
+  --clay-tint: var(--accent-soft);
+  --focus-on-clay: var(--btn-fg);
+  --night: var(--c-stage);
+  --night-ink: var(--c-stage-text);
+  --night-ink-2: var(--c-stage-soft);
+  --night-clay: var(--c-azure-300);
+  --night-rule: var(--c-stage-line);
+  --night-border: var(--c-stage-border);
+  --night-focus: var(--c-azure-300);
+  --night-fill: var(--c-white);
+  --night-fill-hover: var(--c-azure-300);
+  --night-on-fill: var(--c-ink);
+  --night-tint: var(--c-stage-3);
+  --overlay: var(--backdrop);
+  --shadow-color: transparent;
+  --shadow-1: none;
+  --shadow-2: none;
+
+  --font-display: var(--font);
+  --font-display-lg: var(--font);
+  --font-hero: var(--font);
+  --font-sans: var(--font);
+  --fs-micro: var(--t-fine);
+  --fs-label: var(--t-tag);
+  --fs-small: var(--t-small);
+  --fs-body: var(--t-body);
+  --fs-lede: var(--t-lead);
+  --fs-h4: var(--t-h4);
+  --fs-h3: var(--t-h3);
+  --fs-title: var(--t-h2);
+  --fs-display: var(--t-h1);
+  --fs-hero: var(--t-display);
+  --fs-numeral: var(--t-figure);
+  --lh-display: var(--lh-tight);
+  --lh-ui: 1.25;
+  --tracking-hero: var(--ls-display);
+  --tracking-display: var(--ls-heading);
+  --tracking-label: var(--ls-label);
+  --weight-display: var(--w-bold);
+  --weight-heading: var(--w-bold);
+  --weight-body: var(--w-regular);
+  --weight-strong: var(--w-bold);
+
+  --space-1: var(--s-1);
+  --space-2: var(--s-2);
+  --space-3: var(--s-3);
+  --space-4: var(--s-4);
+  --space-5: var(--s-5);
+  --space-6: var(--s-6);
+  --space-7: var(--s-7);
+  --space-8: var(--s-8);
+  --space-9: var(--s-9);
+  --space-10: 8rem;
+  --edge: var(--gutter);
+  --wrap: var(--container);
+  --wrap-narrow: var(--container-narrow);
+  --measure-lede: var(--measure-lead);
+
+  --radius-1: var(--r-xs);
+  --radius-2: var(--r-sm);
+  --radius-3: var(--r-card);
+  --radius-pill: var(--r-pill);
+  --rule-w: 1px;
+  --rule-w-strong: 2px;
+  --border-w: var(--border);
+  --tap: var(--target);
+
+  --z-sticky: var(--z-header);
+  --z-overlay: var(--z-over);
+  --ease-in-out: var(--ease);
+  --ease-out: var(--ease);
+  --dur-1: var(--dur-fast);
+  --dur-2: var(--dur-fast);
+  --dur-3: var(--dur);
+  --dur-4: var(--dur-zoom);
 }
