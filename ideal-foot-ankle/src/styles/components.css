@@ -1002,7 +1002,8 @@
   /* ---------- Stage: a full-width dark section, with a picture or a film behind the words ---------- */
 
   /*
-    The .stage class (tokens.css) makes the surface dark and remaps the colour roles. .stage-band adds
+    The .stage class (tokens.css) makes the surface dark and remaps the colour roles; .stage--2 is its
+    second tone. .stage-band adds
     the layers: media at the back, a scrim over it, the content in front. The scrim is the stage colour;
     under the text column it never drops below --scrim (72%), which keeps white and --c-stage-soft text
     above 4.5:1 even over a white frame of film (see contrast.mjs).
@@ -1012,12 +1013,6 @@
     isolation: isolate;
     display: grid;
     overflow: clip;
-  }
-
-  .stage-band--2 {
-    --bg: var(--c-stage-2);
-    --bg-soft: var(--c-stage-3);
-    background: var(--c-stage-2);
   }
 
   .stage-band__media,

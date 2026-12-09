@@ -121,7 +121,8 @@
   buttons, links, tags, fields and focus outlines keep working without a second set of component
   styles. A role added above needs a line here.
 */
-.stage {
+.stage,
+.on-night /* TEMPORARY: the retired name, until its last caller has moved to .stage */ {
   color-scheme: dark;
 
   --bg: #05070b;
@@ -147,6 +148,12 @@
 
   background: var(--bg);
   color: var(--text);
+}
+
+/* The second stage tone: a panel that sits on a stage, or a band beside one. */
+.stage--2 {
+  --bg: #0c0f15;
+  --bg-soft: #171b24;
 }
 
 :root {
