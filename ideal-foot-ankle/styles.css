@@ -495,6 +495,15 @@ dialog::backdrop { background: rgba(10, 17, 32, .55); }
 /* ---------- Lifestyle photography ---------- */
 .photo-band { position: relative; isolation: isolate; overflow: clip; min-height: clamp(30rem, 62vw, 44rem); display: flex; align-items: center; color: #fff; background: #05080F; }
 .photo-band-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.photo-band-video { opacity: 0; transition: opacity 1.2s var(--ease); }
+.photo-band.is-live .photo-band-video { opacity: 1; }
+.band-pause { position: absolute; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: .4rem 1rem; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, .55); background: rgba(5, 8, 15, .45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.band-pause:hover { background: rgba(5, 8, 15, .7); }
+.band-pause svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.band-pause .i-play { display: none; fill: currentColor; }
+.band-pause[aria-pressed="true"] .i-play { display: block; }
+.band-pause[aria-pressed="true"] .i-pause { display: none; }
+.photo-band-right .band-pause { right: auto; left: clamp(1rem, 3vw, 2rem); }
 .photo-band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(5, 8, 15, .88) 0%, rgba(5, 8, 15, .62) 38%, rgba(5, 8, 15, 0) 70%); }
 .photo-band-right::before { background: linear-gradient(270deg, rgba(5, 8, 15, .9) 0%, rgba(5, 8, 15, .62) 40%, rgba(5, 8, 15, 0) 72%); }
 .photo-band-right .photo-band-copy { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
@@ -528,6 +537,7 @@ dialog::backdrop { background: rgba(10, 17, 32, .55); }
   .photo-band { min-height: 0; align-items: flex-end; padding-top: 16rem; }
   .photo-band::before, .photo-band-right::before { background: linear-gradient(180deg, rgba(5, 8, 15, 0) 0%, rgba(5, 8, 15, .55) 35%, rgba(5, 8, 15, .94) 70%); }
   .photo-band-right .photo-band-copy { align-items: flex-start; text-align: left; }
+  .band-pause, .photo-band-right .band-pause { top: 1rem; bottom: auto; right: 1rem; left: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

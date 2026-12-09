@@ -279,6 +279,33 @@ const secObs = new IntersectionObserver(entries => entries.forEach(en => {
 $$('[data-nav]').forEach(el => secObs.observe(el));
 
 /* ----------------------------------------------------------
+   Living photo bands: short looping videos over the still photo.
+   Loaded only near the viewport, paused off-screen, each with its own
+   Pause button; never autoplay for reduced motion or Save-Data.
+---------------------------------------------------------- */
+(function livingBands() {
+  const saveData = navigator.connection && navigator.connection.saveData;
+  $$('.photo-band').forEach(band => {
+    const v = band.querySelector('.photo-band-video'), btn = band.querySelector('.band-pause');
+    if (!v || !btn) return;
+    if (reduceMotion || saveData) { v.remove(); btn.remove(); return; }
+    let userPaused = false, onScreen = false;
+    const label = btn.querySelector('span');
+    const sync = () => {
+      const run = onScreen && !userPaused && !document.hidden;
+      if (run) { if (!v.src) { v.src = v.dataset.src; } v.play().catch(() => {}); } else if (v.src) v.pause();
+      btn.setAttribute('aria-pressed', String(userPaused)); label.textContent = userPaused ? 'Play video' : 'Pause video';
+    };
+    v.addEventListener('playing', () => band.classList.add('is-live'));
+    v.addEventListener('error', () => { band.classList.remove('is-live'); btn.hidden = true; });
+    btn.hidden = false;
+    btn.addEventListener('click', () => { userPaused = !userPaused; sync(); });
+    new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; sync(); }, { rootMargin: '200px 0px' }).observe(band);
+    document.addEventListener('visibilitychange', sync);
+  });
+})();
+
+/* ----------------------------------------------------------
    Hero: walking pressure illustration (pausable)
 ---------------------------------------------------------- */
 (function gaitSim() {
