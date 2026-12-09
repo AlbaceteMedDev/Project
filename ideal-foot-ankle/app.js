@@ -269,11 +269,12 @@ addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60),
 const menuBtn = $('#menuBtn'), mobileMenu = $('#mobileMenu');
 menuBtn.addEventListener('click', () => { const open = mobileMenu.hidden; mobileMenu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); });
 mobileMenu.addEventListener('click', e => { if (e.target.closest('a')) { mobileMenu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); } });
-const navLinks = $$('.nav-links a');
+const navLinks = $$('#subnavLinks a');
 const secObs = new IntersectionObserver(entries => entries.forEach(en => {
-  if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+  if (!en.isIntersecting) return;
+  navLinks.forEach(a => { const on = a.getAttribute('href') === '#' + en.target.id; a.classList.toggle('active', on); if (on) { a.setAttribute('aria-current', 'true'); const box = a.parentElement; box.scrollTo({ left: a.offsetLeft - box.clientWidth / 2 + a.clientWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' }); } else a.removeAttribute('aria-current'); });
 }), { rootMargin: '-45% 0px -50% 0px' });
-['top', 'painmap', 'treatments', 'doctors', 'reviews', 'locations', 'insurance', 'book'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
+['top', 'painmap', 'treatments', 'visit', 'doctors', 'reviews', 'insurance', 'locations', 'book'].forEach(id => { const el = document.getElementById(id); if (el) secObs.observe(el); });
 
 /* ----------------------------------------------------------
    Hero: walking pressure illustration (pausable)
@@ -422,14 +423,30 @@ const secObs = new IntersectionObserver(entries => entries.forEach(en => {
 /* ----------------------------------------------------------
    Treatments, grouped by category
 ---------------------------------------------------------- */
-$('#txGroups').innerHTML = Object.entries(CATS).map(([k, label]) => `
-  <section class="tx-group reveal" aria-label="${esc(label)}">
-    <h3><span class="tx-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg></span>${esc(label)}</h3>
+const catKeys = Object.keys(CATS);
+$('#txTabs').innerHTML = catKeys.map((k, i) => `
+  <button class="tx-tab" type="button" role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">
+    <span class="tx-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg></span>${esc(CATS[k])}
+  </button>`).join('');
+$('#txGroups').innerHTML = catKeys.map((k, i) => `
+  <div class="tx-panel" role="tabpanel" id="panel-${k}" aria-labelledby="tab-${k}"${i === 0 ? '' : ' hidden'}>
     <div class="tx-cards">${SERVICES.filter(s => s.cat === k).map(s => `
       <button class="card" type="button" data-open="${s.id}">
         <strong>${esc(s.name)}</strong><span>${esc(s.short)}</span><span class="more">Learn more</span>
       </button>`).join('')}</div>
-  </section>`).join('');
+  </div>`).join('');
+const txTabs = $$('.tx-tab');
+function showTab(tab, focus) {
+  txTabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = !on; });
+  if (focus) tab.focus();
+}
+txTabs.forEach((t, i) => {
+  t.addEventListener('click', () => showTab(t));
+  t.addEventListener('keydown', e => {
+    const n = txTabs.length, to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return; e.preventDefault(); showTab(txTabs[(to + n) % n], true);
+  });
+});
 $('#occList').innerHTML = OCCUPATIONS.map(o => `<li>${esc(o)}</li>`).join('');
 
 /* ----------------------------------------------------------
