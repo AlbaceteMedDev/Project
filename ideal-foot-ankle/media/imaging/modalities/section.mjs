@@ -30,6 +30,7 @@ export const PALETTE = {
   plate: hex('#b4bac5'),
   cortical: hex('#eef1f5'),
   cancellous: hex('#8a93a2'),
+  marrow: hex('#3a4250'),
   cartilage: hex('#b9deff'),
   fluid: hex('#0e1d30'),
   nerve: hex('#7cc4ff'),

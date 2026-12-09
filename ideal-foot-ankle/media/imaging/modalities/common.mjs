@@ -50,7 +50,7 @@ export const CLASSES = [
   'air', 'skin', 'fat', 'fatpad', 'muscle', 'tendon', 'ligament', 'fascia', 'cortical', 'cancellous',
   'cartilage', 'fluid', 'nerve', 'artery', 'vein', 'nailplate', 'nailbed', 'nailmatrix', 'nailfold',
   'marrowedema', 'edema', 'tendinosis', 'neuroma', 'bursa', 'osteophyte', 'fracture', 'callusimm',
-  'callusmat', 'metal', 'scar', 'septum', 'plate',
+  'callusmat', 'metal', 'scar', 'septum', 'plate', 'marrow',
 ];
 
 const PATTERNS = [
@@ -72,6 +72,7 @@ const PATTERNS = [
   ['nailfold', /nail.?fold|eponych|cuticle|perionych/],
   ['plate', /plantar.?plate|volar.?plate/],
   ['cortical', /cortic|cortex|compact/],
+  ['marrow', /^marrow$|medull|yellow.?marrow/],
   ['cancellous', /cancell|trabec|marrow|spongy|medulla/],
   ['cartilage', /cartilage|chondr/],
   ['fluid', /fluid|synov/],
@@ -136,7 +137,7 @@ export function lut(table, tissues, fallback = 0) {
 /** Linear attenuation at an effective ~35 keV (foot technique, 55-60 kVp), per cm. */
 export const XRAY_MU = {
   air: 0, skin: 0.36, fat: 0.27, fatpad: 0.28, septum: 0.34, muscle: 0.34, tendon: 0.37, ligament: 0.37, fascia: 0.37, plate: 0.37,
-  cortical: 2.2, cancellous: 0.62, cartilage: 0.37, fluid: 0.33, nerve: 0.34, artery: 0.35, vein: 0.35,
+  cortical: 2.2, cancellous: 0.62, marrow: 0.29, cartilage: 0.37, fluid: 0.33, nerve: 0.34, artery: 0.35, vein: 0.35,
   nailplate: 0.5, nailbed: 0.36, nailmatrix: 0.36, nailfold: 0.36, marrowedema: 0.62, edema: 0.33,
   tendinosis: 0.36, neuroma: 0.35, bursa: 0.33, osteophyte: 2.0, fracture: 0.45, callusimm: 0.55,
   callusmat: 1.3, metal: 25, scar: 0.37,
@@ -145,7 +146,7 @@ export const XRAY_MU = {
 /** Hounsfield units. */
 export const CT_HU = {
   air: -1000, skin: 40, fat: -100, fatpad: -90, septum: 20, muscle: 50, tendon: 90, ligament: 85, fascia: 85, plate: 85,
-  cortical: 1550, cancellous: 300, cartilage: 100, fluid: 8, nerve: 35, artery: 40, vein: 40,
+  cortical: 1550, cancellous: 300, marrow: -80, cartilage: 100, fluid: 8, nerve: 35, artery: 40, vein: 40,
   nailplate: 160, nailbed: 45, nailmatrix: 45, nailfold: 40, marrowedema: 360, edema: 20, tendinosis: 70,
   neuroma: 45, bursa: 10, osteophyte: 1300, fracture: 120, callusimm: 250, callusmat: 900, metal: 3500, scar: 70,
 };
@@ -167,6 +168,7 @@ export const MR = {
   plate: [0.22, 700, 4, 0],
   cortical: [0.05, 1000, 0.6, 0],
   cancellous: [0.82, 1000, 40, 0.9],
+  marrow: [0.95, 1000, 40, 0.93],
   cartilage: [0.78, 1050, 42, 0],
   fluid: [1.0, 3200, 1600, 0],
   nerve: [0.75, 1050, 70, 0.2],
@@ -204,6 +206,7 @@ export const US = {
   plate: [0.6, 1.4, 1.73, 'fibrillar'],
   cortical: [1.0, 20, 7.8, 'bone'],
   cancellous: [0.2, 20, 5, 'bone'],
+  marrow: [0.2, 20, 5, 'bone'],
   cartilage: [0.01, 0.6, 1.6, 'none'],
   fluid: [0.0, 0.05, 1.5, 'none'],
   nerve: [0.35, 1.0, 1.66, 'nerve'],

@@ -73,7 +73,7 @@ export async function bakeVolume(state = {}, opts = {}) {
   const dims = [0, 1, 2].map((i) => Math.max(2, Math.ceil((b.max[i] - b.min[i]) / h)));
   const origin = [0, 1, 2].map((i) => b.min[i] + h / 2); // centre of voxel 0
   const key = createHash('sha256')
-    .update(stableStringify({ state, voxelMm, ss, b, code: codeHash(modPath), stub: !!phantom.stub }))
+    .update(stableStringify({ state, voxelMm, ss, b, code: codeHash(modPath), stub: !!phantom.stub, layout: 'l,l2,f,tex' }))
     .digest('hex').slice(0, 20);
   const bin = join(CACHE, `vol-${key}.bin`);
   const meta = join(CACHE, `vol-${key}.json`);
@@ -84,13 +84,13 @@ export async function bakeVolume(state = {}, opts = {}) {
     const ab = new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
     return finish({
       dims, origin, h, hMm: voxelMm, key, stub: !!phantom.stub,
-      labels: ab.subarray(0, N), labels2: ab.subarray(N, 2 * N), frac: ab.subarray(2 * N, 3 * N),
+      labels: ab.subarray(0, N), labels2: ab.subarray(N, 2 * N), frac: ab.subarray(2 * N, 3 * N), tex: ab.subarray(3 * N, 4 * N),
       occupied: m.occupied, stats: { ...m.stats, cached: true },
     });
   }
 
   const t0 = Date.now();
-  const sab = new SharedArrayBuffer(N * 3);
+  const sab = new SharedArrayBuffer(N * 4);
   const labels = new Uint8Array(sab, 0, N);
   const B = 8;
   const nb = dims.map((d) => Math.ceil(d / B));
@@ -123,6 +123,7 @@ export async function bakeVolume(state = {}, opts = {}) {
   const t3 = Date.now();
   const labels2 = new Uint8Array(sab, N, N);
   const frac = new Uint8Array(sab, 2 * N, N);
+  const tex = new Uint8Array(sab, 3 * N, N);
   // occupied bounds (voxel indices) for ray casting
   const occ = occupiedBounds(labels, dims);
   const stats = {
@@ -138,7 +139,7 @@ export async function bakeVolume(state = {}, opts = {}) {
     writeFileSync(bin, new Uint8Array(sab));
     writeFileSync(meta, JSON.stringify({ dims, origin, h, voxelMm, ss, bounds: b, state, occupied: occ, stats, stub: !!phantom.stub }));
   }
-  return finish({ dims, origin, h, hMm: voxelMm, key, stub: !!phantom.stub, labels, labels2, frac, occupied: occ, stats });
+  return finish({ dims, origin, h, hMm: voxelMm, key, stub: !!phantom.stub, labels, labels2, frac, tex, occupied: occ, stats });
 }
 
 function occupiedBounds(labels, dims) {
@@ -248,6 +249,12 @@ if (!isMainThread && workerData && workerData.phase) {
     parentPort.postMessage({ air });
   } else if (phase === 2) {
     let n = 0;
+    // query() also gives the phantom's trabecular density for cancellous bone; keep it per voxel
+    const texOut = new Uint8Array(sab, 3 * N, N);
+    const q = { tissue: 0, bone: -1, tex: 0, structure: null };
+    const sample = typeof P.query === 'function'
+      ? (x, y, z, o) => { q.tex = 0; const t = P.query(x, y, z, q); if (q.tex) texOut[o] = Math.round(Math.min(1, Math.max(0, q.tex)) * 255); return t; }
+      : (x, y, z) => tissueAt(x, y, z);
     for (let bk = w; bk < nb[2]; bk += threads) {
       for (let bj = 0; bj < nb[1]; bj++) for (let bi = 0; bi < nb[0]; bi++) {
         if (flags[(bk * nb[1] + bj) * nb[0] + bi]) continue;
@@ -257,7 +264,7 @@ if (!isMainThread && workerData && workerData.phase) {
           for (let j = bj * B; j < j1; j++) {
             const y = origin[1] + j * h;
             const o = (k * ny + j) * nx;
-            for (let i = bi * B; i < i1; i++) { labels[o + i] = tissueAt(origin[0] + i * h, y, z); n++; }
+            for (let i = bi * B; i < i1; i++) { labels[o + i] = sample(origin[0] + i * h, y, z, o + i); n++; }
           }
         }
       }

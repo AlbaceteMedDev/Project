@@ -210,6 +210,12 @@ export function trabecularVolume(vol, tissues, phantom) {
   const isC = new Uint8Array(256);
   for (let i = 0; i < 256; i++) isC[i] = tissues.cls[i] === 'cancellous' || tissues.cls[i] === 'marrowedema' ? 1 : 0;
   const fn = typeof phantom.trabecular === 'function' ? phantom.trabecular : null;
+  if (vol.tex) {
+    // the phantom's own trabecular density, baked with the labels
+    for (let i = 0; i < out.length; i++) if (isC[labels[i]] || isC[labels2[i]]) out[i] = vol.tex[i];
+    vol._trab = out;
+    return out;
+  }
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) {
     const o = (k * ny + j) * nx;
     for (let i = 0; i < nx; i++) {
