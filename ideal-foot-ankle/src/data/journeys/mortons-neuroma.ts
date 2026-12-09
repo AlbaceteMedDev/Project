@@ -8,11 +8,13 @@ import type { Journey } from './types';
  * Charted measures:
  * - neuroma width across (transverse diameter): 5.6 mm, the mean of surgically proven symptomatic
  *   neuromas on MRI (range 4 to 8 mm). Held constant on both paths.
- * - fluid in the third intermetatarsal bursa: 4 mm, top of the 1 to 4 mm range seen in volunteers;
- *   3 mm or less is considered normal. Held constant.
+ * - fluid in the third intermetatarsal bursa: 4 mm, top of the 1 to 4 mm range seen in volunteers
+ *   without symptoms; 3 mm or less is considered normal. Held constant and not drawn as bursitis.
  * - peak pressure under the metatarsal heads, as a percentage of walking without a pad: 100% left
- *   alone and 63% with a pad placed just behind the heads (678 to 427 kPa in a pressure study of
- *   people with forefoot pain, not neuroma specifically).
+ *   alone and 63% at the first visit, when the pad is fitted just behind the heads (678 to 427 kPa
+ *   in one walking session in a pressure study of people with forefoot pain, not neuroma
+ *   specifically). Not charted for the orthotic stages, because orthotic pressures were not
+ *   measured. No range: the study gives two values, not a published range.
  */
 export default {
   id: 'mortons-neuroma',
@@ -32,7 +34,7 @@ export default {
   plan: {
     title: 'A typical plan for Morton’s neuroma',
     intro:
-      'Your podiatrist confirms the diagnosis by examining the foot, with an ultrasound scan if there is doubt. The plan then takes pressure off the nerve: shoes with a wide toe box and a low heel, a small pad placed just behind the ball of the foot, and custom orthotics. These do not shrink the neuroma, so a scan looks the same afterwards; what changes is how often and how much it hurts. Orthotics help some people, not everyone. If the pain has not settled after a fair trial of about 3 to 6 months, you and your podiatrist talk about further options, including surgery.',
+      'Your podiatrist confirms the diagnosis by examining the foot, with an ultrasound scan if there is doubt. The plan then takes pressure off the nerve: shoes with a wide toe box and a low heel, a small pad placed just behind the ball of the foot, and custom orthotics. These do not shrink the neuroma, so a scan looks the same afterwards; what changes is how often and how much it hurts. Orthotics help some people, not everyone. If the pain has not settled after a fair trial of about 3 to 6 months, you and your podiatrist talk about further options, such as an injection or, for some people, surgery.',
     tasks: [
       {
         id: 'mn-exam',
@@ -48,8 +50,8 @@ export default {
         who: 'podiatrist',
         what: 'Scan the space between the 3rd and 4th toes with diagnostic ultrasound if the exam leaves doubt.',
         when: 'First visit, if needed',
-        why: 'Ultrasound is the preferred scan for a neuroma. It shows a dark oval swelling of the nerve. Neuromas that cause symptoms usually measure 5 mm or more across; in one study, ultrasound found 95% of the neuromas later removed at surgery.',
-        sourceIds: ['orthoinfo-neuroma', 'pollak1992'],
+        why: 'Ultrasound is the preferred scan for a neuroma. It shows a dark oval swelling of the nerve. Neuromas that cause symptoms usually measure 5 mm or more across. In a review of 14 studies, ultrasound found about 9 in 10 neuromas confirmed at surgery, as many as MRI.',
+        sourceIds: ['orthoinfo-neuroma', 'pollak1992', 'bignotti2015'],
       },
       {
         id: 'mn-mri',
@@ -82,7 +84,7 @@ export default {
         who: 'together',
         what: 'Have custom orthotics made with the metatarsal support built in, and wear them in your everyday shoes as your podiatrist directs.',
         when: 'Cast or scanned at an early visit; worn from when they arrive',
-        why: 'Custom orthotics give the support needed to reduce pressure on the nerve. They help some people, not everyone: in a trial, 63% of people treated with shoe changes and orthoses had full or partial relief at 12 months.',
+        why: 'Custom orthotics give the support needed to reduce pressure on the nerve. They help some people, not everyone: in a trial, 63% of people treated with shoe changes and orthoses had full or partial relief at 12 months, against 82% of those given a steroid injection.',
         sourceIds: ['acfas-neuroma', 'saygi2005'],
       },
       {
@@ -98,19 +100,19 @@ export default {
         id: 'mn-review',
         who: 'together',
         what:
-          'Review how you are doing. If the pain has not improved, or keeps coming back, talk about further options, including surgery.',
+          'Review how you are doing. If the pain has not improved, or keeps coming back, talk about further options, such as an injection or, for some people, surgery.',
         when: 'At about 3 months, and again by 6 months if needed',
-        why: 'Surgery may be recommended if symptoms do not improve within 3 to 6 months. In a study of a step-by-step programme that began with shoes and pads, 85% of people improved and 21% eventually had surgery.',
+        why: 'Surgery may be recommended if symptoms do not improve within 3 to 6 months. In a step-by-step programme of shoe changes and pads, then a steroid injection, then surgery for those still in pain, 85% felt better and 21% had surgery.',
         sourceIds: ['orthoinfo-neuroma', 'bennett1995', 'matthews2019'],
       },
       {
         id: 'mn-warning',
         who: 'you',
         what:
-          'Call your podiatrist before your next visit if the pain becomes constant, the top of the foot swells, or pressing on a bone hurts.',
+          'Seek emergency care for sudden severe pain, or a whole foot that turns cold, pale, blue or numb. Call your podiatrist promptly for redness, warmth, swelling or a sore on the foot, especially if you have diabetes or poor circulation. Call before your next visit if the pain becomes constant, the top of the foot swells, pressing on a bone hurts, or numbness becomes constant, spreads, or appears in both feet.',
         when: 'Any time',
-        why: 'These can point to a different problem, such as a stress fracture or joint arthritis, that needs its own check.',
-        sourceIds: ['orthoinfo-neuroma'],
+        why: 'A cold, pale or numb foot can mean a blocked artery. With diabetes, a red, warm or painful foot can be an infection. Pain over a bone or swelling on top of the foot can point to a stress fracture or joint arthritis, and numbness in both feet to a different nerve problem (peripheral neuropathy); each needs its own check.',
+        sourceIds: ['orthoinfo-neuroma', 'medlineplus-embolism', 'niddk-foot', 'niddk-neuropathy'],
       },
     ],
   },
@@ -137,14 +139,13 @@ export default {
             'Burning, tingling or numbness in the 3rd and 4th toes, or a feeling like a pebble under the ball of the foot. Taking the shoe off and rubbing the foot helps.',
           likelihood: 'typical',
           measures: [
-            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997'] },
-            { id: 'bursa-fluid', label: 'Fluid in the third intermetatarsal bursa (3 mm or less is normal)', value: 4, unit: 'mm', range: [1, 4], sourceIds: ['zanetti1997'] },
+            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997', 'pollak1992'] },
+            { id: 'bursa-fluid', label: 'Fluid in the third intermetatarsal bursa (up to 3 mm is considered normal; up to 4 mm was seen in people without symptoms)', value: 4, unit: 'mm', range: [1, 4], sourceIds: ['zanetti1997'] },
             {
               id: 'met-head-pressure',
-              label: 'Peak pressure under the metatarsal heads, % of walking without a pad',
+              label: 'Peak pressure under the metatarsal heads, % of walking without a pad (one walking session, pressure study)',
               value: 100,
               unit: 'percent',
-              range: [63, 100],
               sourceIds: ['hsi2005'],
             },
           ],
@@ -179,7 +180,7 @@ export default {
           ],
           anatomy: [
             { structure: 'third common plantar digital nerve', change: 'perineural fibrotic thickening, 5.6 mm across' },
-            { structure: 'third intermetatarsal bursa', change: 'small fluid collection' },
+            { structure: 'third intermetatarsal bursa', change: 'small fluid collection, within the range seen without symptoms (not bursitis)' },
             { structure: '3rd and 4th metatarsal heads', change: 'normal' },
           ],
           sourceIds: ['zanetti1997', 'bencardino2000', 'pollak1992', 'acfas-neuroma'],
@@ -195,13 +196,12 @@ export default {
           feels: 'Good days and bad days, depending on your shoes and activity.',
           likelihood: 'typical',
           measures: [
-            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997'] },
+            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997', 'pollak1992'] },
             {
               id: 'met-head-pressure',
-              label: 'Peak pressure under the metatarsal heads, % of walking without a pad',
+              label: 'Peak pressure under the metatarsal heads, % of walking without a pad (one walking session, pressure study)',
               value: 100,
               unit: 'percent',
-              range: [63, 100],
               sourceIds: ['hsi2005'],
             },
           ],
@@ -246,7 +246,7 @@ export default {
           feels: 'You may avoid dress shoes, long walks or running.',
           likelihood: 'possible',
           measures: [
-            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997'] },
+            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997', 'pollak1992'] },
           ],
           imaging: [
             {
@@ -265,17 +265,16 @@ export default {
           title: 'For many, still there a year on',
           seeing: 'The scan looks the same as on the first day.',
           means:
-            'How often an untreated neuroma settles by itself is not known. Patient information from foot and ankle surgeons says symptoms tend to grow stronger as the neuroma enlarges, and the nerve changes can become permanent. Treatment can still help at this point.',
+            'How often an untreated neuroma settles by itself is not known. Patient information from foot and ankle surgeons says symptoms tend to grow stronger over time, and the nerve changes can become permanent. Studies have not measured whether untreated neuromas grow, so the picture keeps the same size. Treatment can still help at this point.',
           feels: 'Burning or numbness that may last for days at a time.',
           likelihood: 'possible',
           measures: [
-            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997'] },
+            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997', 'pollak1992'] },
             {
               id: 'met-head-pressure',
-              label: 'Peak pressure under the metatarsal heads, % of walking without a pad',
+              label: 'Peak pressure under the metatarsal heads, % of walking without a pad (one walking session, pressure study)',
               value: 100,
               unit: 'percent',
-              range: [63, 100],
               sourceIds: ['hsi2005'],
             },
           ],
@@ -298,7 +297,7 @@ export default {
       adherence: 'full',
       services: ['mortons-neuroma', 'custom-orthotics', 'diagnostic-ultrasound'],
       summary:
-        'You switch to wide, low-heeled shoes, wear a pad just behind the ball of the foot and then custom orthotics, and ease off high-impact activity during flare-ups. The neuroma looks the same on a scan, because the plan takes pressure off the nerve rather than shrinking it. Many people improve; in one trial, 63% had full or partial relief at a year. If the pain does not settle in 3 to 6 months, further options are discussed.',
+        'You switch to wide, low-heeled shoes, wear a pad just behind the ball of the foot and then custom orthotics, and ease off high-impact activity during flare-ups. The neuroma looks the same on a scan, because the plan takes pressure off the nerve rather than shrinking it. Many people improve; in one trial, 63% had full or partial relief at a year with shoe changes and orthoses. If the pain does not settle in 3 to 6 months, further options, such as an injection or, for some people, surgery, are discussed.',
       stages: [
         {
           id: 'w0',
@@ -312,14 +311,13 @@ export default {
           feels: 'The pad can feel odd at first, like a small bump under the foot.',
           tasks: ['mn-exam', 'mn-ultrasound', 'mn-mri', 'mn-shoes', 'mn-pad', 'mn-warning'],
           measures: [
-            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997'] },
-            { id: 'bursa-fluid', label: 'Fluid in the third intermetatarsal bursa (3 mm or less is normal)', value: 4, unit: 'mm', range: [1, 4], sourceIds: ['zanetti1997'] },
+            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997', 'pollak1992'] },
+            { id: 'bursa-fluid', label: 'Fluid in the third intermetatarsal bursa (up to 3 mm is considered normal; up to 4 mm was seen in people without symptoms)', value: 4, unit: 'mm', range: [1, 4], sourceIds: ['zanetti1997'] },
             {
               id: 'met-head-pressure',
-              label: 'Peak pressure under the metatarsal heads, % of walking without a pad',
+              label: 'Peak pressure under the metatarsal heads with the pad just behind them, % of walking without a pad (one walking session, pressure study)',
               value: 63,
               unit: 'percent',
-              range: [63, 100],
               sourceIds: ['hsi2005'],
             },
           ],
@@ -344,7 +342,7 @@ export default {
           ],
           anatomy: [
             { structure: 'third common plantar digital nerve', change: 'perineural fibrotic thickening, 5.6 mm across' },
-            { structure: 'third intermetatarsal bursa', change: 'small fluid collection' },
+            { structure: 'third intermetatarsal bursa', change: 'small fluid collection, within the range seen without symptoms (not bursitis)' },
             { structure: 'forefoot', change: 'metatarsal pad just proximal to the 2nd to 4th metatarsal heads (surface view only)' },
           ],
           sourceIds: ['orthoinfo-neuroma', 'pollak1992', 'zanetti1997', 'hsi2005'],
@@ -357,19 +355,11 @@ export default {
           seeing:
             'An ultrasound would look the same as at the first visit. The shoes, pad and orthotics take pressure off the nerve; they do not shrink it.',
           means:
-            'The orthotics carry the metatarsal support into all your everyday shoes. Any relief shows up as fewer and milder flare-ups, not as a change on a scan.',
+            'The orthotics carry the metatarsal support into all your everyday shoes. How much they lower the pressure has not been measured in the way the pad was. Any relief shows up as fewer and milder flare-ups, not as a change on a scan.',
           feels: 'Flare-ups may be less frequent, especially in the new shoes.',
           tasks: ['mn-orthotics', 'mn-shoes', 'mn-pad', 'mn-activity', 'mn-warning'],
           measures: [
-            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997'] },
-            {
-              id: 'met-head-pressure',
-              label: 'Peak pressure under the metatarsal heads, % of walking without a pad',
-              value: 63,
-              unit: 'percent',
-              range: [63, 100],
-              sourceIds: ['hsi2005'],
-            },
+            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997', 'pollak1992'] },
           ],
           imaging: [
             {
@@ -382,7 +372,7 @@ export default {
             { structure: 'third common plantar digital nerve', change: 'thickened, unchanged on imaging' },
             { structure: 'foot', change: 'custom orthotic with metatarsal support (surface view only)' },
           ],
-          sourceIds: ['acfas-neuroma', 'hsi2005', 'zanetti1997'],
+          sourceIds: ['acfas-neuroma', 'zanetti1997', 'pollak1992'],
         },
         {
           id: 'm3',
@@ -391,18 +381,10 @@ export default {
           title: 'Review: is it settling?',
           seeing: 'The scan, if repeated, would look the same. The review is about your symptoms.',
           means:
-            'You and your podiatrist look at how often it still hurts. If it has settled, you keep going with the shoes and orthotics. If it has not improved within 3 to 6 months, your podiatrist talks with you about further options, including surgery.',
+            'You and your podiatrist look at how often it still hurts. If it has settled, you keep going with the shoes and orthotics. If it has not improved within 3 to 6 months, your podiatrist talks with you about further options, such as an injection or, for some people, surgery.',
           tasks: ['mn-review', 'mn-orthotics', 'mn-shoes', 'mn-activity'],
           measures: [
-            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997'] },
-            {
-              id: 'met-head-pressure',
-              label: 'Peak pressure under the metatarsal heads, % of walking without a pad',
-              value: 63,
-              unit: 'percent',
-              range: [63, 100],
-              sourceIds: ['hsi2005'],
-            },
+            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997', 'pollak1992'] },
           ],
           imaging: [
             {
@@ -412,7 +394,7 @@ export default {
             },
           ],
           anatomy: [{ structure: 'third common plantar digital nerve', change: 'thickened, unchanged on imaging' }],
-          sourceIds: ['orthoinfo-neuroma', 'zanetti1997', 'hsi2005'],
+          sourceIds: ['orthoinfo-neuroma', 'zanetti1997', 'pollak1992', 'bennett1995'],
         },
         {
           id: 'm6',
@@ -421,10 +403,10 @@ export default {
           title: 'Living with fewer flare-ups',
           seeing: 'An MRI, if one were done, would still show the small mass between the 3rd and 4th metatarsal heads.',
           means:
-            'For people who improve, the shoes, pad and orthotics remain part of daily life, because they work by keeping pressure off the nerve. If the pain has come back or never settled, further options are discussed now.',
+            'For people who improve, the shoes, pad and orthotics remain part of daily life, because they work by keeping pressure off the nerve. If the pain has come back or never settled, further options, such as an injection or, for some people, surgery, are discussed now.',
           tasks: ['mn-orthotics', 'mn-shoes', 'mn-review'],
           measures: [
-            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997'] },
+            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997', 'pollak1992'] },
           ],
           imaging: [
             {
@@ -434,7 +416,7 @@ export default {
             },
           ],
           anatomy: [{ structure: 'third common plantar digital nerve', change: 'thickened, unchanged on imaging' }],
-          sourceIds: ['orthoinfo-neuroma', 'zanetti1997'],
+          sourceIds: ['orthoinfo-neuroma', 'zanetti1997', 'bennett1995'],
         },
         {
           id: 'm12',
@@ -443,19 +425,11 @@ export default {
           title: 'Many people have relief; the scan has not changed',
           seeing: 'The scan looks the same as on the first visit.',
           means:
-            'In a trial, 63% of people treated with shoe changes and orthoses had full or partial relief at 12 months. In a step-by-step programme that started with shoes and pads, 85% improved and 21% eventually had surgery. A neuroma on a scan is not a problem by itself: about a third of people without pain have one.',
+            'In a trial, 63% of people treated with shoe changes and orthoses had full or partial relief at 12 months. In a programme that started with shoes and pads, then offered a steroid injection, then surgery for those still in pain, 85% felt better in the end and 21% had surgery. A neuroma on a scan is not a problem by itself: about a third of people without pain have one.',
           feels: 'Fewer and milder episodes for many people; ongoing pain for some.',
           tasks: ['mn-orthotics', 'mn-shoes', 'mn-review'],
           measures: [
-            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997'] },
-            {
-              id: 'met-head-pressure',
-              label: 'Peak pressure under the metatarsal heads, % of walking without a pad',
-              value: 63,
-              unit: 'percent',
-              range: [63, 100],
-              sourceIds: ['hsi2005'],
-            },
+            { id: 'neuroma-width', label: 'Neuroma width across', value: 5.6, unit: 'mm', range: [4, 8], sourceIds: ['zanetti1997', 'pollak1992'] },
           ],
           imaging: [
             {
@@ -465,7 +439,7 @@ export default {
             },
           ],
           anatomy: [{ structure: 'third common plantar digital nerve', change: 'thickened, unchanged on imaging' }],
-          sourceIds: ['saygi2005', 'bennett1995', 'bencardino2000', 'zanetti1997', 'hsi2005'],
+          sourceIds: ['saygi2005', 'bennett1995', 'bencardino2000', 'zanetti1997', 'pollak1992'],
         },
       ],
     },
@@ -494,7 +468,15 @@ export default {
       label: 'Pollak et al., Sonographic analysis of Morton’s neuroma, J Foot Surg 1992',
       pmid: '1469213',
       supports:
-        'Neuromas appear as hypoechoic densities on ultrasound; symptomatic neuromas are likely at least 5 mm in diameter; 95% of surgically excised neuromas were identified on ultrasound; resected neuromas averaged 6.2 mm.',
+        'Neuromas appear as hypoechoic densities on ultrasound; symptomatic neuromas are likely at least 5 mm in diameter; 95% of surgically excised neuromas were identified on ultrasound; resected neuromas averaged 6.2 mm on ultrasound.',
+    },
+    {
+      id: 'bignotti2015',
+      label: 'Bignotti et al., Ultrasound versus MRI for Morton neuroma, systematic review and meta-analysis, Eur Radiol 2015',
+      pmid: '25809742',
+      doi: '10.1007/s00330-015-3633-3',
+      supports:
+        'In a meta-analysis of 14 studies, all using surgery as the reference standard, ultrasound sensitivity was 0.91 and MRI sensitivity 0.90, with no significant difference.',
     },
     {
       id: 'hsi2005',
@@ -502,7 +484,7 @@ export default {
       pmid: '15973088',
       doi: '10.1097/01.phm.0000167680.70092.29',
       supports:
-        'In ten people with metatarsalgia, a pad whose peak pressure lay just proximal to the metatarsal head reduced peak metatarsal head pressure from 678 to 427 kPa (about 63% of baseline, a cut of about a third); a pad placed two sensors further back did not reduce it significantly.',
+        'In ten people with metatarsalgia walking with a metatarsal pad in various positions, a pad whose peak pressure lay just proximal to the metatarsal head reduced peak metatarsal head pressure from 678 to 427 kPa (about 63% of baseline, a cut of about a third); a pad placed two sensors further back did not reduce it significantly. Orthotics were not tested.',
     },
     {
       id: 'saygi2005',
@@ -510,7 +492,7 @@ export default {
       pmid: '16045848',
       doi: '10.1177/107110070502600711',
       supports:
-        'In 82 patients, 63% treated with footwear modification and orthoses had complete or partial pain relief at 12 months, versus 82% with steroid injection; the difference was not statistically significant at one year.',
+        'In 82 patients randomized to footwear modification with orthoses or steroid injection, 63% of the footwear group and 82% of the injection group had complete or partial pain relief at 12 months; the difference was not statistically significant at one year. The conclusion mentions shoe modifications with steroid injections at 6 months, so some in the footwear group may have had an injection before 12 months.',
     },
     {
       id: 'bennett1995',
@@ -518,7 +500,7 @@ export default {
       pmid: '8749346',
       doi: '10.1177/107110079501601204',
       supports:
-        'In 115 patients treated in stages (education, footwear changes and metatarsal head relief, then injection, then surgery), 85% felt improved and 21% eventually needed surgical excision.',
+        'In 115 patients treated in stages (first education, footwear changes and metatarsal head relief; second a steroid and local anaesthetic injection; third surgical excision), 85% felt improved and 21% eventually needed surgical excision.',
     },
     {
       id: 'matthews2019',
@@ -543,17 +525,40 @@ export default {
       supports:
         'At first symptoms occur only occasionally with narrow shoes or aggravating activities and ease temporarily when the shoe is removed or the foot massaged; over time they progressively worsen and may persist for several days or weeks, becoming more intense as the neuroma enlarges and the nerve changes become permanent; high heels force the toes into the toe box; padding supports the metatarsal arch and lessens pressure on the nerve; ice reduces swelling; custom orthotics provide support; wear a wide toe box and avoid high heels; avoid repetitive pressure until it improves; surgery is considered when nonsurgical treatment has not helped.',
     },
+    {
+      id: 'medlineplus-embolism',
+      label: 'MedlinePlus (US National Library of Medicine), Arterial embolism',
+      url: 'https://medlineplus.gov/ency/article/001102.htm',
+      supports:
+        'A cold, pale, numb or painful arm or leg can be a sign of arterial embolism; go to the emergency room or call 911.',
+    },
+    {
+      id: 'niddk-foot',
+      label: 'National Institute of Diabetes and Digestive and Kidney Diseases, Diabetes and foot problems',
+      url: 'https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/foot-problems',
+      supports:
+        'With diabetes, call your provider right away for a cut, blister or bruise that does not start to heal after a few days, or skin on the foot that becomes red, warm or painful, signs of a possible infection.',
+    },
+    {
+      id: 'niddk-neuropathy',
+      label: 'National Institute of Diabetes and Digestive and Kidney Diseases, Peripheral neuropathy',
+      url: 'https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/nerve-damage-diabetic-neuropathies/peripheral-neuropathy',
+      supports:
+        'Peripheral neuropathy typically affects the feet and legs, can make them feel numb, and most of the time causes symptoms on both sides of the body.',
+    },
   ],
   signoff: {
     status: 'pending',
     checklist: [
-      'Left-alone course: no study follows untreated neuromas. The text relies on ACFAS patient information (comes and goes at first, may worsen and persist for days or weeks) and says plainly that how often it settles by itself is not known. Confirm.',
-      'Neuroma size 5.6 mm (mean of symptomatic, surgically proven neuromas, range 4 to 8 mm) and bursal fluid 4 mm with 3 mm or less normal (Zanetti 1997); held constant on both paths because treatment does not change imaging.',
+      'Left-alone course: no study follows untreated neuromas, and no study has measured how fast an untreated neuroma grows, so the size is held constant. The text relies on ACFAS patient information (comes and goes at first, may worsen and persist for days or weeks, nerve changes can become permanent; wording re-checked on the live page for this revision) and says plainly that how often it settles by itself is not known. Confirm.',
+      'Neuroma size 5.6 mm (mean of symptomatic, surgically proven neuromas on MRI, range 4 to 8 mm, Zanetti 1997; resected neuromas averaged 6.2 mm on ultrasound, Pollak 1992) and bursal fluid 4 mm, labelled as within the 1 to 4 mm seen in people without symptoms, with 3 mm or less considered normal (Zanetti 1997); held constant on both paths because treatment does not change imaging.',
       'Neuromas on MRI in about a third of people without symptoms (Zanetti 1997, 30%; Bencardino 2000, 33%).',
-      'Metatarsal pad position just behind the metatarsal heads and the 678 to 427 kPa pressure drop come from a study of metatarsalgia, not neuroma (Hsi 2005).',
-      '63% full or partial relief at 12 months with footwear and orthoses (Saygi 2005); 85% improved and 21% had surgery in a staged programme (Bennett 1995).',
-      'Review at 3 to 6 months with further options including surgery (OrthoInfo); injections are not named in the plan because they are not on the practice’s service list. Confirm whether the practice offers them.',
-      'Diagnostic ultrasound appearance (hypoechoic, usually 5 mm or more) and the 95% detection figure (Pollak 1992); MRI shown as education only, ordered at an imaging centre.',
+      'Metatarsal pad position just behind the metatarsal heads and the 678 to 427 kPa pressure drop come from one walking session with a pad in ten people with metatarsalgia, not neuroma (Hsi 2005). The 63% is charted only at the first visit, when the pad is fitted; orthotic pressures were not measured.',
+      '63% full or partial relief at 12 months with footwear and orthoses, against 82% with steroid injection (Saygi 2005). Check the full text: the abstract’s conclusion mentions injections at 6 months in the footwear group, so some in that group may have had an injection before the 12-month count. If so, reword to “some later had an injection”.',
+      '85% felt better and 21% had surgery in a staged programme of shoes and pads, then a steroid injection, then surgery (Bennett 1995); the text names the injection stage.',
+      'Review at 3 to 6 months with further options “such as an injection or, for some people, surgery” (OrthoInfo, Bennett 1995). Injections are not on the practice’s service list. Confirm whether the practice gives them or refers for them, and adjust the wording.',
+      'Diagnostic ultrasound appearance (hypoechoic, usually 5 mm or more; Pollak 1992) and sensitivity about 0.91, equal to MRI, in a meta-analysis of 14 surgically confirmed studies (Bignotti 2015); MRI shown as education only, ordered at an imaging centre.',
+      'Warning signs match the Morton’s neuroma service page: emergency care for sudden severe pain or a whole foot that is cold, pale, blue or numb (MedlinePlus); prompt call for redness, warmth, swelling or a sore, especially with diabetes (NIDDK); before the next visit for constant pain, swelling on top of the foot, bone tenderness, or numbness that is constant, spreading or in both feet (OrthoInfo, NIDDK).',
     ],
   },
 } satisfies Journey;

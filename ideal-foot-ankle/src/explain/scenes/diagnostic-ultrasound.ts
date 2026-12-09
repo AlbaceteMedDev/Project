@@ -90,7 +90,7 @@ const scene: XScene = {
   view: [-20, 40, 1300, 640],
   tile: [770, 140, 450, 300],
   viewName: 'the inner side of the right foot, lying face down with a probe under the heel, and the live picture on the screen',
-  states: { a: 'How the picture is made', b: 'What it shows' },
+  states: { a: 'How the picture is made', b: 'The picture on the screen' },
   alt: {
     a: 'A person lies face down with the foot over the end of the table. A probe rests on gel along the sole under the heel and sends rings of sound into the heel; small echoes come back from the plantar fascia and the heel bone. A screen beside it shows the live picture.',
     b: 'The picture on the screen: skin along the top, the heel fat pad, the plantar fascia as a bright band that is thickened and glowing orange where it starts on the heel bone, the muscle beneath it, and the bright surface of the heel bone with a dark shadow below.',

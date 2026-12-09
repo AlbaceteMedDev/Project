@@ -124,7 +124,7 @@ const scene: XScene = {
   slug: 'ankle-arthroscopy',
   kind: 'how',
   view: [0, -20, 1000, 780],
-  tile: [444, 118, 330, 220],
+  tile: [392, 130, 330, 220],
   viewName: 'a slice across the right ankle at the joint, seen from above, front at the top',
   states: { a: 'Before', b: 'During arthroscopy' },
   alt: {
@@ -132,7 +132,7 @@ const scene: XScene = {
     b: 'A thin camera enters through a small cut at the front inner side and a small shaver through one at the front outer side. Both reach the front of the joint, which is filled with fluid, and the shaver trims the scar tissue.',
   },
   labels: [
-    { text: 'Tendons', at: [420, 150], to: [380, 40], anchor: 'end' },
+    { text: 'Tendons', at: [420, 150], to: [370, 64], anchor: 'end' },
     { text: 'Nerve and artery', at: [508, 197], to: [500, 40], anchor: 'middle' },
     { text: 'Small nerve', at: [636, 160], to: [600, 98], anchor: 'middle' },
     { text: 'Ankle bone (talus)', at: [470, 300], to: [226, 246], anchor: 'end' },
@@ -141,7 +141,7 @@ const scene: XScene = {
     { text: 'Outer ankle bone', at: [690, 420], to: [800, 430] },
     { text: 'Achilles tendon', at: [540, 672], to: [800, 700] },
     { text: 'Scar tissue', at: [650, 280], to: [800, 214], state: 'a' },
-    { text: 'Camera (arthroscope)', at: [300, 111], to: [236, 118], anchor: 'end', state: 'b' },
+    { text: 'Camera (arthroscope)', at: [291, 104], to: [258, 114], anchor: 'end', state: 'b' },
     { text: 'Shaver', at: [712, 90], to: [800, 120], state: 'b' },
   ],
   points: [

@@ -3,18 +3,19 @@ import type { Journey, Measure } from './types';
 /*
  * Case: a shallow venous leg ulcer just above the inner ankle bone (medial malleolus) in an adult with
  * great saphenous vein reflux, leg swelling, brown skin staining and hardened skin. Arterial flow is normal
- * (ABI checked before compression). Wound area is drawn as an ellipse (pi/4 x length x width); the sizes named
- * in the imaging findings match the area values. Wound colours follow the desaturated clinical palette.
- * Scope: the ulcer sits on the lower leg, above the ankle; see the signoff checklist.
+ * (ABI checked before compression). Wound area is drawn as an ellipse (pi/4 x length x width), labelled as an ellipse
+ * estimate; the sizes named in the imaging findings match the area values. No range is attached: no source gives a
+ * size range for venous ulcers, and the 5 cm2 prognostic threshold (Margolis 2000) is named in the stage text instead.
+ * The ulcer is shallow but full thickness: granulation and slough mean the dermis is lost, so the base is drawn in
+ * the fibrotic subcutaneous fat. Wound colours follow the desaturated clinical palette.
+ * Scope: the ulcer sits on the lower leg, above the ankle; see the blocking scope item in the signoff checklist.
  */
 
-/** Ulcers of 5 cm2 or less have the better outlook with compression (Margolis 2000); larger values carry no range. */
 const area = (value: number): Measure => ({
   id: 'wound-area',
-  label: 'Wound area',
+  label: 'Wound area (ellipse estimate)',
   value,
   unit: 'cm2',
-  ...(value > 0 && value <= 5 ? { range: [0, 5] as [number, number] } : {}),
   sourceIds: ['margolis-2000', 'kantor-2000'],
 });
 
@@ -33,7 +34,7 @@ const ulcerSection = (size: string, extra: string[] = []) => ({
   modality: 'section' as const,
   view: TRANSVERSE,
   findings: [
-    `Shallow ulcer ${size} wide through the epidermis into the dermis over the medial tibia`,
+    `Shallow full-thickness ulcer ${size} wide: epidermis and dermis lost; base in fibrotic, oedematous subcutaneous fat (lipodermatosclerosis) over the medial distal tibia; deep fascia, periosteum and tendons intact`,
     'Thickened dermis and fibrotic, oedematous subcutaneous fat around the ulcer (lipodermatosclerosis)',
     'Dilated great saphenous vein in the subcutaneous fat, anteromedial',
     'Tibia, tibialis posterior, flexor digitorum longus and flexor hallucis longus tendons, posterior tibial vessels and Achilles tendon normal',
@@ -61,23 +62,23 @@ export default {
   plan: {
     title: 'What wound care for a venous leg ulcer typically involves',
     intro:
-      'This is the plan a podiatrist typically sets for a venous leg ulcer, working with other clinicians, following published guidelines. It shows what wound care involves; it is not advice for you. Your own plan depends on the blood flow in your arteries, the size and age of the ulcer, what the vein scan shows and your general health.',
+      'This is the plan a care team typically sets for a venous leg ulcer, following published guidelines. Depending on where the ulcer is and who is licensed to treat it, your podiatrist may treat it, share care, or refer you to a wound clinic or vein specialist. It shows what wound care involves; it is not advice for you. Your own plan depends on the blood flow in your arteries, the size and age of the ulcer, what the vein scan shows and your general health.',
     tasks: [
       {
         id: 'abi-first',
         who: 'podiatrist',
         what: 'Before any compression, your podiatrist feels the pulses in your feet and measures the blood pressure at your ankle and arm. This gives the ankle-brachial index (ABI).',
         when: 'At the first visit, before compression starts, and again if things change',
-        why: 'Compression squeezes the leg. If the arteries are also narrowed, strong compression can cut off blood flow. In one widely used guide, an ABI below 0.5 rules compression out, 0.5 to 0.8 allows only light compression, and 0.8 to 1.3 allows full compression.',
-        sourceIds: ['ratliff-2016', 'bowers-2020'],
+        why: 'Compression squeezes the leg. If the arteries are also narrowed, strong compression can cut off blood flow. In one widely used guide, an ABI below 0.5 rules compression out, 0.5 to 0.8 allows only light compression, and 0.8 to 1.3 allows full compression; another sets the lower cut-off at 0.6, so guides differ a little. An ABI above 1.3 can mean stiff, calcified arteries that give a falsely high reading, so more tests, such as toe pressures, come before compression. With diabetes or kidney disease the ankle reading can look normal even when flow is poor, so toe pressures may be added.',
+        sourceIds: ['ratliff-2016', 'bowers-2020', 'aburahma-2020'],
       },
       {
         id: 'compression',
         who: 'together',
-        what: 'Wear the compression bandage your podiatrist applies, from the base of the toes to just below the knee. Keep it on and dry between visits, and do not loosen or cut it yourself.',
+        what: 'Wear the compression bandage that your care team puts on, from the base of the toes to just below the knee. Keep it on and dry between visits. Do not loosen, cut or re-wrap it unless it hurts a lot more, or your toes go numb, tingle, or turn pale, blue or cold. If that happens, take it off straight away and call your care team.',
         when: 'Day and night until the ulcer has closed; bandages are changed at each visit, often weekly',
-        why: 'Compression pushes fluid out of the leg and lowers the pressure in the veins. Ulcers heal more often with compression than without it, and bandages with several layers work better than one layer.',
-        sourceIds: ['omeara-2012', 'barwell-2004', 'bowers-2020', 'ratliff-2016'],
+        why: 'Compression pushes fluid out of the leg and lowers the pressure in the veins. Ulcers heal faster and more often with compression than without it, and bandages with several layers work better than one layer. A bandage that cuts off blood flow must come off at once.',
+        sourceIds: ['shi-2021', 'omeara-2012', 'barwell-2004', 'bowers-2020', 'ratliff-2016'],
       },
       {
         id: 'elevate-move',
@@ -90,50 +91,50 @@ export default {
       {
         id: 'dressing-skin',
         who: 'together',
-        what: 'Your podiatrist cleans the ulcer, removes slough (soft yellow dead tissue) when needed, and covers the wound with a dressing that soaks up fluid. Use the moisturiser your podiatrist suggests on the dry skin around the wound, not in it.',
+        what: 'The clinician treating your ulcer cleans it, removes slough (soft yellow dead tissue) when needed, and covers the wound with a dressing that soaks up fluid. Use the moisturiser your care team suggests on the dry skin around the wound, not in it. Red, itchy, inflamed skin around the ulcer, called stasis dermatitis, may be treated with a steroid cream your clinician prescribes.',
         when: 'At each visit, and every day for the skin care',
-        why: 'Slough over more than half of the ulcer has been linked to slower healing, and a wound kept moist heals faster than one left to dry out. Moisturiser under compression helps prevent dry, itchy, inflamed skin.',
+        why: 'Slough over more than half of the ulcer has been linked to slower healing, and a wound kept moist heals faster than one left to dry out. Moisturiser under compression helps prevent dry, itchy, inflamed skin, and a steroid cream used for a short time can calm it.',
         sourceIds: ['bowers-2020', 'margolis-1999', 'ratliff-2016'],
       },
       {
         id: 'measure',
         who: 'podiatrist',
-        what: 'Your podiatrist measures the ulcer at each visit and compares it with the first visit.',
+        what: 'The clinician treating your ulcer measures it at each visit and compares it with the first visit.',
         when: 'At each visit',
-        why: 'How much the ulcer shrinks in the first 4 weeks helps predict whether it will heal by 24 weeks. If it is not shrinking, the plan is reviewed.',
-        sourceIds: ['kantor-2000', 'margolis-1999'],
+        why: 'An ulcer that is shrinking by week 4 is a good sign, though not a promise: how much it shrinks in the first 4 weeks helps predict whether it will heal by 24 weeks. If it is not shrinking, the plan is reviewed: blood flow and the vein scan may be checked again, and a small tissue sample (biopsy) may be taken if the ulcer looks unusual or does not heal with good care.',
+        sourceIds: ['kantor-2000', 'margolis-1999', 'bowers-2020'],
       },
       {
         id: 'duplex-referral',
         who: 'together',
         what: 'A vein ultrasound scan (venous duplex) is arranged to show which valves leak. If a vein near the surface, such as the great saphenous vein, leaks, you are referred to a vein specialist to talk about closing it from inside, called endovenous ablation, or removing it with surgery.',
         when: 'Soon after the first visit',
-        why: 'In a large trial, closing the leaking vein early, while also wearing compression, healed ulcers faster: a median of 56 days against 82 days when it was put off. Treating the leaking vein also lowered the chance of the ulcer coming back.',
-        sourceIds: ['gohel-2018', 'barwell-2004', 'gohel-2007', 'bowers-2020'],
+        why: 'In a large trial of people whose ulcer had been open for 6 weeks to 6 months and whose arteries were healthy, closing the leaking vein early, while also wearing compression, healed ulcers faster: a median of 56 days against 82 days when it was put off. Treating the leaking vein also lowered the chance of the ulcer coming back.',
+        sourceIds: ['gohel-2018', 'gohel-2019-hta', 'gohel-2020', 'barwell-2004', 'gohel-2007', 'bowers-2020'],
       },
       {
         id: 'shared-care',
         who: 'together',
-        what: 'Your podiatrist works with your primary care doctor and, when needed, a vein specialist or a wound clinic. They share findings and agree who does what.',
+        what: 'Your podiatrist works with your primary care doctor and, when needed, a vein specialist or a wound clinic. They share findings and agree who does what. Depending on where the ulcer is and what the law allows a podiatrist to treat, your podiatrist may check your blood flow, refer you and share your care rather than treat the leg ulcer alone.',
         when: 'Throughout care',
-        why: 'Venous ulcer care has several parts: wound care, compression, vein tests and sometimes a vein procedure, and more than one clinician may be involved.',
-        sourceIds: ['odonnell-2014'],
+        why: 'Venous ulcer care has several parts: wound care, compression, vein tests and sometimes a vein procedure, and more than one clinician may be involved. What a podiatrist may treat above the ankle is set by state law.',
+        sourceIds: ['odonnell-2014', 'nysed7001'],
       },
       {
         id: 'stockings',
         who: 'you',
-        what: 'Once the ulcer has closed, wear below-knee compression stockings every day. If they are hard to put on or uncomfortable, tell your podiatrist: there are devices that help you put them on, and other types and strengths.',
+        what: 'Once the ulcer has closed, wear below-knee compression stockings every day. If they are hard to put on or uncomfortable, tell your care team: there are devices that help you put them on, and other types and strengths.',
         when: 'Every day, from the time the ulcer closes, for the long term',
-        why: 'Venous ulcers often come back. In one long study, everyone who stopped wearing their stockings had another ulcer within 3 years, against 16 in 100 of those who kept wearing them. Guidance is to wear the highest strength you find comfortable.',
-        sourceIds: ['mayberry-1991', 'nelson-2006', 'ratliff-2016', 'barwell-2004'],
+        why: 'Venous ulcers often come back. In one older study, all 15 people who stopped wearing their stockings had another ulcer within 3 years; among those who kept wearing them, about 1 in 6 had another ulcer over about 2.5 years. In trials, strong stockings may lower the chance of a new ulcer compared with none. Guidance is to wear the highest strength you find comfortable.',
+        sourceIds: ['mayberry-1991', 'de-moraes-silva-2024', 'nelson-2006', 'ratliff-2016', 'barwell-2004'],
       },
       {
         id: 'warning-signs',
         who: 'you',
-        what: 'Call your podiatrist the same day if the ulcer gets bigger, more painful or smells bad, if the skin around it turns red, hot and swollen, if you have a fever, or if the bandage feels too tight or your toes turn pale, blue, cold or numb. Call your doctor the same day if one calf becomes newly swollen, red, warm and painful. Call 911 for chest pain, trouble breathing or fainting.',
+        what: 'If your toes turn pale, blue or cold, go numb or tingle, or the leg hurts much more under the bandage, take the bandage or stocking off straight away, then call your care team the same day; if the office is closed, go to urgent care. Call your care team the same day if the ulcer gets bigger, more painful or smells bad, or the skin around it turns red, hot and swollen. Seek emergency care if you have a fever or chills with the ulcer, or red streaks spreading up the leg. Seek urgent care the same day if one calf becomes newly swollen, red, warm and painful. Call 911 for chest pain, sudden trouble breathing or fainting.',
         when: 'Between visits',
-        why: 'These can be signs of infection, of a bandage that is too tight, or of a blood clot in a deep vein (deep vein thrombosis), which can travel to the lungs.',
-        sourceIds: ['medlineplus-dvt', 'ratliff-2016', 'bowers-2020'],
+        why: 'These can be signs of a bandage that is too tight, of an infection that is spreading, or of a blood clot in a deep vein (deep vein thrombosis), which can travel to the lungs.',
+        sourceIds: ['ratliff-2016', 'medlineplus-cellulitis', 'medlineplus-dvt', 'bowers-2020'],
       },
     ],
   },
@@ -158,7 +159,7 @@ export default {
             'This is a venous leg ulcer. Leaky valves, or damage from a past blood clot, keep the pressure in the leg veins high. Venous ulcers are usually shallow and sit on the inner side of the leg above the ankle. The brown stain comes from iron left by blood cells that leak into the skin, and the hard skin is called lipodermatosclerosis.',
           feels: 'The leg may ache, feel heavy or swell by the end of the day. Raising the leg often eases it.',
           likelihood: 'typical',
-          measures: [area(4.0)],
+          measures: [area(4.1)],
           imaging: [
             {
               modality: 'surface',
@@ -172,7 +173,7 @@ export default {
             },
             ulcerSection('26 mm'),
           ],
-          anatomy: [{ structure: 'skin of the lower leg above the medial malleolus', change: 'shallow ulcer, weeping' }, ...LEG_ANATOMY_BASE],
+          anatomy: [{ structure: 'skin of the lower leg above the medial malleolus', change: 'shallow full-thickness ulcer, weeping' }, ...LEG_ANATOMY_BASE],
           sourceIds: ['bowers-2020', 'medlineplus-venous'],
         },
         {
@@ -212,7 +213,7 @@ export default {
           means:
             'Larger ulcers, and ulcers that have been open longer, are less likely to heal. Once an ulcer is larger than 5 cm2, a little bigger than a US quarter, the outlook is worse.',
           likelihood: 'possible',
-          measures: [area(5.5)],
+          measures: [area(5.4)],
           imaging: [
             {
               modality: 'surface',
@@ -235,7 +236,7 @@ export default {
           title: 'Six months on, the ulcer is still open',
           seeing: 'The ulcer is about 32 by 24 mm, with a pale base and a thick edge. The leg is still swollen.',
           means:
-            'In one study, ulcers larger than 5 cm2 and older than 6 months were the least likely to heal: only 13 in 100 of them healed within 24 weeks, even with weekly compression bandages. Compression and a vein assessment can still help at this point.',
+            'In one study, ulcers larger than 5 cm2 that had been open more than 6 months were the least likely to heal: between about 1 in 8 and nearly 4 in 10 of them healed within the next 24 weeks of weekly compression bandages, in two groups of patients. This ulcer has now been open about 6 months, so it is reaching that group. Compression and a vein assessment can still help at this point.',
           likelihood: 'possible',
           measures: [area(6.0)],
           imaging: [
@@ -257,7 +258,7 @@ export default {
           seeing:
             'In this picture the ulcer is still open, about 32 by 24 mm, on a leg with brown, hardened skin. For some people the ulcer closes for a while and then opens again in the same place.',
           means:
-            'In one long study, about half of the people who did not wear their compression as advised had a healed ulcer, against nearly all of those who did. Everyone who stopped wearing stockings after healing had another ulcer within 3 years.',
+            'In one older study, nearly all of the people who wore their compression as advised had a healed ulcer, against about half of a small group (6 of 11) who did not. After healing, all 15 people in that study who stopped wearing stockings had another ulcer within 3 years.',
           likelihood: 'possible',
           measures: [area(6.0)],
           imaging: [
@@ -293,7 +294,7 @@ export default {
             'Your ABI is normal, so full compression can be used. The ulcer is cleaned and dressed, and a bandage with several layers goes on from the toes to below the knee. The vein scan shows a leaking vein, so you are referred to a vein specialist.',
           likelihood: 'typical',
           tasks: ['abi-first', 'compression', 'elevate-move', 'dressing-skin', 'measure', 'duplex-referral', 'shared-care', 'warning-signs'],
-          measures: [area(4.0)],
+          measures: [area(4.1)],
           imaging: [
             {
               modality: 'surface',
@@ -315,7 +316,7 @@ export default {
               ],
             },
           ],
-          anatomy: [{ structure: 'skin of the lower leg above the medial malleolus', change: 'shallow ulcer, weeping' }, ...LEG_ANATOMY_BASE],
+          anatomy: [{ structure: 'skin of the lower leg above the medial malleolus', change: 'shallow full-thickness ulcer, weeping' }, ...LEG_ANATOMY_BASE],
           sourceIds: ['ratliff-2016', 'bowers-2020', 'barwell-2004', 'omeara-2012'],
         },
         {
@@ -326,7 +327,7 @@ export default {
           seeing:
             'The ulcer is smaller, about 20 by 15 mm, with a clean red base and pink new skin at the edges. The swelling has gone down. The ultrasound shows the treated vein closed, with no flow in it.',
           means:
-            'The vein specialist has closed the leaking vein from inside. How much an ulcer shrinks in the first 4 weeks helps predict whether it will heal by week 24, and this one is on track.',
+            'The vein specialist has closed the leaking vein from inside. An ulcer that is shrinking by week 4 is a good sign, though not a promise: how much it shrinks in the first 4 weeks helps predict whether it will heal by week 24.',
           likelihood: 'typical',
           tasks: ['compression', 'elevate-move', 'dressing-skin', 'measure', 'shared-care', 'warning-signs'],
           measures: [area(2.4)],
@@ -396,7 +397,7 @@ export default {
             {
               modality: 'section',
               view: TRANSVERSE,
-              findings: ['Thin new epidermis over scar tissue in the dermis', 'Subcutaneous fat less oedematous; fibrosis persists'],
+              findings: ['Thin new epidermis over scar tissue filling the former full-thickness ulcer', 'Subcutaneous fat less oedematous; fibrosis persists'],
             },
           ],
           anatomy: [
@@ -412,7 +413,7 @@ export default {
           title: 'A year on, the leg stays healed',
           seeing: 'The scar is pale and closed. The stocking is worn every day.',
           means:
-            'Ulcers can come back even with good care. In one trial, 12 in 100 ulcers came back within a year when the leaking vein had been treated and stockings were worn, against 28 in 100 with compression alone.',
+            'Ulcers can come back even with good care. In one trial, 12 in 100 ulcers came back within a year when the leaking vein had been treated with surgery and stockings were worn, against 28 in 100 with compression alone. In a trial of closing the vein from inside, as in this case, new ulcers were somewhat less frequent over the following years when the vein was closed early, though the time to the first one was about the same.',
           likelihood: 'typical',
           tasks: ['stockings', 'elevate-move', 'warning-signs'],
           measures: [area(0)],
@@ -425,11 +426,11 @@ export default {
             {
               modality: 'section',
               view: TRANSVERSE,
-              findings: ['Intact epidermis over dermal scar', 'Deep veins and tendons normal'],
+              findings: ['Intact epidermis over mature scar where the ulcer was', 'Deep veins and tendons normal'],
             },
           ],
           anatomy: [{ structure: 'skin of the lower leg above the medial malleolus', change: 'healed scar' }],
-          sourceIds: ['barwell-2004', 'gohel-2007'],
+          sourceIds: ['barwell-2004', 'gohel-2007', 'gohel-2020'],
         },
       ],
     },
@@ -440,7 +441,7 @@ export default {
       adherence: 'partial',
       services: ['venous-ulcers', 'wound-care'],
       summary:
-        'Compression can feel hot, tight or hard to put on, and many people find it hard to wear every day. In this path the bandage is taken off on some days, and the stockings are stopped soon after the ulcer closes. This is common, and it is worth telling your podiatrist: a different type or strength, or a device to help put stockings on, can make compression easier to keep up.',
+        'Compression can feel hot, tight or hard to put on, and many people find it hard to wear every day. In this path the bandage is taken off on some days, and the stockings are stopped soon after the ulcer closes. This is common, and it is worth telling your care team: a different type or strength, or a device to help put stockings on, can make compression easier to keep up.',
       stages: [
         {
           id: 'w0',
@@ -451,7 +452,7 @@ export default {
           means: 'The plan is the same as on the plan-followed path: an ABI check, compression, a vein scan and wound care.',
           likelihood: 'typical',
           tasks: ['abi-first', 'compression', 'elevate-move', 'dressing-skin', 'measure', 'duplex-referral', 'shared-care', 'warning-signs'],
-          measures: [area(4.0)],
+          measures: [area(4.1)],
           imaging: [
             {
               modality: 'surface',
@@ -464,7 +465,7 @@ export default {
             },
             ulcerSection('26 mm'),
           ],
-          anatomy: [{ structure: 'skin of the lower leg above the medial malleolus', change: 'shallow ulcer, weeping' }, ...LEG_ANATOMY_BASE],
+          anatomy: [{ structure: 'skin of the lower leg above the medial malleolus', change: 'shallow full-thickness ulcer, weeping' }, ...LEG_ANATOMY_BASE],
           sourceIds: ['ratliff-2016', 'bowers-2020'],
         },
         {
@@ -474,10 +475,10 @@ export default {
           title: 'The ulcer shrinks slowly',
           seeing: 'The ulcer is a little smaller, about 25 by 18 mm. The ankle swells on the days the bandage is off.',
           means:
-            'Healing is slower when compression is worn only part of the time. In one long study, 97 in 100 people who wore their compression as advised healed, against 55 in 100 of those who did not.',
+            'Compression works only while it is worn. In a review of trials, ulcers healed faster and more often with compression than without it. In one older study, nearly all of the people who wore their compression as advised healed, against about half of a small group (6 of 11) who did not.',
           likelihood: 'typical',
           tasks: ['compression', 'elevate-move', 'dressing-skin', 'measure', 'warning-signs'],
-          measures: [area(3.6)],
+          measures: [area(3.5)],
           imaging: [
             {
               modality: 'surface',
@@ -487,7 +488,7 @@ export default {
             ulcerSection('25 mm'),
           ],
           anatomy: [{ structure: 'skin of the lower leg above the medial malleolus', change: 'ulcer shrinking slowly' }, ...LEG_ANATOMY_BASE],
-          sourceIds: ['mayberry-1991', 'kantor-2000'],
+          sourceIds: ['shi-2021', 'mayberry-1991', 'kantor-2000'],
         },
         {
           id: 'w12',
@@ -496,7 +497,7 @@ export default {
           title: 'Progress stalls',
           seeing: 'The ulcer is about 22 by 16 mm, with some slough at one edge.',
           means:
-            'This is a good time to tell your podiatrist what makes compression hard. Devices that help you put stockings on, other types of compression, or a lighter strength you can wear every day are options. Guidance is to wear the highest strength you find comfortable.',
+            'This is a good time to tell your care team what makes compression hard. Devices that help you put stockings on, other types of compression, or a lighter strength you can wear every day are options. Guidance is to wear the highest strength you find comfortable.',
           likelihood: 'possible',
           tasks: ['compression', 'elevate-move', 'dressing-skin', 'measure', 'shared-care', 'warning-signs'],
           measures: [area(2.8)],
@@ -541,7 +542,7 @@ export default {
           seeing:
             'The ulcer closed a few months ago, and the stockings were stopped. A new sore about 13 by 10 mm has opened in the same place.',
           means:
-            'Stopping stockings after healing makes a new ulcer more likely. In one long study, everyone who stopped wearing them had another ulcer within 3 years, against 16 in 100 of those who kept wearing them. The plan can start again, and the ulcer can heal again.',
+            'Stopping stockings after healing makes a new ulcer more likely. In one older study, all 15 people who stopped wearing them had another ulcer within 3 years, against about 1 in 6 of those who kept wearing them, over about 2.5 years. The plan can start again, and the ulcer can heal again.',
           likelihood: 'possible',
           tasks: ['compression', 'dressing-skin', 'stockings', 'warning-signs'],
           measures: [area(1.0)],
@@ -554,13 +555,13 @@ export default {
             ulcerSection('13 mm', ['Thin scar epidermis broken down at the ulcer']),
           ],
           anatomy: [{ structure: 'skin of the lower leg above the medial malleolus', change: 'recurrent ulcer within the old scar' }, ...LEG_ANATOMY_BASE],
-          sourceIds: ['mayberry-1991', 'ratliff-2016', 'nelson-2006'],
+          sourceIds: ['mayberry-1991', 'de-moraes-silva-2024', 'ratliff-2016', 'nelson-2006'],
         },
       ],
     },
   ],
   caveat:
-    'This is a typical case built from published studies and guidelines, not a prediction for you. The pictures are illustrations, not images of a real patient. Your podiatrist will set your own plan and timeline.',
+    'This is a typical case built from published studies and guidelines, not a prediction for you. The pictures are illustrations, not images of a real patient. Your podiatrist or care team will set your own plan and timeline.',
   sources: [
     {
       id: 'bowers-2020',
@@ -568,7 +569,7 @@ export default {
       pmid: '32003952',
       url: 'https://www.aafp.org/pubs/afp/issues/2020/0201/p159.html',
       supports:
-        'Venous ulcers are shallow and on the medial leg above the malleolus; check ABI before compression, which is contraindicated at a low ABI; compression usually 30 to 40 mmHg; elevate the leg above heart level at rest; exercise lowers venous pressure; venous duplex ultrasonography to assess reflux; moist wounds heal more quickly than wounds left to dry out.',
+        'Venous ulcers are shallow and on the medial leg above the malleolus; check ABI before compression, which is contraindicated if the ABI is below 0.6; calcified arteries in diabetes can give an abnormally high ABI; compression usually 30 to 40 mmHg; elevate the leg above heart level at rest; exercise lowers venous pressure; venous duplex ultrasonography to assess reflux; moist wounds heal more quickly than wounds left to dry out; perform a biopsy in patients with suspected atypical wounds.',
     },
     {
       id: 'ratliff-2016',
@@ -577,7 +578,7 @@ export default {
       doi: '10.1097/WON.0000000000000242',
       url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4937809/',
       supports:
-        'ABI below 0.5 or above 1.3: no compression without further evaluation; 0.5 to 0.8: modified light compression up to 30 mmHg; 0.8 to 1.3: higher compression; compression improves healing compared with no compression; nonadherence indicates a higher likelihood of recurrence; emollient on intact skin under compression; monitor pain and circulation under compression; donning devices and alternative compression devices.',
+        'ABI below 0.5 or above 1.3: no compression without further evaluation; 0.5 to 0.8: modified light compression up to 30 mmHg; 0.8 to 1.3: higher compression; compression improves healing compared with no compression; nonadherence indicates a higher likelihood of recurrence; emollient on intact skin under compression; monitor pain and circulation under compression; topical steroids for stasis dermatitis or eczema for 1 to 2 weeks, with dermatology referral if not effective; donning devices and alternative compression devices.',
     },
     {
       id: 'omeara-2012',
@@ -607,7 +608,7 @@ export default {
       pmid: '29688123',
       doi: '10.1056/NEJMoa1801214',
       supports:
-        'With compression, early endovenous ablation of superficial reflux gave median healing in 56 days against 82 days when deferred; 24-week healing 85.6% against 76.3%; more ulcer-free time in the first year.',
+        'With compression, early endovenous ablation of superficial reflux gave median healing in 56 days against 82 days when deferred; 24-week healing 85.6% against 76.3%; more ulcer-free time in the first year. Enrolled ulcers of 6 weeks to 6 months duration with an ABPI of 0.8 or more; ablation within 2 weeks of randomisation.',
     },
     {
       id: 'mayberry-1991',
@@ -615,7 +616,7 @@ export default {
       pmid: '2020902',
       url: 'https://pubmed.ncbi.nlm.nih.gov/2020902/',
       supports:
-        'Complete healing in 97% of patients compliant with compression stockings against 55% of noncompliant patients; after healing, recurrence 16% in compliant patients, and all noncompliant patients had recurrent ulceration by 36 months.',
+        'Single-centre series; care began with bed rest, then compression stockings. Complete healing in 97% (99 of 102) of patients compliant with compression against 55% (6 of 11) of noncompliant patients; after healing, recurrence 16% in compliant patients over a mean follow-up of 30 months (5-year life-table recurrence 29%), and all 15 noncompliant patients had recurrent ulceration by 36 months.',
     },
     {
       id: 'nelson-2006',
@@ -655,6 +656,60 @@ export default {
       supports: 'Venous leg ulcer care covers wound evaluation, wound bed care, compression, and operative or endovascular treatment of venous reflux.',
     },
     {
+      id: 'shi-2021',
+      label: 'Shi et al. Compression bandages or stockings versus no compression for treating venous leg ulcers. Cochrane Database Syst Rev 2021',
+      pmid: '34308565',
+      doi: '10.1002/14651858.CD013397.pub2',
+      supports:
+        'Compression probably shortens time to complete healing compared with no compression (HR 2.17) and more ulcers heal within 12 months (RR 1.77); moderate-certainty evidence.',
+    },
+    {
+      id: 'de-moraes-silva-2024',
+      label: 'de Moraes Silva et al. Compression for preventing recurrence of venous ulcers. Cochrane Database Syst Rev 2024',
+      pmid: '38451842',
+      doi: '10.1002/14651858.CD002303.pub4',
+      supports:
+        'EU class 3 compression stockings may reduce reulceration compared with no compression over 6 months (RR 0.46, low certainty); higher compression (UK class 3) may lower reulceration compared with class 2 but is worn less.',
+    },
+    {
+      id: 'gohel-2019-hta',
+      label: 'Gohel et al. Early versus deferred endovenous ablation of superficial venous reflux in patients with venous ulceration: the EVRA RCT. Health Technol Assess 2019',
+      pmid: '31140402',
+      doi: '10.3310/hta23240',
+      supports:
+        'EVRA enrolled people with venous leg ulcers of 6 weeks to 6 months duration and an ABPI of 0.8 or more; early ablation within 2 weeks of randomisation; about 7% of screened patients were recruited.',
+    },
+    {
+      id: 'gohel-2020',
+      label: 'Gohel et al. Long-term clinical and cost-effectiveness of early endovenous ablation in venous ulceration (EVRA). JAMA Surg 2020',
+      pmid: '32965493',
+      doi: '10.1001/jamasurg.2020.3845',
+      supports:
+        'Early ablation lowered the rate of ulcer recurrence (0.11 against 0.16 per person-year), with no clear difference in time to first recurrence (HR 0.82); ulcers under 6 months at enrolment.',
+    },
+    {
+      id: 'aburahma-2020',
+      label: 'AbuRahma et al. Limitations of resting ankle-brachial index in PAD, diabetes and chronic kidney disease. J Vasc Surg 2020',
+      pmid: '31471230',
+      doi: '10.1016/j.jvs.2019.05.050',
+      supports:
+        'The ankle-brachial index often reads normal or inconclusive in people with diabetes or chronic kidney disease who have significant PAD; the toe-brachial index helps.',
+    },
+    {
+      id: 'nysed7001',
+      label: 'New York Education Law section 7001, definition of the practice of podiatry',
+      url: 'https://www.nysenate.gov/legislation/laws/EDN/7001',
+      supports:
+        "Text in force until 12 June 2027: podiatry covers the foot; the ankle and soft tissue of the leg below the tibial tuberosity only with a standard or advanced ankle surgery privilege; wound care beyond the foot only for wounds contiguous with a foot wound and never above the distal tibial tuberosity. The text in force from 12 June 2027 reads 'foot or ankle'.",
+    },
+    {
+      id: 'medlineplus-cellulitis',
+      label: 'MedlinePlus (US National Library of Medicine). Cellulitis',
+      url: 'https://medlineplus.gov/ency/article/000855.htm',
+      supports:
+        'Symptoms of cellulitis include fever with chills and sweating; contact your provider right away with symptoms of cellulitis, or with new symptoms such as persistent fever, drowsiness, lethargy, blistering or red streaks that spread.',
+    },
+    {
       id: 'medlineplus-venous',
       label: 'MedlinePlus (US National Library of Medicine). Venous insufficiency',
       url: 'https://medlineplus.gov/ency/article/000203.htm',
@@ -671,15 +726,19 @@ export default {
   signoff: {
     status: 'pending',
     checklist: [
-      'Scope of practice: this ulcer sits on the lower leg above the medial malleolus, and compression runs from the toes to below the knee. Confirm whether New York podiatric scope of practice, and the practice\'s own policy and insurance, cover treating an ulcer above the ankle and applying leg compression, and which parts must be shared with or referred to a primary care doctor, vein specialist or wound clinic. If not in scope, change the plan to referral and shared care only, and change the page copy to match.',
-      'ABI thresholds for compression: below 0.5 no compression, 0.5 to 0.8 light compression up to 30 mmHg, 0.8 to 1.3 full compression, above 1.3 further evaluation (Ratliff 2016, WOCN algorithm). Bowers 2020 gives a slightly different cut-off of 0.6; confirm which the practice uses.',
-      'Healing figures: compression better than none and multi-layer better than single-layer (O\'Meara 2012); 93% healed within 24 weeks when 5 cm2 or less and 6 months or less, 13% when both larger and older (Margolis 2000), used as the 0 to 5 cm2 range; 4-week area change predicts 24-week healing (Kantor 2000).',
-      'Vein treatment: early ablation median 56 against 82 days and 85.6% healed at 24 weeks (Gohel 2018 EVRA); 12-month recurrence 12% against 28% (Barwell 2004); 4-year recurrence 31% against 56% (Gohel 2007). The plan shows ablation before week 4 as an illustrative time point; the decision belongs to the vein specialist.',
-      'Adherence: 97% against 55% healed, and recurrence in all who stopped stockings within 36 months against 16% who kept wearing them (Mayberry 1991). The noncompliant groups were small (11 and 15 patients); confirm these may be shown as "97 in 100" and "everyone".',
+      'SCOPE, blocking: this ulcer sits on the lower leg about 30 mm above the medial malleolus, and compression runs from the toes to below the knee. Under New York Education Law section 7001 (text in force until 12 June 2027), wound care beyond the foot is in podiatric scope only with an ankle surgery privilege, or for a wound contiguous with a foot wound and never above the distal tibial tuberosity (nysed7001). The copy says "your care team" and gives the podiatrist the roles of ABI check, referral and shared care; confirm the treating podiatrist\'s privilege, the practice\'s policy and insurance, and which parts are referred, before this journey is shown.',
+      'ABI thresholds for compression: below 0.5 no compression, 0.5 to 0.8 light compression up to 30 mmHg, 0.8 to 1.3 full compression, above 1.3 further evaluation such as toe pressures (Ratliff 2016, WOCN algorithm). Bowers 2020, cited on the venous-ulcers page, gives a cut-off of 0.6; the journey names both ("guides differ a little"). Confirm which cut-off the practice uses and align the page and the journey. With diabetes or kidney disease the ABI can read normal despite PAD (AbuRahma 2020).',
+      'Healing figures: compression better than none, faster healing (HR 2.17) and more healed within 12 months (RR 1.77), moderate certainty (Shi 2021); multi-layer better than single-layer (O\'Meara 2012). Ulcers larger than 5 cm2 and older than 6 months healed within 24 weeks in 13% (development set) and 37% (validation set) (Margolis 2000), shown as "between about 1 in 8 and nearly 4 in 10" at week 24, when the ulcer is taken to be about 6 months old. 5 cm2 is named in the text as a threshold; no range is attached to the area measure.',
+      'Week 4 shrinkage: Kantor 2000 shows that the 4-week change in area predicts 24-week healing, with modest accuracy and no cut-off stated in the abstract; the journey says a shrinking ulcer is "a good sign, though not a promise".',
+      'Vein treatment: early ablation median 56 against 82 days and 85.6% healed at 24 weeks (Gohel 2018 EVRA), in ulcers of 6 weeks to 6 months with an ABPI of 0.8 or more, with about 7% of screened patients recruited (Gohel 2019 HTA). 12-month recurrence 12% against 28% after vein surgery (Barwell 2004 ESCHAR), stated as surgery; 4-year recurrence 31% against 56% (Gohel 2007); recurrence 0.11 against 0.16 per person-year after early ablation, with no clear difference in time to first recurrence (Gohel 2020). The plan shows ablation before week 4 as an illustrative time point; the decision belongs to the vein specialist. The ESVS 2022 venous guideline (PMID 35027279) could not be read for this review and is not cited; check whether it changes any point.',
+      'Adherence and recurrence: Mayberry 1991 is a single-centre series that began with bed rest. Healing 97% (99 of 102) with compliance against 55% (6 of 11) without, shown as "nearly all" against "about half of a small group (6 of 11)"; recurrence in all 15 who stopped stockings by 36 months, against 16% over a mean 30 months in those who kept wearing them, shown as "all 15" and "about 1 in 6 over about 2.5 years". EU class 3 stockings may reduce reulceration against none (RR 0.46, low certainty; de Moraes Silva 2024), shown as "may lower". Confirm.',
       'Recurrence prevention: wear the highest compression that is comfortable; 36% recurrence by 5 years even with stockings (Nelson 2006); donning devices and alternative compression devices (Ratliff 2016).',
-      'Left-alone path: built from untreated and non-adherent groups, not from a study of no care; areas 4.0 to 6.0 cm2 and the week 12 growth are illustrative.',
-      'Imaging: venous duplex at week 0 (reflux) and week 4 (closed treated segment) on the plan path only (Bowers 2020; Barwell 2004). No X-ray or MRI shown.',
-      'Warning signs: tight bandage and toe colour or numbness under compression (Ratliff 2016 advises monitoring pain and circulation); deep vein thrombosis signs and 911 for chest pain or trouble breathing (MedlinePlus).',
+      'Skin and review: steroid cream for stasis dermatitis (Ratliff 2016); when the ulcer is not shrinking, blood flow and the vein scan may be rechecked and a biopsy taken if the ulcer looks unusual (Bowers 2020) or does not heal with good care. Confirm the biopsy wording.',
+      'Left-alone path: built from untreated and non-adherent groups, not from a study of no care; areas 4.1 to 6.0 cm2 and the week 12 growth are illustrative.',
+      'Partly-followed path: areas 4.1 to 1.0 cm2 and the timing of the week 52 recurrence are illustrative; no study gives this course.',
+      'Wound area values are ellipse estimates (pi/4 x length x width) that match the sizes in the imaging findings; a length x width record would read higher.',
+      'Imaging: the section shows a shallow full-thickness ulcer, with the base in fibrotic subcutaneous fat, because granulation and slough are present; deep fascia, periosteum and tendons intact. Venous duplex at week 0 (reflux) and week 4 (closed treated segment) on the plan path only (Bowers 2020; Barwell 2004). No X-ray or MRI shown.',
+      'Warning signs, matching the venous-ulcers page: take the bandage or stocking off straight away and call for toe colour change, numbness, tingling or much worse pain under it, with urgent care if the office is closed (Ratliff 2016 advises monitoring pain and circulation); same-day call for a larger, more painful or smelly ulcer or spreading redness; emergency care for fever or chills with the ulcer or red streaks (MedlinePlus cellulitis says contact a provider right away; the page says emergency care, which the journey follows); urgent care for a newly swollen, red, warm, painful calf; 911 for chest pain, sudden trouble breathing or fainting (MedlinePlus DVT). Confirm.',
       'Practice offer: ABI testing, compression bandaging and stockings, debridement, dressings, vein scan referral and shared care are described as what wound care involves. Confirm which of these the practice provides before practice.offers.woundCare is set to yes.',
     ],
   },

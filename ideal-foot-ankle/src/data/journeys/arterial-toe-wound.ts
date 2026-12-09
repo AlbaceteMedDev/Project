@@ -171,14 +171,14 @@ export default {
           seeing:
             'A round, punched-out sore about 11 by 9 mm sits at the tip of the 2nd toe. Its edges are sharp, and the base is pale with little bleeding. The foot looks pale and feels cool, and there is little hair on the toes.',
           means:
-            'This is an arterial ulcer. Narrowed arteries let too little blood reach the toe. Arterial ulcers usually form at the tips or sides of the toes and look punched out. PAD is common with diabetes: about half of people with diabetes and a foot ulcer have it.',
+            'This is an arterial ulcer. Narrowed arteries let too little blood reach the toe. Arterial ulcers usually form on the toes, the heels or other bony spots of the foot, look punched out and have a pale base with little fluid. PAD is common with diabetes: about half of people with diabetes and a foot ulcer have it. On the University of Texas scale, which grades a diabetic foot wound by how deep it goes and whether it is infected or short of blood, this is grade 1 (it has not reached tendon or bone) and stage C (poor blood flow, no infection).',
           feels:
-            'The sore may hurt. In severe PAD the foot can hurt even at rest, and one foot may feel colder than the other.',
+            'The sore may hurt. In severe PAD the foot can hurt even at rest, and one foot may feel colder than the other. With diabetes and nerve damage, the sore may not hurt and the foot can feel warm even when blood flow is very low, so a sore that does not hurt still needs checking.',
           likelihood: 'typical',
           measures: [area(0.8)],
-          imaging: [{ modality: 'surface', view: SURFACE, findings: ULCER_SURFACE }, ULCER_SECTION],
+          imaging: [{ modality: 'surface', view: SURFACE, findings: ULCER_SURFACE }, ULCER_SECTION, DIGITAL_ARTERIES],
           anatomy: ULCER_ANATOMY,
-          sourceIds: ['bowers-2020', 'fitridge-2023', 'nhlbi-pad'],
+          sourceIds: ['grey-2006', 'bowers-2020', 'fitridge-2023', 'nhlbi-pad', 'armstrong-1998', 'iwgdf-classification'],
         },
         {
           id: 'w2',
@@ -190,7 +190,7 @@ export default {
             'A wound with PAD that has not healed in 2 weeks is one sign of chronic limb-threatening ischaemia, the most severe stage of PAD. Guidelines advise urgent referral to a vascular specialist for anyone who may have it.',
           likelihood: 'typical',
           measures: [area(0.8)],
-          imaging: [{ modality: 'surface', view: SURFACE, findings: ULCER_SURFACE }, ULCER_SECTION],
+          imaging: [{ modality: 'surface', view: SURFACE, findings: ULCER_SURFACE }, ULCER_SECTION, DIGITAL_ARTERIES],
           anatomy: ULCER_ANATOMY,
           sourceIds: ['conte-2019', 'bowers-2020'],
         },
@@ -219,13 +219,14 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: [
-                'Ulcer base in the pulp fat, with a dry, dark edge',
-                'Distal phalanx tuft intact and covered',
-                'Narrow digital arteries',
+                'Layers in line along the toe at the tip: skin, then thin pulp fat, then the distal phalangeal tuft',
+                'Ulcer base in the pulp fat at the tip, with a dry, dark edge',
+                'Distal phalanx tuft intact and covered by pulp fat',
               ],
             },
+            DIGITAL_ARTERIES,
           ],
           anatomy: [
             { structure: 'skin at the tip of the 2nd toe', change: 'larger ulcer with a dark, dry edge; dusky skin around it' },
@@ -242,7 +243,7 @@ export default {
           seeing:
             'The tip of the 2nd toe, about 15 by 13 mm, has turned black, hard and dry, and has shrunk a little. A thin pink-red line marks the edge between the dead tip and the living skin.',
           means:
-            'This is dry gangrene: dead tissue that has dried out. Gangrene is common in toe wounds with severe PAD: in one study of people having artery treatment for foot wounds, about 4 in 10 toe and forefoot wounds had gangrene. Guidelines advise keeping dry dead tissue dry and not cutting it away while blood flow is low.',
+            'This is dry gangrene: dead tissue that has dried out. Gangrene is common in toe wounds with severe PAD: among people having artery treatment for foot wounds in one study, about 4 in 10 toe and forefoot wounds already had gangrene by then. How often a sore like this turns black without treatment is not known; in a review of people with severe PAD who were not treated, about 1 in 3 had a wound that got worse within about a year. Guidelines advise keeping dry dead tissue dry and not cutting it away while blood flow is low.',
           likelihood: 'possible',
           measures: [area(1.5)],
           imaging: [
@@ -258,11 +259,12 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: [
-                'Dry, full-thickness necrosis of the skin and pulp fat at the tip',
-                'Distal phalanx tuft beneath the necrotic tissue',
-                'Viable tissue proximal to the demarcation line',
+                'Dry, full-thickness necrosis of the skin and pulp fat at the tip, forming a dry, dark cap over the distal phalangeal tuft',
+                'Demarcation line proximal to the necrotic cap, crossing the skin and pulp fat',
+                'Viable skin and pulp fat proximal to the demarcation line',
+                'Distal phalanx tuft beneath the necrotic cap, outline intact',
               ],
             },
           ],
@@ -270,7 +272,7 @@ export default {
             { structure: 'skin and pulp fat at the tip of the 2nd toe', change: 'dry necrosis (dry gangrene)' },
             { structure: 'distal phalanx of the 2nd toe', change: 'under the dead tissue; outline normal' },
           ],
-          sourceIds: ['darling-2021', 'iwgdf-practical-2023', 'bowers-2020', 'edsberg-2016'],
+          sourceIds: ['darling-2021', 'abu-dabrh-2015', 'iwgdf-practical-2023', 'bowers-2020', 'edsberg-2016'],
         },
         {
           id: 'w24',
@@ -280,8 +282,8 @@ export default {
           seeing:
             'At the line between the black tip and the living skin, the skin is red and swollen, and a little cloudy fluid seeps out. The X-ray shows the bone of the toe tip under the dead tissue.',
           means:
-            'Germs can get into dead tissue. With poor blood flow, infection can spread fast into the deeper tissue of the foot, so redness, swelling, pus or a smell need care the same day. An X-ray may be ordered to check the bone under the wound.',
-          feels: 'The toe may throb and feel warm at the edge of the dark area. You may feel unwell.',
+            'Germs can get into dead tissue. With poor blood flow, infection can spread fast into the deeper tissue of the foot, so new redness, swelling, pus or a smell need a call to your podiatrist the same day. If you have a fever or feel unwell, or the dark area turns wet, swollen or smelly, seek emergency care: an infected foot with poor blood flow can need surgery the same day. On the University of Texas scale the wound is now stage D, meaning both infected and short of blood. An X-ray may be ordered to check the bone under the wound; an early X-ray can look normal even when the bone is infected, so it may be repeated a few weeks later or an MRI ordered.',
+          feels: 'The toe may throb and feel warm at the edge of the dark area. If you feel feverish or unwell, that is a reason for emergency care.',
           likelihood: 'possible',
           measures: [area(1.5)],
           imaging: [
@@ -296,10 +298,11 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
+              view: SAGITTAL,
               findings: [
-                'Necrotic tip with moist, inflamed tissue at the demarcation line',
-                'Soft-tissue swelling of the toe',
+                'Necrotic cap at the tip with moist, inflamed tissue at the demarcation line',
+                'Soft-tissue swelling of the pulp fat proximal to the line',
+                'Distal phalanx tuft beneath the necrotic cap',
               ],
             },
             {
@@ -316,7 +319,7 @@ export default {
             { structure: 'skin at the tip of the 2nd toe', change: 'dry gangrene with infection at the demarcation line' },
             { structure: 'distal phalanx of the 2nd toe', change: 'intact on X-ray' },
           ],
-          sourceIds: ['iwgdf-practical-2023', 'nhlbi-pad'],
+          sourceIds: ['iwgdf-practical-2023', 'fitridge-2023', 'iwgdf-idsa-2023', 'armstrong-1998', 'iwgdf-classification', 'nhlbi-pad'],
         },
         {
           id: 'w52',
@@ -325,7 +328,7 @@ export default {
           title: 'A year on, the outcome varies',
           seeing: 'In this picture, the dead tip is still in place, dry and shrunken, and the edge where it meets living skin has not healed.',
           means:
-            'In a review of people with severe PAD who did not have treatment to restore blood flow, over about a year about 1 in 3 had a worse wound and about 1 in 5 had a major amputation, meaning removal of the leg above the ankle. These figures come from older, lower-quality studies, and outcomes have improved over time. Treatment to restore blood flow can help at any point on this path.',
+            'In a review of people with severe PAD who did not have treatment to restore blood flow, over about a year about 1 in 3 had a worse wound and about 1 in 5 had a major amputation, meaning removal of the leg above the ankle. Most people in these studies did not have a major amputation over that year. The studies varied widely, and the review does not say how many wounds stayed the same or healed. These figures come from older, lower-quality studies, and outcomes have improved over time. Treatment to restore blood flow can help at any point on this path.',
           likelihood: 'possible',
           measures: [area(1.5)],
           imaging: [
@@ -340,9 +343,13 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Necrotic tip with no granulation at the demarcation line', 'Narrow digital arteries'],
+              view: SAGITTAL,
+              findings: [
+                'Shrunken dry necrotic cap over the distal phalangeal tuft',
+                'No granulation tissue at the demarcation line',
+              ],
             },
+            DIGITAL_ARTERIES,
           ],
           anatomy: [
             { structure: 'skin and pulp fat at the tip of the 2nd toe', change: 'dry gangrene with a non-healing margin' },
@@ -367,15 +374,16 @@ export default {
           at: { value: 0, unit: 'week' },
           title: 'Blood flow is tested and an urgent referral is made',
           seeing:
-            'The same punched-out sore, about 11 by 9 mm, sits at the tip of the 2nd toe under a light dressing. The ultrasound picture of the artery behind the ankle bone shows weak, slow flow with a single soft wave.',
+            'The same punched-out sore, about 11 by 9 mm, sits at the tip of the 2nd toe under a simple protective dressing. The ultrasound picture of the artery behind the ankle bone shows weak, slow flow with a single soft wave.',
           means:
-            'In this example your toe pressure is below 30 mmHg, the level at which guidelines advise urgent assessment for treatment to restore blood flow. You are referred to a vascular specialist right away. The sore is kept dry and covered, and it is not cut.',
+            'In this example your toe pressure is below 30 mmHg, the level at which guidelines advise urgent assessment for treatment to restore blood flow. You are referred to a vascular specialist right away. The sore is cleaned and covered, any dry dead tissue is kept dry, and it is not cut. On the University of Texas scale it is grade 1, stage C: it has not reached tendon or bone, and it is short of blood but not infected.',
           likelihood: 'typical',
           tasks: ['vascular-tests', 'vascular-referral', 'protect-dry', 'protect-toe', 'keep-warm', 'risk-factors', 'warning-signs'],
           measures: [area(0.8)],
           imaging: [
-            { modality: 'surface', view: SURFACE, findings: [...ULCER_SURFACE, 'Light dry dressing shown lifted back'] },
+            { modality: 'surface', view: SURFACE, findings: [...ULCER_SURFACE, 'Simple protective dressing shown lifted back'] },
             ULCER_SECTION,
+            DIGITAL_ARTERIES,
             {
               modality: 'us',
               view: DOPPLER,
@@ -387,7 +395,7 @@ export default {
             },
           ],
           anatomy: ULCER_ANATOMY,
-          sourceIds: ['iwgdf-practical-2023', 'chuter-2023', 'conte-2019', 'bowers-2020'],
+          sourceIds: ['iwgdf-practical-2023', 'chuter-2023', 'conte-2019', 'bowers-2020', 'edsberg-2016', 'armstrong-1998', 'iwgdf-classification'],
         },
         {
           id: 'w2',
@@ -446,8 +454,11 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Granulation tissue in the ulcer base', 'Distal phalanx tuft intact and covered'],
+              view: SAGITTAL,
+              findings: [
+                'Granulation tissue filling the ulcer base in the pulp fat at the tip',
+                'Distal phalanx tuft intact and covered by pulp fat',
+              ],
             },
           ],
           anatomy: [{ structure: 'skin at the tip of the 2nd toe', change: 'granulating ulcer' }],
@@ -472,8 +483,8 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Shallow defect almost filled; new epidermis at the edges'],
+              view: SAGITTAL,
+              findings: ['Shallow defect at the tip almost filled with granulation tissue; new epidermis at the edges', 'Distal phalanx tuft covered'],
             },
           ],
           anatomy: [{ structure: 'skin at the tip of the 2nd toe', change: 'small ulcer closing from the edges' }],
@@ -486,7 +497,7 @@ export default {
           title: 'The wound has healed',
           seeing: 'Thin, pink new skin covers the tip of the toe.',
           means:
-            'In one study, about 7 in 10 toe and forefoot wounds had healed 6 months after a first artery treatment. In another, 64 in 100 wounds had healed by 1 year. New skin is thin, so keep protecting the toe.',
+            'In one study, about 7 in 10 toe and forefoot wounds had healed 6 months after a first artery treatment, so about 3 in 10 had not. In another, 64 in 100 wounds had healed by 1 year. For some people the wound heals more slowly, or the toe tip does not survive and a small part of the toe is removed, called a minor amputation: in one study of vein bypass, about 3 in 10 treated legs needed one. This does not mean the plan failed. New skin is thin, so keep protecting the toe.',
           likelihood: 'typical',
           tasks: ['protect-toe', 'keep-warm', 'risk-factors', 'recheck-flow'],
           measures: [area(0)],
@@ -498,12 +509,12 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Thin new epidermis over scar tissue at the toe tip', 'Distal phalanx normal'],
+              view: SAGITTAL,
+              findings: ['Thin new epidermis over scar tissue at the toe tip', 'Pulp fat restored over the distal phalangeal tuft', 'Distal phalanx normal'],
             },
           ],
           anatomy: [{ structure: 'skin at the tip of the 2nd toe', change: 'recently closed, immature scar' }],
-          sourceIds: ['darling-2021', 'okazaki-2018'],
+          sourceIds: ['darling-2021', 'okazaki-2018', 'kobayashi-2023'],
         },
         {
           id: 'w52',
@@ -524,8 +535,8 @@ export default {
             },
             {
               modality: 'section',
-              view: TRANSVERSE,
-              findings: ['Scar tissue at the toe tip', 'Distal phalanx normal'],
+              view: SAGITTAL,
+              findings: ['Mature scar tissue at the toe tip', 'Distal phalanx normal'],
             },
             {
               modality: 'us',
@@ -552,14 +563,15 @@ export default {
       doi: '10.1002/dmrr.3657',
       url: 'https://iwgdfguidelines.org/wp-content/uploads/2023/07/IWGDF-2023-01-Practical-Guidelines.pdf',
       supports:
-        'Measure ulcer area in cm2; pulses, Doppler waveforms, ankle and toe pressures, ABI and TBI (PAD less likely with ABI 0.9-1.3 and TBI 0.70 or more); do not debride a non-infected ulcer with signs of severe ischaemia; infection can spread rapidly, in particular with PAD; X-ray for ulcers deeper than skin; consider urgent assessment for revascularisation if toe pressure is under 30 mmHg; consider angiography and revascularisation if an ulcer fails to show healing in 4-6 weeks; major amputation means above the ankle; evaluate revascularisation with an objective perfusion measurement; reduce cardiovascular risk (stop smoking, blood pressure, lipids, antiplatelet drugs); ill-fitting shoes and walking barefoot frequently lead to ulceration; inspect feet daily; do not use any heater or hot-water bottle to warm feet.',
+        'Measure ulcer area in cm2; pulses, Doppler waveforms, ankle and toe pressures, ABI and TBI (PAD less likely with ABI 0.9-1.3 and TBI 0.70 or more); do not debride a non-infected ulcer with signs of severe ischaemia; infection can spread rapidly, in particular with PAD; X-ray for ulcers deeper than skin; consider urgent assessment for revascularisation if toe pressure is under 30 mmHg; consider angiography and revascularisation if an ulcer fails to show healing in 4-6 weeks; major amputation means above the ankle; evaluate revascularisation with an objective perfusion measurement; reduce cardiovascular risk (stop smoking, blood pressure, lipids, antiplatelet drugs); ill-fitting shoes and walking barefoot frequently lead to ulceration; inspect feet daily; do not use any heater or hot-water bottle to warm feet; with moderate or severe infection, urgently evaluate the need for surgery to remove necrotic tissue and drain abscesses, assess for PAD, and revascularise once infection is under control; in neuro-ischaemic ulcers symptoms may be absent because of neuropathy despite severe ischaemia; people are taught to report the onset of fever.',
     },
     {
       id: 'fitridge-2023',
       label: 'Fitridge et al. Intersocietal IWGDF, ESVS, SVS guidelines on peripheral artery disease in people with diabetes and a foot ulcer. DMRR 2024',
       pmid: '37726988',
       doi: '10.1002/dmrr.3686',
-      supports: 'About 50% of people with diabetes and a foot ulcer have peripheral artery disease; PAD raises the risk of limb and cardiovascular events.',
+      supports:
+        'About 50% of people with diabetes and a foot ulcer have peripheral artery disease; PAD raises the risk of limb and cardiovascular events; in diabetes, peripheral neuropathy can mask pain symptoms and autonomic neuropathy can result in a warm foot; ABI can be falsely raised by calcified arteries; Rec 14: in a person with diabetes, PAD and a foot infection or gangrene, urgently consult a vascular specialist to determine the timing of a drainage procedure and a revascularisation procedure.',
     },
     {
       id: 'chuter-2023',
@@ -590,7 +602,7 @@ export default {
       label: 'Mills et al. The SVS lower extremity threatened limb classification system (WIfI). J Vasc Surg 2014',
       pmid: '24126108',
       doi: '10.1016/j.jvs.2013.08.003',
-      supports: 'Threatened limbs are graded by wound, ischaemia and foot infection (WIfI) to estimate risk and plan treatment.',
+      supports: 'Threatened limbs are graded by wound, ischaemia and foot infection (WIfI) to estimate the risk to the limb and plan treatment.',
     },
     {
       id: 'abu-dabrh-2015',
@@ -598,14 +610,14 @@ export default {
       pmid: '26391460',
       doi: '10.1016/j.jvs.2015.07.065',
       supports:
-        'In 13 studies of 1527 patients with critical limb ischaemia who were not revascularised, over a median of 12 months: major amputation 22%, worsened wound or ulcer 35%, all-cause mortality 22%; low-quality evidence; outcomes improved in studies after 1997.',
+        'In 13 studies of 1527 patients with critical limb ischaemia who were not revascularised, over a median of 12 months: major amputation 22% (95% CI 2 to 42%), worsened wound or ulcer 35% (95% CI 10 to 62%), all-cause mortality 22%; high heterogeneity and low-quality evidence; outcomes improved in studies after 1997. The review does not report how many wounds stayed the same or healed.',
     },
     {
       id: 'darling-2021',
       label: 'Darling et al. Wound location and outcomes after first-time revascularization for tissue loss. J Vasc Surg 2021',
       pmid: '32866559',
       doi: '10.1016/j.jvs.2020.07.091',
-      supports: 'Forefoot wounds (toes and metatarsal heads): 41% had gangrene; 69% complete wound healing at 6 months after first revascularisation.',
+      supports: 'Forefoot wounds (toes and metatarsal heads): 41% had gangrene at the time of first revascularisation; 69% complete wound healing at 6 months after first revascularisation.',
     },
     {
       id: 'okazaki-2018',
@@ -619,7 +631,7 @@ export default {
       label: 'Kobayashi et al. Limb outcomes after infrapopliteal vein bypass for chronic limb-threatening ischemia. J Vasc Surg 2023',
       pmid: '36608743',
       doi: '10.1016/j.jvs.2022.12.060',
-      supports: 'After infrapopliteal vein bypass for tissue loss, median wound healing time 55 days (range 32 to 110); 12-month wound healing rate 86%.',
+      supports: 'After infrapopliteal vein bypass for tissue loss, median wound healing time 55 days (range 32 to 110); 12-month wound healing rate 86%; minor amputation in 31% and major amputation in 11% of limbs.',
     },
     {
       id: 'bowers-2020',
@@ -627,7 +639,41 @@ export default {
       pmid: '32003952',
       url: 'https://www.aafp.org/pubs/afp/issues/2020/0201/p159.html',
       supports:
-        'Arterial ulcers are distal (tips and sides of toes), punched out, with a pale or necrotic base; arterial Doppler or duplex ultrasonography in the workup; refer to a vascular surgeon; before adequate perfusion, prevent infection and minimise debridement; moist wounds heal more quickly; ABI may be falsely high in diabetes and the toe-brachial index is used.',
+        'Arterial ulcers are typically located on the distal extremities and may be deep; Table 2: deep, eschar, punched-out, well-demarcated borders; arterial Doppler or duplex ultrasonography in the workup; refer to a vascular surgeon; before adequate perfusion, the goals are to prevent infection and minimise debridement; chronic wounds should never be exposed to air to dry out, and moist wounds heal more quickly; calcified arteries in diabetes can give an abnormally high ABI and the toe-brachial index is more reliable; compression is contraindicated if the ABI is below 0.6.',
+    },
+    {
+      id: 'grey-2006',
+      label: 'Grey, Enoch and Harding. ABC of wound healing: venous and arterial leg ulcers. BMJ 2006',
+      pmid: '16470058',
+      doi: '10.1136/bmj.332.7537.347',
+      url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1363917/',
+      supports:
+        'Arterial ulceration typically occurs over the toes, heels and bony prominences of the foot; ulcers look punched out with a pale, non-granulating, often necrotic base, and exudate is usually low; rest pain may be alleviated by hanging the foot over the side of the bed or sleeping in a chair, and patients may benefit from sleeping in a bed raised at the head end; leg elevation is advised for venous ulcers.',
+    },
+    {
+      id: 'iwgdf-idsa-2023',
+      label: 'Senneville et al. IWGDF/IDSA guidelines on the diagnosis and treatment of diabetes-related foot infections (IWGDF/IDSA 2023). Diabetes Metab Res Rev 2024',
+      pmid: '37779323',
+      doi: '10.1002/dmrr.3687',
+      supports:
+        'Plain X-rays are insensitive to acute osteomyelitis, so a normal X-ray is often repeated in 2 to 3 weeks when suspicion remains; MRI when the diagnosis remains in doubt.',
+    },
+    {
+      id: 'armstrong-1998',
+      label: 'Armstrong, Lavery, Harkless. Validation of a diabetic wound classification system. Diabetes Care 1998',
+      pmid: '9589255',
+      doi: '10.2337/diacare.21.5.855',
+      supports:
+        'University of Texas classification by depth (grade 1 superficial, 2 to tendon or capsule, 3 to bone or joint) and stage (A clean, B infected, C ischaemic, D both); amputation risk rises with grade and stage.',
+    },
+    {
+      id: 'iwgdf-classification',
+      label: 'IWGDF guideline on the classification of foot ulcers, 2023 update (Monteiro-Soares et al.)',
+      pmid: '37179483',
+      doi: '10.1002/dmrr.3648',
+      url: 'https://iwgdfguidelines.org/wp-content/uploads/2023/07/IWGDF-2023-03-Classification-Guideline.pdf',
+      supports:
+        'The University of Texas system grades ulcers by depth (grades 0 to 3) and stages them by infection (B), ischaemia (C) or both (D). IWGDF 2023 recommends SINBAD for communication between professionals and IWGDF/IDSA for infection; UTWCS was not selected for clinical use or audits.',
     },
     {
       id: 'edsberg-2016',
@@ -653,15 +699,20 @@ export default {
   signoff: {
     status: 'pending',
     checklist: [
-      'Arterial ulcer description: distal toe tip, punched out, pale base, pale cool foot, sparse hair (Bowers 2020; NHLBI). PAD in about 50% of people with diabetes and a foot ulcer (Fitridge 2023).',
-      'Vascular tests and thresholds: toe pressure 30 mmHg or more linked to healing (Chuter 2023; Forsythe 2020); urgent assessment for revascularisation below 30 mmHg (IWGDF practical 2023). The ABI is described as possibly misleading in diabetes (Bowers 2020; Chuter 2023). The case sets the toe pressure below 30 mmHg without stating a value.',
-      'Chronic limb-threatening ischaemia defined as PAD with an ulcer present more than 2 weeks, with urgent referral of all suspected cases (Conte 2019).',
-      'What the podiatrist does not do: no debridement of a non-infected wound with severe ischaemia before flow is assessed and restored (IWGDF practical 2023; Bowers 2020); stable eschar on an ischaemic limb left in place (Edsberg 2016). Confirm the plan wording: if infection appears, the plan changes the same day.',
-      'Left-alone likelihoods: worsened wound 35% and major amputation 22% over a median of 12 months in untreated critical limb ischaemia, low-quality evidence (Abu Dabrh 2015), shown as about 1 in 3 and about 1 in 5. The same review reported 22% all-cause mortality; this is left off the page. Confirm this choice.',
-      'Gangrene in 41% of forefoot wounds at revascularisation (Darling 2021), shown as about 4 in 10, to support dry gangrene as possible, not certain.',
-      'Plan-path healing: 69% of forefoot wounds healed at 6 months (Darling 2021); 64% at 1 year and mean 143.7 days (Okazaki 2018); median 55 days after vein bypass (Kobayashi 2023). Week 2 revascularisation and week 24 closure are illustrative time points.',
-      'Wound area values (0.8 to 1.5 cm2) are illustrative and have no published range; drawn as ellipses that match the sizes in the imaging findings.',
-      'Imaging: Doppler ultrasound of the posterior tibial artery at weeks 0, 2 and 52 of the plan path (arterial duplex in the workup, Bowers 2020); an X-ray only at the left-alone infection step, described as something that may be ordered. No MRI shown.',
+      'Placement: the journey lists only the wound-group pages arterial-wounds and wound-care, so it appears only on wound-group pages behind practice.offers.woundCare. diabetic-foot-care appears only as a related service on the plan-followed path. Confirm.',
+      'Arterial ulcer description: on the toes, heels or bony spots, punched out, pale base with little fluid (Grey 2006; Bowers 2020 Table 2); pale cool foot, sparse hair (NHLBI). With diabetes and nerve damage the sore can be painless and the foot warm (Fitridge 2023; IWGDF practical 2023), stated in the problem area and at week 0. PAD in about 50% of people with diabetes and a foot ulcer (Fitridge 2023).',
+      'University of Texas grade and stage: grade 1, stage C at week 0 on both paths; stage D at the left-alone week 24 infection (Armstrong 1998; IWGDF classification 2023). Text only, no ut-grade measure. Confirm the grade, and that UT is acceptable here although IWGDF 2023 did not select it for clinical use.',
+      'Vascular tests and thresholds: toe pressure 30 mmHg or more linked to healing (Chuter 2023; Forsythe 2020); urgent assessment for revascularisation below 30 mmHg (IWGDF practical 2023). The ABI is described as possibly misleading in diabetes (Bowers 2020; Chuter 2023; Fitridge 2023). The case sets the toe pressure below 30 mmHg without stating a value.',
+      'Chronic limb-threatening ischaemia defined as PAD with an ulcer present more than 2 weeks, with urgent referral of all suspected cases (Conte 2019). The referral task names WIfI grading (Mills 2014) and same-day consultation for infection or gangrene (Fitridge 2023 Rec 14).',
+      'What the podiatrist does not do while flow is low: no debridement of a non-infected wound with severe ischaemia (IWGDF practical 2023; Bowers 2020); dry, stable dead tissue kept dry (Edsberg 2016). The open wound is described as cleaned and covered with a simple protective dressing, not as kept dry (Bowers 2020: chronic wounds should not be left to dry out). Infection changes the plan: infected or wet dead tissue may need drainage or removal the same day, timed with the vascular specialist (IWGDF practical 2023; Fitridge 2023 Rec 14). Confirm the wording.',
+      'Warning signs and emergency wording, matching the arterial-wounds and wound-care pages: same-day call for new redness, swelling or warmth, pus or smell, a spreading dark area, or new rest or night pain; emergency care for fever, chills, feeling unwell or red streaks; 911 for a sudden cold, pale or blue, numb, weak or very painful limb (MedlinePlus arterial embolism). The left-alone week 24 stage repeats the emergency advice and says an infected ischaemic foot can need surgery the same day (IWGDF practical 2023). Confirm.',
+      'Compression and rest pain: no compression unless a clinician who checked the blood flow advises it (Bowers 2020: contraindicated below an ABI of 0.6); rest pain may ease with the foot hanging down or the head of the bed raised (Grey 2006). The service page says raising the legs can worsen arterial pain; Grey 2006 says only that leg elevation is advice for venous ulcers, so the journey says that. Confirm.',
+      'Left-alone likelihoods: worsened wound 35% (95% CI 10 to 62%) and major amputation 22% (95% CI 2 to 42%) over a median of 12 months in untreated critical limb ischaemia, low-quality evidence (Abu Dabrh 2015), shown as about 1 in 3 and about 1 in 5, with the note that most did not have a major amputation and that the review does not say how many wounds stayed the same or healed. The same review reported 22% all-cause mortality; this is left off the page. Confirm this choice.',
+      'Gangrene in 41% of forefoot wounds at the time of first revascularisation (Darling 2021), shown as about 4 in 10 that already had gangrene by then; the text says how often an untreated sore turns black is not known. Dry gangrene is marked possible, not certain.',
+      'Early X-ray can look normal with bone infection; it may be repeated in a few weeks or an MRI ordered (IWGDF/IDSA 2023).',
+      'Plan-path healing and failure: 69% of forefoot wounds healed at 6 months, so about 3 in 10 had not (Darling 2021); 64% at 1 year and mean 143.7 days (Okazaki 2018); median 55 days, minor amputation in 31% and major in 11% of limbs after vein bypass (Kobayashi 2023), shown as about 3 in 10 needing a minor amputation, with "this does not mean the plan failed". No separate minor-amputation path is shown, because the practice offer does not list amputation. Week 2 revascularisation and week 24 closure are illustrative time points.',
+      'Wound area values (0.8 to 1.5 cm2) are illustrative and have no published range; labelled as an ellipse estimate (pi/4 x length x width) that matches the sizes in the imaging findings. A length x width record would read higher.',
+      'Imaging: the main section is sagittal (longitudinal) through the distal phalanx and the tip ulcer, showing skin, pulp fat and tuft in line, with the dry necrotic cap over the tuft and the demarcation line proximal at week 12; a secondary transverse slice through the distal phalanx shaft shows the paired plantar digital arteries. Doppler ultrasound of the posterior tibial artery at weeks 0, 2 and 52 of the plan path (arterial duplex in the workup, Bowers 2020); an X-ray only at the left-alone infection step, described as something that may be ordered. No MRI shown.',
       'Practice offer: vascular testing (Doppler, ABI, toe pressures), urgent vascular referral, protective dressings and footwear, and wound care after revascularisation are described as what wound care involves. Confirm which of these the practice provides, and its referral route to a vascular specialist, before practice.offers.woundCare is set to yes.',
     ],
   },

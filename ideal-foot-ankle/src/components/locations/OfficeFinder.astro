@@ -7,15 +7,17 @@
  *   - Area quick-picks: the five neighbourhoods the site has a page for. With JavaScript they sort the
  *     list in place (toggle buttons); without it they are links to the area pages, which list the
  *     offices by distance.
- * The list (DistanceList) starts in the practice's own order, with each office's number. Distances are
- * labelled approximate. "Make this my office" on each row stores the choice through setOffice
- * (see ./mine.ts). The urgent-care line sits beside the tool, as on every interactive tool.
+ * The list (DistanceList) starts in the practice's own order. After a choice the nearest office moves to
+ * the top and its number appears above the list as one white pill; the cards below the finder carry all
+ * three numbers, so the rows do not repeat them. Distances are labelled approximate. "Make this my
+ * office" on each row stores the choice through setOffice (see ./mine.ts). The urgent-care line sits
+ * beside the tool, as on every interactive tool.
  *
  * Props
  *   id?        id of the stage, for links such as /locations/#find. Default "find".
  *   title?     The h2. Default "Which office is nearest?"
  */
-import { areas, offices } from '../../data/practice';
+import { areas, offices, telHref } from '../../data/practice';
 import Button from '../ui/Button.astro';
 import SafetyNote from '../ui/SafetyNote.astro';
 import Stage from '../ui/Stage.astro';
@@ -71,7 +73,16 @@ const titleId = `${id}-title`;
 
     <div class="finder__result">
       <p class="finder__status" role="status" data-status>Listed in the practice's own order until you choose.</p>
-      <DistanceList rows={offices.map((office) => ({ office, miles: null }))} label="The three offices" />
+      {
+        offices.map((office) => (
+          <div class="finder__call" data-call-for={office.id} hidden>
+            <Button href={telHref(office.phone)} variant="primary" icon="phone" data-office={office.id}>
+              Call {office.name}<span class="finder__num">{office.phone}</span>
+            </Button>
+          </div>
+        ))
+      }
+      <DistanceList rows={offices.map((office) => ({ office, miles: null }))} phones={false} label="The three offices" />
       <p class="finder__fine js-only">{DISTANCE_NOTE}</p>
       <p class="finder__more js-only" data-area-more hidden>
         <a href={`/areas/${areas[0].id}/`} data-area-link><span>More about the offices near <span data-area-name>{areas[0].name}</span></span></a>
@@ -120,6 +131,11 @@ const titleId = `${id}-title`;
       if (this.#status) this.#status.textContent = text;
     }
 
+    /** The nearest office's number, as one pill above the list. */
+    #showCall(officeId: string): void {
+      for (const el of this.querySelectorAll<HTMLElement>('[data-call-for]')) el.hidden = el.dataset.callFor !== officeId;
+    }
+
     #showAreaLink(area: (typeof areas)[number] | null): void {
       const more = this.querySelector<HTMLElement>('[data-area-more]');
       const link = this.querySelector<HTMLAnchorElement>('[data-area-link]');
@@ -158,6 +174,7 @@ const titleId = `${id}-title`;
       if (!area) return;
       this.#setPressed(button);
       const [nearest] = this.#rank(area);
+      this.#showCall(nearest.office.id);
       this.#showAreaLink(area);
       this.#say(`Nearest to ${area.name}: ${nearest.office.name}, ${formatMiles(nearest.miles)} in a straight line.`);
     }
@@ -176,6 +193,7 @@ const titleId = `${id}-title`;
         (position) => {
           done();
           const [nearest] = this.#rank({ lat: position.coords.latitude, lng: position.coords.longitude });
+          this.#showCall(nearest.office.id);
           this.#setPressed(null);
           this.#showAreaLink(null);
           this.#say(`Nearest to you: ${nearest.office.name}, ${formatMiles(nearest.miles)} in a straight line.`);
@@ -281,6 +299,16 @@ const titleId = `${id}-title`;
     font-weight: var(--w-semibold);
   }
 
+  .finder__call[hidden] {
+    display: none;
+  }
+
+  .finder__num {
+    margin-inline-start: 0.5em;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--w-regular);
+  }
+
   .finder__more a {
     display: inline-flex;
     align-items: center;
@@ -300,6 +328,12 @@ const titleId = `${id}-title`;
   @media (forced-colors: active) {
     .finder__result {
       border: 1px solid CanvasText;
+    }
+
+    /* The chosen area is drawn with an outline, not by its fill alone. */
+    .finder__picks :global(.btn[aria-pressed='true']) {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
     }
   }
 </style>

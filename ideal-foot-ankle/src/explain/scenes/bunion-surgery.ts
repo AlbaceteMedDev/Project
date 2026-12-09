@@ -98,6 +98,8 @@ const across = shaft
   .filter((_, i) => Math.abs((shaft[i][0] - C[0]) * ax[0] + (shaft[i][1] - C[1]) * ax[1]) < 0.5);
 const cutA: P = [C[0] + side[0] * (Math.min(...across) - 4), C[1] + side[1] * (Math.min(...across) - 4)];
 const cutB: P = [C[0] + side[0] * (Math.max(...across) + 4), C[1] + side[1] * (Math.max(...across) + 4)];
+/* The bump: the inner part of the head itself (the medial eminence), more than 14 units in from its centre. */
+const bump = clip(head, [H[0] - side[0] * 14, H[1] - side[1] * 14], [-side[0], -side[1]]);
 const SHIFT = 26; // about 7 mm
 const T: P = [side[0] * SHIFT * K, side[1] * SHIFT * K];
 const H2: P = [H[0] + side[0] * SHIFT, H[1] + side[1] * SHIFT];
@@ -142,7 +144,7 @@ const scene: XScene = {
   slug: 'bunion-surgery',
   kind: 'how',
   view: [0, 0, 740, 894],
-  tile: [260, 514, 300, 200],
+  tile: [200, 430, 450, 300],
   viewName: 'bones of the big toe and first metatarsal of the right foot, seen from above',
   states: { a: 'Before', b: 'During surgery' },
   alt: {
@@ -152,19 +154,19 @@ const scene: XScene = {
   labels: [
     { text: 'Big toe', at: z(toeA), to: z([200, 250]), anchor: 'end', state: 'a' },
     { text: 'Big toe', at: z(toeB), to: z([200, 250]), anchor: 'end', state: 'b' },
-    { text: 'The bump', at: z([226, 394]), to: z([190, 380]), anchor: 'end', state: 'a' },
+    { text: 'The bump', at: z([243, 388]), to: z([190, 380]), anchor: 'end', state: 'a' },
     { text: 'Cut', at: z(cutA), to: z([200, 422]), anchor: 'end', state: 'b' },
     { text: 'Small incisions', at: z([256, 487]), to: z([200, 470]), anchor: 'end', state: 'b' },
     { text: 'Screws', at: z([276, 520]), to: z([200, 515]), anchor: 'end', state: 'b' },
     { text: 'First metatarsal', at: z([300, 552]), to: z([200, 556]), anchor: 'end' },
   ],
   points: [
-    { state: 'a', at: z([238, 434]), text: 'The bump is the end of the first metatarsal, which has drifted toward the other foot. Shaving it off alone is rarely enough.' },
+    { state: 'a', at: z([256, 420]), text: 'The bump is the end of the first metatarsal, which has drifted toward the other foot. Shaving it off alone is rarely enough.' },
     { state: 'a', at: z(tipA), text: 'The big toe angles toward the second toe and can crowd it.' },
-    { state: 'a', at: z([298, 500]), text: 'There are many bunion procedures. The right one depends on how far the joint has shifted, whether it is arthritic and how flexible the foot is.' },
+    { state: 'a', at: z([330, 470]), text: 'There are many bunion procedures. The right one depends on how far the joint has shifted, whether it is arthritic and how flexible the foot is.' },
     { state: 'b', at: z([240, 500]), text: 'With a minimally invasive approach the surgeon works through a few small incisions, guided by live X-ray.' },
-    { state: 'b', at: z([330, 474]), text: 'The first metatarsal is cut across near its end.' },
-    { state: 'b', at: z([266, 398]), text: 'The end of the bone is shifted into a better position, bringing the big toe joint back into line.' },
+    { state: 'b', at: z([C[0] + side[0] * 22 - ax[0] * 6, C[1] + side[1] * 22 - ax[1] * 6]), text: 'The first metatarsal is cut across near its end.' },
+    { state: 'b', at: z([266, 398]), text: 'The end of the bone slides toward the second toe, back over the two small bones beneath the joint (sesamoids), bringing the big toe joint back into line.' },
     { state: 'b', at: z([303, 528]), text: 'Small screws or pins hold the bone in its new position while it heals.' },
   ],
   sources: [
@@ -190,7 +192,7 @@ ${others}
 </g>
 <g class="only-a">
   <ellipse class="x-heat" cx="${z([243.8, 394.4])[0]}" cy="${z([243.8, 394.4])[1]}" rx="${34 * K}" ry="${44 * K}"/>
-  <path class="x-fault" d="${zp('M239.8,360.4 C215.8,372.4 213.8,416.4 237.8,430.4 C229.8,406.4 229.8,382.4 239.8,360.4 Z')}"/>
+  <path class="x-fault" d="${poly(bump)}"/>
 </g>
 <g class="only-b">
   ${screw(...screwA)}
@@ -198,7 +200,7 @@ ${others}
   <path class="x-tool" style="stroke-width:5" d="${line([[250, 446], [262, 446]])}"/>
   <path class="x-tool" style="stroke-width:5" d="${line([[255, 487], [267, 487]])}"/>
   <path class="x-tool" style="stroke-width:5" d="${line([[256, 528], [268, 528]])}"/>
-  <path class="x-arrow" d="${line([[H2[0] + 24, H2[1] - 6], [H2[0] + 44, H2[1] - 11]])}"/>
+  <path class="x-arrow" d="${line([[H2[0] + 34, H2[1] - 8], [H2[0] + 54, H2[1] - 13]])}"/>
 </g>
 `,
 };

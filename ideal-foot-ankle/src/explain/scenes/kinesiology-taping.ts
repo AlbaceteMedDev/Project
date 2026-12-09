@@ -6,7 +6,9 @@ import type { XScene } from '../types';
   adult measurements: foot 260 mm long; leg cut about 270 mm above the floor, where it is about
   108 mm from front to back; about 80 mm deep just above the ankle; tip of the outer ankle bone
   (lateral malleolus) about 60 mm above the floor and about 50 mm in front of the back of the heel;
-  heel pad about 15 mm. The front outer ankle ligament (anterior talofibular) runs forward from the
+  ankle joint about 77 mm above the floor; ankle bone (talus) about 57 mm long, its head reaching
+  forward under the instep; heel bone about 84 mm long; heel pad about 15 mm. The shin bone (tibia)
+  lies in front of and beyond the fibula, so it is drawn behind it, ending at the ankle joint. The front outer ankle ligament (anterior talofibular) runs forward from the
   front edge of the outer ankle bone, after Golano et al. (2010).
   The tape is drawn as strips 25 mm wide, as when a 50 mm roll is split: one runs from under the heel
   up the outer side of the leg over the outer ankle bone; one wraps around the outer ankle from the
@@ -75,14 +77,24 @@ const fibula = smooth(
   ],
   true,
 );
+const tibia = smooth(
+  [
+    [384, -10], [388, 120], [392, 280], [396, 400], [402, 460], [408, 492], [406, 502], [380, 497],
+    [350, 497], [324, 503], [316, 490], [312, 440], [310, 360], [307, 240], [305, 120], [304, -10],
+  ],
+  true,
+);
 const calcaneus = smooth(
   [
-    [200, 566], [262, 556], [330, 560], [384, 574], [424, 602], [440, 630], [422, 652], [340, 660],
+    [200, 566], [262, 556], [326, 560], [372, 574], [402, 600], [414, 628], [398, 650], [330, 660],
     [262, 662], [210, 652], [192, 622], [192, 590],
   ],
   true,
 );
-const talus = smooth([[318, 520], [360, 506], [408, 514], [432, 536], [420, 560], [380, 568], [340, 566], [318, 548]], true);
+const talus = smooth(
+  [[320, 518], [360, 505], [404, 509], [436, 524], [460, 544], [452, 564], [420, 572], [380, 570], [340, 566], [320, 548]],
+  true,
+);
 const met5 = smooth([[490, 650], [514, 636], [600, 646], [690, 656], [712, 664], [700, 676], [600, 672], [510, 668]], true);
 const atfl = smooth([[328, 512], [372, 516], [374, 532], [326, 530]], true);
 const achillesEdge = 'M222,250 C232,330 236,420 226,500 C220,540 212,570 204,600';
@@ -113,7 +125,7 @@ const scene: XScene = {
   },
   labels: [
     { text: 'Outer ankle bone', at: [304, 500], to: [150, 470], anchor: 'end' },
-    { text: 'Heel bone', at: [240, 620], to: [150, 650], anchor: 'end' },
+    { text: 'Heel bone', at: [250, 642], to: [150, 650], anchor: 'end' },
     { text: 'Sore ligament', at: [352, 522], to: [540, 420], state: 'a' },
     { text: 'Tape up the leg', at: [282, 300], to: [520, 260], state: 'b' },
     { text: 'Tape around the ankle', at: [474, 550], to: [540, 404], state: 'b' },
@@ -122,9 +134,9 @@ const scene: XScene = {
     { state: 'a', at: [372, 470], text: 'After an ankle sprain, the outer side of the ankle can stay sore and feel unsteady while it heals. Tape may be suggested once the ankle has been examined.' },
     { state: 'a', at: [340, 220], text: 'The skin is checked first. It needs to be clean, dry and free of lotion, and tape is not put over open wounds, infected skin or fragile skin.' },
     { state: 'b', at: [290, 420], text: 'Thin, stretchy strips are laid on the skin with a set amount of stretch, then rubbed so the adhesive grips. Where they go depends on the area being taped.' },
-    { state: 'b', at: [726, 500], text: 'The tape stretches with you, so the ankle still moves normally. It gives light support, not the firm hold of a brace or stiff athletic tape.' },
-    { state: 'b', at: [404, 592], text: 'It gives a steady feeling on the skin that may change how the ankle feels as you move. Research is limited, and any benefit tends to be small and short-lived.' },
-    { state: 'b', at: [274, 170], text: 'It usually stays on for a few days, even in the shower. Take it off sooner if the skin itches, burns or blisters.' },
+    { state: 'b', at: [832, 608], text: 'The tape stretches with you, so the ankle still moves normally. It gives light support, not the firm hold of a brace or stiff athletic tape.' },
+    { state: 'b', at: [410, 546], text: 'It gives a steady feeling on the skin that may change how the ankle feels as you move. Research is limited, and any benefit tends to be small and short-lived.' },
+    { state: 'b', at: [274, 170], text: 'It usually stays on for a few days, even in the shower. Take it off sooner if the skin itches, burns or blisters, or the toes feel numb, cold or change color.' },
   ],
   sources: [
     'Williams S, Whatman C, Hume PA, Sheerin K. Kinesio taping in treatment and prevention of sports injuries: a meta-analysis of the evidence for its effectiveness. Sports Med. 2012;42(2):153-164.',
@@ -136,6 +148,7 @@ const scene: XScene = {
 <path class="x-skin-fill" d="${skinFill}"/>
 <path class="x-skin-line" d="${skinLine}"/>
 <path class="x-skin-faint" d="${achillesEdge}"/>
+<path class="x-bone-far" d="${tibia}"/>
 <path class="x-bone-far" d="${fibula}"/>
 <path class="x-bone-far" d="${talus}"/>
 <path class="x-bone-far" d="${calcaneus}"/>
@@ -145,8 +158,8 @@ const scene: XScene = {
 <g class="only-b">
   <path class="x-tool" d="${stripUp}"/>
   <path class="x-tool" d="${stripAround}"/>
-  <path class="x-arrow" d="M690,500 A360,360 0 0 0 684,442"/>
-  <path class="x-arrow" d="M690,500 A360,360 0 0 1 684,558"/>
+  <path class="x-arrow" d="M876.4,646.9 A510,510 0 0 0 888.1,574.4"/>
+  <path class="x-arrow" d="M876.4,646.9 A510,510 0 0 1 863.6,691.8"/>
 </g>
 `,
 };

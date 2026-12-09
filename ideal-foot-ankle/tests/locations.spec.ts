@@ -225,6 +225,11 @@ test.describe('nearest-office finder', () => {
       );
       expect(await finderOrder(page)).toEqual(ranked.map((r) => r.office.id));
       await expect(page.getByRole('link', { name: `More about the offices near ${area.name}` })).toHaveAttribute('href', `/areas/${area.id}/`);
+      // One white pill with the nearest office's number; the rows do not repeat the numbers.
+      const calls = page.locator('ifa-office-finder [data-call-for]:visible a[href^="tel:"]');
+      await expect(calls).toHaveCount(1);
+      await expect(calls).toHaveAttribute('href', telHref(ranked[0].office.phone));
+      await expect(page.locator('ifa-office-finder [data-dist] a[href^="tel:"]')).toHaveCount(0);
     }
   });
 

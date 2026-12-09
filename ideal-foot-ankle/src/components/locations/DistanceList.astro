@@ -7,7 +7,10 @@
  *
  * Props
  *   rows        { office: Office; miles: number | null }[] in the order to show. miles null: no line yet.
- *   actions?    Show each office's number and "Make this my office". Default true.
+ *   actions?    Show the row's controls: each office's number (unless phones is false) and "Make this my
+ *               office". Default true.
+ *   phones?     Show each office's number in its row. Default true. The finder turns it off: the cards
+ *               under it already list the numbers, and it shows the nearest office's number on its own.
  *   label       Accessible name of the list, for example "Offices by distance from Glen Oaks".
  *   class?
  *
@@ -22,11 +25,12 @@ import { formatMiles } from './distance';
 interface Props {
   rows: { office: Office; miles: number | null }[];
   actions?: boolean;
+  phones?: boolean;
   label: string;
   class?: string;
 }
 
-const { rows, actions = true, label, class: className } = Astro.props;
+const { rows, actions = true, phones = true, label, class: className } = Astro.props;
 const max = Math.max(...rows.map((r) => r.miles ?? 0), 0.5);
 ---
 
@@ -51,7 +55,7 @@ const max = Math.max(...rows.map((r) => r.miles ?? 0), 0.5);
         </div>
         {actions && (
           <div class="dist__actions">
-            <PhoneLink office={office} variant="line" />
+            {phones && <PhoneLink office={office} variant="line" />}
             <PickButton office={office} />
           </div>
         )}
