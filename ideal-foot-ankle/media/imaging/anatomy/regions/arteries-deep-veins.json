@@ -536,9 +536,10 @@
           "at": "talarDomeTop"
         },
         {
-          "type": "lateral-to",
+          "type": "anterior-to",
           "target": "tibia.lateralBorder125",
-          "at": "tibia.lateralBorder125"
+          "at": "tibia.lateralBorder125",
+          "note": "on the front of the interosseous membrane where it attaches to the tibia"
         }
       ],
       "relationsOtherRegions": [
@@ -2048,9 +2049,9 @@
           {
             "anchor": "calcaneusLateralWallCFL",
             "offsetMm": [
-              -1,
-              -5,
-              -7.5
+              -3,
+              -4.5,
+              -7
             ],
             "note": "on the lateral surface of the calcaneus"
           },
@@ -4158,11 +4159,20 @@
           {
             "anchor": "medialCuneiformPlantarMedial",
             "offsetMm": [
-              4,
-              -4.5,
+              3.5,
+              -0.5,
               -4
             ],
-            "note": "below the medial cuneiform"
+            "note": "on the medial side of the medial cuneiform, deep to abductor hallucis"
+          },
+          {
+            "anchor": "medialCuneiformPlantarMedial",
+            "offsetMm": [
+              4,
+              -3.5,
+              4
+            ],
+            "note": "over the first tarsometatarsal joint"
           },
           {
             "anchor": "medialCuneiformPlantarMedial",
@@ -4194,9 +4204,10 @@
           "target": "superficial-branch-of-medial-plantar-artery"
         },
         {
-          "type": "plantar-to",
+          "type": "medial-to",
           "target": "medialCuneiformPlantarMedial",
-          "at": "medialCuneiformPlantarMedial"
+          "at": "medialCuneiformPlantarMedial",
+          "note": "on the medial side of the medial cuneiform, deep to abductor hallucis"
         },
         {
           "type": "branches-from",

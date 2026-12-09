@@ -281,9 +281,9 @@ const NC_CENTRE = along(NAV_DIST, U1, -R_NC);
 /* ---------- cuneiforms ---------- */
 {
   const blk = new Loft(col1(0.13), col1(0.228), UP, [
-    { t: 0, rv: 0.046, rw: 0.025, cv: -0.007, cw: -0.008, taper: -0.2, n: 3 },
-    { t: 0.5, rv: 0.051, rw: 0.027, cv: -0.005, cw: -0.008, taper: -0.25, n: 3.2 },
-    { t: 1, rv: 0.055, rw: 0.029, cv: -0.003, cw: -0.007, taper: -0.25, n: 3.2 },
+    { t: 0, rv: 0.046, rw: 0.025, cv: -0.007, cw: -0.008, taper: -0.2, n: 2.7 },
+    { t: 0.5, rv: 0.051, rw: 0.027, cv: -0.005, cw: -0.008, taper: -0.25, n: 2.8 },
+    { t: 1, rv: 0.055, rw: 0.029, cv: -0.003, cw: -0.007, taper: -0.25, n: 2.8 },
   ], { capA: 0.01, capB: 0.01 });
   const tub = new Ellipsoid(add(col1(0.19), [0.016, -0.048, 0]), [0.02, 0.014, 0.018]);
   addBone({
@@ -298,8 +298,8 @@ const NC_CENTRE = along(NAV_DIST, U1, -R_NC);
 }
 {
   const blk = new Loft([0.036, 0.206, 0.433], [0.036, 0.187, 0.497], UP, [
-    { t: 0, rv: 0.043, rw: 0.022, taper: 0.35, n: 3 },
-    { t: 1, rv: 0.041, rw: 0.021, taper: 0.35, n: 3 },
+    { t: 0, rv: 0.043, rw: 0.022, taper: 0.35, n: 2.7 },
+    { t: 1, rv: 0.041, rw: 0.021, taper: 0.35, n: 2.7 },
   ], { capA: 0.008, capB: 0.006 });
   addBone({
     id: 'cuneiformIntermediate', name: 'Intermediate cuneiform', group: 'tarsal', kind: 'short',
@@ -311,8 +311,8 @@ const NC_CENTRE = along(NAV_DIST, U1, -R_NC);
 }
 {
   const blk = new Loft([-0.008, 0.184, 0.42], [-0.005, 0.166, 0.508], UP, [
-    { t: 0, rv: 0.041, rw: 0.021, taper: 0.3, n: 3 },
-    { t: 1, rv: 0.041, rw: 0.022, taper: 0.3, n: 3 },
+    { t: 0, rv: 0.041, rw: 0.021, taper: 0.3, n: 2.7 },
+    { t: 1, rv: 0.041, rw: 0.022, taper: 0.3, n: 2.7 },
   ], { capA: 0.008, capB: 0.006 });
   addBone({
     id: 'cuneiformLateral', name: 'Lateral cuneiform', group: 'tarsal', kind: 'short',
@@ -331,7 +331,7 @@ const NC_CENTRE = along(NAV_DIST, U1, -R_NC);
   const tuber = new RoundCone([-0.106, 0.116, 0.418], [-0.048, 0.118, 0.446], 0.012, 0.01);
   const groove = new RoundCone([-0.122, 0.104, 0.442], [-0.032, 0.106, 0.476], 0.0085, 0.0085);
   // the distal facet for the fourth metatarsal: the medial distal corner is square, not rounded off
-  const m4facet = new Ellipsoid([-0.054, 0.14, 0.452], [0.018, 0.024, 0.016]);
+  const m4facet = new Ellipsoid([-0.054, 0.138, 0.462], [0.018, 0.022, 0.017]);
   addBone({
     id: 'cuboid', name: 'Cuboid', group: 'tarsal', kind: 'short',
     parts: [body, beak, tuber, m4facet],
@@ -450,7 +450,7 @@ const TOES = [
     name: 'hallux',
     ph: [
       { yaw: 1, pitch: -11, len: 0.112, baseH: 0.05, baseW: 0.07, shaftH: 0.034, shaftW: 0.042, headH: 0.04, headW: 0.056 },
-      { yaw: 1, pitch: -6, len: 0.082, baseH: 0.044, baseW: 0.058, shaftH: 0.023, shaftW: 0.029, tuftH: 0.016, tuftW: 0.044, tuftL: 0.022 },
+      { yaw: 1, pitch: -6, len: 0.082, baseH: 0.044, baseW: 0.058, shaftH: 0.023, shaftW: 0.029, tuftH: 0.016, tuftW: 0.036, tuftL: 0.024 },
     ],
   },
   {
@@ -458,7 +458,7 @@ const TOES = [
     ph: [
       { yaw: 0, pitch: -8, len: 0.092, baseH: 0.036, baseW: 0.038, shaftH: 0.021, shaftW: 0.023, headH: 0.026, headW: 0.03 },
       { yaw: 0, pitch: -20, len: 0.041, baseH: 0.028, baseW: 0.03, shaftH: 0.018, shaftW: 0.021, headH: 0.02, headW: 0.024 },
-      { yaw: 0, pitch: -6, len: 0.034, baseH: 0.022, baseW: 0.024, shaftH: 0.012, shaftW: 0.013, tuftH: 0.01, tuftW: 0.02, tuftL: 0.012 },
+      { yaw: 0, pitch: -6, len: 0.034, baseH: 0.022, baseW: 0.024, shaftH: 0.012, shaftW: 0.013, tuftH: 0.01, tuftW: 0.017, tuftL: 0.012 },
     ],
   },
   {
@@ -466,7 +466,7 @@ const TOES = [
     ph: [
       { yaw: -2, pitch: -8, len: 0.089, baseH: 0.034, baseW: 0.036, shaftH: 0.02, shaftW: 0.022, headH: 0.025, headW: 0.029 },
       { yaw: -2, pitch: -20, len: 0.039, baseH: 0.027, baseW: 0.029, shaftH: 0.017, shaftW: 0.02, headH: 0.019, headW: 0.023 },
-      { yaw: -2, pitch: -6, len: 0.033, baseH: 0.021, baseW: 0.023, shaftH: 0.011, shaftW: 0.012, tuftH: 0.0095, tuftW: 0.019, tuftL: 0.011 },
+      { yaw: -2, pitch: -6, len: 0.033, baseH: 0.021, baseW: 0.023, shaftH: 0.011, shaftW: 0.012, tuftH: 0.0095, tuftW: 0.016, tuftL: 0.011 },
     ],
   },
   {
@@ -474,7 +474,7 @@ const TOES = [
     ph: [
       { yaw: -4, pitch: -8, len: 0.085, baseH: 0.033, baseW: 0.035, shaftH: 0.019, shaftW: 0.021, headH: 0.024, headW: 0.028 },
       { yaw: -4, pitch: -20, len: 0.035, baseH: 0.026, baseW: 0.028, shaftH: 0.016, shaftW: 0.019, headH: 0.018, headW: 0.022 },
-      { yaw: -4, pitch: -6, len: 0.032, baseH: 0.02, baseW: 0.022, shaftH: 0.011, shaftW: 0.012, tuftH: 0.009, tuftW: 0.018, tuftL: 0.011 },
+      { yaw: -4, pitch: -6, len: 0.032, baseH: 0.02, baseW: 0.022, shaftH: 0.011, shaftW: 0.012, tuftH: 0.009, tuftW: 0.015, tuftL: 0.011 },
     ],
   },
   {
@@ -482,7 +482,7 @@ const TOES = [
     ph: [
       { yaw: -4, pitch: -8, len: 0.08, baseH: 0.031, baseW: 0.033, shaftH: 0.018, shaftW: 0.02, headH: 0.023, headW: 0.026 },
       { yaw: -4, pitch: -20, len: 0.03, baseH: 0.024, baseW: 0.026, shaftH: 0.016, shaftW: 0.018, headH: 0.017, headW: 0.021 },
-      { yaw: -4, pitch: -6, len: 0.03, baseH: 0.019, baseW: 0.021, shaftH: 0.0105, shaftW: 0.0115, tuftH: 0.0085, tuftW: 0.017, tuftL: 0.0105 },
+      { yaw: -4, pitch: -6, len: 0.03, baseH: 0.019, baseW: 0.021, shaftH: 0.0105, shaftW: 0.0115, tuftH: 0.0085, tuftW: 0.0145, tuftL: 0.0105 },
     ],
   },
 ];

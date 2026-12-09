@@ -8,9 +8,11 @@
 //     links must match scripts/service-taxonomy.json exactly.
 //  2. Every page must carry the editorial fields the templates render.
 //  3. Health copy must not overclaim. Promotional or unverifiable language is rejected.
-//  4. Planned services (source 'planned', such as the wound care pages in group 'wound') are not yet
-//     offered. Their copy describes the care in general terms and must not speak for the practice.
-//     They render only in preview builds until practice.offers in src/data/practice.ts confirms them.
+//  4. Planned services (source 'planned') are not yet offered. Their copy describes the care in general
+//     terms and must not speak for the practice. The only code gate is by group: src/lib/services.ts
+//     leaves out group 'wound' pages unless practice.preview is true or practice.offers.woundCare is
+//     'yes'. So a planned page must be in group 'wound', must list its sources and must carry a clinical
+//     sign-off, and woundCare may be 'yes' only once every wound page's sign-off is approved.
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 
@@ -35,7 +37,14 @@ for (const [slug, lock] of Object.entries(taxonomy)) {
   if (!GROUPS.includes(lock.group)) err(slug, `taxonomy group "${lock.group}" is not one of ${GROUPS.join(', ')}`);
   if (!SOURCES.includes(lock.source)) err(slug, `taxonomy source "${lock.source}" is not one of ${SOURCES.join(', ')}`);
   if (lock.group === 'wound' && lock.source !== 'planned') warn(slug, 'wound page is not marked planned; confirm practice.offers.woundCare is "yes"');
+  if (lock.source === 'planned' && lock.group !== 'wound')
+    err(slug, `planned page is in group "${lock.group}", which no code gate covers; it would go live. Add a gate in src/lib/services.ts first`);
 }
+
+// practice.offers.woundCare, read from the TypeScript source (no TS loader here).
+const practiceSrc = readFileSync(new URL('../src/data/practice.ts', import.meta.url), 'utf8');
+const woundCareOffer = practiceSrc.match(/\bwoundCare:\s*'(planned|yes|no)'/)?.[1] ?? null;
+if (!woundCareOffer) warn('practice', 'could not read practice.offers.woundCare from src/data/practice.ts; sign-off gate not checked');
 
 // Planned services are not offered yet, so their copy must not say or imply that the practice provides them.
 const PLANNED_BANNED = [
@@ -141,6 +150,36 @@ for (const file of files) {
   for (const [re, label] of SOFT) { const hit = all.match(re); if (hit) warn(slug, `${label}: "${hit[0]}"`); }
   if (lock.source === 'planned')
     for (const [re, label] of PLANNED_BANNED) { const hit = all.match(re); if (hit) err(slug, `planned service speaks for the practice: ${label} -> "${hit[0]}"`); }
+
+  // Sources and clinical sign-off (src/content.config.ts). Required on planned pages.
+  const planned = lock.source === 'planned';
+  if (fm.sources !== undefined && !Array.isArray(fm.sources)) err(slug, 'sources must be a list');
+  const sources = Array.isArray(fm.sources) ? fm.sources : [];
+  if (planned && sources.length < 3) err(slug, `planned page lists ${sources.length} source(s); list the sources for its clinical claims (min 3)`);
+  const sourceIds = new Set();
+  for (const s of sources) {
+    const sid = s?.id ?? '(no id)';
+    if (!s?.id) err(slug, 'a source has no id');
+    else if (sourceIds.has(s.id)) err(slug, `duplicate source id ${s.id}`);
+    sourceIds.add(s?.id);
+    if (!s?.label) err(slug, `source ${sid} has no label`);
+    if (!s?.pmid && !s?.doi && !s?.url) err(slug, `source ${sid} has no pmid, doi or url`);
+    if (s?.pmid && !/^\d{6,9}$/.test(String(s.pmid))) err(slug, `source ${sid}: pmid "${s.pmid}" is not a PubMed ID`);
+    if (s?.url && !/^https:\/\//.test(s.url)) err(slug, `source ${sid}: url must start with https://`);
+    if (!s?.supports || String(s.supports).trim().length < 20) err(slug, `source ${sid} does not say what it supports`);
+  }
+  if (planned || fm.signoff !== undefined) {
+    const so = fm.signoff;
+    if (!so || typeof so !== 'object') err(slug, 'planned page needs signoff: { status, checklist }');
+    else {
+      if (!['pending', 'approved'].includes(so.status)) err(slug, `signoff.status "${so.status}" is not pending or approved`);
+      if (!Array.isArray(so.checklist) || so.checklist.length < 3) err(slug, 'signoff.checklist needs at least 3 claims for a clinician to confirm');
+      if (lock.group === 'wound' && woundCareOffer === 'yes' && so.status !== 'approved')
+        err(slug, 'practice.offers.woundCare is "yes" but this wound page\'s clinical sign-off is not approved');
+      if (lock.group === 'wound' && woundCareOffer !== 'yes' && so.status === 'approved' && planned)
+        warn(slug, 'sign-off approved; the page stays preview-only until practice.offers.woundCare is "yes"');
+    }
+  }
   if (/—/.test(all)) warn(slug, 'contains an em dash; prefer commas or full stops');
 }
 

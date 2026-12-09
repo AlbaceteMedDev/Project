@@ -59,10 +59,17 @@ export const practice = {
   reviewsUrl: null as string | null,
 
   /**
-   * Services the practice is considering. 'planned': the pages are built but render only in preview
-   * builds. 'yes': confirmed by the practice; the pages go live. 'no': not offered; the pages do not
-   * render. Wound care pages (group 'wound') and wound care journeys (requiresOffer: 'woundCare')
-   * render only in preview builds until woundCare is 'yes'.
+   * Services the practice is considering. What each value does today:
+   *   'planned': wound care pages (group 'wound') render in preview builds only.
+   *   'yes':     confirmed by the practice; wound care pages render in every build. Before setting it,
+   *              approve each wound page's clinical sign-off: scripts/validate-content.mjs fails while
+   *              woundCare is 'yes' and a wound page's signoff.status is not 'approved'.
+   *   'no':      not offered; production builds leave the pages out. Preview builds still show them,
+   *              because the gate in src/lib/services.ts (woundCareShown) is
+   *              `preview === true || woundCare === 'yes'`, whatever this value is.
+   * Wound care journeys carry requiresOffer: 'woundCare', but no code reads that field yet. Whatever
+   * renders journeys must apply the same gate, and must not show a wound journey on a page outside
+   * group 'wound'.
    */
   offers: {
     woundCare: 'planned' as 'planned' | 'yes' | 'no',
