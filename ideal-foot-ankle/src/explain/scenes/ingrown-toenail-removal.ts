@@ -26,7 +26,7 @@ const scene: XScene = {
   slug: 'ingrown-toenail-removal',
   kind: 'how',
   view: [-40, 10, 1100, 780],
-  tile: [176, 290, 390, 260],
+  tile: [160, 180, 510, 340],
   viewName: 'the right big toe from above, skin at the base of the nail see-through',
   states: { a: 'Before', b: 'During the procedure' },
   alt: {
@@ -41,7 +41,8 @@ const scene: XScene = {
     { text: 'Swollen fold', at: [340, 336], to: [250, 392], anchor: 'end', state: 'a' },
     { text: 'Removed strip', at: [228, 310], to: [176, 244], anchor: 'end', state: 'b' },
     { text: 'Cut line', at: [412, 150], to: [330, 40], anchor: 'end', state: 'b' },
-    { text: 'Treated root', at: [392, 486], to: [250, 640], anchor: 'end', state: 'b' },
+    { text: 'Treated root', at: [392, 486], to: [250, 560], anchor: 'end', state: 'b' },
+    { text: 'Snug band', at: [314, 610], to: [250, 664], anchor: 'end', state: 'b' },
     { text: 'Numbing injection', at: [876, 644], to: [876, 596], anchor: 'middle', state: 'b' },
   ],
   points: [
@@ -62,6 +63,7 @@ const scene: XScene = {
 <path class="x-skin-fill" d="${skinLine} L800,760 Z"/>
 <path class="x-skin-line" d="${skinLine}"/>
 <path class="x-cut" d="M800,726 L800,760 L296,760"/>
+<path class="x-skin-faint" d="M372,552 C440,566 540,568 620,554 M420,574 C470,582 540,582 590,572"/>
 <path class="x-bed" d="${matrix}"/>
 <path class="x-skin-faint" d="M420,446 L421,500 C470,508 582,508 632,494 L636,436"/>
 <path class="x-skin-faint only-a" d="M376,436 L380,492 C392,498 404,500 421,500"/>
