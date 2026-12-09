@@ -39,13 +39,13 @@ sections:
     kind: steps
     steps:
       - title: "Confirm the diagnosis"
-        text: "The diagnosis usually comes from your story and an exam. Your podiatrist presses along the heel and arch, checks how far your ankle bends and looks at how you stand and walk. An X-ray or ultrasound is used mainly when another cause, such as a stress fracture, needs to be ruled out."
+        text: "The diagnosis usually comes from your story and an exam. Your podiatrist presses along the heel and arch, checks how far your ankle bends and looks at how you stand and walk. Imaging is not needed for everyone. An X-ray can help check for other causes, such as a stress fracture or arthritis, and an ultrasound can show the fascia itself."
       - title: "Stretch and support"
-        text: "Regular stretches for the calf and the plantar fascia are the foundation. Supportive shoes, custom orthotics and kinesiology taping, a stretchy tape applied to the skin, can take strain off the tissue while it settles. You may be asked to cut back on high-impact activity for a while."
+        text: "Regular stretches for the calf and the plantar fascia are the foundation. Supportive shoes and custom orthotics can take strain off the tissue while it settles. Kinesiology taping, a stretchy tape applied to the skin, may add light, short-term support. You may be asked to cut back on high-impact activity for a while."
       - title: "Add in-office therapies"
-        text: "If pain persists after a steady trial of the basics, shockwave therapy (EPAT), which sends pressure waves into the sore tissue, or Class IV laser therapy may be offered. Either may help some people, and several sessions are typical. PRP injections, made from a sample of your own blood, are sometimes discussed. Research on them for plantar fasciitis is mixed, and results vary."
+        text: "If pain persists after a steady trial of the basics, shockwave therapy (EPAT), which sends pressure waves into the sore tissue, or Class IV laser therapy, which uses light, may be offered. Either may help some people, and neither helps everyone. The research is stronger for shockwave therapy than for laser therapy, and several sessions are typical. PRP injections, made from a sample of your own blood, are sometimes discussed. Research on them for plantar fasciitis is mixed, and results vary."
       - title: "Procedures for stubborn cases"
-        text: "A small number of people still have pain after many months of care. Options then include Tenex, a minimally invasive procedure that uses ultrasonic energy through a small incision to remove damaged tissue, and plantar fasciitis surgery, which releases part of the fascia. Both carry risks, and your podiatrist will explain them."
+        text: "A small number of people still have pain after many months of care. Options then include Tenex, a minimally invasive procedure that uses ultrasonic energy through a small incision to remove damaged tissue, and plantar fasciitis surgery, which releases part of the fascia. Both carry risks, and neither is certain to end the pain. Your podiatrist will explain what to expect."
   - heading: "When to be seen promptly"
     kind: list
     items:
@@ -73,4 +73,4 @@ The plantar fascia is a thick band of tissue that runs along the sole of the foo
 
 The name suggests inflammation. In long-standing cases, though, the tissue shows more wear and thickening than swelling. That helps explain why it can be slow to settle, and why treatment centers on stretching and reducing strain instead of rest alone.
 
-The classic sign is pain under the heel with the first steps of the morning. It tends to ease as you move, then return after a long day or after sitting. Plantar fasciitis is very common and is not dangerous. Most people recover without surgery, but it takes patience. A podiatrist can confirm the diagnosis, rule out problems that look similar and set out a plan in order, from the simplest measures up.
+The classic sign is pain under the heel with the first steps of the morning. It tends to ease as you move, then return after a long day or after sitting. Plantar fasciitis is very common, and once it has been confirmed it is not a dangerous condition. Most people recover without surgery, but it takes patience. A podiatrist can confirm the diagnosis, rule out problems that look similar and set out a plan in order, from the simplest measures up.

@@ -32,7 +32,7 @@ sections:
     items:
       - "Inherited foot shape, for both flat feet and high arches"
       - "Flat feet: arches that did not fully form during childhood"
-      - "Flat feet: wear or injury of the posterior tibial tendon, which holds up the arch"
+      - "Flat feet: wear or injury of the posterior tibial tendon, which helps hold up the arch"
       - "Flat feet: arthritis, an earlier foot or ankle injury, diabetes or extra body weight"
       - "High arches: nerve or muscle conditions such as Charcot-Marie-Tooth disease, cerebral palsy or the effects of a stroke"
   - heading: "How a podiatrist approaches it"
@@ -45,7 +45,7 @@ sections:
       - title: "Support the foot"
         text: "Custom orthotics are shaped to your foot. For a flat foot they support the arch and steady the heel. For a high arch they add cushioning and spread pressure more evenly. Taping may give short-term support during a flare. None of these change the shape of the foot."
       - title: "Step up care if needed"
-        text: "A weakening arch tendon, a rigid foot or a shape that keeps changing needs closer follow-up and firmer support. Some people are helped by surgery. Your podiatrist will explain why an option fits your foot and what recovery involves."
+        text: "A weakening arch tendon, a rigid foot or a shape that keeps changing needs closer follow-up and firmer support. Surgery is an option for some people. Your podiatrist will explain why an option fits your foot, the risks and what recovery involves."
   - heading: "When to be seen promptly"
     kind: list
     items:
@@ -54,11 +54,12 @@ sections:
       - "A high arch that is new or increasing, or comes with weakness, numbness or tripping"
       - "Repeated ankle sprains, or an ankle that gives way"
       - "A sore, blister or broken callus, especially if you have diabetes or poor circulation"
+      - "With diabetes or numb feet, a foot that becomes swollen, warm or red or changes shape, even if it does not hurt"
       - "A child whose flat feet are painful, stiff or holding them back from activity"
       - "After an injury, a foot that looks out of shape or cannot take weight. This needs emergency care"
 faqs:
   - q: "Are flat feet a problem if they do not hurt?"
-    a: "Usually not. Many people have flat feet all their lives with no trouble, and treatment is aimed at symptoms, not at the shape itself. It is worth a visit if pain develops, if one foot starts to change or if your feet become stiff."
+    a: "Usually not. Many people have flat feet all their lives with no trouble, and treatment is aimed at symptoms, not at the shape itself. It is worth a visit if pain develops, if one foot starts to change or if your feet become stiff. If you have diabetes or numb feet, have any swelling, warmth or change in the shape of a foot checked promptly, even if it does not hurt."
   - q: "My child has flat feet. Is that normal?"
     a: "It is common. Arches usually develop gradually during childhood, so young children often look flat-footed when they stand. Flexible flat feet that do not hurt usually need no treatment. Have your child seen if the feet are painful or stiff, if only one foot is flat, or if your child tires easily or avoids activity."
   - q: "Can orthotics rebuild a fallen arch?"

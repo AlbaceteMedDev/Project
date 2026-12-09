@@ -13,7 +13,7 @@ atAGlance:
   - "Pain under the heel most often comes from the plantar fascia"
   - "Pain at the back of the heel often involves the Achilles tendon"
   - "Most heel pain settles with non-surgical care, though it can take months"
-  - "An exam, and sometimes an X-ray or ultrasound, finds the source"
+  - "An exam, and sometimes an X-ray or ultrasound, helps find the source"
 sections:
   - heading: "Common signs"
     kind: list
@@ -40,20 +40,20 @@ sections:
     kind: steps
     steps:
       - title: "Exam and imaging"
-        text: "Your podiatrist asks when the pain started and what makes it better or worse, then presses around the heel, checks how your ankle moves and watches you walk. A digital X-ray shows the bone. A diagnostic ultrasound shows soft tissue such as the plantar fascia and the tendons."
+        text: "Your podiatrist asks when the pain started and what makes it better or worse, then presses around the heel, checks how your ankle moves and watches you walk. Imaging is not needed for everyone. When it is, a digital X-ray shows the bone and a diagnostic ultrasound shows soft tissue such as the plantar fascia and the tendons."
       - title: "Ease the load"
         text: "Most plans start simply: less of the activity that sets the pain off, supportive shoes, and stretches for the calf and the sole of the foot. Heel cushions or custom orthotics can spread pressure away from the sore spot."
       - title: "Add in-office therapies"
-        text: "If pain lingers after a fair trial of the basics, shockwave therapy (EPAT) or Class IV laser therapy may be offered. These may help some people with certain heel and tendon problems. The research is stronger for some conditions than for others, and several sessions are typical."
+        text: "If pain lingers after a fair trial of the basics, shockwave therapy (EPAT), which sends pulses of pressure through the skin, or Class IV laser therapy, which uses light, may be offered. These may help some people with certain heel and tendon problems. The research is stronger for some conditions than for others, and several sessions are typical."
       - title: "Consider surgery"
         text: "Surgery is uncommon for heel pain. It is discussed only when a clear cause has been found and months of conservative care have not helped enough. Heel spur surgery is one example."
   - heading: "When to be seen promptly"
     kind: list
     items:
-      - "You cannot put weight on the heel, or it hurts badly after a fall or a hard landing"
+      - "You cannot put weight on the heel, or after a fall or a hard landing it is very painful, swollen, bruised or out of shape"
       - "A sudden pop or snap at the back of the heel, followed by weakness when you push off"
       - "Spreading redness, warmth, pus or a fever"
-      - "A sore, blister or crack on the heel that is not healing, especially if you have diabetes or poor circulation"
+      - "A sore, blister or crack on the heel that is not healing. If you have diabetes or poor circulation, call about any break in the skin, even a small one"
       - "Numbness, tingling or burning in the heel or foot"
       - "Heel pain at night or at rest, or pain that keeps getting worse"
       - "Sudden severe pain with a cold, pale or numb foot. Call 911 or go to an emergency room"
@@ -64,7 +64,7 @@ faqs:
   - q: "Do I need an X-ray for heel pain?"
     a: "Not everyone does. Many causes can be identified from your history and an exam. Imaging is used when the diagnosis is unclear, when a fracture is possible, or when the pain is not improving as expected. Your podiatrist will tell you whether it would change your care."
   - q: "Will heel pain go away on its own?"
-    a: "It often eases with time, sensible shoes and less strain, but that can take months, and some causes need specific treatment. Pain that lasts more than a few weeks or keeps coming back is worth having checked, so that the right problem is being treated."
+    a: "It often eases with time, sensible shoes and less strain, but that can take months, and some causes need specific treatment. Pain that lasts more than a few weeks or keeps coming back is worth having checked, so that the right problem is being treated. If you have diabetes, poor circulation or reduced feeling in your feet, have new heel pain checked sooner instead of waiting."
   - q: "Can children get heel pain?"
     a: "Yes. In active children whose bones are still growing, the growth plate at the back of the heel can become irritated. It is common and usually temporary. A child who limps, or whose heel pain does not settle with rest, should be examined."
   - q: "Does insurance cover a visit for heel pain?"

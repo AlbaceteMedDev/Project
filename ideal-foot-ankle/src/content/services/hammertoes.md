@@ -11,9 +11,9 @@ summary: "A hammertoe is a toe that bends down at its middle joint, which can le
 atAGlance:
   - "A bend in the middle joint of a toe, most often the second, third or fourth"
   - "Usually flexible at first, and can become stiff and fixed over time"
-  - "Corns and calluses form where the bent toe rubs"
+  - "Corns and calluses often form where the bent toe rubs"
   - "Roomier shoes, padding and supports ease pressure but do not straighten the toe"
-  - "Surgery is an option when the toe is rigid or stays painful"
+  - "Surgery may be an option when the toe stays painful despite these measures"
 sections:
   - heading: "Common signs"
     kind: list
@@ -41,17 +41,18 @@ sections:
       - title: "Exam and imaging"
         text: "Your podiatrist checks whether the toe can still be straightened by hand, looks at corns and pressure points, and watches how you stand and walk. A digital X-ray shows the position of the toe joints and whether a bunion or arthritis is part of the picture."
       - title: "Make room for the toe"
-        text: "Shoes with a deep, wide toe box and soft pads over the knuckle take away much of the rubbing. A podiatrist can also trim thick corns. These steps ease symptoms. They do not straighten the toe."
+        text: "Shoes with a deep, wide toe box and soft, non-medicated pads over the knuckle can take away much of the rubbing. A podiatrist can also trim thick corns. These steps ease symptoms. They do not straighten the toe."
       - title: "Support and tape"
         text: "Custom orthotics can spread pressure more evenly under the ball of the foot. Taping or a small strap can hold a flexible toe in a straighter position while it is worn."
       - title: "Consider surgery"
-        text: "If the toe is rigid, keeps forming painful corns or sores, or still hurts after these measures, hammertoe surgery can straighten it. The procedure depends on whether the joint is flexible or fixed. Your podiatrist will explain the options, the risks and what recovery involves."
+        text: "If the toe has become rigid and painful, keeps forming corns or sores, or still hurts after these measures, hammertoe surgery may be discussed. It aims to straighten the toe. The procedure depends on whether the joint is flexible or fixed. Your podiatrist will explain the options, the risks and what recovery involves."
   - heading: "When to be seen promptly"
     kind: list
     items:
       - "A blister, sore or open wound on the toe, especially if you have diabetes or poor circulation"
       - "A corn or toe that turns red, warm and swollen, or drains pus"
-      - "Redness spreading up the toe or foot, or a fever along with a sore toe"
+      - "Redness that is spreading up the toe or foot"
+      - "Red streaks up the foot or leg, or a fever or chills with a red, swollen toe. Seek emergency care"
       - "Pain that stops you wearing shoes or walking normally"
       - "A toe that is suddenly bent, swollen or bruised after an injury"
       - "A toe that turns cold, pale or blue, or suddenly goes numb. This needs emergency care"
@@ -63,7 +64,7 @@ faqs:
   - q: "Is it safe to trim a corn on a hammertoe myself?"
     a: "It is safer to leave that to a podiatrist. Cutting or shaving a corn at home can break the skin and lead to infection, and medicated corn removers contain acid that can harm healthy skin. This matters most if you have diabetes, poor circulation or numb feet. Soft, non-medicated padding is a gentler way to ease pressure until you are seen."
   - q: "When is hammertoe surgery considered?"
-    a: "Surgery is usually discussed when the toe has become rigid, when corns or sores keep coming back, or when pain continues after shoe changes and padding have had a fair trial. The type of procedure depends on how stiff the joint is. Your podiatrist will go over the risks and the recovery with you before you decide."
+    a: "Surgery is usually discussed when the toe has become rigid and painful, when corns or sores keep coming back, or when pain continues after shoe changes and padding have had a fair trial. The type of procedure depends on how stiff the joint is. Your podiatrist will go over the risks and the recovery with you before you decide."
   - q: "Does insurance cover hammertoe care?"
     a: "Coverage depends on your plan and on what is medically necessary for you. The office can check your benefits before your visit."
 ---

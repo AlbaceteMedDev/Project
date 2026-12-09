@@ -48,15 +48,17 @@ sections:
     kind: list
     items:
       - "A big toe joint that suddenly becomes very painful, hot, red and swollen"
-      - "Joint pain with a fever, or redness that is spreading across the foot"
+      - "Redness that is spreading across the foot"
+      - "A hot, swollen joint along with a fever or chills, or feeling unwell. Seek emergency care"
       - "A sore or broken skin over the bump, especially if you have diabetes or poor circulation"
       - "Pain at rest or pain that wakes you at night"
-      - "After an injury, severe swelling or bruising, a toe that looks out of place, or a foot you cannot put weight on"
+      - "After an injury, severe swelling or bruising, a toe that looks out of place, or a foot you cannot put weight on. Seek urgent or emergency care"
+      - "A toe or foot that turns cold, pale or blue, or suddenly goes numb. This needs emergency care"
 faqs:
   - q: "How is a stiff big toe joint different from a bunion?"
     a: "Both affect the same joint, but in different ways. A bunion is a joint that has drifted sideways, with a bump on the inner side of the foot. A stiff big toe joint usually stays fairly straight but loses its bend, and any bump sits on top. It is possible to have both, and an X-ray helps tell them apart."
   - q: "Could my big toe pain be gout instead?"
-    a: "It could. Gout tends to arrive suddenly, often overnight, with a very painful, hot, red and swollen joint, and then settles between attacks. Wear-and-tear stiffness usually builds slowly over months or years. The two can look alike and can occur together, so a sudden hot, swollen joint should be checked promptly."
+    a: "It could. Gout tends to arrive suddenly, often overnight, with a very painful, hot, red and swollen joint, and then settles between attacks. Wear-and-tear stiffness usually builds slowly over months or years. The two can look alike and can occur together, and an infected joint can look much the same. A sudden hot, swollen joint should be checked promptly. If you also have a fever or feel unwell, seek emergency care."
   - q: "Will the joint keep getting stiffer?"
     a: "It often does, but slowly, and the pace differs from person to person. Worn cartilage does not grow back, so care focuses on easing pain and protecting the motion you have. Many people manage well for years with the right shoes and supports. Follow-up visits let your podiatrist see whether the joint is changing."
   - q: "When is surgery considered for a stiff big toe?"
@@ -69,4 +71,4 @@ A stiff big toe joint is usually a form of arthritis. The joint at the base of t
 
 As the joint wears, the body often lays down extra bone along its edges. These bone spurs can form a hard bump on top of the foot and block the toe from bending up. People tend to notice the problem first when pushing off to walk or run, squatting, or wearing shoes with a heel.
 
-The condition usually develops slowly, over years. Care aims to ease pain and keep you moving comfortably. Shoes that limit how much the toe has to bend, along with supports inside the shoe, help many people. A podiatrist can confirm that arthritis is the cause, show you on an X-ray how advanced it is and explain the options that fit that stage.
+The condition usually develops slowly, over years. Care aims to ease pain and keep you moving comfortably. Shoes that limit how much the toe has to bend, along with supports inside the shoe, help many people. A podiatrist can check whether arthritis is the cause, show you on an X-ray how advanced it is and explain the options that fit that stage.

@@ -7,7 +7,7 @@ source: current-site
 zones: [heel]
 related: [digital-x-ray, shockwave-therapy, custom-orthotics, heel-spur-surgery]
 # Editorial copy below.
-summary: "A heel spur is a bony growth on the heel bone that shows on an X-ray. Many cause no pain, and care usually targets the tissue around them."
+summary: "A heel spur is a bony growth on the heel bone that often causes no pain, and care usually targets the soft tissue around it."
 atAGlance:
   - "A bony point that builds up slowly on the heel bone"
   - "Can form under the heel or at the back, where the Achilles tendon attaches"
@@ -42,7 +42,7 @@ sections:
       - title: "Treat the irritated tissue"
         text: "Care usually targets the plantar fascia or the Achilles tendon, not the spur itself. Stretching, supportive shoes, heel cushions and a break from high-impact activity are the usual first steps."
       - title: "Support and in-office therapy"
-        text: "Custom orthotics can shift pressure away from the sore area. If pain continues, shockwave therapy (EPAT) may help some people. It works on the soft tissue and does not remove the spur. Several sessions are typical and results vary."
+        text: "Custom orthotics can shift pressure away from the sore area. If pain continues, shockwave therapy (EPAT), which sends pulses of pressure through the skin, may help some people. It works on the soft tissue and does not remove the spur. Several sessions are typical and results vary."
       - title: "Consider surgery"
         text: "Heel spur surgery is considered only when a spur is clearly part of the problem and months of conservative care have not helped enough. Your podiatrist will explain what the operation involves, its risks and the recovery."
   - heading: "When to be seen promptly"

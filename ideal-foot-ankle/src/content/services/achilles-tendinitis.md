@@ -7,7 +7,7 @@ source: current-site
 zones: [achilles, heel]
 related: [shockwave-therapy, laser-therapy, tenex, prp-injections, diagnostic-ultrasound, custom-orthotics]
 # Editorial copy below.
-summary: "Achilles tendinitis is an overuse injury of the large tendon behind the ankle. It causes pain and stiffness at or just above the heel."
+summary: "Achilles tendinitis is an overuse injury of the large tendon behind the ankle that causes pain and stiffness at or just above the heel."
 atAGlance:
   - "An overuse problem in the tendon that joins the calf muscles to the heel bone"
   - "Can affect the middle of the tendon or the point where it meets the heel"
@@ -43,19 +43,19 @@ sections:
       - title: "Reduce the load, then rebuild"
         text: "Treatment starts with easing back on the activities that aggravate the tendon, without stopping all movement. A guided program of calf stretches and slow strengthening exercises is the core of care. A heel lift, supportive shoes or custom orthotics can reduce strain while the tendon recovers."
       - title: "Add in-office therapies"
-        text: "If progress stalls, shockwave therapy (EPAT) or Class IV laser therapy may be offered alongside the exercises. They may help some people, and several sessions are typical. PRP injections, made from a sample of your own blood, are sometimes discussed. Research on PRP for the Achilles tendon is mixed."
+        text: "If progress stalls, shockwave therapy (EPAT), which sends pulses of pressure through the skin, or Class IV laser therapy, which uses light, may be offered alongside the exercises. They may help some people, and neither helps everyone. There is more research behind shockwave therapy than laser therapy for this tendon, and several sessions are typical. PRP injections, made from a sample of your own blood, are sometimes discussed. Research on PRP for the Achilles tendon is mixed, with some studies finding no clear benefit, and results vary."
       - title: "Procedures for stubborn cases"
         text: "For pain that continues after months of care, Tenex is a minimally invasive option. It uses ultrasonic energy through a small incision, guided by ultrasound imaging, to remove damaged tendon tissue. It does not suit every tendon. Your podiatrist will explain the risks, limits and recovery."
   - heading: "When to be seen promptly"
     kind: list
     items:
-      - "A sudden pop or snap at the back of the ankle, as if you had been kicked there. This can mean a torn tendon"
+      - "A sudden pop or snap at the back of the ankle, as if you had been kicked there. This can mean a torn tendon and needs medical care right away"
       - "Sudden weakness, with trouble pushing off the foot or rising onto your toes"
       - "You cannot walk normally or put weight on the leg after an injury"
       - "A gap or dent you can feel in the tendon"
-      - "Pain, swelling and warmth in the calf. This can be a sign of a blood clot and needs urgent medical care"
+      - "Pain, swelling and warmth in the calf. This can be a sign of a blood clot and needs urgent medical care. Call 911 if you also have chest pain or trouble breathing"
       - "Spreading redness, pus or a fever, or any open sore at the heel if you have diabetes or poor circulation"
-      - "Tendon pain that starts while you are taking an antibiotic. Contact the doctor who prescribed it promptly"
+      - "Tendon pain that starts while you are taking an antibiotic or soon after finishing one. Call the doctor who prescribed it right away"
 faqs:
   - q: "What is the difference between tendinitis and tendinopathy?"
     a: "Tendinitis means an inflamed tendon. In long-standing cases the tendon shows more wear and thickening than inflammation, so many clinicians now use the broader word tendinopathy. For you, the practical point is the same: the load on the tendon needs to be adjusted and then rebuilt gradually."
