@@ -108,13 +108,14 @@ void main() {
   float px = uCrop0 + vUV.x * uCropSize;
   float py = uCrop0 + (1.0 - vUV.y) * uCropSize;
   vec2 p = vec2((px - 1000.0) / uPx, 0.5 - (py - 1000.0) / uPx);
-  if (soleSdf(p) > 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  if (soleSdf(p) > 0.0) { gl_FragColor = vec4(0.0); return; }
   float on = 1.0 - step(0.5, abs(zoneOf(p) - uSel));
   float h = footHeight(p, uW);
   float bands = fract(h * 7.0 - uT * 1.5);
   float ring = smoothstep(0.86, 0.97, bands) * (1.0 - smoothstep(0.97, 1.0, bands));
-  vec3 col = mix(uDeep, uMid, h) * h * 0.55 + uHot * ring * h * 0.9;
-  gl_FragColor = vec4(col * on * smoothstep(0.0, 0.25, uT + 0.05), 1.0);
+  vec3 col = (mix(uDeep, uMid, h) * h * 0.55 + uHot * ring * h * 0.9) * on * smoothstep(0.0, 0.25, uT + 0.05);
+  // premultiplied light: over the picture it adds its colour and dims what is under it by as much
+  gl_FragColor = vec4(min(col, 1.0), min(1.0, max(col.r, max(col.g, col.b))));
 }`;
 
 type GL = WebGLRenderingContext;
@@ -287,7 +288,7 @@ class PrintLayer {
   }
 
   init(): void {
-    const gl = this.canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+    const gl = this.canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
     this.gl = gl;
     if (!gl) return;
     const prog = program(gl, PRINT_VERT, PRINT_FRAG);
