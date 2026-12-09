@@ -315,6 +315,16 @@ $$('[data-nav]').forEach(el => secObs.observe(el));
   const pauseBtn = $('#gaitPause');
   let W = 0, H = 0, dpr = 1, s = 1, ox = [0, 0], oy = 0;
   let visible = false, paused = reduceMotion, raf = 0, clock = PERIOD * 0.3, prev = 0, lastHud = -1e9;
+  const scrub = $('#gaitScrub');
+  const SOLE_ZONES = ZONES.filter(z => ['nails', 'toes', 'bunion', 'ball', 'arch', 'heel'].includes(z.id));
+  let spot = null; // { f: 0 left | 1 right, x, y, zone }
+  const field = (t, x, y) => {
+    if (t < 0) return 0; let v = 0;
+    for (const p of P) { const a = p[5] * env(t, p[3], p[4]); if (!a) continue; const dx = x - p[0], dy = y - p[1]; v += a * Math.exp(-(dx * dx + dy * dy) / (2 * p[2] * p[2])); }
+    return 1 - Math.exp(-1.7 * v);
+  };
+  const cop = t => { let sx = 0, sy = 0, sw = 0; for (const [cx, cy] of cells) { const v = field(t, cx, cy); if (v > 0.035) { sx += cx * v; sy += cy * v; sw += v; } } return sw > 0.5 ? [sx / sw, sy / sw] : null; };
+  const rebuildTrail = (f, t) => { const tr = trails[f]; tr.length = 0; if (t < 0) return; for (let k = 40; k >= 0; k--) { const tt = t - k * 0.012; if (tt < 0) continue; const c = cop(tt); if (c) tr.push(c); } };
 
   function resize() {
     const r = canvas.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
@@ -331,6 +341,7 @@ $$('[data-nav]').forEach(el => secObs.observe(el));
     const g = (clock % PERIOD) / PERIOD;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const local = [(g + 0.5) % 1, g].map(v => v < STANCE ? v / STANCE : -1);
+    if (paused) { rebuildTrail(0, local[0]); rebuildTrail(1, local[1]); }
     const size = CELL * s;
     for (let f = 0; f < 2; f++) {
       const t = local[f];
@@ -352,7 +363,7 @@ $$('[data-nav]').forEach(el => secObs.observe(el));
       if (f === 0) { ctx.translate(ox[0] + bx1 * s, oy - by0 * s); ctx.scale(-s, s); } else { ctx.translate(ox[1] - bx0 * s, oy - by0 * s); ctx.scale(s, s); }
       ctx.lineWidth = 1.2 / s; ctx.strokeStyle = 'rgba(233,238,248,.28)'; ctx.stroke(outline); ctx.restore();
       const tr = trails[f];
-      if (sw > 0.5) { tr.push([sx / sw, sy / sw]); if (tr.length > 60) tr.shift(); } else tr.length = 0;
+      if (!paused) { if (sw > 0.5) { tr.push([sx / sw, sy / sw]); if (tr.length > 60) tr.shift(); } else tr.length = 0; }
       if (tr.length > 1) {
         ctx.beginPath(); tr.forEach(([x, y], i) => { const [X, Y] = toScreen(f, x, y); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
         ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]);
@@ -360,7 +371,18 @@ $$('[data-nav]').forEach(el => secObs.observe(el));
         ctx.beginPath(); ctx.arc(X, Y, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
       }
     }
-    if (clock - lastHud > 150 || clock < lastHud) { lastHud = clock; hud.L.textContent = phaseName(local[0]); hud.R.textContent = phaseName(local[1]); }
+    if (spot) {
+      const [X, Y] = toScreen(spot.f, spot.x, spot.y);
+      ctx.beginPath(); ctx.arc(X, Y, 13, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(X, Y, 18, 0, Math.PI * 2); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(226,194,125,.9)'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(X, Y, 3, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    }
+    if (paused || clock - lastHud > 150 || clock < lastHud) {
+      lastHud = clock; hud.L.textContent = phaseName(local[0]); hud.R.textContent = phaseName(local[1]);
+      if (document.activeElement !== scrub) scrub.value = String(Math.round(g * 999));
+      scrub.setAttribute('aria-valuetext', `Left foot: ${phaseName(local[0])}. Right foot: ${phaseName(local[1])}.`);
+      if (spot) readout(local[spot.f]);
+    }
   }
   const loop = now => { if (prev) clock += Math.min(64, now - prev); prev = now; draw(); raf = requestAnimationFrame(loop); };
   const sync = () => {
@@ -369,6 +391,47 @@ $$('[data-nav]').forEach(el => secObs.observe(el));
     pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.querySelector('span').textContent = paused ? 'Play' : 'Pause';
   };
   pauseBtn.addEventListener('click', () => { paused = !paused; sync(); });
+
+  // Scrub to any moment of the step (pauses the animation)
+  scrub.addEventListener('input', () => { paused = true; clock = PERIOD * (+scrub.value / 999); sync(); });
+
+  // Pick a spot: tap the canvas, or use the area buttons
+  const chips = $('#labChips'), panel = $('#labReadout'), announce = $('#labAnnounce');
+  chips.innerHTML = SOLE_ZONES.map(z => `<button type="button" class="lab-chip" data-spot="${z.id}" aria-pressed="false">${esc(z.label)}</button>`).join('');
+  const level = v => v < 0.05 ? 'Very little pressure' : v < 0.35 ? 'Light pressure' : v < 0.7 ? 'Moderate pressure' : 'Heavy pressure';
+  function readout(t) {
+    const v = field(t, spot.x, spot.y);
+    $('#labMeter').style.width = `${Math.round(v * 100)}%`;
+    $('#labSpotVal').textContent = t < 0 ? 'No pressure: this foot is in the air.' : `${level(v)} (${Math.round(v * 100)}%) ${({ 'Heel lands': 'as the heel lands', 'Foot flat': 'with the foot flat on the ground', 'Rolling forward': 'as the foot rolls forward', 'Pushing off': 'as the foot pushes off' })[phaseName(t)]}.`;
+  }
+  function setSpot(f, x, y, zone) {
+    spot = { f, x, y, zone };
+    chips.querySelectorAll('.lab-chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.spot === zone.id)));
+    panel.hidden = false;
+    $('#labSpotName').textContent = zone.label;
+    $('#labSpotFoot').textContent = f ? 'Right foot' : 'Left foot';
+    $('#labSpotCond').textContent = 'Often linked to: ' + zone.conditions.join(', ') + '.';
+    const g = (clock % PERIOD) / PERIOD, t = [(g + 0.5) % 1, g].map(v => v < STANCE ? v / STANCE : -1)[f];
+    readout(t); draw();
+    announce.textContent = `${zone.label}, ${f ? 'right' : 'left'} foot selected. ${$('#labSpotVal').textContent}`;
+  }
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('[data-spot]'); if (!b) return;
+    const z = SOLE_ZONES.find(z => z.id === b.dataset.spot);
+    paused = true; sync(); setSpot(1, z.x, z.y, z);
+  });
+  canvas.addEventListener('click', e => {
+    const r = canvas.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top, y = (Y - oy) / s + by0;
+    const cand = [[0, bx1 - (X - ox[0]) / s], [1, (X - ox[1]) / s + bx0]].find(([, x]) => inside(x, y));
+    if (!cand) return;
+    const [f, x] = cand;
+    const zone = SOLE_ZONES.reduce((a, z) => (Math.hypot(z.x - x, z.y - y) < Math.hypot(a.x - x, a.y - y) ? z : a));
+    paused = true; sync(); setSpot(f, x, y, zone);
+  });
+  $('#labSpotMore').addEventListener('click', () => {
+    document.getElementById('painmap').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    window.__selectZone && window.__selectZone(spot.zone.id);
+  });
   new ResizeObserver(() => { resize(); if (paused || !visible) draw(); }).observe(canvas);
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; sync(); }).observe(canvas);
   document.addEventListener('visibilitychange', sync);

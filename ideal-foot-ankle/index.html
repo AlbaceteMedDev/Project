@@ -104,11 +104,30 @@
           <span>Pause</span>
         </button>
       </figcaption>
-      <canvas id="gait" role="img" aria-label="Animated footprints. Colour shows pressure moving from the heel, along the outside of the foot, to the ball and big toe with each step."></canvas>
+      <canvas id="gait" role="img" aria-label="Animated footprints. Colour shows pressure moving from the heel, along the outside of the foot, to the ball and big toe with each step. Use the step slider and area buttons below to explore it."></canvas>
       <div class="lab-foot" aria-hidden="true">
         <span>Left foot: <b id="phaseL">Heel strike</b></span>
         <span class="lab-scale"><i></i>Light → heavy pressure</span>
         <span>Right foot: <b id="phaseR">Swing</b></span>
+      </div>
+      <div class="lab-tools">
+        <label class="lab-scrub" for="gaitScrub">
+          <span>Move through one step</span>
+          <input type="range" id="gaitScrub" min="0" max="999" step="1" value="300">
+        </label>
+        <p class="lab-hint" id="labHint">Pause, then tap any spot on a foot to see the pressure there, or choose an area:</p>
+        <div class="lab-chips" id="labChips" role="group" aria-label="Choose an area of the foot"></div>
+        <div class="lab-readout" id="labReadout" hidden>
+          <div class="lab-read-top">
+            <strong id="labSpotName"></strong>
+            <span id="labSpotFoot"></span>
+          </div>
+          <div class="lab-meter" aria-hidden="true"><i id="labMeter"></i></div>
+          <p class="lab-read-val" id="labSpotVal"></p>
+          <p class="lab-read-cond" id="labSpotCond"></p>
+          <button class="lab-more" id="labSpotMore" type="button">See causes and treatments <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="sr-only" id="labAnnounce" aria-live="polite"></p>
       </div>
     </figure>
   </div>
