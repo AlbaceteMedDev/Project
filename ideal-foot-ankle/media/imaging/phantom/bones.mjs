@@ -231,12 +231,15 @@ function addBone(def) {
   // the concave superior border between the bursal projection and the posterior facet
   const notch = new Ellipsoid([-0.015, 0.224, 0.108], [0.09, 0.054, 0.046]);
   const bursal = new Ellipsoid([-0.014, 0.158, 0.046], [0.032, 0.016, 0.02]);
+  // the floor of the tarsal canal joins the sustentaculum to the body (one bone in every section)
+  const bridge = new Ellipsoid([0.012, 0.165, 0.282], [0.036, 0.022, 0.032]);
   addBone({
     id: 'calcaneus', name: 'Calcaneus', group: 'tarsal', kind: 'short',
-    parts: [tuber, body, facet, sust, medProc, latProc, antTub, perTub, bursal],
+    parts: [tuber, body, facet, sust, medProc, latProc, antTub, perTub, bursal, bridge],
     raw(x, y, z) {
       let d = smin(tuber.d(x, y, z), body.d(x, y, z), 0.04);
       d = smin(d, facet.d(x, y, z), 0.03);
+      d = smin(d, bridge.d(x, y, z), 0.02);
       d = smin(d, sust.d(x, y, z), 0.022);
       d = smin(d, medProc.d(x, y, z), 0.025);
       d = smin(d, latProc.d(x, y, z), 0.02);
