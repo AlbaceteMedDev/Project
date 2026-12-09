@@ -586,8 +586,25 @@ const JOINTS = [];
  *        | { type: 'cyl', c, axis, r, h } (A inside: an infinite cylinder for A, capped at +-h for B)
  * region: { c, r, planes: [[p, n], ...] } limits the carve (inside the ball and behind each plane).
  * G: radiographic (osseous) gap; g: gap between the cartilage surfaces.
+ * opts.regionA: a separate (usually smaller) region for the A side, where A reaches beyond the
+ * articular surface outside the joint (the talar neck and head in front of the dome).
  */
-function joint(name, A, B, surface, region, G, g = 0.0012) {
+function makeRegion(region) {
+  const rc = region.c, rr = region.r;
+  const planes = (region.planes || []).map(([p, n]) => new Plane(p, n));
+  const R = (x, y, z) => {
+    // positive inside the region
+    let v = rr - Math.sqrt((x - rc[0]) ** 2 + (y - rc[1]) ** 2 + (z - rc[2]) ** 2);
+    for (const P of planes) {
+      const q = -P.d(x, y, z);
+      if (q < v) v = q;
+    }
+    return v;
+  };
+  return { R, rc, rr };
+}
+
+function joint(name, A, B, surface, region, G, g = 0.0012, opts = {}) {
   const j = { name, A: [].concat(A), B: [].concat(B), surface, region, G, g };
   const s = surface;
   if (s.type === 'sphere') {
@@ -625,33 +642,26 @@ function joint(name, A, B, surface, region, G, g = 0.0012) {
     };
     j.centre = s.c;
   }
-  const rc = region.c, rr = region.r;
-  const planes = (region.planes || []).map(([p, n]) => new Plane(p, n));
-  j.R = (x, y, z) => {
-    // positive inside the region
-    let v = rr - Math.sqrt((x - rc[0]) ** 2 + (y - rc[1]) ** 2 + (z - rc[2]) ** 2);
-    for (const P of planes) {
-      const q = -P.d(x, y, z);
-      if (q < v) v = q;
-    }
-    return v;
-  };
-  j.regionC = rc;
-  j.regionR = rr;
+  const regB = makeRegion(region);
+  const regA = opts.regionA ? makeRegion(opts.regionA) : regB;
+  j.R = regB.R;
+  j.regionC = regB.rc;
+  j.regionR = regB.rr;
   JOINTS.push(j);
-  for (const id of j.A) byId[id].carves.push({ j, side: 1, S: j.S });
-  for (const id of j.B) byId[id].carves.push({ j, side: -1, S: j.SB });
+  for (const id of j.A) byId[id].carves.push({ j, side: 1, S: j.S, ...regA });
+  for (const id of j.B) byId[id].carves.push({ j, side: -1, S: j.SB, ...regB });
   return j;
 }
 
 // ankle: dome (cylinder), medial and lateral facets, syndesmosis
 joint('ankle', 'talus', 'tibia', { type: 'cyl', c: ANKLE_C, axis: ANKLE_AXIS, r: R_DOME, h: 0.058 },
-  { c: add(ANKLE_C, [0, 0.04, 0]), r: 0.09, planes: [[[0, 0.262, 0], [0, -1, 0]], [[0, 0, 0.335], [0, 0, 1]]] }, 0.011, 0.0014);
+  { c: add(ANKLE_C, [0, 0.04, 0]), r: 0.09, planes: [[[0, 0.262, 0], [0, -1, 0]], [[0, 0, 0.335], [0, 0, 1]]] }, 0.011, 0.0014,
+  { regionA: { c: add(ANKLE_C, [0, 0.04, 0]), r: 0.078, planes: [[[0, 0.262, 0], [0, -1, 0]], [[0, 0, 0.3], [0, 0, 1]]] } });
 joint('ankleMedial', 'talus', 'tibia', { type: 'plane', p: [0.063, 0.29, 0.255], n: [1, -0.04, 0] },
   { c: [0.07, 0.29, 0.256], r: 0.06, planes: [[[0, 0.334, 0], [0, 1, 0]], [[0.042, 0, 0], [-1, 0, 0]]] }, 0.009, 0.0014);
 joint('ankleLateral', 'talus', 'fibula', { type: 'plane', p: [-0.055, 0.272, 0.236], n: [-1, 0.33, 0.04] },
   { c: [-0.066, 0.27, 0.232], r: 0.06, planes: [[[-0.035, 0, 0], [1, 0, 0]]] }, 0.009, 0.0014);
-joint('tibiofibular', 'fibula', 'tibia', { type: 'sphere', c: [-0.077, 0.372, 0.208], r: 0.034 },
+joint('tibiofibular', 'fibula', 'tibia', { type: 'plane', p: [-0.05, 0.37, 0.215], n: [1, 0, 0.3] },
   { c: [-0.052, 0.372, 0.222], r: 0.05, planes: [[[0, 0.326, 0], [0, -1, 0]]] }, 0.012, 0.012);
 
 // subtalar and talocalcaneonavicular
@@ -740,11 +750,10 @@ function evalRest(b, x, y, z) {
   let carved = false;
   const C = b.carves;
   for (let i = 0; i < C.length; i++) {
-    const { j, side } = C[i];
-    const rc = j.regionC;
+    const { j, side, rc, rr } = C[i];
     const dx = x - rc[0], dy = y - rc[1], dz = z - rc[2];
-    if (dx * dx + dy * dy + dz * dz > (j.regionR + 0.03) * (j.regionR + 0.03)) continue;
-    const reg = j.R(x, y, z);
+    if (dx * dx + dy * dy + dz * dz > (rr + 0.03) * (rr + 0.03)) continue;
+    const reg = C[i].R(x, y, z);
     const S = side * C[i].S(x, y, z);
     let cB = S + j.G / 2;
     let cO = S + j.g / 2;

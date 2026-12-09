@@ -7,7 +7,8 @@
   "Depth under the skin used for the paths: great and small saphenous veins about 4 mm (less over the malleoli where the tissue is thin); marginal veins and dorsal arch about 3 mm; dorsal network and metatarsal veins about 2 mm; digital veins about 1.5 mm; plantar arch about 2.5 mm; plantar network 3-4 mm; anteromedial and lateral lymphatic collectors 1.2-1.5 mm (close to the dermis); posteromedial and posterior lymphatic collectors about 4.5 mm (on the deep fascia).",
   "Flow: superficial foot veins drain to the edges of the foot and into the two saphenous veins, which carry blood toward the heart. Perforators (paths drawn from the superficial end to the deep end) carry blood from superficial to deep in the leg; in the foot most perforators are valveless or let blood pass from deep to superficial.",
   "Valves are described in each entry as a note. Their positions are not modelled as geometry.",
-  "The superficial venous system varies more than any other part of the anatomy. The model shows the common pattern; each entry states the main variants and their frequency where an open source gives one.",
+  "Superficial veins vary a great deal between people. The model shows the common pattern; each entry states the main variants and their frequency where an open source gives one.",
+  "Tissue layer: all these vessels lie in the subcutaneous tissue (expected ids in fat-bursae-skin-nails: subcutaneous-tissue-of-dorsum-of-foot, subcutaneous-tissue-of-ankle, subcutaneous-tissue-of-sole-midfoot). On the top of the foot the marginal veins and the dorsal arch lie under a thin membranous layer (membranous-layer-of-subcutaneous-tissue-of-foot) and the dorsal network lies superficial to it (ricci-pl86, caggiati2004). The perforators pierce the deep fascia.",
   "The two networks (dorsal venous network of the foot and plantar venous network) use geometry.kind \"network\": geometry.path is the main channel and geometry.vessels lists representative sub-channels, each with its own path and diameter.",
   "Links to structures in other regions (saphenous and sural nerves, deep veins, crural fascia, calcaneal tendon) are given in crossRegion with the expected id, not as validated references, because those regions are written separately.",
   "Names follow Terminologia Anatomica and the international interdisciplinary consensus on lower-limb vein nomenclature (2002, extended 2005), which classifies perforators by location; older eponyms (Cockett, Leonardo) are listed in aka."
@@ -554,7 +555,7 @@
     {
      "name": "deep fascia of the leg (crural fascia)",
      "expectedId": "crural-fascia",
-     "region": "fat-bursae-skin-nails",
+     "region": "leg-muscles-tendons",
      "relation": "superficial-to",
      "note": "The vein lies on the deep fascia, under the saphenous fascia.",
      "sourceIds": [
