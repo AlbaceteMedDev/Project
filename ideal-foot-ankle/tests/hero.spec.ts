@@ -135,7 +135,7 @@ test.describe('home stage, with JavaScript', () => {
     expect(await state()).toEqual([true, false, true]);
     await expect(page.locator('[data-chapter]').nth(1).getByRole('heading')).toBeVisible();
     await expect(page.locator('[data-chapter]').nth(0).getByRole('heading')).toBeHidden();
-    await expect(page.locator('[data-status]')).toHaveText(/^Chapter 2 of 3: /);
+    await expect(page.locator('ifa-hero [data-status]')).toHaveText(/^Chapter 2 of 3: /);
   });
 });
 

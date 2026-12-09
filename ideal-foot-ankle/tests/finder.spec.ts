@@ -17,14 +17,14 @@ async function ready(page: Page) {
 
 const exactly = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
 const zoneButton = (page: Page, label: string) =>
-  page.locator('[data-zones] button').filter({ has: page.locator('.finder__zone-label', { hasText: exactly(label) }) });
-const viewButton = (page: Page, label: string) => page.locator('[data-views] button', { hasText: label });
+  page.locator('#finder [data-zones] button').filter({ has: page.locator('.finder__zone-label', { hasText: exactly(label) }) });
+const viewButton = (page: Page, label: string) => page.locator('#finder [data-views] button', { hasText: label });
 
 /** The view on show: the frame's data-view, and the one base that is visible. */
 async function shownView(page: Page): Promise<{ frame: string | null; visible: string[] }> {
   return page.evaluate(() => {
-    const frame = document.querySelector<HTMLElement>('[data-frame]');
-    const visible = [...document.querySelectorAll<HTMLElement>('[data-base]')]
+    const frame = document.querySelector<HTMLElement>('#finder [data-frame]');
+    const visible = [...document.querySelectorAll<HTMLElement>('#finder [data-base]')]
       .filter((b) => getComputedStyle(b).visibility === 'visible')
       .map((b) => b.dataset.base ?? '');
     return { frame: frame?.dataset.view ?? null, visible };
@@ -44,13 +44,13 @@ test.describe('finder', () => {
   });
 
   test('the zone list is a labelled group of toggle buttons with hints', async ({ page }) => {
-    const group = page.getByRole('group', { name: 'Choose a place' });
+    const group = page.locator('#finder').getByRole('group', { name: 'Choose a place' });
     await expect(group).toBeVisible();
     const buttons = group.getByRole('button');
     await expect(buttons).toHaveCount(10);
     for (const b of await buttons.all()) await expect(b).toHaveAttribute('aria-pressed', 'false');
     await expect(zoneButton(page, 'Heel')).toContainText('Pain under or behind the heel');
-    await expect(page.locator('[data-zones] a')).toHaveCount(0);
+    await expect(page.locator('#finder [data-zones] a')).toHaveCount(0);
   });
 
   test('choosing by click shows that zone, its view, the address and the status line', async ({ page }) => {
@@ -58,7 +58,7 @@ test.describe('finder', () => {
     await expect(zoneButton(page, 'Heel')).toHaveAttribute('aria-pressed', 'true');
     const result = page.locator('#zone-heel');
     await expect(result).toBeVisible();
-    await expect(page.locator('[data-result]:visible')).toHaveCount(1);
+    await expect(page.locator('#finder [data-result]:visible')).toHaveCount(1);
     await expect(result.getByRole('heading', { name: 'Heel' })).toBeVisible();
     await expect(result.getByRole('link', { name: 'Plantar fasciitis', exact: true })).toBeVisible();
     // the order: conditions, then treatments, then the request and the three offices
@@ -71,7 +71,7 @@ test.describe('finder', () => {
     expect(await page.evaluate(() => sessionStorage.getItem('ifa:zone'))).toBe('heel');
     expect((await shownView(page)).frame).toBe('sole');
     const count = await result.getAttribute('data-count');
-    await expect(page.getByRole('status')).toHaveText(`Heel: ${count}.`);
+    await expect(page.locator('#finder').getByRole('status')).toHaveText(`Heel: ${count}.`);
   });
 
   test('choosing from the list switches to the zone’s own view', async ({ page }) => {
@@ -79,13 +79,13 @@ test.describe('finder', () => {
     await expect.poll(async () => (await shownView(page)).frame).toBe('back');
     await expect.poll(async () => (await shownView(page)).visible).toEqual(['back']);
     await expect(viewButton(page, 'Back')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-shapes="back"] .finder__hit[data-zone="achilles"]')).toHaveClass(/is-on/);
+    await expect(page.locator('#finder [data-shapes="back"] .finder__hit[data-zone="achilles"]')).toHaveClass(/is-on/);
   });
 
   test('choosing on the foot keeps the view', async ({ page }) => {
     await viewButton(page, 'Inner side').click();
     await expect.poll(async () => (await shownView(page)).frame).toBe('inner');
-    const hit = page.locator('[data-shapes="inner"] .finder__hit[data-zone="heel"]');
+    const hit = page.locator('#finder [data-shapes="inner"] .finder__hit[data-zone="heel"]');
     const box = await hit.boundingBox();
     expect(box).not.toBeNull();
     // click inside the shape: the middle of its box lies inside for the heel
@@ -96,7 +96,7 @@ test.describe('finder', () => {
   });
 
   test('the view switch is four real buttons, one pressed', async ({ page }) => {
-    const views = page.getByRole('group', { name: 'View of the foot' }).getByRole('button');
+    const views = page.locator('#finder').getByRole('group', { name: 'View of the foot' }).getByRole('button');
     await expect(views).toHaveText(['Sole', 'Inner side', 'Back', 'Top']);
     for (const [label, id] of [
       ['Top', 'top'],
@@ -107,7 +107,7 @@ test.describe('finder', () => {
       await viewButton(page, label).click();
       await expect(viewButton(page, label)).toHaveAttribute('aria-pressed', 'true');
       await expect.poll(async () => (await shownView(page)).visible).toEqual([id]);
-      await expect(page.locator('[data-views] [aria-pressed="true"]')).toHaveCount(1);
+      await expect(page.locator('#finder [data-views] [aria-pressed="true"]')).toHaveCount(1);
     }
   });
 
@@ -134,9 +134,9 @@ test.describe('finder', () => {
 
     await page.keyboard.press('Escape');
     await expect(zoneButton(page, 'Big-toe joint')).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('[data-result]:visible')).toHaveCount(0);
+    await expect(page.locator('#finder [data-result]:visible')).toHaveCount(0);
     await expect(zoneButton(page, 'Big-toe joint')).toBeFocused();
-    await expect(page.getByRole('status')).toHaveText('Choice cleared.');
+    await expect(page.locator('#finder').getByRole('status')).toHaveText('Choice cleared.');
     expect(new URL(page.url()).hash).toBe('');
     expect(await page.evaluate(() => sessionStorage.getItem('ifa:zone'))).toBeNull();
 
@@ -164,7 +164,7 @@ test.describe('finder', () => {
   });
 
   test('the safety lines and the illustration note are on the stage', async ({ page }) => {
-    const stage = page.locator('ifa-finder');
+    const stage = page.locator('#finder ifa-finder');
     await expect(stage.getByText('Educational, not a diagnosis.')).toBeVisible();
     await expect(stage.getByText(/call an office now\. For an emergency, call 911\./)).toBeVisible();
     await expect(stage.getByText('Illustration, not patient data.')).toBeVisible();
@@ -186,8 +186,8 @@ test.describe('finder on a narrow screen', () => {
     await ready(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    const figureTop = (await page.locator('[data-frame]').boundingBox())!.y;
-    const listTop = (await page.locator('[data-zones]').boundingBox())!.y;
+    const figureTop = (await page.locator('#finder [data-frame]').boundingBox())!.y;
+    const listTop = (await page.locator('#finder [data-zones]').boundingBox())!.y;
     expect(figureTop).toBeLessThan(listTop);
     await zoneButton(page, 'Arch').click();
     const result = page.locator('#zone-arch');
@@ -209,15 +209,15 @@ test.describe('finder with reduced motion', () => {
   test('views switch at once, with no turn', async ({ page }) => {
     await page.goto(PAGE);
     await ready(page);
-    await page.locator('[data-frame]').scrollIntoViewIfNeeded();
+    await page.locator('#finder [data-frame]').scrollIntoViewIfNeeded();
     await zoneButton(page, 'Arch').click();
     // no waiting: the view has already changed and nothing is turning
     const state = await page.evaluate(() => {
-      const frame = document.querySelector<HTMLElement>('[data-frame]')!;
-      return { view: frame.dataset.view, turning: frame.classList.contains('is-turning'), live: document.querySelector('[data-live]')!.classList.contains('is-on') };
+      const frame = document.querySelector<HTMLElement>('#finder [data-frame]')!;
+      return { view: frame.dataset.view, turning: frame.classList.contains('is-turning'), live: document.querySelector('#finder [data-live]')!.classList.contains('is-on') };
     });
     expect(state).toEqual({ view: 'inner', turning: false, live: false });
-    const duration = await page.locator('[data-base="inner"]').evaluate((el) => getComputedStyle(el).transitionDuration);
+    const duration = await page.locator('#finder [data-base="inner"]').evaluate((el) => getComputedStyle(el).transitionDuration);
     // the stylesheet's own reduced-motion rules take every transition to (next to) nothing
     expect(duration.split(',').every((d) => parseFloat(d) < 0.001)).toBe(true);
   });
@@ -228,12 +228,12 @@ test.describe('finder without JavaScript', () => {
 
   test('the zone list is links and every zone has a result in the page', async ({ page }) => {
     await page.goto(PAGE);
-    const links = page.locator('[data-zones] a[href^="#zone-"]');
+    const links = page.locator('#finder [data-zones] a[href^="#zone-"]');
     await expect(links).toHaveCount(10);
-    await expect(page.locator('[data-result]')).toHaveCount(10);
-    await expect(page.locator('[data-result]:visible')).toHaveCount(0);
-    await expect(page.locator('[data-empty]')).toBeVisible();
-    await expect(page.locator('[data-views]')).toBeHidden();
+    await expect(page.locator('#finder [data-result]')).toHaveCount(10);
+    await expect(page.locator('#finder [data-result]:visible')).toHaveCount(0);
+    await expect(page.locator('#finder [data-empty]')).toBeVisible();
+    await expect(page.locator('#finder [data-views]')).toBeHidden();
     expect((await shownView(page)).visible).toEqual(['sole']);
   });
 
@@ -241,9 +241,9 @@ test.describe('finder without JavaScript', () => {
     await page.goto(`${PAGE}#zone-achilles`);
     const result = page.locator('#zone-achilles');
     await expect(result).toBeVisible();
-    await expect(page.locator('[data-result]:visible')).toHaveCount(1);
+    await expect(page.locator('#finder [data-result]:visible')).toHaveCount(1);
     await expect(result.getByRole('link', { name: 'Achilles tendinitis', exact: true })).toBeVisible();
-    await expect(page.locator('[data-empty]')).toBeHidden();
+    await expect(page.locator('#finder [data-empty]')).toBeHidden();
     expect((await shownView(page)).visible).toEqual(['back']);
     const stroke = await page
       .locator('[data-shapes="back"] .finder__hit[data-zone="achilles"] use')
@@ -254,7 +254,7 @@ test.describe('finder without JavaScript', () => {
 
   test('following a zone link shows that zone', async ({ page }) => {
     await page.goto(PAGE);
-    await page.locator('[data-zones] a', { hasText: 'Heel' }).click();
+    await page.locator('#finder [data-zones] a', { hasText: 'Heel' }).click();
     await expect(page.locator('#zone-heel')).toBeVisible();
     expect((await shownView(page)).visible).toEqual(['sole']);
   });
@@ -279,7 +279,7 @@ test.describe('finder in its no-script state', () => {
     await page.goto(`${PAGE}#zone-skin`);
     await page.evaluate(() => document.documentElement.classList.remove('js'));
     await expect(page.locator('#zone-skin')).toBeVisible();
-    await expect(page.locator('[data-zones] a')).toHaveCount(10);
+    await expect(page.locator('#finder [data-zones] a')).toHaveCount(10);
     await axe(page);
   });
 });

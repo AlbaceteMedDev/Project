@@ -909,7 +909,7 @@ const defs: HotspotDef[] = [
     id: 'big-toe-top',
     label: 'Top of big toe',
     zone: 'big-toe-joint',
-    views: ['dorsal', 'medial'],
+    views: ['dorsal'], // Not on the inner view: there its dot crowds the bump dot below 24px target spacing.
     anchor: {
       landmark: 'joint.mtp1',
       at: [0.118, 0.138, 0.735],
@@ -1104,7 +1104,7 @@ const defs: HotspotDef[] = [
     id: 'lesser-toes',
     label: 'Top of smaller toes',
     zone: 'toes',
-    views: ['dorsal', 'medial', 'lateral'],
+    views: ['dorsal', 'lateral'], // Not on the inner view: there its dot crowds the toenail dot below 24px target spacing.
     anchor: {
       landmark: 'phalanxMiddle2.baseDorsal',
       at: [0.046, 0.066, 0.902],
