@@ -754,7 +754,7 @@ const NEIGHBOURS = [];
  * ==================================================================================== */
 
 /** Scratch shared by the evaluators (no allocation in the hot path). */
-const SCR = { dO: 0, carved: false };
+const SCR = { dO: 0, carved: false, dRaw: 0 };
 
 /** Osseous signed distance at rest-frame point; also sets SCR.dO (articular, with cartilage). */
 function evalRest(b, x, y, z) {
@@ -1172,7 +1172,7 @@ export function makeSkeleton(state = {}) {
   const Q = [0, 0, 0];
   function evalPosed(P, x, y, z) {
     const b = P.b;
-    let best = Infinity, bestO = Infinity, bx = 0, by = 0, bz = 0, carved = false;
+    let best = Infinity, bestO = Infinity, bestRaw = Infinity, bx = 0, by = 0, bz = 0, carved = false;
     const C = P.cuts;
     for (let f = 0; f < P.frags.length; f++) {
       const I = P.frags[f].inv;
@@ -1183,6 +1183,7 @@ export function makeSkeleton(state = {}) {
         qz = I.r6 * x + I.r7 * y + I.r8 * z + I.t2;
       }
       let dB = evalRest(b, qx, qy, qz);
+      const dRaw = dB;
       let dO = SCR.dO;
       const k = P.frags[f].cut;
       for (let c = 0; c < C.length; c++) {
@@ -1194,6 +1195,7 @@ export function makeSkeleton(state = {}) {
       if (dB < best) {
         best = dB;
         bestO = dO;
+        bestRaw = dRaw;
         bx = qx; by = qy; bz = qz;
         carved = SCR.carved;
       } else if (dO < bestO) bestO = dO;
@@ -1206,6 +1208,7 @@ export function makeSkeleton(state = {}) {
     Q[0] = bx; Q[1] = by; Q[2] = bz;
     SCR.dO = bestO;
     SCR.carved = carved;
+    SCR.dRaw = bestRaw; // distance to the bone's own surface, ignoring cuts and resections
     return best;
   }
 
@@ -1219,7 +1222,8 @@ export function makeSkeleton(state = {}) {
       if (x < bx[0] || x > bx[3] || y < bx[1] || y > bx[4] || z < bx[2] || z > bx[5]) continue;
       const dB = evalPosed(P, x, y, z);
       if (dB < 0) {
-        const t = insideTissue(P.b, Q[0], Q[1], Q[2], dB, out);
+        // the cortex follows the bone's own surface: a cut or resected face shows cancellous bone
+        const t = insideTissue(P.b, Q[0], Q[1], Q[2], SCR.dRaw < dB ? SCR.dRaw : dB, out);
         out.tissue = t;
         out.bone = i;
         out.depth = -dB;

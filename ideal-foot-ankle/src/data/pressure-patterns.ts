@@ -12,7 +12,7 @@
  * - Educational, not a diagnosis: show EDUCATIONAL_LINE and URGENT_LINE from ./hotspots beside
  *   the image.
  */
-import { sourcesFor, type HotspotSource } from './hotspots';
+import { sourcesFor, type HotspotSource } from './hotspots.ts';
 
 export const pressureRegions = ['heel', 'midfoot-lateral', 'midfoot-medial', 'met1', 'met2-3', 'met4-5', 'hallux', 'lesser-toes'] as const;
 export type PressureRegion = (typeof pressureRegions)[number];
