@@ -546,21 +546,35 @@
         {
           "type": "accompanies",
           "targetName": "Deep fibular nerve",
-          "note": "the nerve lies lateral to the artery in the lower leg"
+          "note": "the nerve lies lateral to the artery in the lower leg",
+          "targetIds": [
+            "deep-fibular-nerve"
+          ]
         },
         {
           "type": "passes-under",
-          "targetName": "Superior and inferior extensor retinacula"
+          "targetName": "Superior and inferior extensor retinacula",
+          "targetIds": [
+            "superior-extensor-retinaculum",
+            "inferior-extensor-retinaculum"
+          ]
         },
         {
           "type": "between",
           "targetName": "Tibialis anterior and extensor hallucis longus",
-          "note": "higher up; then between extensor hallucis longus and the first tendon of extensor digitorum longus at the ankle"
+          "note": "higher up; then between extensor hallucis longus and the first tendon of extensor digitorum longus at the ankle",
+          "targetIds": [
+            "tibialis-anterior-muscle",
+            "extensor-hallucis-longus-muscle"
+          ]
         },
         {
           "type": "crosses",
           "targetName": "Extensor hallucis longus tendon",
-          "note": "the tendon crosses in front of the artery from lateral to medial just above the ankle"
+          "note": "the tendon crosses in front of the artery from lateral to medial just above the ankle",
+          "targetIds": [
+            "extensor-hallucis-longus-tendon"
+          ]
         }
       ],
       "function": "Carries blood down the front of the leg to the front of the ankle and, as the dorsalis pedis artery, to the top of the foot.",
@@ -769,20 +783,33 @@
       "relationsOtherRegions": [
         {
           "type": "lateral-to",
-          "targetName": "Extensor hallucis longus tendon"
+          "targetName": "Extensor hallucis longus tendon",
+          "targetIds": [
+            "extensor-hallucis-longus-tendon"
+          ]
         },
         {
           "type": "medial-to",
-          "targetName": "Extensor digitorum longus tendon (first slip) and deep fibular nerve"
+          "targetName": "Extensor digitorum longus tendon (first slip) and deep fibular nerve",
+          "targetIds": [
+            "extensor-digitorum-longus-tendon-2",
+            "deep-fibular-nerve"
+          ]
         },
         {
           "type": "passes-under",
-          "targetName": "Inferior extensor retinaculum"
+          "targetName": "Inferior extensor retinaculum",
+          "targetIds": [
+            "inferior-extensor-retinaculum"
+          ]
         },
         {
           "type": "passes-under",
           "targetName": "Extensor hallucis brevis",
-          "note": "the muscle crosses over the artery near its end"
+          "note": "the muscle crosses over the artery near its end",
+          "targetIds": [
+            "extensor-hallucis-brevis"
+          ]
         }
       ],
       "function": "The main artery on the top of the foot. It supplies the skin, joints and small muscles of the dorsum and, through the deep plantar artery, helps fill the arch of arteries in the sole.",
@@ -831,7 +858,7 @@
         }
       ],
       "variation": {
-        "note": "Usual pattern in about two-thirds of feet; absent in about 2-10% (6.9% on CT angiography) and replaced by the perforating branch of the fibular artery in about 2-12%; it often curves laterally.",
+        "note": "Usual pattern in about two-thirds of feet; absent in about 2-10% (6.9% on CT angiography) and replaced by the perforating branch of the fibular artery in about 2-12%.",
         "sourceIds": [
           "hemamalini2021dpa",
           "nguyen2021cta",
@@ -950,7 +977,11 @@
       "relationsOtherRegions": [
         {
           "type": "passes-under",
-          "targetName": "Extensor hallucis longus and tibialis anterior tendons"
+          "targetName": "Extensor hallucis longus and tibialis anterior tendons",
+          "targetIds": [
+            "extensor-hallucis-longus-tendon",
+            "tibialis-anterior-tendon"
+          ]
         }
       ],
       "function": "Takes blood from the front ankle artery to the inner ankle bone and joins the network of small arteries around it.",
@@ -1086,7 +1117,11 @@
       "relationsOtherRegions": [
         {
           "type": "passes-under",
-          "targetName": "Extensor digitorum longus and fibularis tertius tendons"
+          "targetName": "Extensor digitorum longus and fibularis tertius tendons",
+          "targetIds": [
+            "extensor-digitorum-longus-tendon",
+            "fibularis-tertius-tendon"
+          ]
         }
       ],
       "function": "Takes blood to the outer ankle bone and joins branches of the fibular and lateral tarsal arteries around the outer ankle.",
@@ -1252,27 +1287,43 @@
         {
           "type": "passes-under",
           "targetName": "Flexor retinaculum",
-          "note": "in the tarsal tunnel"
+          "note": "in the tarsal tunnel",
+          "targetIds": [
+            "flexor-retinaculum"
+          ]
         },
         {
           "type": "posterior-to",
           "targetName": "Tibialis posterior and flexor digitorum longus tendons",
-          "note": "order behind the malleolus from front to back: tibialis posterior, flexor digitorum longus, artery with its veins, tibial nerve, flexor hallucis longus"
+          "note": "order behind the malleolus from front to back: tibialis posterior, flexor digitorum longus, artery with its veins, tibial nerve, flexor hallucis longus",
+          "targetIds": [
+            "tibialis-posterior-tendon",
+            "flexor-digitorum-longus-tendon"
+          ]
         },
         {
           "type": "accompanies",
           "targetName": "Tibial nerve",
-          "note": "the nerve lies just behind (lateral to) the artery"
+          "note": "the nerve lies just behind (lateral to) the artery",
+          "targetIds": [
+            "tibial-nerve"
+          ]
         },
         {
           "type": "medial-to",
           "targetName": "Calcaneal tendon",
-          "note": "parallel to its medial border in the lower leg"
+          "note": "parallel to its medial border in the lower leg",
+          "targetIds": [
+            "calcaneal-tendon"
+          ]
         },
         {
           "type": "passes-under",
           "targetName": "Abductor hallucis",
-          "note": "divides deep to its origin"
+          "note": "divides deep to its origin",
+          "targetIds": [
+            "abductor-hallucis"
+          ]
         }
       ],
       "function": "Carries blood down the back of the leg, behind the inner ankle bone, into the sole. Its branches supply the heel and almost all of the sole.",
@@ -1467,11 +1518,17 @@
         {
           "type": "between",
           "targetName": "Tibialis posterior and flexor hallucis longus",
-          "note": "in a fibrous canal, covered by flexor hallucis longus"
+          "note": "in a fibrous canal, covered by flexor hallucis longus",
+          "targetIds": [
+            "flexor-hallucis-longus-muscle"
+          ]
         },
         {
           "type": "posterior-to",
-          "targetName": "Interosseous membrane"
+          "targetName": "Interosseous membrane",
+          "targetIds": [
+            "interosseous-membrane-of-leg"
+          ]
         }
       ],
       "function": "Runs down the back of the leg close to the fibula and ends behind the outer ankle, supplying the outer ankle and heel and linking with the front and back leg arteries.",
@@ -1489,7 +1546,7 @@
           ]
         },
         {
-          "note": "It sometimes replaces a small posterior tibial artery or, through its perforating branch, the dorsalis pedis; surgeons check for this before operations.",
+          "note": "It sometimes replaces a small posterior tibial artery or, through its perforating branch, the dorsalis pedis, which matters when planning foot and ankle surgery or flaps.",
           "services": [],
           "sourceIds": [
             "kishman2009",
@@ -1633,11 +1690,17 @@
         {
           "type": "pierces",
           "targetName": "Interosseous membrane",
-          "note": "about 5 cm above the lateral malleolus"
+          "note": "about 5 cm above the lateral malleolus",
+          "targetIds": [
+            "interosseous-membrane-of-leg"
+          ]
         },
         {
           "type": "anterior-to",
-          "targetName": "Anterior tibiofibular ligament"
+          "targetName": "Anterior tibiofibular ligament",
+          "targetIds": [
+            "anterior-inferior-tibiofibular-ligament"
+          ]
         }
       ],
       "function": "Passes from the back to the front of the leg above the outer ankle and links the fibular artery with the front ankle and foot arteries.",
@@ -1764,7 +1827,10 @@
         {
           "type": "passes-under",
           "targetName": "Extensor digitorum longus",
-          "note": "runs between the extensor tendons before reaching the fascia"
+          "note": "runs between the extensor tendons before reaching the fascia",
+          "targetIds": [
+            "extensor-digitorum-longus-muscle"
+          ]
         }
       ],
       "function": "Feeds the skin and bone just above the front of the ankle and links the front ankle artery with the fibular artery branches.",
@@ -1874,7 +1940,10 @@
       "relationsOtherRegions": [
         {
           "type": "passes-under",
-          "targetName": "Tibialis anterior tendon"
+          "targetName": "Tibialis anterior tendon",
+          "targetIds": [
+            "tibialis-anterior-tendon"
+          ]
         }
       ],
       "function": "Supplies the skin and bone covering on the front and inner side of the lower shin.",
@@ -2084,7 +2153,7 @@
             "elsaidy2009lca",
             "chang2010lca"
           ],
-          "note": "About 1.73 mm in one series and 1.3-1.5 mm in another."
+          "note": "About 1.7 mm in one series and 1.3-1.5 mm in another."
         }
       },
       "parent": "fibular-artery",
@@ -2107,16 +2176,26 @@
       "relationsOtherRegions": [
         {
           "type": "lateral-to",
-          "targetName": "Calcaneal tendon"
+          "targetName": "Calcaneal tendon",
+          "targetIds": [
+            "calcaneal-tendon"
+          ]
         },
         {
           "type": "posterior-to",
-          "targetName": "Fibularis longus and brevis tendons"
+          "targetName": "Fibularis longus and brevis tendons",
+          "targetIds": [
+            "fibularis-longus-tendon",
+            "fibularis-brevis-tendon"
+          ]
         },
         {
           "type": "accompanies",
           "targetName": "Sural nerve",
-          "note": "nearby on the outer heel"
+          "note": "nearby on the outer heel",
+          "targetIds": [
+            "sural-nerve"
+          ]
         }
       ],
       "function": "Supplies the skin, fat and bone covering on the outer side of the heel and joins the arteries around the outer ankle and the back of the heel.",
@@ -2134,7 +2213,7 @@
         }
       ],
       "variation": {
-        "note": "Pierces the deep fascia about 3.8 cm (up to 4.5 cm) above the malleolus-to-tendon-insertion line and crosses it about 2.6 cm behind the malleolus; position varies by about a centimetre.",
+        "note": "Pierces the deep fascia about 3.8 cm (up to 4.5 cm) above the midpoint of the line from the lateral malleolus to the calcaneal tendon insertion and crosses that line about 2.6 cm behind the malleolus; its exact position varies between people.",
         "sourceIds": [
           "elsaidy2009lca",
           "sirisreetreerux2019"
@@ -2236,7 +2315,10 @@
       "relationsOtherRegions": [
         {
           "type": "passes-under",
-          "targetName": "Flexor hallucis longus"
+          "targetName": "Flexor hallucis longus",
+          "targetIds": [
+            "flexor-hallucis-longus-muscle"
+          ]
         }
       ],
       "function": "A cross-link behind the lower tibia between the posterior tibial and fibular arteries, so blood can reach the foot by either route.",
@@ -2348,7 +2430,10 @@
       "relationsOtherRegions": [
         {
           "type": "posterior-to",
-          "targetName": "Tibialis posterior tendon"
+          "targetName": "Tibialis posterior tendon",
+          "targetIds": [
+            "tibialis-posterior-tendon"
+          ]
         }
       ],
       "function": "Winds around the back of the inner ankle bone and joins the medial malleolar network.",
@@ -2471,7 +2556,10 @@
       "relationsOtherRegions": [
         {
           "type": "pierces",
-          "targetName": "Flexor retinaculum"
+          "targetName": "Flexor retinaculum",
+          "targetIds": [
+            "flexor-retinaculum"
+          ]
         }
       ],
       "function": "Several branches that pierce the band over the tarsal tunnel to supply the fat, skin and muscles of the inner and under side of the heel.",
@@ -2620,7 +2708,11 @@
         {
           "type": "between",
           "targetName": "Flexor digitorum longus and flexor hallucis longus tendon sheaths",
-          "note": "where it enters the canal"
+          "note": "where it enters the canal",
+          "targetIds": [
+            "flexor-digitorum-longus-tendon-sheath",
+            "flexor-hallucis-longus-tendon-sheath"
+          ]
         }
       ],
       "function": "Runs through the tunnel between the talus and heel bone and is the main blood supply to the body of the talus.",
@@ -2868,7 +2960,10 @@
       "relationsOtherRegions": [
         {
           "type": "passes-under",
-          "targetName": "Extensor digitorum brevis"
+          "targetName": "Extensor digitorum brevis",
+          "targetIds": [
+            "extensor-digitorum-brevis"
+          ]
         }
       ],
       "function": "Arches outward over the midfoot bones under the short toe-extensor muscle, supplying it and the midfoot joints and joining the outer ankle arteries.",
@@ -3113,7 +3208,11 @@
       "relationsOtherRegions": [
         {
           "type": "passes-under",
-          "targetName": "Extensor digitorum longus and brevis tendons"
+          "targetName": "Extensor digitorum longus and brevis tendons",
+          "targetIds": [
+            "extensor-digitorum-longus-tendon",
+            "extensor-digitorum-brevis"
+          ]
         }
       ],
       "function": "Runs outward across the bases of the long foot bones and gives off the arteries for the second to fourth spaces between them.",
@@ -3274,7 +3373,10 @@
         {
           "type": "passes-over",
           "targetName": "First dorsal interosseous muscle",
-          "note": "most often between the muscle and the first metatarsal; sometimes within or beneath it"
+          "note": "most often between the muscle and the first metatarsal; sometimes within or beneath it",
+          "targetIds": [
+            "dorsal-interosseous-1"
+          ]
         }
       ],
       "function": "Continues the top-of-foot artery forward between the first and second toe bones and supplies the facing sides of the big and second toes.",
@@ -3405,7 +3507,10 @@
       "relationsOtherRegions": [
         {
           "type": "between",
-          "targetName": "Two heads of the first dorsal interosseous muscle"
+          "targetName": "Two heads of the first dorsal interosseous muscle",
+          "targetIds": [
+            "dorsal-interosseous-1"
+          ]
         }
       ],
       "function": "Dives from the top of the foot through the first space between the long bones to the sole, where it joins the lateral plantar artery to complete the deep plantar arch.",
@@ -3545,7 +3650,10 @@
       "relationsOtherRegions": [
         {
           "type": "passes-over",
-          "targetName": "Second dorsal interosseous muscle"
+          "targetName": "Second dorsal interosseous muscle",
+          "targetIds": [
+            "dorsal-interosseous-2"
+          ]
         }
       ],
       "function": "Runs forward on top of the 2nd space between the long toe bones and splits at the web into small arteries for the facing sides of the toes.",
@@ -3683,7 +3791,10 @@
       "relationsOtherRegions": [
         {
           "type": "passes-over",
-          "targetName": "Third dorsal interosseous muscle"
+          "targetName": "Third dorsal interosseous muscle",
+          "targetIds": [
+            "dorsal-interosseous-3"
+          ]
         }
       ],
       "function": "Runs forward on top of the 3rd space between the long toe bones and splits at the web into small arteries for the facing sides of the toes.",
@@ -3822,7 +3933,10 @@
       "relationsOtherRegions": [
         {
           "type": "passes-over",
-          "targetName": "Fourth dorsal interosseous muscle"
+          "targetName": "Fourth dorsal interosseous muscle",
+          "targetIds": [
+            "dorsal-interosseous-4"
+          ]
         }
       ],
       "function": "Runs forward on top of the 4th space between the long toe bones and splits at the web into small arteries for the facing sides of the toes.",
@@ -3947,12 +4061,18 @@
         {
           "type": "passes-under",
           "targetName": "Abductor hallucis",
-          "note": "at first deep to it"
+          "note": "at first deep to it",
+          "targetIds": [
+            "abductor-hallucis"
+          ]
         },
         {
           "type": "accompanies",
           "targetName": "Medial plantar nerve",
-          "note": "the artery is on the medial side of the nerve"
+          "note": "the artery is on the medial side of the nerve",
+          "targetIds": [
+            "medial-plantar-nerve"
+          ]
         }
       ],
       "function": "The smaller end branch of the posterior tibial artery. It supplies the inner side of the sole and the big toe.",
@@ -4026,9 +4146,9 @@
           {
             "anchor": "medialCuneiformPlantarMedial",
             "offsetMm": [
-              -5.5,
-              -9.5,
-              -9
+              -4.5,
+              -9,
+              -8.5
             ],
             "note": "along the medial side of the sole"
           },
@@ -4078,7 +4198,11 @@
       "relationsOtherRegions": [
         {
           "type": "between",
-          "targetName": "Abductor hallucis and flexor digitorum brevis"
+          "targetName": "Abductor hallucis and flexor digitorum brevis",
+          "targetIds": [
+            "abductor-hallucis",
+            "flexor-digitorum-brevis"
+          ]
         }
       ],
       "function": "Runs forward in the inner sole and joins the arteries of the big toe and first spaces, supplying the skin of the inner sole.",
@@ -4159,27 +4283,27 @@
           {
             "anchor": "medialCuneiformPlantarMedial",
             "offsetMm": [
-              3.5,
-              -0.5,
-              -4
+              4.5,
+              0,
+              -3.5
             ],
             "note": "on the medial side of the medial cuneiform, deep to abductor hallucis"
           },
           {
             "anchor": "medialCuneiformPlantarMedial",
             "offsetMm": [
-              4,
-              -3.5,
-              4
+              5,
+              -3,
+              4.5
             ],
             "note": "over the first tarsometatarsal joint"
           },
           {
             "anchor": "medialCuneiformPlantarMedial",
             "offsetMm": [
-              3.5,
-              -8.5,
-              11
+              4.5,
+              -8,
+              11.5
             ],
             "note": "toward the base of the first metatarsal, sending twigs to the medial great toe and the first plantar metatarsal artery"
           }
@@ -4218,7 +4342,10 @@
         {
           "type": "passes-under",
           "targetName": "Abductor hallucis",
-          "note": "runs on its deep surface"
+          "note": "runs on its deep surface",
+          "targetIds": [
+            "abductor-hallucis"
+          ]
         }
       ],
       "function": "Runs forward along the inner border of the foot, deep to the big-toe abductor muscle, and links with the arteries of the big toe.",
@@ -4369,17 +4496,28 @@
         {
           "type": "between",
           "targetName": "Flexor digitorum brevis and quadratus plantae",
-          "note": "in the middle of its course"
+          "note": "in the middle of its course",
+          "targetIds": [
+            "flexor-digitorum-brevis",
+            "quadratus-plantae"
+          ]
         },
         {
           "type": "between",
           "targetName": "Flexor digitorum brevis and abductor digiti minimi",
-          "note": "near the fifth metatarsal base"
+          "note": "near the fifth metatarsal base",
+          "targetIds": [
+            "flexor-digitorum-brevis",
+            "abductor-digiti-minimi"
+          ]
         },
         {
           "type": "accompanies",
           "targetName": "Lateral plantar nerve",
-          "note": "the nerve lies on its medial side"
+          "note": "the nerve lies on its medial side",
+          "targetIds": [
+            "lateral-plantar-nerve"
+          ]
         }
       ],
       "function": "The larger end branch of the posterior tibial artery. It crosses the sole toward the little-toe side, then turns inward as the deep plantar arch.",
@@ -4544,11 +4682,17 @@
         {
           "type": "passes-over",
           "targetName": "Oblique head of adductor hallucis",
-          "note": "lies on (dorsal to) it, plantar to the interossei"
+          "note": "lies on (dorsal to) it, plantar to the interossei",
+          "targetIds": [
+            "adductor-hallucis-oblique-head"
+          ]
         },
         {
           "type": "accompanies",
-          "targetName": "Deep branch of lateral plantar nerve"
+          "targetName": "Deep branch of lateral plantar nerve",
+          "targetIds": [
+            "lateral-plantar-nerve-deep-branch"
+          ]
         }
       ],
       "function": "An arch of artery deep in the sole, under the bases of the long toe bones. It joins the blood from the top and bottom of the foot and feeds the arteries to the toes.",
@@ -4679,7 +4823,11 @@
         },
         {
           "type": "passes-under",
-          "targetName": "Adductor hallucis"
+          "targetName": "Adductor hallucis",
+          "targetIds": [
+            "adductor-hallucis-oblique-head",
+            "adductor-hallucis-transverse-head"
+          ]
         }
       ],
       "function": "Runs forward from the deep plantar arch under the 1st space between the long toe bones toward the web between the toes.",
@@ -5151,20 +5299,29 @@
         {
           "type": "passes-under",
           "targetName": "Deep transverse metatarsal ligament",
-          "note": "runs plantar to it, beside the common plantar digital nerve"
+          "note": "runs plantar to it, beside the common plantar digital nerve",
+          "targetIds": [
+            "deep-transverse-metatarsal-ligament-1-2"
+          ]
         },
         {
           "type": "accompanies",
-          "targetName": "First common plantar digital nerve"
+          "targetName": "First common plantar digital nerve",
+          "targetIds": [
+            "common-plantar-digital-nerve-1"
+          ]
         }
       ],
       "function": "Short artery between the heads of the long toe bones that splits at the 1st web into the arteries for the facing sides of the toes.",
       "clinical": [
         {
-          "note": "Runs with the common digital nerve between the metatarsal heads.",
-          "services": [],
+          "note": "Runs with the common plantar digital nerve between the metatarsal heads; a Morton neuroma is scarring around this nerve, and a clot in the small veins here can feel similar.",
+          "services": [
+            "mortons-neuroma"
+          ],
           "sourceIds": [
-            "gray1918"
+            "gray1918",
+            "miranda2024pvt"
           ]
         }
       ],
@@ -5264,22 +5421,29 @@
         {
           "type": "passes-under",
           "targetName": "Deep transverse metatarsal ligament",
-          "note": "runs plantar to it, beside the common plantar digital nerve"
+          "note": "runs plantar to it, beside the common plantar digital nerve",
+          "targetIds": [
+            "deep-transverse-metatarsal-ligament-2-3"
+          ]
         },
         {
           "type": "accompanies",
-          "targetName": "Second common plantar digital nerve"
+          "targetName": "Second common plantar digital nerve",
+          "targetIds": [
+            "common-plantar-digital-nerve-2"
+          ]
         }
       ],
       "function": "Short artery between the heads of the long toe bones that splits at the 2nd web into the arteries for the facing sides of the toes.",
       "clinical": [
         {
-          "note": "Runs beside the common digital nerve in the web space where a Morton neuroma forms.",
+          "note": "Runs with the common plantar digital nerve between the metatarsal heads; a Morton neuroma is scarring around this nerve, and a clot in the small veins here can feel similar.",
           "services": [
             "mortons-neuroma"
           ],
           "sourceIds": [
-            "gray1918"
+            "gray1918",
+            "miranda2024pvt"
           ]
         }
       ],
@@ -5379,22 +5543,29 @@
         {
           "type": "passes-under",
           "targetName": "Deep transverse metatarsal ligament",
-          "note": "runs plantar to it, beside the common plantar digital nerve"
+          "note": "runs plantar to it, beside the common plantar digital nerve",
+          "targetIds": [
+            "deep-transverse-metatarsal-ligament-3-4"
+          ]
         },
         {
           "type": "accompanies",
-          "targetName": "Third common plantar digital nerve"
+          "targetName": "Third common plantar digital nerve",
+          "targetIds": [
+            "common-plantar-digital-nerve-3"
+          ]
         }
       ],
       "function": "Short artery between the heads of the long toe bones that splits at the 3rd web into the arteries for the facing sides of the toes.",
       "clinical": [
         {
-          "note": "Runs beside the common digital nerve in the web space where a Morton neuroma forms.",
+          "note": "Runs with the common plantar digital nerve between the metatarsal heads; a Morton neuroma is scarring around this nerve, and a clot in the small veins here can feel similar.",
           "services": [
             "mortons-neuroma"
           ],
           "sourceIds": [
-            "gray1918"
+            "gray1918",
+            "miranda2024pvt"
           ]
         }
       ],
@@ -5494,20 +5665,29 @@
         {
           "type": "passes-under",
           "targetName": "Deep transverse metatarsal ligament",
-          "note": "runs plantar to it, beside the common plantar digital nerve"
+          "note": "runs plantar to it, beside the common plantar digital nerve",
+          "targetIds": [
+            "deep-transverse-metatarsal-ligament-4-5"
+          ]
         },
         {
           "type": "accompanies",
-          "targetName": "Fourth common plantar digital nerve"
+          "targetName": "Fourth common plantar digital nerve",
+          "targetIds": [
+            "common-plantar-digital-nerve-4"
+          ]
         }
       ],
       "function": "Short artery between the heads of the long toe bones that splits at the 4th web into the arteries for the facing sides of the toes.",
       "clinical": [
         {
-          "note": "Runs with the common digital nerve between the metatarsal heads.",
-          "services": [],
+          "note": "Runs with the common plantar digital nerve between the metatarsal heads; a Morton neuroma is scarring around this nerve, and a clot in the small veins here can feel similar.",
+          "services": [
+            "mortons-neuroma"
+          ],
           "sourceIds": [
-            "gray1918"
+            "gray1918",
+            "miranda2024pvt"
           ]
         }
       ],
@@ -5601,7 +5781,10 @@
       "relationsOtherRegions": [
         {
           "type": "between",
-          "targetName": "Two heads of the second dorsal interosseous muscle"
+          "targetName": "Two heads of the second dorsal interosseous muscle",
+          "targetIds": [
+            "dorsal-interosseous-2"
+          ]
         }
       ],
       "function": "Rises from the deep plantar arch through the back of the 2nd space to join the artery on top of the foot.",
@@ -5695,7 +5878,10 @@
       "relationsOtherRegions": [
         {
           "type": "between",
-          "targetName": "Two heads of the third dorsal interosseous muscle"
+          "targetName": "Two heads of the third dorsal interosseous muscle",
+          "targetIds": [
+            "dorsal-interosseous-3"
+          ]
         }
       ],
       "function": "Rises from the deep plantar arch through the back of the 3rd space to join the artery on top of the foot.",
@@ -5789,7 +5975,10 @@
       "relationsOtherRegions": [
         {
           "type": "between",
-          "targetName": "Two heads of the fourth dorsal interosseous muscle"
+          "targetName": "Two heads of the fourth dorsal interosseous muscle",
+          "targetIds": [
+            "dorsal-interosseous-4"
+          ]
         }
       ],
       "function": "Rises from the deep plantar arch through the back of the 4th space to join the artery on top of the foot.",
@@ -6253,7 +6442,10 @@
       "relationsOtherRegions": [
         {
           "type": "passes-under",
-          "targetName": "Extensor hallucis longus tendon"
+          "targetName": "Extensor hallucis longus tendon",
+          "targetIds": [
+            "extensor-hallucis-longus-tendon"
+          ]
         }
       ],
       "function": "Supplies the skin and joint covering on the top of the big toe, inner side. Drawn along the first toe bone only; beyond that it is under 1 mm.",
@@ -7265,7 +7457,10 @@
       "relationsOtherRegions": [
         {
           "type": "accompanies",
-          "targetName": "Proper plantar digital nerve"
+          "targetName": "Proper plantar digital nerve",
+          "targetIds": [
+            "proper-plantar-digital-nerve-hallux-medial"
+          ]
         },
         {
           "type": "medial-to",
@@ -7276,7 +7471,7 @@
       "function": "The main artery of the inner side of the big toe, running along the underside next to the toe nerve. Drawn along the first toe bone only; beyond that it is under 1 mm.",
       "clinical": [
         {
-          "note": "Toe arteries are where diabetic artery calcification often reaches, and the big-toe pressure is used to judge whether a foot wound can heal.",
+          "note": "Diabetic artery calcification often reaches the toe arteries; toe blood pressure, measured here, helps estimate the chance that a foot wound will heal.",
           "services": [
             "diabetic-foot-care",
             "arterial-wounds"
@@ -7386,7 +7581,10 @@
       "relationsOtherRegions": [
         {
           "type": "accompanies",
-          "targetName": "Proper plantar digital nerve"
+          "targetName": "Proper plantar digital nerve",
+          "targetIds": [
+            "proper-plantar-digital-nerve-hallux-lateral"
+          ]
         },
         {
           "type": "lateral-to",
@@ -7397,7 +7595,7 @@
       "function": "The main artery of the outer side of the big toe, running along the underside next to the toe nerve. Drawn along the first toe bone only; beyond that it is under 1 mm.",
       "clinical": [
         {
-          "note": "Toe arteries are where diabetic artery calcification often reaches, and the big-toe pressure is used to judge whether a foot wound can heal.",
+          "note": "Diabetic artery calcification often reaches the toe arteries; toe blood pressure, measured here, helps estimate the chance that a foot wound will heal.",
           "services": [
             "diabetic-foot-care",
             "arterial-wounds"
@@ -7507,7 +7705,10 @@
       "relationsOtherRegions": [
         {
           "type": "accompanies",
-          "targetName": "Proper plantar digital nerve"
+          "targetName": "Proper plantar digital nerve",
+          "targetIds": [
+            "proper-plantar-digital-nerve-toe2-medial"
+          ]
         },
         {
           "type": "medial-to",
@@ -7518,7 +7719,7 @@
       "function": "The main artery of the inner side of the second toe, running along the underside next to the toe nerve. Drawn along the first toe bone only; beyond that it is under 1 mm.",
       "clinical": [
         {
-          "note": "Toe arteries are where diabetic artery calcification often reaches, and the big-toe pressure is used to judge whether a foot wound can heal.",
+          "note": "Diabetic artery calcification often reaches the toe arteries; toe blood pressure, measured here, helps estimate the chance that a foot wound will heal.",
           "services": [
             "diabetic-foot-care",
             "arterial-wounds"
@@ -7629,7 +7830,10 @@
       "relationsOtherRegions": [
         {
           "type": "accompanies",
-          "targetName": "Proper plantar digital nerve"
+          "targetName": "Proper plantar digital nerve",
+          "targetIds": [
+            "proper-plantar-digital-nerve-toe2-lateral"
+          ]
         },
         {
           "type": "lateral-to",
@@ -7640,7 +7844,7 @@
       "function": "The main artery of the outer side of the second toe, running along the underside next to the toe nerve. Drawn along the first toe bone only; beyond that it is under 1 mm.",
       "clinical": [
         {
-          "note": "Toe arteries are where diabetic artery calcification often reaches, and the big-toe pressure is used to judge whether a foot wound can heal.",
+          "note": "Diabetic artery calcification often reaches the toe arteries; toe blood pressure, measured here, helps estimate the chance that a foot wound will heal.",
           "services": [
             "diabetic-foot-care",
             "arterial-wounds"
@@ -7751,7 +7955,10 @@
       "relationsOtherRegions": [
         {
           "type": "accompanies",
-          "targetName": "Proper plantar digital nerve"
+          "targetName": "Proper plantar digital nerve",
+          "targetIds": [
+            "proper-plantar-digital-nerve-toe3-medial"
+          ]
         },
         {
           "type": "medial-to",
@@ -7762,7 +7969,7 @@
       "function": "The main artery of the inner side of the third toe, running along the underside next to the toe nerve. Drawn along the first toe bone only; beyond that it is under 1 mm.",
       "clinical": [
         {
-          "note": "Toe arteries are where diabetic artery calcification often reaches, and the big-toe pressure is used to judge whether a foot wound can heal.",
+          "note": "Diabetic artery calcification often reaches the toe arteries; toe blood pressure, measured here, helps estimate the chance that a foot wound will heal.",
           "services": [
             "diabetic-foot-care",
             "arterial-wounds"
@@ -7873,7 +8080,10 @@
       "relationsOtherRegions": [
         {
           "type": "accompanies",
-          "targetName": "Proper plantar digital nerve"
+          "targetName": "Proper plantar digital nerve",
+          "targetIds": [
+            "proper-plantar-digital-nerve-toe3-lateral"
+          ]
         },
         {
           "type": "lateral-to",
@@ -7884,7 +8094,7 @@
       "function": "The main artery of the outer side of the third toe, running along the underside next to the toe nerve. Drawn along the first toe bone only; beyond that it is under 1 mm.",
       "clinical": [
         {
-          "note": "Toe arteries are where diabetic artery calcification often reaches, and the big-toe pressure is used to judge whether a foot wound can heal.",
+          "note": "Diabetic artery calcification often reaches the toe arteries; toe blood pressure, measured here, helps estimate the chance that a foot wound will heal.",
           "services": [
             "diabetic-foot-care",
             "arterial-wounds"
@@ -7995,7 +8205,10 @@
       "relationsOtherRegions": [
         {
           "type": "accompanies",
-          "targetName": "Proper plantar digital nerve"
+          "targetName": "Proper plantar digital nerve",
+          "targetIds": [
+            "proper-plantar-digital-nerve-toe4-medial"
+          ]
         },
         {
           "type": "medial-to",
@@ -8006,7 +8219,7 @@
       "function": "The main artery of the inner side of the fourth toe, running along the underside next to the toe nerve. Drawn along the first toe bone only; beyond that it is under 1 mm.",
       "clinical": [
         {
-          "note": "Toe arteries are where diabetic artery calcification often reaches, and the big-toe pressure is used to judge whether a foot wound can heal.",
+          "note": "Diabetic artery calcification often reaches the toe arteries; toe blood pressure, measured here, helps estimate the chance that a foot wound will heal.",
           "services": [
             "diabetic-foot-care",
             "arterial-wounds"
@@ -8117,7 +8330,10 @@
       "relationsOtherRegions": [
         {
           "type": "accompanies",
-          "targetName": "Proper plantar digital nerve"
+          "targetName": "Proper plantar digital nerve",
+          "targetIds": [
+            "proper-plantar-digital-nerve-toe4-lateral"
+          ]
         },
         {
           "type": "lateral-to",
@@ -8128,7 +8344,7 @@
       "function": "The main artery of the outer side of the fourth toe, running along the underside next to the toe nerve. Drawn along the first toe bone only; beyond that it is under 1 mm.",
       "clinical": [
         {
-          "note": "Toe arteries are where diabetic artery calcification often reaches, and the big-toe pressure is used to judge whether a foot wound can heal.",
+          "note": "Diabetic artery calcification often reaches the toe arteries; toe blood pressure, measured here, helps estimate the chance that a foot wound will heal.",
           "services": [
             "diabetic-foot-care",
             "arterial-wounds"
@@ -8239,7 +8455,10 @@
       "relationsOtherRegions": [
         {
           "type": "accompanies",
-          "targetName": "Proper plantar digital nerve"
+          "targetName": "Proper plantar digital nerve",
+          "targetIds": [
+            "proper-plantar-digital-nerve-toe5-medial"
+          ]
         },
         {
           "type": "medial-to",
@@ -8250,7 +8469,7 @@
       "function": "The main artery of the inner side of the little toe, running along the underside next to the toe nerve. Drawn along the first toe bone only; beyond that it is under 1 mm.",
       "clinical": [
         {
-          "note": "Toe arteries are where diabetic artery calcification often reaches, and the big-toe pressure is used to judge whether a foot wound can heal.",
+          "note": "Diabetic artery calcification often reaches the toe arteries; toe blood pressure, measured here, helps estimate the chance that a foot wound will heal.",
           "services": [
             "diabetic-foot-care",
             "arterial-wounds"
@@ -8379,7 +8598,10 @@
       "relationsOtherRegions": [
         {
           "type": "accompanies",
-          "targetName": "Proper plantar digital nerve"
+          "targetName": "Proper plantar digital nerve",
+          "targetIds": [
+            "proper-plantar-digital-nerve-toe5-lateral"
+          ]
         },
         {
           "type": "lateral-to",
@@ -8390,7 +8612,7 @@
       "function": "The main artery of the outer side of the little toe, running along the underside next to the toe nerve. Drawn along the first toe bone only; beyond that it is under 1 mm.",
       "clinical": [
         {
-          "note": "Toe arteries are where diabetic artery calcification often reaches, and the big-toe pressure is used to judge whether a foot wound can heal.",
+          "note": "Diabetic artery calcification often reaches the toe arteries; toe blood pressure, measured here, helps estimate the chance that a foot wound will heal.",
           "services": [
             "diabetic-foot-care",
             "arterial-wounds"
@@ -9314,7 +9536,8 @@
       "tributaries": [
         "plantar-venous-confluence",
         "medial-plantar-veins",
-        "lateral-plantar-veins"
+        "lateral-plantar-veins",
+        "fibular-veins"
       ],
       "relations": [
         {
@@ -9330,11 +9553,17 @@
       "relationsOtherRegions": [
         {
           "type": "passes-under",
-          "targetName": "Flexor retinaculum"
+          "targetName": "Flexor retinaculum",
+          "targetIds": [
+            "flexor-retinaculum"
+          ]
         },
         {
           "type": "accompanies",
-          "targetName": "Tibial nerve"
+          "targetName": "Tibial nerve",
+          "targetIds": [
+            "tibial-nerve"
+          ]
         }
       ],
       "function": "Two veins either side of the posterior tibial artery. They receive the blood squeezed out of the sole with each step and carry it up the leg; valves stop it falling back.",
@@ -9460,11 +9689,12 @@
             "zhuang2021gcs",
             "hallock1999peroneal"
           ],
-          "note": "Each vein; up to about 8.6 x 6.2 mm at mid-calf, much smaller at the ankle (estimate); the lateral one is usually larger."
+          "note": "Each vein; about 8.6 x 6.2 mm at mid-calf, much smaller at the ankle (estimate); the lateral one is usually larger."
         },
         "count": 2
       },
       "accompanies": "fibular-artery",
+      "drainsInto": "posterior-tibial-veins",
       "relations": [
         {
           "type": "accompanies",
@@ -9474,6 +9704,10 @@
           "type": "posterior-to",
           "target": "joint.tibiofibular",
           "at": "joint.tibiofibular"
+        },
+        {
+          "type": "drains-into",
+          "target": "posterior-tibial-veins"
         }
       ],
       "function": "Two veins beside the fibular artery that drain the outer heel and ankle and the deep calf muscles; higher up they join the posterior tibial veins.",
@@ -9546,9 +9780,9 @@
           {
             "anchor": "medialCuneiformPlantarMedial",
             "offsetMm": [
-              -5.5,
-              -9.5,
-              -9
+              -4.5,
+              -9,
+              -8.5
             ],
             "note": "along the medial side of the sole"
           },
@@ -9631,12 +9865,20 @@
       "relationsOtherRegions": [
         {
           "type": "between",
-          "targetName": "Abductor hallucis and flexor hallucis brevis"
+          "targetName": "Abductor hallucis and flexor hallucis brevis",
+          "note": "in the forefoot; further back, with the artery, between abductor hallucis and flexor digitorum brevis",
+          "targetIds": [
+            "abductor-hallucis",
+            "flexor-hallucis-brevis"
+          ]
         },
         {
           "type": "drains-into",
           "targetName": "Medial marginal vein",
-          "note": "medial foot perforators carry blood from these deep veins to the superficial medial marginal vein"
+          "note": "medial foot perforators carry blood from these deep veins to the superficial medial marginal vein",
+          "targetIds": [
+            "medial-marginal-vein"
+          ]
         }
       ],
       "function": "Veins along the inner sole that drain the big-toe side and join the lateral plantar veins behind the inner ankle. Some of their blood passes out to the surface veins of the inner foot.",
@@ -9796,7 +10038,11 @@
       "relationsOtherRegions": [
         {
           "type": "between",
-          "targetName": "Flexor digitorum brevis and quadratus plantae"
+          "targetName": "Flexor digitorum brevis and quadratus plantae",
+          "targetIds": [
+            "flexor-digitorum-brevis",
+            "quadratus-plantae"
+          ]
         }
       ],
       "function": "The largest deep veins of the sole and the main reservoir of the foot pump: each step squeezes about 25 mL of blood from them up into the posterior tibial veins. Valves keep the flow one way.",
@@ -9963,7 +10209,10 @@
         {
           "type": "passes-over",
           "targetName": "Oblique head of adductor hallucis",
-          "note": "lies deep to it, as the artery does"
+          "note": "lies deep to it, as the artery does",
+          "targetIds": [
+            "adductor-hallucis-oblique-head"
+          ]
         }
       ],
       "function": "Veins alongside the deep plantar arch that collect blood from the forefoot and toes and pass it to the lateral plantar veins.",
@@ -10098,17 +10347,23 @@
       "function": "Collect blood from the toes on each side of the 1st web and carry it back to the deep plantar venous arch; small perforating veins link them to the veins on top of the foot.",
       "clinical": [
         {
-          "note": "Forefoot vein clots are small and seen most clearly on contrast MRI.",
-          "services": [],
+          "note": "Forefoot veins are small; a clot in them is seen most clearly on contrast-enhanced MRI and can mimic a stress fracture or Morton neuroma.",
+          "services": [
+            "diagnostic-ultrasound",
+            "mortons-neuroma",
+            "fractures"
+          ],
           "sourceIds": [
-            "miranda2024mri"
+            "miranda2024mri",
+            "miranda2024pvt"
           ]
         }
       ],
       "variation": {
-        "note": "Single or paired.",
+        "note": "Drawn as a pair, like the artery they follow; older texts describe a single metatarsal vein in each space.",
         "sourceIds": [
-          "gray1918"
+          "gray1918",
+          "serifi2024pvt"
         ]
       },
       "modalities": {
@@ -10224,17 +10479,23 @@
       "function": "Collect blood from the toes on each side of the 2nd web and carry it back to the deep plantar venous arch; small perforating veins link them to the veins on top of the foot.",
       "clinical": [
         {
-          "note": "Forefoot vein clots are small and seen most clearly on contrast MRI.",
-          "services": [],
+          "note": "Forefoot veins are small; a clot in them is seen most clearly on contrast-enhanced MRI and can mimic a stress fracture or Morton neuroma.",
+          "services": [
+            "diagnostic-ultrasound",
+            "mortons-neuroma",
+            "fractures"
+          ],
           "sourceIds": [
-            "miranda2024mri"
+            "miranda2024mri",
+            "miranda2024pvt"
           ]
         }
       ],
       "variation": {
-        "note": "Single or paired.",
+        "note": "Drawn as a pair, like the artery they follow; older texts describe a single metatarsal vein in each space.",
         "sourceIds": [
-          "gray1918"
+          "gray1918",
+          "serifi2024pvt"
         ]
       },
       "modalities": {
@@ -10350,17 +10611,23 @@
       "function": "Collect blood from the toes on each side of the 3rd web and carry it back to the deep plantar venous arch; small perforating veins link them to the veins on top of the foot.",
       "clinical": [
         {
-          "note": "Forefoot vein clots are small and seen most clearly on contrast MRI.",
-          "services": [],
+          "note": "Forefoot veins are small; a clot in them is seen most clearly on contrast-enhanced MRI and can mimic a stress fracture or Morton neuroma.",
+          "services": [
+            "diagnostic-ultrasound",
+            "mortons-neuroma",
+            "fractures"
+          ],
           "sourceIds": [
-            "miranda2024mri"
+            "miranda2024mri",
+            "miranda2024pvt"
           ]
         }
       ],
       "variation": {
-        "note": "Single or paired.",
+        "note": "Drawn as a pair, like the artery they follow; older texts describe a single metatarsal vein in each space.",
         "sourceIds": [
-          "gray1918"
+          "gray1918",
+          "serifi2024pvt"
         ]
       },
       "modalities": {
@@ -10476,17 +10743,23 @@
       "function": "Collect blood from the toes on each side of the 4th web and carry it back to the deep plantar venous arch; small perforating veins link them to the veins on top of the foot.",
       "clinical": [
         {
-          "note": "Forefoot vein clots are small and seen most clearly on contrast MRI.",
-          "services": [],
+          "note": "Forefoot veins are small; a clot in them is seen most clearly on contrast-enhanced MRI and can mimic a stress fracture or Morton neuroma.",
+          "services": [
+            "diagnostic-ultrasound",
+            "mortons-neuroma",
+            "fractures"
+          ],
           "sourceIds": [
-            "miranda2024mri"
+            "miranda2024mri",
+            "miranda2024pvt"
           ]
         }
       ],
       "variation": {
-        "note": "Single or paired.",
+        "note": "Drawn as a pair, like the artery they follow; older texts describe a single metatarsal vein in each space.",
         "sourceIds": [
-          "gray1918"
+          "gray1918",
+          "serifi2024pvt"
         ]
       },
       "modalities": {

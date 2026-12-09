@@ -1887,8 +1887,8 @@
           {
             "anchor": "joint.subtalarPosterior",
             "offsetMm": [
-              23.5,
-              -5,
+              24,
+              -6,
               -4.5
             ],
             "note": "belly along the medial heel, roofing the calcaneal canal"
@@ -2960,10 +2960,10 @@
             "anchor": "metatarsalHeadPlantar4",
             "offsetMm": [
               0.5,
-              -2,
+              -3,
               -6
             ],
-            "note": "under the fourth metatarsal head"
+            "note": "under the fourth metatarsal head, plantar to the transverse head of adductor hallucis"
           },
           {
             "anchor": "phalanxProximal4.basePlantar",
@@ -3898,7 +3898,7 @@
           {
             "anchor": "joint.subtalarPosterior",
             "offsetMm": [
-              16.5,
+              15.5,
               -5,
               -7.5
             ],
@@ -4193,11 +4193,11 @@
           {
             "anchor": "metatarsal2.axisDistal",
             "offsetMm": [
-              5,
-              -14,
+              6,
+              -16,
               -8
             ],
-            "note": "belly between the first and second metatarsals, plantar side"
+            "note": "belly between the first and second metatarsals, plantar to the oblique head of adductor hallucis"
           },
           {
             "anchor": "metatarsalHead2",
@@ -4511,7 +4511,7 @@
             "anchor": "metatarsalBase1PlantarLateral",
             "offsetMm": [
               -15,
-              -17.5,
+              -18.5,
               4.5
             ],
             "note": "origin: adjacent sides of the long flexor tendons to the second and third toes"
@@ -5029,11 +5029,11 @@
           {
             "anchor": "phalanxProximal4.base",
             "offsetMm": [
-              5.5,
-              -3,
+              7,
+              -3.5,
               -2.5
             ],
-            "note": "turns up the medial side of the fourth toe"
+            "note": "turns up the medial side of the fourth toe, superficial to the plantar interosseous tendon"
           },
           {
             "anchor": "phalanxProximal4.baseDorsal",
@@ -6059,7 +6059,7 @@
             "anchor": "metatarsal3.axisProximal",
             "offsetMm": [
               2,
-              -16.5,
+              -17.5,
               -0.5
             ],
             "note": "large fleshy mass in the hollow under the second to fourth metatarsals"
@@ -6290,52 +6290,73 @@
         "kind": "volume",
         "path": [
           {
-            "anchor": "metatarsalHead4",
+            "anchor": "metatarsalHeadPlantar5",
             "offsetMm": [
-              0.5,
-              -5.5,
-              -9
+              7,
+              0,
+              8
             ],
             "note": "origin: plantar ligaments (plantar plates) of the third to fifth MTP joints and the deep transverse metatarsal ligament"
+          },
+          {
+            "anchor": "metatarsalHead4",
+            "offsetMm": [
+              1,
+              -6,
+              -8.5
+            ],
+            "note": "narrow flat band across the forefoot just behind the metatarsal heads, plantar to the interossei"
           },
           {
             "anchor": "metatarsalHead3",
             "offsetMm": [
               0.5,
-              -6,
-              -10
+              -5,
+              -13
             ],
-            "note": "narrow flat band across the necks of the metatarsals"
+            "note": "follows the transverse arch, higher under the middle metatarsals"
           },
           {
             "anchor": "metatarsalHead2",
             "offsetMm": [
               -1,
-              -6,
-              -12.5
+              -4.5,
+              -15.5
             ],
-            "note": "dorsal to the long flexor tendons and lumbricals"
+            "note": "dorsal (deep) to the long flexor tendons and lumbricals"
           },
           {
             "anchor": "sesamoidLateral",
             "offsetMm": [
               -6.5,
               1,
-              -8.5
+              -9
             ],
             "note": "fibres blend with the tendon of the oblique head"
           }
         ],
         "thicknessMm": {
-          "value": 5,
+          "value": 3.5,
           "range": [
-            3,
-            8
+            2.5,
+            6
           ],
           "sourceIds": [
             "kusagawa2023"
           ],
-          "note": "estimate: mean cross-section about 0.48 cm2 (volume 1.34 cm3 over 2.80 cm) as a flat band"
+          "note": "estimate: mean cross-section about 0.48 cm2 (volume 1.34 cm3 over 2.80 cm) spread as a flat band about 14 mm wide"
+        },
+        "widthMm": {
+          "value": 14,
+          "range": [
+            10,
+            20
+          ],
+          "sourceIds": [
+            "kusagawa2023",
+            "gray1918"
+          ],
+          "note": "estimate: a narrow flat fasciculus (gray1918) of about 0.48 cm2 cross-section (kusagawa2023) at about 3.5 mm thick"
         },
         "lengthMm": {
           "value": 28,
@@ -7710,7 +7731,7 @@
             "anchor": "metatarsalBase3",
             "offsetMm": [
               1.5,
-              -14.5,
+              -13.5,
               11
             ],
             "note": "origin: base and medial side of the third metatarsal"
@@ -7719,7 +7740,7 @@
             "anchor": "metatarsal3.axisProximal",
             "offsetMm": [
               1,
-              -13.5,
+              -12.5,
               13
             ],
             "note": "belly plantar-medial to the third metatarsal, beneath rather than between the bones"
@@ -7727,18 +7748,18 @@
           {
             "anchor": "metatarsal3.axisDistal",
             "offsetMm": [
-              4,
-              -7,
+              4.5,
+              -6,
               0
             ],
-            "note": "toward the third MTP joint"
+            "note": "toward the third MTP joint, dorsal to the transverse head of adductor hallucis"
           },
           {
             "anchor": "metatarsalHead3",
             "offsetMm": [
-              6,
-              -3.5,
-              -7
+              6.5,
+              -1.5,
+              -7.5
             ],
             "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
           }
@@ -7916,8 +7937,8 @@
           {
             "anchor": "metatarsalHead4",
             "offsetMm": [
-              6,
-              -5,
+              8,
+              -1,
               -6
             ],
             "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
@@ -8069,8 +8090,8 @@
           {
             "anchor": "metatarsalBase5",
             "offsetMm": [
-              1,
-              -12,
+              0,
+              -10.5,
               10.5
             ],
             "note": "origin: base and medial side of the fifth metatarsal"
@@ -8078,17 +8099,17 @@
           {
             "anchor": "metatarsal5.axisProximal",
             "offsetMm": [
-              -0.5,
-              -11.5,
+              0,
+              -8.5,
               14.5
             ],
-            "note": "belly plantar-medial to the fifth metatarsal"
+            "note": "belly plantar-medial to the fifth metatarsal, dorsal and medial to flexor digiti minimi brevis"
           },
           {
             "anchor": "metatarsal5.axisDistal",
             "offsetMm": [
-              4,
-              -8,
+              4.5,
+              -5,
               1.5
             ],
             "note": "toward the fifth MTP joint"
@@ -8801,9 +8822,9 @@
           {
             "anchor": "metatarsalHead3",
             "offsetMm": [
-              6,
-              -3.5,
-              -7
+              6.5,
+              -1.5,
+              -7.5
             ],
             "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"
           },
@@ -8939,8 +8960,8 @@
           {
             "anchor": "metatarsalHead4",
             "offsetMm": [
-              6,
-              -5,
+              8,
+              -1,
               -6
             ],
             "note": "belly ends; the tendon begins dorsal to the deep transverse metatarsal ligament"

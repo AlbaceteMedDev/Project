@@ -103,13 +103,28 @@ function lesionPrimitive(L, landmarks) {
 /* ---------- soft-tissue placeholders (until the soft-tissue layer lands) ---------- */
 
 /** Dermis thickness: 1.7 mm; 4 mm on the weight-bearing heel and ball. */
+/** Skin thickness: thick (about 4 mm) under the heel and the ball, thin elsewhere; smooth between. */
 function dermis(x, y, z) {
-  if (y < 0.012 && (z < 0.24 || (z > 0.62 && z < 0.8))) return 4 * MM;
-  return 1.7 * MM;
+  const sole = smoothstep(0.024, 0.006, y);
+  const zone = Math.max(smoothstep(0.28, 0.2, z), smoothstep(0.58, 0.64, z) * smoothstep(0.86, 0.78, z));
+  return (1.7 + 2.3 * sole * zone) * MM;
 }
+/** The septated fat pads: a rounded cushion under and around the calcaneal tuberosity, and a band
+ * under the metatarsal heads that follows their oblique line. */
+const BALL_A = [0.122, 0.735], BALL_B = [-0.14, 0.668];
 function isFatPad(x, y, z) {
-  if (z < 0.22 && y < 0.075) return true; // heel pad under the calcaneal tuberosity
-  if (z > 0.64 && z < 0.8 && y < 0.04) return true; // pad under the metatarsal heads
+  if (z < 0.3) {
+    const qx = (x + 0.005) / 0.08, qy = (y - 0.018) / 0.06, qz = (z - 0.11) / 0.135;
+    if (qx * qx + qy * qy + qz * qz < 1) return true;
+  }
+  if (z > 0.55 && z < 0.85 && y < 0.05) {
+    const ex = BALL_B[0] - BALL_A[0], ez = BALL_B[1] - BALL_A[1];
+    let t = ((x - BALL_A[0]) * ex + (z - BALL_A[1]) * ez) / (ex * ex + ez * ez);
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const dx = x - (BALL_A[0] + ex * t), dz = z - (BALL_A[1] + ez * t);
+    const qh = Math.sqrt(dx * dx + dz * dz) / 0.05, qy = (y - 0.006) / 0.034;
+    if (qh * qh + qy * qy < 1) return true;
+  }
   return false;
 }
 
