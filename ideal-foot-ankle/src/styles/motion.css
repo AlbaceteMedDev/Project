@@ -1,8 +1,8 @@
 /*
   Motion: page-to-page view transitions, scroll-driven reveal helpers, reduced-motion handling.
-  Nothing readable is ever dimmed: .reveal-rise and .reveal-rule move content, they do not fade it.
-  .reveal-mark does fade, and is for aria-hidden ornaments only. The helpers run on screen only, so a
-  printed page never catches an element part-way through its entry.
+  Nothing readable is ever dimmed: .reveal-rise moves content, it does not fade it. .reveal-mark does
+  fade, and is for aria-hidden ornaments only. The helpers run on screen only, so a printed page never
+  catches an element part-way through its entry.
 */
 
 /* Cross-document view transitions. Every page ships this rule, so both ends of a navigation opt in. */
@@ -83,7 +83,6 @@
 /*
   Scroll-driven reveal helpers. Opt in with a class:
     .reveal-rise   content settles upward a short way as it enters (opacity stays at 1)
-    .reveal-rule   a decorative rule draws from left to right
     .reveal-mark   decorative, aria-hidden ornaments only: may fade
   Without support, with reduced motion, or in print, the classes do nothing and content is simply there.
 
@@ -100,15 +99,6 @@
       animation-range: entry 0% entry 70%;
     }
 
-    .reveal-rule {
-      transform-origin: 0 50%;
-      animation-name: reveal-rule;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 28%;
-    }
-
     .reveal-mark {
       animation-name: reveal-mark;
       animation-timing-function: linear;
@@ -122,12 +112,6 @@
 @keyframes reveal-rise {
   from {
     translate: 0 1.25rem;
-  }
-}
-
-@keyframes reveal-rule {
-  from {
-    scale: 0 1;
   }
 }
 

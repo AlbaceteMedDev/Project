@@ -15,8 +15,8 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     /* Focused and targeted content never hides under the sticky header or the mobile dock. */
-    scroll-padding-top: calc(var(--header-h) + var(--space-5));
-    scroll-padding-bottom: calc(var(--dock-h) + var(--space-5));
+    scroll-padding-top: calc(var(--header-h) + var(--s-5));
+    scroll-padding-bottom: calc(var(--dock-h) + var(--s-5));
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -26,17 +26,17 @@
     of the same size cancels the padding for those controls only.
   */
   .site-header :is(a, button, input, select, summary, [tabindex]) {
-    scroll-margin-top: calc(-1 * (var(--header-h) + var(--space-5)));
+    scroll-margin-top: calc(-1 * (var(--header-h) + var(--s-5)));
   }
 
   [data-dock] :is(a, button, input, select, summary, [tabindex]) {
-    scroll-margin-bottom: calc(-1 * (var(--dock-h) + var(--space-5)));
+    scroll-margin-bottom: calc(-1 * (var(--dock-h) + var(--s-5)));
   }
 
   /* Short windows (a phone on its side, 400% zoom): nothing is pinned, so only a little air is kept. */
   @media (height < 30rem) {
     html {
-      scroll-padding-block: var(--space-4);
+      scroll-padding-block: var(--s-4);
     }
   }
 
@@ -100,16 +100,16 @@
 
 @layer base {
   html {
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
   }
 
   body {
-    background: var(--paper);
-    color: var(--ink);
-    font-size: var(--fs-body);
-    font-weight: var(--weight-body);
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--t-body);
+    font-weight: var(--w-regular);
     line-height: var(--lh-body);
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
@@ -118,70 +118,62 @@
     overflow-wrap: break-word;
   }
 
+  /* One family. Headings differ from text by weight, size and the heading colour. */
   h1,
   h2,
   h3,
-  h4 {
-    font-family: var(--font-display);
-    font-weight: var(--weight-heading);
-    letter-spacing: var(--tracking-display);
+  h4,
+  h5,
+  h6 {
+    color: var(--heading);
+    font-weight: var(--w-bold);
     text-wrap: balance;
   }
 
   h1 {
-    font-family: var(--font-display-lg);
-    font-size: var(--fs-display);
-    font-weight: var(--weight-display);
-    line-height: var(--lh-display);
+    font-size: var(--t-h1);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-display);
   }
 
   h2 {
-    font-size: var(--fs-title);
-    font-weight: var(--weight-display);
-    line-height: 1.12;
+    font-size: var(--t-h2);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
   }
 
   h3 {
-    font-size: var(--fs-h3);
-    line-height: var(--lh-heading);
+    font-size: var(--t-h3);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
   }
 
   h4 {
-    font-size: var(--fs-h4);
+    font-size: var(--t-h4);
     line-height: 1.3;
-    letter-spacing: 0;
+    letter-spacing: -0.005em;
   }
 
   h5,
   h6 {
-    font-size: var(--fs-body);
-    font-weight: var(--weight-strong);
+    font-size: var(--t-body);
     line-height: 1.3;
   }
 
-  /* Clay italic is the only emphasis in display type. It keeps its heading's face, and so its fallback tier. */
-  :is(h1, h2, h3, h4) em {
-    color: var(--clay);
-    font-family: inherit;
-    font-style: italic;
-    font-weight: inherit;
-  }
-
-  /* Atkinson ships without an italic here, so running-text emphasis borrows the display italic. */
+  /* The family ships upright only, so emphasis is slanted by the browser. Headings carry no accent word. */
   em,
   i,
   cite {
-    font-family: var(--font-display);
     font-style: italic;
   }
 
   strong,
   b {
-    font-weight: var(--weight-strong);
+    font-weight: var(--w-bold);
   }
 
   small {
-    font-size: var(--fs-small);
+    font-size: var(--t-small);
   }
 
   p,
@@ -194,7 +186,7 @@
   /*
     Line length. Running text is never set wider than --measure, wherever a page puts it: a paragraph
     dropped into a wide column stays readable without a wrapper. The cap is in em of the element's own
-    font size, so small text and large text both land near 66 characters. It has no specificity, so any
+    font size, so small text and large text both land near 70 characters. It has no specificity, so any
     class may override it, and `.measure-none` removes it. List items are capped in plain lists only;
     a list with a class is a layout.
   */
@@ -212,10 +204,15 @@
     text-decoration-thickness: 2px;
   }
 
+  /* A plain link inside running text takes the link colour; it keeps its underline, so colour is not the only cue. */
+  :where(p, dd, blockquote, figcaption, :is(ul, ol):not([class]) > li) > a:where(:not([class])) {
+    color: var(--link);
+  }
+
   hr {
     height: 0;
     border: 0;
-    border-top: var(--rule-w) solid var(--rule);
+    border-top: 1px solid var(--line);
   }
 
   summary {
@@ -227,8 +224,8 @@
   }
 
   ::selection {
-    background: var(--clay-tint);
-    color: var(--ink);
+    background: var(--selection-bg);
+    color: var(--selection-fg);
   }
 
   /* One focus style everywhere: a 3px outline in the surface's own --focus colour. */
@@ -239,11 +236,11 @@
 
   /* Bare links get a softened focus rectangle. It has no specificity: a component's own radius wins. */
   :where(a, summary):focus-visible {
-    border-radius: var(--radius-2);
+    border-radius: var(--r-xs);
   }
 
   :target {
-    scroll-margin-top: var(--space-2);
+    scroll-margin-top: var(--s-2);
   }
 
   a,
@@ -258,16 +255,18 @@
   /* Forms: fully bordered fields, labels at body size in sentence case. */
   label {
     display: block;
-    font-size: var(--fs-body);
-    font-weight: 600;
-    line-height: 1.35;
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+    line-height: var(--lh-snug);
   }
 
   legend {
-    padding-block-end: var(--space-2);
-    font-size: var(--fs-body);
-    font-weight: 600;
-    line-height: 1.35;
+    padding-block-end: var(--s-2);
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+    line-height: var(--lh-snug);
   }
 
   input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='submit'], [type='button'], [type='reset'], [type='color'], [type='image'])),
@@ -276,13 +275,14 @@
     display: block;
     width: 100%;
     min-height: var(--control-h);
-    padding: 0.625rem 0.875rem;
-    border: var(--border-w) solid var(--border);
-    border-radius: var(--radius-2);
-    background: var(--card);
-    color: var(--ink);
-    font-size: max(1rem, var(--fs-body)); /* 16px or more: no zoom on focus in iOS */
+    padding: 0.625rem 1rem;
+    border: var(--border) solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    color: var(--heading);
+    font-size: max(1rem, var(--t-body)); /* 16px or more: no zoom on focus in iOS */
     line-height: 1.4;
+    transition: border-color var(--dur-fast) var(--ease);
   }
 
   textarea {
@@ -291,25 +291,29 @@
   }
 
   ::placeholder {
-    color: var(--ink-3);
+    color: var(--muted);
     opacity: 1;
+  }
+
+  :is(input, select, textarea):hover {
+    border-color: var(--heading);
   }
 
   :is(input, select, textarea):focus-visible {
     outline: var(--focus-w) solid var(--focus);
     outline-offset: 2px;
-    border-color: var(--ink);
+    border-color: var(--heading);
   }
 
   :is(input, select, textarea):user-invalid {
-    border-color: var(--clay-deep);
+    border-color: var(--alert);
     border-width: 2px;
   }
 
   /*
-    Checkboxes and radios are drawn here so they match the fields: a bordered box on the card colour,
-    filled with ink when ticked. The mark is a clipped ::before in the surface colour. Forced-colours
-    mode gets the native control back (see the end of this file).
+    Checkboxes and radios are drawn here so they match the fields: a bordered box on the page colour,
+    filled with the heading colour when ticked. The mark is a clipped ::before in the page colour.
+    Forced-colours mode gets the native control back (see the end of this file).
   */
   input:where([type='checkbox'], [type='radio']) {
     appearance: none;
@@ -319,12 +323,12 @@
     inline-size: calc(1.375rem * var(--text-scale));
     block-size: calc(1.375rem * var(--text-scale));
     margin: 0;
-    border: var(--border-w) solid var(--border);
-    border-radius: var(--radius-2);
-    background: var(--card);
+    border: var(--border) solid var(--line-strong);
+    border-radius: var(--r-xs);
+    background: var(--bg);
     vertical-align: middle;
     cursor: pointer;
-    accent-color: var(--ink);
+    accent-color: var(--heading);
   }
 
   input:where([type='radio']) {
@@ -335,9 +339,9 @@
     content: '';
     inline-size: calc(0.875rem * var(--text-scale));
     block-size: calc(0.875rem * var(--text-scale));
-    background: var(--paper);
+    background: var(--bg);
     scale: 0;
-    transition: scale var(--dur-1) var(--ease);
+    transition: scale var(--dur-fast) var(--ease);
   }
 
   input:where([type='checkbox'])::before {
@@ -352,8 +356,8 @@
 
   input:where([type='checkbox'], [type='radio']):checked,
   input:where([type='checkbox']):indeterminate {
-    border-color: var(--ink);
-    background: var(--ink);
+    border-color: var(--heading);
+    background: var(--heading);
   }
 
   input:where([type='checkbox'], [type='radio']):checked::before,
@@ -367,13 +371,13 @@
 
   input:where([type='checkbox'], [type='radio']):disabled {
     border-style: dashed;
-    background: var(--paper-deep);
+    background: var(--bg-soft);
     cursor: not-allowed;
   }
 
   input:where([type='checkbox'], [type='radio']):disabled:checked {
-    background: var(--ink-3);
-    border-color: var(--ink-3);
+    background: var(--muted);
+    border-color: var(--muted);
     border-style: solid;
   }
 
@@ -386,8 +390,8 @@
     max-height: none;
     padding: 0;
     border: 0;
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--bg);
+    color: var(--text);
     overscroll-behavior: contain;
   }
 
@@ -398,7 +402,7 @@
   */
   dialog::backdrop {
     overflow: hidden;
-    background: var(--overlay);
+    background: var(--backdrop);
     overscroll-behavior: contain;
   }
 }

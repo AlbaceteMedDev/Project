@@ -151,7 +151,7 @@ uniform vec3 uCam;
 uniform mat3 uFoot;                 // foot space to world, in the plane
 uniform vec4 uW;                    // weight on heel, midfoot, forefoot, toes
 uniform float uH;                   // relief height
-uniform float uFocus, uAperture, uPx, uRes, uT, uGhost, uFade, uSoft, uZRef, uFall;
+uniform float uFocus, uAperture, uPx, uRes, uT, uGhost, uFade, uSoft, uZRef, uFall, uBare;
 uniform vec4 uScan;                 // y, direction, trail length, strength
 uniform vec4 uGainA;                // contour, stipple, edge, sole
 uniform vec4 uGainB;                // floor, dust, lights, bar
@@ -238,7 +238,7 @@ void main() {
     minCoc = uLightCol[i].a * 2.4;
   } else {                          // scan bar: a line of light across the plate, draped over the relief
     vec2 p = vec2(aPos.x, uScan.x);
-    float P = footHeight(p, uW);
+    float P = footHeight(p, uW) * (1.0 - uBare);   // a bare stage has no relief to drape over
     vec2 xy = (uFoot * vec3(p, 1.0)).xy;
     wp = vec3(xy, uH * P + 0.002);
     float on = step(1e-4, P);
@@ -528,7 +528,8 @@ export function createRenderer(canvas, { quality = 1 } = {}) {
     gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    const feet = s.feet ?? [{}];
+    const feet = s.bare ? [] : (s.feet ?? [{}]);
+    const first = feet[0] ?? {};
     const footMat = (f) => {
       const r = ((f.rot ?? 0) * Math.PI) / 180, m = f.mirror ? -1 : 1, c = Math.cos(r), sn = Math.sin(r);
       // foot (x, y) -> mirror -> rotate about the heel -> translate
@@ -600,8 +601,10 @@ export function createRenderer(canvas, { quality = 1 } = {}) {
       }
     }
     /* the stage: lattice, bar, dust, far lights (identity transform; the bar follows the first foot) */
-    set(pPoints, 'uFoot', footMat(feet[0]));
-    set(pPoints, 'uScan', feet[0].scan ?? s.scan);
+    set(pPoints, 'uFoot', footMat(first));
+    set(pPoints, 'uScan', first.scan ?? s.scan);
+    set(pPoints, 'uW', first.weights ?? s.weights);
+    set(pPoints, 'uBare', s.bare ? 1 : 0);
     set(pPoints, 'uFade', 1);
     set(pPoints, 'uGhost', 1);
     gl.depthFunc(gl.LEQUAL);

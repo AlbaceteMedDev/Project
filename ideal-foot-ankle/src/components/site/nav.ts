@@ -1,11 +1,19 @@
-/** The primary navigation, in order. Used by the header, the mobile menu and the footer. */
+/** The primary navigation, in order. Used by the header, the menu sheet and the footer. */
 export const primaryNav = [
-  { label: 'Where does it hurt?', href: '/where-does-it-hurt/' },
   { label: 'Conditions', href: '/conditions/' },
   { label: 'Treatments', href: '/treatments/' },
-  { label: 'Doctors', href: '/doctors/' },
-  { label: 'Locations', href: '/locations/' },
+  { label: 'Where does it hurt?', href: '/where-does-it-hurt/' },
+  { label: 'Our doctors', href: '/doctors/' },
+  { label: 'Offices', href: '/locations/' },
+] as const;
+
+/** The second column of the footer: the pages a visitor needs around a visit. */
+export const visitNav = [
+  { label: 'Request an appointment', href: '/request-appointment/' },
   { label: 'New patients', href: '/new-patients/' },
+  { label: 'Insurance plans', href: '/new-patients/#insurance' },
+  { label: 'Pay a bill', href: '/pay/' },
+  { label: 'Contact', href: '/contact/' },
 ] as const;
 
 /** True when `pathname` is the link's page or a page under it. */

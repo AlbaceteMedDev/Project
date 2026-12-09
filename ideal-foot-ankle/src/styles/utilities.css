@@ -14,15 +14,20 @@
     border: 0 !important;
   }
 
-  /* Centred page column with the side padding. --wrap-max sets the width. */
+  /*
+    The page column: up to --container wide, with the page margin (--gutter) as padding on each side.
+    --wrap-max sets another width. The header, every section and the footer use it, so their edges line up.
+  */
   .wrap {
-    width: min(100% - 2 * var(--edge), var(--wrap-max, var(--wrap)));
-    max-width: none;
+    width: 100%;
+    max-width: var(--wrap-max, var(--container));
     margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
+  /* A single column of text or a form. The width is the column itself; the margins are added to it. */
   .wrap--narrow {
-    --wrap-max: var(--wrap-narrow);
+    --wrap-max: calc(var(--container-narrow) + 2 * var(--gutter));
   }
 
   /*
@@ -32,7 +37,7 @@
   .stack {
     display: flex;
     flex-direction: column;
-    gap: var(--stack-gap, var(--space-4));
+    gap: var(--stack-gap, var(--s-4));
   }
 
   .stack > * {
@@ -46,7 +51,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--cluster-gap, var(--space-3));
+    gap: var(--cluster-gap, var(--s-3));
   }
 
   .cluster > * {
@@ -57,7 +62,7 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min, 16rem)), 1fr));
-    gap: var(--grid-gap, var(--gutter));
+    gap: var(--grid-gap, var(--gap));
   }
 
   .grid > * {
@@ -67,11 +72,11 @@
     min-width: 0;
   }
 
-  /* The twelve-column page grid of the prototype. Children place themselves with grid-column. */
+  /* A twelve-column grid. Children place themselves with grid-column. */
   .grid-12 {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--gutter);
+    column-gap: var(--gap);
   }
 
   /* Page sections and bands. */
@@ -89,57 +94,31 @@
   }
 
   .site-crumbs + main > .section:first-child {
-    padding-block-start: var(--space-7);
+    padding-block-start: var(--s-7);
   }
 
   @media (width < 48rem) {
     .site-crumbs + main > .section:first-child {
-      padding-block-start: var(--space-5);
+      padding-block-start: var(--s-5);
     }
   }
 
-  .band-deep {
-    background: var(--paper-deep);
-  }
-
-  /*
-    The night band. Inside it every colour role points at the night palette, so buttons, links, tags,
-    tint panels, selected text, rules and focus outlines keep working without a second set of
-    component styles. A role added to tokens.css needs a line here.
-  */
-  .on-night {
-    --paper: var(--night);
-    --paper-deep: var(--night);
-    --card: var(--night);
-    --ink: var(--night-ink);
-    --ink-2: var(--night-ink-2);
-    --ink-3: var(--night-ink-2);
-    --clay: var(--night-clay);
-    --clay-deep: var(--night-ink);
-    --clay-fill: var(--night-fill);
-    --clay-fill-hover: var(--night-fill-hover);
-    --on-clay: var(--night-on-fill);
-    --clay-tint: var(--night-tint);
-    --focus-on-clay: var(--night-on-fill);
-    --rule: var(--night-rule);
-    --rule-strong: var(--night-ink);
-    --border: var(--night-border);
-    --focus: var(--night-focus);
-    background: var(--night);
-    color: var(--night-ink);
+  /* An alternate band: the soft grey of the frame. Cards on it take the page colour (.card--page). */
+  .band-soft {
+    background: var(--bg-soft);
   }
 
   /*
     Line length. Paragraphs are capped at --measure by default (base.css). `.measure` caps anything
-    else, `.measure-lede` is the shorter line for large text, `.measure-none` lifts the cap from a
+    else, `.measure-lead` is the shorter line for large text, `.measure-none` lifts the cap from a
     paragraph that is a layout box and not running text.
   */
   .measure {
     max-width: var(--measure);
   }
 
-  .measure-lede {
-    max-width: var(--measure-lede);
+  .measure-lead {
+    max-width: var(--measure-lead);
   }
 
   .measure-none {
@@ -155,12 +134,12 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .text-2 {
-    color: var(--ink-2);
+  .text-muted {
+    color: var(--muted);
   }
 
   .text-small {
-    font-size: var(--fs-small);
+    font-size: var(--t-small);
   }
 
   /* Shown only when scripting is available, or only when it is not. The `js` class is set in <head>. */

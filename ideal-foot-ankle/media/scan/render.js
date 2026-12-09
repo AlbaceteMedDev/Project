@@ -22,6 +22,7 @@ uniform float uSky;        // scale of the room's ambient haze (0 on plain finde
 uniform float uBeam;       // strength of the light columns in the stage scene
 uniform float uField;      // 1 = contour field on the floor instead of ring systems
 uniform float uRings;      // strength of the ring systems in the stage scene
+uniform float uCapRim, uCapRings;  // the cut face of a section: rim light and inner rings
 uniform vec4 uHi;          // highlight centre xyz, radius (0 = off)
 uniform vec3 uHiScale;     // per-axis stretch of the highlight
 uniform vec4 uBk[40];      // bokeh: screen xy, radius, intensity
@@ -173,8 +174,12 @@ vec4 shadeFoot(vec3 p, vec3 rd, float t, bool refl){
     em += mix(COBALT, CYAN, 0.6) * 0.42 + HOT * ln * 0.6;
   }
   if (cap) {
-    float edge = exp(-max(-vol(p), 0.0) / 0.006);
-    col = vec3(0.004, 0.006, 0.012); em = HOT * edge * 1.6 + COBALT * 0.03;
+    // the cut face of a section: a bright rim, then the distance field drawn as faint rings
+    float din = max(-vol(p), 0.0);
+    float edge = exp(-din / 0.006);
+    float rings = 1.0 - smoothstep(uLineW * 0.5, uLineW * 0.5 + px * 1.2, abs(fract(din / uSpacing + 0.5) - 0.5) * uSpacing);
+    col = vec3(0.004, 0.006, 0.012);
+    em = HOT * edge * uCapRim + ramp(uBase) * rings * uCapRings + COBALT * 0.03;
   }
   // the far wall of each slice, seen through the body
   if (!refl && !cap && uThrough > 0.0) {
@@ -239,7 +244,7 @@ float ringLine(float r, float R, float w, float px){
 float fieldH(vec2 p){
   vec2 a = p - vec2(-0.42, 0.06), b = p - vec2(0.50, -0.30), c = p - vec2(0.16, 0.62), d = p - vec2(-0.95, -0.55);
   float h = 0.95 * exp(-dot(a, a) / 0.15) + 0.72 * exp(-dot(b, b) / 0.10) + 0.58 * exp(-dot(c, c) / 0.21) + 0.5 * exp(-dot(d, d) / 0.3);
-  return h + 0.07 * sin(p.x * 4.6 + 1.0) * sin(p.y * 3.9 - 0.5);
+  return h + 0.07 * sin(p.x * 4.6 + 1.0) * sin(p.y * 3.9 - 0.5) * exp(-dot(p, p) / 1.2);
 }
 
 vec3 floorShade(vec3 p, vec3 rd, float t, vec2 uv){
@@ -293,7 +298,7 @@ vec3 floorShade(vec3 p, vec3 rd, float t, vec2 uv){
     float halo = exp(-dl * dl / (w * w * 14.0));
     float I = 0.45 + 1.7 * f;
     float reach = exp(-dot(p.xz, p.xz) / 2.6);
-    c += ramp(I) * (ln * (0.9 + 0.9 * major) + halo * 0.10) * (0.35 + 0.65 * smoothstep(0.02, 0.5, f)) * reach * uRings;
+    c += ramp(I) * (ln * (0.9 + 0.9 * major) + halo * 0.10) * (0.35 + 0.65 * smoothstep(0.02, 0.5, f)) * smoothstep(0.035, 0.11, f) * reach * uRings;
     c += COBALT * f * 0.012 * reach;
   } else {
     // stage scene: three beacons, each a set of expanding rings
@@ -583,6 +588,8 @@ export async function createRenderer(canvas, { volume = '../.cache/foot-vol' } =
     gl.uniform1f(u.uBeam, P.beam ?? 1);
     gl.uniform1f(u.uField, P.field ? 1 : 0);
     gl.uniform1f(u.uRings, P.rings ?? 1);
+    gl.uniform1f(u.uCapRim, P.capRim ?? 1.6);
+    gl.uniform1f(u.uCapRings, P.capRings ?? 0);
     gl.uniform1f(u.uTanHalf, tanHalf);
     gl.uniform1f(u.uFocus, focus);
     gl.uniform1f(u.uWeight, 1 / N);

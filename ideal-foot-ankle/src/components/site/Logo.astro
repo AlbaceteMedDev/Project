@@ -1,0 +1,182 @@
+---
+/**
+ * Logo. The practice's own logo, shown unchanged, or its name in plain text until the file arrives.
+ * This is the only component that draws the logo. See src/assets/brand/README.md for the files.
+ *
+ * At build time it looks in src/assets/brand/ for logo.svg, then logo.png, and for an optional
+ * logo-on-dark.svg or logo-on-dark.png.
+ *   With a file      The file is served as it is: no resizing service, no filter, no recolouring. On a
+ *                    dark surface it sits on a white rounded plate, unless an on-dark file exists, which
+ *                    is then shown instead with no plate.
+ *   Without a file   The practice name as text in the interface font, weight 700. No drawn mark.
+ *
+ * Props
+ *   surface?   'auto' (default) follows where the logo sits: dark while the colour scheme is dark and
+ *              while the header lies over the home stage, light otherwise.
+ *              'dark' always on a dark surface (the footer). 'light' always on a light surface.
+ *   height?    Height of the logo file in CSS px. Default 40. A parent may override it with --logo-h.
+ *              For the text form a parent may set --logo-text-max (min-content puts the name on two
+ *              lines) and --logo-text-size.
+ *   link?      Default true: a link to "/". False renders plain markup (inside the menu sheet, which
+ *              the header behind it already links home).
+ *   class?
+ *
+ * The accessible name is the practice name.
+ */
+import type { ImageMetadata } from 'astro';
+import { practice } from '../../data/practice';
+
+interface Props {
+  surface?: 'auto' | 'light' | 'dark';
+  height?: number;
+  link?: boolean;
+  class?: string;
+}
+
+const { surface = 'auto', height = 40, link = true, class: className } = Astro.props;
+
+// Each pattern names one file, so an absent file is simply absent from the result.
+const found = import.meta.glob<ImageMetadata>(
+  ['../../assets/brand/logo.svg', '../../assets/brand/logo.png', '../../assets/brand/logo-on-dark.svg', '../../assets/brand/logo-on-dark.png'],
+  { eager: true, import: 'default' },
+);
+const pick = (base: string): ImageMetadata | undefined => found[`../../assets/brand/${base}.svg`] ?? found[`../../assets/brand/${base}.png`];
+const file = pick('logo');
+const onDark = file ? pick('logo-on-dark') : undefined;
+
+const Tag = link ? 'a' : 'span';
+const linkProps = link ? { href: '/' } : {};
+// The name breaks before the ampersand when the bar is too narrow for one line.
+const [nameFirst = practice.name, nameRest = ''] = practice.name.split(/\s+(?=&)/);
+const size = (image: ImageMetadata) => ({ width: image.width, height: image.height });
+---
+
+{
+  file ? (
+    <Tag class:list={['logo', 'logo--file', onDark && 'logo--has-on-dark', className]} data-surface={surface} style={`--logo-h-set:${height / 16}rem`} {...linkProps}>
+      <span class="logo__plate">
+        <img class="logo__img logo__img--main" src={file.src} {...size(file)} alt={practice.name} decoding="async" />
+        {onDark && <img class="logo__img logo__img--on-dark" src={onDark.src} {...size(onDark)} alt={practice.name} decoding="async" />}
+      </span>
+    </Tag>
+  ) : (
+    <Tag class:list={['logo', 'logo--text', className]} {...linkProps}>
+      <span class="logo__part">{nameFirst}</span>
+      {nameRest && <span class="logo__part">{nameRest}</span>}
+    </Tag>
+  )
+}
+
+<style>
+  .logo {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: var(--target);
+    border-radius: var(--r-xs);
+    color: var(--heading);
+    text-decoration: none;
+  }
+
+  /* ---- the name as text ---- */
+  .logo--text {
+    flex-wrap: wrap;
+    column-gap: 0.28em;
+    /* A parent may cap the width (min-content sets the name on two lines) or fix the size. */
+    max-width: var(--logo-text-max, none);
+    font-size: var(--logo-text-size, calc(clamp(1.0625rem, 0.9rem + 0.5vw, 1.25rem) * var(--text-scale)));
+    font-weight: var(--w-bold);
+    line-height: 1.1;
+    letter-spacing: var(--ls-heading);
+  }
+
+  .logo__part {
+    white-space: nowrap;
+  }
+
+  /* ---- the logo file ---- */
+  .logo__plate {
+    display: inline-flex;
+    padding: 0.375rem 0.625rem;
+    margin-inline-start: -0.625rem;
+    border-radius: var(--r-sm);
+  }
+
+  .logo__img {
+    display: block;
+    width: auto;
+    max-width: none;
+    height: var(--logo-h, var(--logo-h-set));
+  }
+
+  .logo__img--on-dark {
+    display: none;
+  }
+
+  /*
+    The dark state: a white plate, or the on-dark file in place of the main one. Three ways in: the
+    caller says the surface is dark, the page is in the dark scheme, or the header lies over the stage.
+  */
+  .logo[data-surface='dark'] .logo__plate,
+  :global(html[data-scheme='dark']) .logo[data-surface='auto'] .logo__plate,
+  :global(html.js [data-over-stage]) .logo[data-surface='auto'] .logo__plate {
+    background: var(--c-white);
+  }
+
+  .logo--has-on-dark[data-surface='dark'] .logo__plate,
+  :global(html[data-scheme='dark']) .logo--has-on-dark[data-surface='auto'] .logo__plate,
+  :global(html.js [data-over-stage]) .logo--has-on-dark[data-surface='auto'] .logo__plate {
+    background: none;
+  }
+
+  .logo--has-on-dark[data-surface='dark'] .logo__img--main,
+  :global(html[data-scheme='dark']) .logo--has-on-dark[data-surface='auto'] .logo__img--main,
+  :global(html.js [data-over-stage]) .logo--has-on-dark[data-surface='auto'] .logo__img--main {
+    display: none;
+  }
+
+  .logo--has-on-dark[data-surface='dark'] .logo__img--on-dark,
+  :global(html[data-scheme='dark']) .logo--has-on-dark[data-surface='auto'] .logo__img--on-dark,
+  :global(html.js [data-over-stage]) .logo--has-on-dark[data-surface='auto'] .logo__img--on-dark {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-scheme='light'])) .logo[data-surface='auto'] .logo__plate {
+      background: var(--c-white);
+    }
+
+    :global(html:not([data-scheme='light'])) .logo--has-on-dark[data-surface='auto'] .logo__plate {
+      background: none;
+    }
+
+    :global(html:not([data-scheme='light'])) .logo--has-on-dark[data-surface='auto'] .logo__img--main {
+      display: none;
+    }
+
+    :global(html:not([data-scheme='light'])) .logo--has-on-dark[data-surface='auto'] .logo__img--on-dark {
+      display: block;
+    }
+  }
+
+  /* Print is on white paper: the main file, no plate. */
+  @media print {
+    .logo .logo__plate {
+      background: none !important;
+    }
+
+    .logo .logo__img--main {
+      display: block !important;
+    }
+
+    .logo .logo__img--on-dark {
+      display: none !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .logo__plate {
+      forced-color-adjust: none;
+    }
+  }
+</style>
