@@ -16,6 +16,7 @@
  *   as?         'li' (default) | 'div' | 'article'
  *   lifestyle?  A picture id from src/data/lifestyle.ts, or
  *   src? alt?   an imported image with its text alternative ("" when decorative).
+ *   art?        SVG markup for a diagram (src/explain tileArt), in place of a picture.
  *   focus?      Focal point for `src` (lifestyle pictures bring their own).
  *   sizes?      The picture's `sizes`. The default suits four cards across.
  *   loading?    'lazy' (default) | 'eager'
@@ -38,14 +39,15 @@ interface Props {
   src?: ImageMetadata;
   alt?: string;
   focus?: string;
+  art?: string;
   sizes?: string;
   loading?: 'lazy' | 'eager';
   class?: string;
 }
 
-const { href, category, title, text, more = 'Read more', level = 3, as: Element = 'li', lifestyle, src, alt, focus, loading, class: className } = Astro.props;
+const { href, category, title, text, more = 'Read more', level = 3, as: Element = 'li', lifestyle, src, alt, focus, art, loading, class: className } = Astro.props;
 
-if (!lifestyle && !src) throw new Error(`StoryCard "${title}": pass either lifestyle or src.`);
+if (!lifestyle && !src && !art) throw new Error(`StoryCard "${title}": pass lifestyle, src or art.`);
 if (src && alt === undefined) throw new Error(`StoryCard "${title}": src needs alt (use "" for a decorative picture).`);
 
 const sizes = Astro.props.sizes ?? '(min-width: 90rem) 320px, (min-width: 72rem) 22vw, (min-width: 40rem) 45vw, 100vw';
@@ -56,7 +58,9 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
 <Element class:list={['story', className]}>
   <div class="story__media">
     {
-      lifestyle ? (
+      art ? (
+        <div class="story__art xp" data-state="b" set:html={art} />
+      ) : lifestyle ? (
         <Lifestyle id={lifestyle} aspect="3:2" sizes={sizes} widths={widths} loading={loading} />
       ) : (
         src && <Media src={src} alt={alt ?? ''} aspect="3:2" focus={focus} sizes={sizes} widths={widths} loading={loading} />

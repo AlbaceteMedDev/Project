@@ -20,7 +20,9 @@
  *                  picture ids (to keep them out of a later grid). Computed here when absent.
  *   class?, id?
  */
+import '../../styles/explain.css';
 import { illustrationNote, getMedia } from '../../data/media';
+import { tileArt } from '../../explain';
 import { servicePath, type Service } from '../../lib/services';
 import StoryCard from '../ui/StoryCard.astro';
 import { categoryOf } from './service-helpers';
@@ -60,7 +62,8 @@ const sizes =
   {
     services.map((s, i) => {
       const pic = pictures[i]!;
-      const render = pic.kind === 'media' ? getMedia(pic.id) : null;
+      const art = tileArt(s.id, `xt-${id ?? layout}-${pageSlug ?? 'index'}-${s.id}`);
+      const render = !art && pic.kind === 'media' ? getMedia(pic.id) : null;
       return (
         <li
           class="svc-cards__item"
@@ -71,13 +74,17 @@ const sizes =
           data-pic-subject={pic.subject}
           data-pic-scale={pic.scale}
           data-pic-tone={pic.tone}
+          data-art={art ? 'diagram' : undefined}
         >
-          {render ? (
+          {art ? (
+            <StoryCard as="div" href={servicePath(s)} category={categoryOf(s.data.group)} title={s.data.title} text={s.data.summary} level={level} art={art} />
+          ) : render ? (
             <StoryCard as="div" href={servicePath(s)} category={categoryOf(s.data.group)} title={s.data.title} text={s.data.summary} level={level} src={render.src} alt={render.alt} focus={render.focus} sizes={sizes} />
           ) : (
             <StoryCard as="div" href={servicePath(s)} category={categoryOf(s.data.group)} title={s.data.title} text={s.data.summary} level={level} lifestyle={pic.id} sizes={sizes} />
           )}
           {render && <p class="fine svc-cards__note">{illustrationNote}</p>}
+          {art && <p class="fine svc-cards__note">Diagram, not to scale.</p>}
         </li>
       );
     })

@@ -44,6 +44,8 @@ import SectionHead from '../ui/SectionHead.astro';
 import { HOURS_LINE } from '../ui/office';
 import KindTag from './KindTag.astro';
 import SeeInside from './SeeInside.astro';
+import Explainer from '../explain/Explainer.astro';
+import { hasScene } from '../../explain';
 import ServiceCards from './ServiceCards.astro';
 import ZoneTag from './ZoneTag.astro';
 import { arrangeGrid, gridColumns, noBarefoot, rendersOnly, topPictureFor } from './service-media';
@@ -212,7 +214,11 @@ if (data.faqs.length > 0) {
       </aside>
 
       {
-        topRender ? (
+        hasScene(slug) ? (
+          <div class="svc__figure" data-pic={top.id} data-pic-kind="diagram">
+            <Explainer slug={slug} />
+          </div>
+        ) : topRender ? (
           <figure class="svc__figure" data-pic={top.id} data-pic-kind="media">
             <div class="svc__frame">
               <Media src={topRender.src} alt={topRender.alt} focus={topRender.focus} sizes={topSizes} loading="eager" fill />
