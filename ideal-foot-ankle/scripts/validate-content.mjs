@@ -39,7 +39,7 @@ const BANNED = [
   [/\b(same[- ]day|walk[- ]ins?)\b/i, 'same-day / walk-in (unverified availability)'],
   [/\b\d+\s*(%|percent)/i, 'a percentage (unsourced statistic)'],
   [/\b(years? of experience|thousands of patients|\d+\+?\s+patients)\b/i, 'unverified practice statistic'],
-  [/\b(miracle|revolutionary|breakthrough|permanent(ly)? (fix|solution|relief)|no downtime|risk[- ]free|100)\b/i, 'promotional claim'],
+  [/\b(miracle|revolutionary|breakthrough|permanent(ly)? (fix|solution|relief)|no downtime|risk[- ]free)\b/i, 'promotional claim'],
   [/\bFDA[- ]approved\b/i, 'FDA-approved (regulatory claim; needs exact sourcing)'],
   [/\bregenerat(e|es|ing)\s+(tissue|cartilage|tendon)/i, 'regeneration claim'],
   [/\b(PinPointe|Cutera|Lunula|K-?Laser|MLS|Storz|Zimmer|Remy)\b/i, 'device brand name'],
@@ -114,7 +114,9 @@ for (const file of files) {
   if (/^#{1,6}\s/m.test(body)) err(slug, 'overview body must not contain headings (the template supplies them)');
   if (/\]\(/.test(body)) err(slug, 'overview body must not contain links (the template supplies related links)');
 
-  const all = `${JSON.stringify(fm)}\n${body}`;
+  // Scan editorial copy only. Locked fields (for example `order: 100`) are not prose.
+  const editorial = { summary: fm.summary, atAGlance: fm.atAGlance, sections: fm.sections, faqs: fm.faqs };
+  const all = `${JSON.stringify(editorial)}\n${body}`;
   for (const [re, label] of BANNED) { const hit = all.match(re); if (hit) err(slug, `banned wording: ${label} -> "${hit[0]}"`); }
   for (const [re, label] of SOFT) { const hit = all.match(re); if (hit) warn(slug, `${label}: "${hit[0]}"`); }
   if (/—/.test(all)) warn(slug, 'contains an em dash; prefer commas or full stops');
