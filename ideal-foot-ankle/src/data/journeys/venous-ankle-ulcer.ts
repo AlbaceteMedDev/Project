@@ -106,7 +106,7 @@ export default {
       {
         id: 'duplex-referral',
         who: 'together',
-        what: 'A vein ultrasound scan (venous duplex) is arranged to show which valves leak. If a vein near the surface, such as the great saphenous vein, leaks, you are referred to a vein specialist to talk about closing it from inside with heat, called endovenous ablation, or with surgery.',
+        what: 'A vein ultrasound scan (venous duplex) is arranged to show which valves leak. If a vein near the surface, such as the great saphenous vein, leaks, you are referred to a vein specialist to talk about closing it from inside, called endovenous ablation, or removing it with surgery.',
         when: 'Soon after the first visit',
         why: 'In a large trial, closing the leaking vein early, while also wearing compression, healed ulcers faster: a median of 56 days against 82 days when it was put off. Treating the leaking vein also lowered the chance of the ulcer coming back.',
         sourceIds: ['gohel-2018', 'barwell-2004', 'gohel-2007', 'bowers-2020'],
@@ -183,7 +183,7 @@ export default {
           seeing:
             'The ulcer is about the same, about 27 by 20 mm. More of the base is covered in yellow slough, and the edges have not moved in. The ankle is still swollen.',
           means:
-            'Without compression, the pressure in the veins stays high, and the ulcer has no reason to shrink. Slough over more than half of an ulcer has been linked to slower healing.',
+            'Without compression, the vein pressure that caused the ulcer stays high. Slough over more than half of an ulcer has been linked to slower healing.',
           feels: 'Fluid may soak through the dressing, and the skin around the ulcer may itch.',
           likelihood: 'typical',
           measures: [area(4.2)],
@@ -210,7 +210,7 @@ export default {
           seeing:
             'The ulcer is larger, about 30 by 23 mm. The base is pale, and the edge is thick. The brown stain and the hard skin have spread a little.',
           means:
-            'Larger ulcers, and ulcers that have been open longer, are less likely to heal. Once an ulcer is larger than 5 cm2, about the size of a large coin, the outlook is worse.',
+            'Larger ulcers, and ulcers that have been open longer, are less likely to heal. Once an ulcer is larger than 5 cm2, a little bigger than a US quarter, the outlook is worse.',
           likelihood: 'possible',
           measures: [area(5.5)],
           imaging: [
@@ -235,7 +235,7 @@ export default {
           title: 'Six months on, the ulcer is still open',
           seeing: 'The ulcer is about 32 by 24 mm, with a pale base and a thick edge. The leg is still swollen.',
           means:
-            'Ulcers larger than 5 cm2 and older than 6 months are the hardest to heal: in one study, only 13 in 100 of them healed within 24 weeks even with weekly compression bandages. Compression and a vein assessment can still help at this point.',
+            'In one study, ulcers larger than 5 cm2 and older than 6 months were the least likely to heal: only 13 in 100 of them healed within 24 weeks, even with weekly compression bandages. Compression and a vein assessment can still help at this point.',
           likelihood: 'possible',
           measures: [area(6.0)],
           imaging: [
@@ -290,7 +290,7 @@ export default {
           seeing:
             'The same shallow ulcer, about 26 by 20 mm, sits above the ankle bone. The ultrasound picture shows the great saphenous vein, the long vein near the surface on the inner leg, wide and leaking: blood flows backward when the calf is squeezed and let go.',
           means:
-            'Your ABI is normal, so full compression is safe for your arteries. The ulcer is cleaned and dressed, and a bandage with several layers goes on from the toes to below the knee. The vein scan shows a leaking vein, so you are referred to a vein specialist.',
+            'Your ABI is normal, so full compression can be used. The ulcer is cleaned and dressed, and a bandage with several layers goes on from the toes to below the knee. The vein scan shows a leaking vein, so you are referred to a vein specialist.',
           likelihood: 'typical',
           tasks: ['abi-first', 'compression', 'elevate-move', 'dressing-skin', 'measure', 'duplex-referral', 'shared-care', 'warning-signs'],
           measures: [area(4.0)],
@@ -383,7 +383,7 @@ export default {
           title: 'The ulcer has healed, and stockings start',
           seeing: 'Thin, pink new skin covers the place where the ulcer was. A below-knee compression stocking replaces the bandage.',
           means:
-            'In the same trial, 86 in 100 ulcers had healed by 24 weeks when the leaking vein was closed early. The brown staining usually stays. The new skin is thin, and the vein pressure that caused the ulcer can return, so the stocking is part of the plan from now on.',
+            'In the same trial, 86 in 100 ulcers had healed by 24 weeks when the leaking vein was closed early. The new skin is thin, and the vein pressure that caused the ulcer can return, so the stocking is part of the plan from now on.',
           likelihood: 'typical',
           tasks: ['stockings', 'elevate-move', 'warning-signs'],
           measures: [area(0)],

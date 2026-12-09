@@ -227,6 +227,12 @@ export function renderUS(ctx, probeId, opts = {}) {
       A += att[i] * npPerMm * da;
     }
   }
+  // mild speckle reduction (as from spatial compounding): fills the deepest speckle nulls
+  {
+    const sm = axialBlur(env, nL, nA, 0.9);
+    for (let r = 0; r < nA; r++) lateralBlurRow(sm, r, nL, 0.9);
+    for (let i = 0; i < env.length; i++) env[i] = 0.55 * env[i] + 0.45 * sm[i];
+  }
   // near-field reverberation just under the probe face and the skin entry echo
   const rr = gaussian(mulberry32(seed + 77));
   for (let r = 0; r < Math.min(nA, Math.round(1.2 / da)); r++) for (let c = 0; c < nL; c++) env[r * nL + c] += Math.abs(rr()) * 0.02 * (1 - r * da / 1.2);
@@ -235,8 +241,8 @@ export function renderUS(ctx, probeId, opts = {}) {
   // specular reflectors (bone, fascia) saturate and anechoic regions fall to black
   const tissueEnv = [];
   for (let i = 0; i < env.length; i += 7) if (tis[i] > 0 && imp[i] < 2.5) tissueEnv.push(env[i]);
-  const ref = (tissueEnv.length ? percentileOf(Float32Array.from(tissueEnv), 0.5) : percentileOf(env, 0.5)) * Math.pow(10, (spec.gainDb ?? 30) / 20);
-  const DR = 55;
+  const ref = (tissueEnv.length ? percentileOf(Float32Array.from(tissueEnv), 0.5) : percentileOf(env, 0.5)) * Math.pow(10, (spec.gainDb ?? 34) / 20);
+  const DR = 58;
   const bm = new Float32Array(nA * nL);
   for (let i = 0; i < bm.length; i++) {
     const db = 20 * Math.log10(env[i] / ref + 1e-6);

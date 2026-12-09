@@ -257,7 +257,7 @@ async function measure(page: Page, target: Locator, label: string): Promise<{ li
     content: '[data-measure], [data-measure] * { color: transparent !important; text-shadow: none !important; border-color: transparent !important; }',
   });
   const png = await page.screenshot({ clip: box!, animations: 'disabled' });
-  await veil.evaluate((el) => el.remove());
+  await veil.evaluate((el) => (el as Element).remove());
   await target.evaluate((el) => el.removeAttribute('data-measure'));
   const bg = await lightestPixel(page, png);
   const r = ratio(rgb, bg);
