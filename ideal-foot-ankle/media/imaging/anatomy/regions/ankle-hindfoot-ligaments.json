@@ -248,9 +248,9 @@
    "bone": "tibia",
    "description": "Posterolateral tubercle of the distal tibia (Volkmann tubercle) at the back of the fibular notch, about 5-10 mm above the plafond: tibial attachment of the superficial posterior inferior tibiofibular ligament.",
    "approx": [
-    -0.0299,
-    0.3448,
-    0.1945
+    -0.0341,
+    0.3447,
+    0.1892
    ]
   },
   {
@@ -268,9 +268,9 @@
    "bone": "tibia",
    "description": "Intercollicular groove between the anterior and posterior colliculi of the medial malleolus, deep surface: origin of the deep posterior tibiotalar ligament.",
    "approx": [
-    0.0777,
-    0.2846,
-    0.2468
+    0.0778,
+    0.2848,
+    0.2464
    ]
   },
   {
@@ -992,9 +992,9 @@
      {
       "anchor": "medialMalleolusPosterior",
       "offsetMm": [
-       -6.5,
-       5.1,
-       -1.6
+       -6.7,
+       5,
+       -1.3
       ],
       "note": "inserts on the posterior border of the medial malleolus at the tibialis posterior groove"
      }
@@ -1102,9 +1102,9 @@
      {
       "anchor": "medialMalleolusAnterior",
       "offsetMm": [
-       -1,
+       -1.1,
        -0.8,
-       -0.2
+       -0.3
       ],
       "note": "origin on the front of the anterior colliculus"
      },
@@ -1389,7 +1389,7 @@
      {
       "anchor": "medialMalleolusTip",
       "offsetMm": [
-       1.5,
+       1.6,
        -0.4,
        1.6
       ],
@@ -1628,9 +1628,9 @@
      {
       "anchor": "medialMalleolusTip",
       "offsetMm": [
-       -2,
+       -2.1,
        3,
-       4
+       4.1
       ],
       "note": "origin on the deep surface of the anterior colliculus"
      },
@@ -1823,6 +1823,954 @@
     "yammine2017",
     "lim2025",
     "golano2010"
+   ]
+  },
+  {
+   "id": "anterior-inferior-tibiofibular-ligament",
+   "name": "Anterior tibiofibular ligament",
+   "plainName": "Front ligament joining the shin bone and the outer leg bone",
+   "aka": [
+    "AITFL",
+    "anterior inferior tibiofibular ligament",
+    "anteroinferior tibiofibular ligament",
+    "high ankle ligament (front)"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "flat triangular band of three or more bundles, broader below",
+    "thicknessMm": {
+     "value": 2.8,
+     "range": [
+      1.8,
+      4
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    },
+    "widthMm": {
+     "value": 9.5,
+     "range": [
+      7.9,
+      11.1
+     ],
+     "sourceIds": [
+      "ahmed2024",
+      "hermans2010"
+     ]
+    },
+    "lengthMm": {
+     "value": 12,
+     "range": [
+      6,
+      20.6
+     ],
+     "sourceIds": [
+      "hermans2010",
+      "ahmed2024"
+     ],
+     "note": "Upper bundle 6.0-8.9 mm, middle 12.0-15.5 mm, lower 17.0-20.6 mm."
+    },
+    "path": [
+     {
+      "anchor": "tibiaAnteriorTubercle",
+      "offsetMm": [
+       -4.2,
+       -2.4,
+       1.2
+      ],
+      "note": "origin on the anterolateral tibial tubercle about 5 mm above the joint surface"
+     },
+     {
+      "anchor": "tibiaAnteriorTubercle",
+      "offsetMm": [
+       -11,
+       -6,
+       -8
+      ],
+      "note": "runs obliquely down and outward in front of the fibular notch"
+     },
+     {
+      "anchor": "fibulaAnteriorTubercle",
+      "offsetMm": [
+       -8,
+       -8,
+       -0.9
+      ],
+      "note": "inserts on the anterior tubercle of the lateral malleolus"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "tibiaAnteriorTubercle",
+    "note": "Anterolateral (Chaput) tubercle of the tibia, about 5 mm above the joint surface."
+   },
+   "insertion": {
+    "anchor": "fibulaAnteriorTubercle",
+    "note": "Anterior tubercle (Wagstaffe) and anterior border of the lateral malleolus."
+   },
+   "relations": [
+    {
+     "type": "anterior-to",
+     "target": "posterior-inferior-tibiofibular-ligament"
+    },
+    {
+     "type": "dorsal-to",
+     "target": "anterior-inferior-tibiofibular-ligament-distal-fascicle"
+    },
+    {
+     "type": "anterior-to",
+     "target": "interosseous-tibiofibular-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "tibiaAnteriorTubercle"
+    },
+    {
+     "type": "inserts-on",
+     "target": "fibulaAnteriorTubercle"
+    }
+   ],
+   "function": "Binds the front of the fibula to the tibia so the ankle socket (mortise) stays tight around the talus; it runs obliquely down and outward at about 30-50 degrees to the joint surface.",
+   "clinical": [
+    {
+     "note": "Torn in a high ankle sprain (syndesmotic injury), usually from the foot being forced outward; this happens in about 1-11% of ankle sprains and usually takes longer to recover from than a common sprain. A 1 mm widening of the mortise cuts tibiotalar contact area by about 42%.",
+     "services": [
+      "ankle-sprains",
+      "sports-injuries",
+      "fractures"
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    }
+   ],
+   "variation": "Usually three bundles separated by small vessels; the lowest fascicle may be a separate band (Bassett ligament).",
+   "modalities": {
+    "mri": "Dark band on axial images just above the talar dome, often seen in pieces over two or three slices because it runs obliquely; coronal-oblique images help.",
+    "us": "Bright fibrillar band between the anterior tibia and fibula with the probe oblique over the anterolateral ankle; visible with a high-frequency probe.",
+    "ct": "Not separable; CT shows tubercle avulsions and the width of the tibiofibular gap.",
+    "xray": "Not seen; widening of the tibiofibular clear space is an indirect sign of injury."
+   },
+   "whatYouSee": "A flat band slanting down and outward across the front of the ankle, joining the shin bone to the outer leg bone.",
+   "sourceIds": [
+    "hermans2010",
+    "golano2010",
+    "ahmed2024",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "anterior-inferior-tibiofibular-ligament-distal-fascicle",
+   "name": "Distal fascicle of the anterior tibiofibular ligament",
+   "plainName": "Lowest band of the front shin-to-outer-leg-bone ligament",
+   "aka": [
+    "Bassett's ligament",
+    "Bassett's band",
+    "accessory anterior inferior tibiofibular ligament",
+    "distal fascicle of the AITFL"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "thin narrow band parallel to and below the main ligament, separated by fibrofatty tissue",
+    "thicknessMm": {
+     "value": 1.5,
+     "range": [
+      1,
+      2
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    },
+    "widthMm": {
+     "value": 4,
+     "range": [
+      3,
+      5
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    },
+    "lengthMm": {
+     "value": 19.5,
+     "range": [
+      17,
+      22
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "tibiaAnteriorTubercle",
+      "offsetMm": [
+       -4.4,
+       -3.2,
+       -0.3
+      ],
+      "note": "origin on the anterolateral tibial margin below the main ligament"
+     },
+     {
+      "anchor": "tibiaAnteriorTubercle",
+      "offsetMm": [
+       -11,
+       -10,
+       -8
+      ],
+      "note": "runs down and outward over the anterolateral corner of the talar dome"
+     },
+     {
+      "anchor": "lateralMalleolusAnterior",
+      "offsetMm": [
+       -1.1,
+       0,
+       0.3
+      ],
+      "note": "inserts on the anterior border of the lateral malleolus"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "tibiaAnteriorTubercle",
+    "note": "Anterolateral tibia at the joint margin, below the main ligament."
+   },
+   "insertion": {
+    "anchor": "lateralMalleolusAnterior",
+    "note": "Anterior border of the lateral malleolus below the main ligament."
+   },
+   "relations": [
+    {
+     "type": "plantar-to",
+     "target": "anterior-inferior-tibiofibular-ligament"
+    },
+    {
+     "type": "contained-in",
+     "target": "ankle-joint-capsule"
+    },
+    {
+     "type": "arises-from",
+     "target": "tibiaAnteriorTubercle"
+    }
+   ],
+   "function": "Part of the front tibiofibular binding; it lies inside the joint and touches the outer edge of the talar dome when the foot is pulled up.",
+   "clinical": [
+    {
+     "note": "Can rub on the talus and cause anterolateral ankle impingement, especially after a sprain; it is sometimes removed by arthroscopy.",
+     "services": [
+      "ankle-arthroscopy",
+      "ankle-sprains",
+      "sports-injuries"
+     ],
+     "sourceIds": [
+      "golano2010",
+      "hermans2010"
+     ]
+    }
+   ],
+   "variation": "Reported in 21-92% of ankles depending on the study.",
+   "modalities": {
+    "mri": "Thin dark band below and parallel to the main ligament on axial images at the level of the talar dome; often easiest to see with fluid in the joint.",
+    "us": "Not reliably separated from the main ligament.",
+    "ct": "Not seen.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin extra strap just below the front shin-to-fibula ligament, touching the edge of the talus.",
+   "sourceIds": [
+    "hermans2010",
+    "golano2010"
+   ]
+  },
+  {
+   "id": "posterior-inferior-tibiofibular-ligament",
+   "name": "Posterior tibiofibular ligament",
+   "plainName": "Back ligament joining the shin bone and the outer leg bone",
+   "aka": [
+    "PITFL",
+    "posterior inferior tibiofibular ligament",
+    "superficial component of the PITFL",
+    "high ankle ligament (back)"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "thick quadrilateral band, fibres longer toward the joint",
+    "thicknessMm": {
+     "value": 6.4,
+     "range": [
+      4.4,
+      11.4
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ],
+     "note": "About 6.4 mm at the tibia and 9.7 mm at the fibula."
+    },
+    "widthMm": {
+     "value": 17.4,
+     "range": [
+      11.1,
+      21.2
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    },
+    "lengthMm": {
+     "value": 12.8,
+     "range": [
+      6.4,
+      32.5
+     ],
+     "sourceIds": [
+      "hermans2010",
+      "ahmed2024"
+     ],
+     "note": "Fibre length about 9.7 mm proximally and 21.8 mm distally."
+    },
+    "path": [
+     {
+      "anchor": "fibulaRetromalleolarGroove",
+      "offsetMm": [
+       0.9,
+       5,
+       1.3
+      ],
+      "note": "origin on the posterior border of the lateral malleolus"
+     },
+     {
+      "anchor": "fibulaRetromalleolarGroove",
+      "offsetMm": [
+       7,
+       9,
+       0
+      ],
+      "note": "runs up and inward behind the fibular notch"
+     },
+     {
+      "anchor": "tibiaPosteriorTubercle",
+      "offsetMm": [
+       -0.4,
+       0,
+       -0.4
+      ],
+      "note": "inserts on the posterolateral tibial tubercle"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "fibulaRetromalleolarGroove",
+    "note": "Posterior border of the lateral malleolus above the malleolar fossa."
+   },
+   "insertion": {
+    "anchor": "tibiaPosteriorTubercle",
+    "note": "Posterolateral (Volkmann) tubercle of the tibia."
+   },
+   "relations": [
+    {
+     "type": "posterior-to",
+     "target": "anterior-inferior-tibiofibular-ligament"
+    },
+    {
+     "type": "superficial-to",
+     "target": "inferior-transverse-tibiofibular-ligament"
+    },
+    {
+     "type": "posterior-to",
+     "target": "interosseous-tibiofibular-ligament"
+    },
+    {
+     "type": "inserts-on",
+     "target": "tibiaPosteriorTubercle"
+    }
+   ],
+   "function": "The strongest part of the syndesmosis: it binds the back of the fibula to the tibia and, with the transverse ligament, keeps the talus from sliding backward out of the mortise.",
+   "clinical": [
+    {
+     "note": "Torn in severe syndesmotic injuries; often the bone gives way first, pulling off the posterior tibial margin (posterior malleolus fracture).",
+     "services": [
+      "fractures",
+      "ankle-sprains",
+      "digital-x-ray"
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    }
+   ],
+   "variation": "Fibres run 20-40 degrees to the horizontal; width and thickness vary widely.",
+   "modalities": {
+    "mri": "Thick dark band behind the fibular notch on axial images; may look striated.",
+    "us": "Deep behind the ankle; partly seen from behind with the probe oblique.",
+    "ct": "Not separable; shows posterior malleolus fragments.",
+    "xray": "Not seen; a posterior malleolus fragment on the lateral view is an indirect sign."
+   },
+   "whatYouSee": "A thick band at the back of the ankle slanting up and inward from the outer leg bone to the shin bone.",
+   "sourceIds": [
+    "hermans2010",
+    "golano2010",
+    "ahmed2024",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "inferior-transverse-tibiofibular-ligament",
+   "name": "Inferior transverse tibiofibular ligament",
+   "plainName": "Deep back rim ligament of the ankle socket",
+   "aka": [
+    "transverse ligament",
+    "deep component of the posterior tibiofibular ligament",
+    "inferior transverse ligament"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "band",
+    "profile": "thick cone-shaped band that projects below the posterior tibial margin like a labrum",
+    "thicknessMm": {
+     "value": 4,
+     "range": [
+      2,
+      6
+     ],
+     "sourceIds": [
+      "golano2010",
+      "gray1918"
+     ],
+     "note": "Estimate: described as a strong, thick band; not measured in these sources."
+    },
+    "lengthMm": {
+     "value": 30,
+     "range": [
+      22,
+      43
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    },
+    "path": [
+     {
+      "anchor": "lateralMalleolusPosterior",
+      "offsetMm": [
+       0,
+       4,
+       1
+      ],
+      "note": "origin in the upper malleolar fossa"
+     },
+     {
+      "anchor": "lateralMalleolusPosterior",
+      "offsetMm": [
+       7,
+       10,
+       -2
+      ],
+      "note": "runs inward along the back of the talar dome"
+     },
+     {
+      "anchor": "tibiaPosteriorPlafondMargin",
+      "offsetMm": [
+       -5,
+       -2,
+       0
+      ],
+      "note": "lies below the posterior tibial margin, against the talus, as a labrum"
+     },
+     {
+      "anchor": "tibiaPosteriorPlafondMargin",
+      "offsetMm": [
+       6,
+       0.1,
+       0.2
+      ],
+      "note": "attaches to the posterior tibial margin behind the cartilage"
+     },
+     {
+      "anchor": "tibiaPosteriorPlafondMargin",
+      "offsetMm": [
+       13,
+       1,
+       3
+      ],
+      "note": "ends near the medial malleolus"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "lateralMalleolusPosterior",
+    "note": "Upper part of the malleolar fossa of the lateral malleolus."
+   },
+   "insertion": {
+    "anchor": "tibiaPosteriorPlafondMargin",
+    "note": "Posterior margin of the tibial plafond behind the cartilage, almost as far as the medial malleolus."
+   },
+   "relations": [
+    {
+     "type": "deep-to",
+     "target": "posterior-inferior-tibiofibular-ligament"
+    },
+    {
+     "type": "dorsal-to",
+     "target": "posterior-intermalleolar-ligament"
+    },
+    {
+     "type": "arises-from",
+     "target": "lateralMalleolusPosterior"
+    },
+    {
+     "type": "inserts-on",
+     "target": "tibiaPosteriorPlafondMargin"
+    }
+   ],
+   "function": "Deepens the back of the ankle socket like a lip (labrum): its lower edge touches the talus and stops the talus sliding backward.",
+   "clinical": [
+    {
+     "note": "Injured with the posterior tibiofibular ligament in severe syndesmotic injuries; it can be pinched in posterior ankle impingement.",
+     "services": [
+      "ankle-sprains",
+      "ankle-arthroscopy",
+      "fractures"
+     ],
+     "sourceIds": [
+      "golano2010",
+      "hermans2010"
+     ]
+    }
+   ],
+   "variation": "Its tibial end varies in how far it reaches toward the medial malleolus.",
+   "modalities": {
+    "mri": "Dark band below the posterior tibial margin on coronal and axial images, lying against the back of the talar dome.",
+    "us": "Not reliably seen.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thick rim of ligament along the back edge of the ankle socket, lying against the back of the talus.",
+   "sourceIds": [
+    "golano2010",
+    "hermans2010",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "interosseous-tibiofibular-ligament",
+   "name": "Interosseous tibiofibular ligament",
+   "plainName": "Short ligament fibres between the lower shin bone and outer leg bone",
+   "aka": [
+    "interosseous ligament",
+    "IOL",
+    "ligamentum tibiofibulare interosseum"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "sheet",
+    "profile": "dense short fibres with fat and small vessels filling the tibiofibular gap above the joint",
+    "thicknessMm": {
+     "value": 4.7,
+     "range": [
+      3.8,
+      5.3
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    },
+    "widthMm": {
+     "value": 19.5,
+     "range": [
+      17.7,
+      21.2
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ],
+     "note": "About 21.2 mm at the fibula and 17.7 mm at the tibia."
+    },
+    "lengthMm": {
+     "value": 10.4,
+     "range": [
+      6.6,
+      10.4
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ],
+     "note": "Fibre length: about 6.6 mm (fibular measurement) and 10.4 mm (tibial measurement)."
+    },
+    "path": [
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -5.6,
+       -2,
+       1.3
+      ],
+      "note": "lower anterior edge, about 1 cm above the joint, above the synovial recess"
+     },
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -6.5,
+       10,
+       1
+      ],
+      "note": "upper anterior edge, continuous with the interosseous membrane"
+     },
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -7,
+       10,
+       -7
+      ],
+      "note": "upper posterior edge"
+     },
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -4.6,
+       4.9,
+       -8.3
+      ],
+      "note": "follows the surface of the fibula between the neighbouring points"
+     },
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -4.8,
+       -1.9,
+       -7.9
+      ],
+      "note": "lower posterior edge"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "joint.tibiofibular",
+    "note": "Rough fibular notch (incisura) of the tibia."
+   },
+   "insertion": {
+    "anchor": "joint.tibiofibular",
+    "note": "Medial surface of the distal fibula above the malleolar articular facet."
+   },
+   "relations": [
+    {
+     "type": "between",
+     "target": "tibia"
+    },
+    {
+     "type": "dorsal-to",
+     "target": "tibiofibular-syndesmotic-recess"
+    },
+    {
+     "type": "distal-to",
+     "target": "interosseous-membrane-of-leg"
+    }
+   ],
+   "function": "The main bond of the lower tibia and fibula; it lets the fibula move a little while keeping the ankle socket the right width.",
+   "clinical": [
+    {
+     "note": "Torn in more severe high ankle sprains and in fractures of the fibula above the joint; complete tears make the syndesmosis unstable.",
+     "services": [
+      "ankle-sprains",
+      "fractures"
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    }
+   ],
+   "variation": "Its lower edge lies about 1 cm above the joint; height and the amount of fat between the fibres vary.",
+   "modalities": {
+    "mri": "Mixed dark and fatty-bright tissue filling the tibiofibular gap on axial images above the joint.",
+    "us": "Deep; not seen directly.",
+    "ct": "The tibiofibular gap it fills is measured on axial CT.",
+    "xray": "Not seen; the tibiofibular clear space it controls is measured on the mortise view."
+   },
+   "whatYouSee": "Short, dense fibres filling the narrow gap between the lower shin bone and the outer leg bone just above the ankle.",
+   "sourceIds": [
+    "hermans2010",
+    "golano2010",
+    "gray1918"
+   ]
+  },
+  {
+   "id": "interosseous-membrane-of-leg",
+   "name": "Interosseous membrane of leg",
+   "plainName": "Thin sheet joining the shin bone and the outer leg bone",
+   "aka": [
+    "crural interosseous membrane",
+    "membrana interossea cruris",
+    "distal interosseous membrane"
+   ],
+   "system": "ligament",
+   "layer": 6,
+   "geometry": {
+    "kind": "sheet",
+    "profile": "thin aponeurotic sheet of oblique fibres running down and outward from tibia to fibula; only the distal part lies inside the phantom",
+    "thicknessMm": {
+     "value": 1,
+     "range": [
+      0.5,
+      2
+     ],
+     "sourceIds": [
+      "gray1918",
+      "hermans2010"
+     ],
+     "note": "Estimate: described as a thin aponeurotic lamina; no thickness measured in these sources."
+    },
+    "path": [
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -4.5,
+       6,
+       0
+      ],
+      "note": "lower edge at the tibia, continuous with the interosseous ligament"
+     },
+     {
+      "anchor": "tibia.axisDistal",
+      "offsetMm": [
+       -18,
+       3,
+       -10
+      ],
+      "note": "tibial attachment on the interosseous border"
+     },
+     {
+      "anchor": "tibia.axisProximal",
+      "offsetMm": [
+       -19,
+       -6,
+       -10
+      ],
+      "note": "tibial attachment near the top of the phantom"
+     },
+     {
+      "anchor": "tibia.axisProximal",
+      "offsetMm": [
+       -25.1,
+       -6,
+       -7.7
+      ],
+      "note": "follows the surface of the fibula between the neighbouring points"
+     },
+     {
+      "anchor": "tibia.axisProximal",
+      "offsetMm": [
+       -28.9,
+       -6,
+       -11.6
+      ],
+      "note": "fibular attachment near the top of the phantom"
+     },
+     {
+      "anchor": "tibia.axisDistal",
+      "offsetMm": [
+       -29.5,
+       3.1,
+       -10.7
+      ],
+      "note": "fibular attachment on the interosseous crest; fibres run down and outward"
+     },
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -14.2,
+       11.4,
+       0.4
+      ],
+      "note": "follows the surface of the fibula between the neighbouring points"
+     },
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -13.8,
+       9.1,
+       1.1
+      ],
+      "note": "follows the surface of the fibula between the neighbouring points"
+     },
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -11.4,
+       7.6,
+       -1.4
+      ],
+      "note": "lower edge at the fibula; the perforating vessels pass through an opening near here"
+     }
+    ]
+   },
+   "origin": {
+    "anchor": "tibia.axisDistal",
+    "note": "Interosseous (lateral) border of the tibia."
+   },
+   "insertion": {
+    "anchor": "joint.tibiofibular",
+    "note": "Interosseous (medial) crest of the fibula; continuous below with the interosseous tibiofibular ligament."
+   },
+   "relations": [
+    {
+     "type": "proximal-to",
+     "target": "interosseous-tibiofibular-ligament"
+    },
+    {
+     "type": "between",
+     "target": "fibula"
+    }
+   ],
+   "function": "Joins the shafts of the tibia and fibula, spreads load between them and separates the front and back muscle compartments of the leg.",
+   "clinical": [
+    {
+     "note": "Its lower part tears in severe syndesmotic injuries and in fractures of the fibula high above the ankle.",
+     "services": [
+      "fractures",
+      "ankle-sprains"
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ]
+    }
+   ],
+   "variation": "Its lower part has an opening for the perforating (anterior peroneal) vessels.",
+   "modalities": {
+    "mri": "Thin dark line between the tibia and fibula on axial images.",
+    "us": "Thin bright line between the bones, between the front and back muscle groups.",
+    "ct": "Not separable.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin sheet stretched between the two leg bones, dividing the front muscles from the back muscles.",
+   "sourceIds": [
+    "gray1918",
+    "hermans2010"
+   ]
+  },
+  {
+   "id": "tibiofibular-syndesmotic-recess",
+   "name": "Tibiofibular recess of the ankle joint",
+   "plainName": "Small pocket of the ankle joint between the lower leg bones",
+   "aka": [
+    "syndesmotic recess",
+    "tibiofibular synovial recess",
+    "distal tibiofibular recess"
+   ],
+   "system": "synovialRecess",
+   "layer": 6,
+   "geometry": {
+    "kind": "sac",
+    "profile": "narrow upward synovial pocket of the ankle joint between tibia and fibula, below the interosseous ligament",
+    "widthMm": {
+     "value": 2,
+     "range": [
+      1,
+      3
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ],
+     "note": "Value from the source; the range is an estimate."
+    },
+    "lengthMm": {
+     "value": 12,
+     "range": [
+      4,
+      25
+     ],
+     "sourceIds": [
+      "hermans2010",
+      "lee2005"
+     ],
+     "note": "Height above the joint; 4-25 mm in one source, 5.8-20.5 mm above the plafond dome in another."
+    },
+    "thicknessMm": {
+     "value": 12,
+     "range": [
+      10,
+      15
+     ],
+     "sourceIds": [
+      "hermans2010"
+     ],
+     "note": "Front-to-back extent."
+    },
+    "path": [
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -4.1,
+       -13.6,
+       -2.4
+      ],
+      "note": "opens from the lateral ankle joint between the plafond and the lateral malleolus"
+     },
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -6,
+       -8,
+       -3
+      ],
+      "note": "rises between the tibia and fibula"
+     },
+     {
+      "anchor": "joint.tibiofibular",
+      "offsetMm": [
+       -4,
+       -3,
+       -2.7
+      ],
+      "note": "blind upper end, below the interosseous ligament"
+     }
+    ]
+   },
+   "relations": [
+    {
+     "type": "plantar-to",
+     "target": "interosseous-tibiofibular-ligament"
+    },
+    {
+     "type": "between",
+     "target": "fibula"
+    }
+   ],
+   "function": "A small pocket of joint lining that lets the fibula move against the tibia; it holds a little joint fluid.",
+   "clinical": [
+    {
+     "note": "Fluid or contrast running high between the tibia and fibula can indicate syndesmotic injury, but the recess height varies a lot in normal ankles.",
+     "services": [
+      "ankle-sprains",
+      "ankle-arthroscopy"
+     ],
+     "sourceIds": [
+      "hermans2010",
+      "lee2005"
+     ]
+    }
+   ],
+   "variation": "Height above the joint varies widely (about 4-25 mm); contains a fatty synovial fold that projects 0-7 mm into the joint.",
+   "modalities": {
+    "mri": "Usually collapsed; seen as a thin fluid-bright slit between tibia and fibula when there is joint fluid or on MR arthrography.",
+    "us": "Not usually seen.",
+    "ct": "Not seen without contrast.",
+    "xray": "Not seen."
+   },
+   "whatYouSee": "A thin slit of joint lining reaching up between the shin bone and the outer leg bone.",
+   "sourceIds": [
+    "hermans2010",
+    "lee2005",
+    "golano2010",
+    "gray1918"
    ]
   }
  ]

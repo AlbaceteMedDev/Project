@@ -98,7 +98,7 @@ function addBone(def) {
 {
   const ax = new Loft([0.011, 0.342, 0.254], [0.018, 0.63, 0.262], FWD, [
     { t: 0, rv: 0.064, rw: 0.057, n: 2.6 },
-    { t: 0.1, rv: 0.061, rw: 0.054, n: 2.5 },
+    { t: 0.1, rv: 0.061, rw: 0.052, n: 2.5 },
     { t: 0.3, rv: 0.05, rw: 0.047, n: 2.3 },
     { t: 0.55, rv: 0.045, rw: 0.045, n: 2.2 },
     { t: 1, rv: 0.045, rw: 0.045, n: 2.2 },
@@ -106,8 +106,8 @@ function addBone(def) {
   const postLip = new Ellipsoid([0.008, 0.318, 0.198], [0.05, 0.026, 0.022]);
   const antLip = new Ellipsoid([0.004, 0.326, 0.31], [0.046, 0.02, 0.017]);
   const chaput = new Ellipsoid([-0.034, 0.356, 0.292], [0.02, 0.028, 0.02]);
-  const mal = new Loft([0.074, 0.372, 0.256], [0.088, 0.286, 0.262], FWD, [
-    { t: 0, rv: 0.028, rw: 0.016 },
+  const mal = new Loft([0.071, 0.372, 0.254], [0.088, 0.286, 0.262], FWD, [
+    { t: 0, rv: 0.024, rw: 0.016 },
     { t: 0.45, rv: 0.027, rw: 0.02 },
     { t: 1, rv: 0.018, rw: 0.015 },
   ], { capB: 0.014 });
@@ -175,7 +175,7 @@ function addBone(def) {
   const neck = new Loft([0.018, 0.266, 0.29], [0.038, 0.257, 0.322], UP, [
     { t: 0, rv: 0.034, rw: 0.04 }, { t: 1, rv: 0.031, rw: 0.038 },
   ], { capA: 0.01, capB: 0.01 });
-  const head = new Ellipsoid(TALAR_HEAD, [0.056, 0.05, 0.057], frame(U1, UP));
+  const head = new Ellipsoid(TALAR_HEAD, [0.056, 0.05, 0.054], frame(U1, UP));
   const fhl = new RoundCone([0.009, 0.3, 0.152], [0.012, 0.19, 0.19], 0.0075, 0.0075);
   const sulcus = new RoundCone([-0.075, 0.205, 0.29], [0.035, 0.212, 0.258], 0.016, 0.011);
   addBone({
@@ -401,7 +401,7 @@ for (let k = 0; k < 5; k++) {
   if (k === 0) {
     // plantar-lateral tubercle of the base (peroneus longus) and the crista between the sesamoid grooves
     const plt = new Ellipsoid(at(0.022, -0.048, 0.012), [0.02, 0.014, 0.014], F);
-    const crista = new Ellipsoid(add(M.head, [-0.001, -0.026, -0.006]), [0.006, 0.012, 0.018]);
+    const crista = new Ellipsoid(add(M.head, [-0.001, -0.027, -0.006]), [0.006, 0.012, 0.018]);
     parts.push(plt);
     extra = (x, y, z, d) => smin(smin(d, plt.d(x, y, z), 0.014), crista.d(x, y, z), 0.008);
   } else if (k === 4) {
@@ -435,7 +435,7 @@ const TOES = [
     name: 'hallux',
     ph: [
       { yaw: 1, pitch: -11, len: 0.112, baseH: 0.05, baseW: 0.07, shaftH: 0.034, shaftW: 0.042, headH: 0.04, headW: 0.056 },
-      { yaw: 1, pitch: -6, len: 0.082, baseH: 0.044, baseW: 0.062, shaftH: 0.023, shaftW: 0.029, tuftH: 0.016, tuftW: 0.044, tuftL: 0.022 },
+      { yaw: 1, pitch: -6, len: 0.082, baseH: 0.044, baseW: 0.058, shaftH: 0.023, shaftW: 0.029, tuftH: 0.016, tuftW: 0.044, tuftL: 0.022 },
     ],
   },
   {
@@ -567,8 +567,8 @@ const SES = [];
       trab: [UP, dp],
     });
   };
-  mk('sesamoidMedial', 'Medial (tibial) sesamoid', -0.0165, [0.0165, 0.0115, 0.024]);
-  mk('sesamoidLateral', 'Lateral (fibular) sesamoid', 0.0155, [0.0145, 0.0105, 0.0195]);
+  mk('sesamoidMedial', 'Medial (tibial) sesamoid', -0.0185, [0.015, 0.0115, 0.024]);
+  mk('sesamoidLateral', 'Lateral (fibular) sesamoid', 0.0175, [0.013, 0.0105, 0.0195]);
 }
 
 /* ======================================================================================

@@ -385,7 +385,7 @@ export async function lineIntegrals(vol, mu, proj, { threads = 3 } = {}) {
   const bbMax = occ.hi.map((v, i) => Math.min(vol.dims[i] - 1.001, v + 1));
   // the leg continues above the phantom top (mirror-repeated top 24 mm) up to 0.75 L, about the
   // upper edge of a collimated foot/ankle field
-  const jTop = occ.hi[1] - 4 * MM / vol.h;
+  const jTop = occ.hi[1] - 10 * MM / vol.h; // clear of the bone end caps
   const fold = 24 * MM / vol.h;
   bbMax[1] = Math.max(bbMax[1], (0.75 - vol.origin[1]) / vol.h);
   const base = {

@@ -146,7 +146,7 @@ function pairGap(ia, ib, h = 0.0008) {
     for (let y = lo[1]; y <= hi[1]; y += hc)
       for (let z = lo[2]; z <= hi[2]; z += hc) {
         const cx = x + hc / 2, cy = y + hc / 2, cz = z + hc / 2;
-        if (fa(cx, cy, cz) > 0.015 || fb(cx, cy, cz) > 0.015) continue;
+        if (fa(cx, cy, cz) > 0.026 || fb(cx, cy, cz) > 0.026) continue;
         for (let i = 0; i < n + 2; i++)
           for (let j = 0; j < n + 2; j++)
             for (let k = 0; k < n + 2; k++) {
@@ -187,7 +187,7 @@ function pairGap(ia, ib, h = 0.0008) {
     grid.get(k).push(q);
   }
   let best = Infinity, at = null;
-  const R = 6; // search radius in cells (0.024 L)
+  const R = 8; // search radius in cells (0.032 L)
   for (let p = 0; p < sa.length; p += 3) {
     const gx = Math.floor(sa[p] / cell), gy = Math.floor(sa[p + 1] / cell), gz = Math.floor(sa[p + 2] / cell);
     const rr = Math.min(R, Math.ceil(best / cell) + 1);

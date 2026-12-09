@@ -67,7 +67,8 @@ export function foldY(y, yTop) {
 
 /** Top of the phantom usable for extrusion (a few mm below the cut). */
 export function extrusionTop(vol) {
-  return vol.origin[1] + vol.occupied.hi[1] * vol.h - 4 * MM;
+  // 10 mm below the top: clear of the rounded caps where the phantom closes the leg bones
+  return vol.origin[1] + vol.occupied.hi[1] * vol.h - 10 * MM;
 }
 
 /**
