@@ -5,13 +5,12 @@
  */
 import type { PressureRegion } from '../data/pressure-patterns';
 import { basePixel } from './guide-views';
-import { BASE_SIZE } from './views';
-import { PX_PER_UNIT } from './views';
+import { BASE_SIZE, PX_PER_UNIT } from './views';
 
 export const regionShape: Record<PressureRegion, { x: number; z: number; rx: number; rz: number; name: string }> = {
   heel: { x: 0, z: 0.1, rx: 0.07, rz: 0.08, name: 'the heel' },
   'midfoot-lateral': { x: -0.085, z: 0.37, rx: 0.04, rz: 0.12, name: 'the outer midfoot' },
-  'midfoot-medial': { x: 0.05, z: 0.42, rx: 0.035, rz: 0.08, name: 'the inner arch' },
+  'midfoot-medial': { x: 0.045, z: 0.42, rx: 0.045, rz: 0.1, name: 'the inner arch' },
   met1: { x: 0.13, z: 0.72, rx: 0.045, rz: 0.045, name: 'the ball under the big toe' },
   'met2-3': { x: 0.035, z: 0.74, rx: 0.055, rz: 0.045, name: 'the middle of the ball of the foot' },
   'met4-5': { x: -0.085, z: 0.69, rx: 0.05, rz: 0.045, name: 'the outer ball of the foot' },
