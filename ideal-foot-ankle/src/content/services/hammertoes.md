@@ -58,7 +58,7 @@ sections:
       - "A toe that turns cold, pale or blue, or suddenly goes numb. This needs emergency care"
 faqs:
   - q: "Can a hammertoe straighten on its own?"
-    a: "No. Once the joint has started to bend, it tends to stay bent or slowly get worse. While the toe is still flexible, shoe changes, padding and taping can take away much of the pressure, and many people stay comfortable that way without an operation."
+    a: "No. The bend does not correct itself, and a toe that is flexible at first can become stiff and fixed if it is left untreated. While the toe is still flexible, shoe changes, padding and taping can take away much of the pressure. These steps ease symptoms. They do not straighten the toe."
   - q: "What is the difference between a hammertoe, a mallet toe and a claw toe?"
     a: "They are named for which joint bends. A hammertoe bends down at the middle joint. A mallet toe bends at the joint nearest the nail. A claw toe bends up where the toe meets the foot and curls down at the joints beyond it. The causes and treatments overlap, and your podiatrist can tell you which one you have."
   - q: "Is it safe to trim a corn on a hammertoe myself?"
@@ -67,10 +67,29 @@ faqs:
     a: "Surgery is usually discussed when the toe has become rigid and painful, when corns or sores keep coming back, or when pain continues after shoe changes and padding have had a fair trial. The type of procedure depends on how stiff the joint is. Your podiatrist will go over the risks and the recovery with you before you decide."
   - q: "Does insurance cover hammertoe care?"
     a: "Coverage depends on your plan and on what is medically necessary for you. The office can check your benefits before your visit."
+sources:
+  - id: orthoinfo-hammer
+    label: "AAOS OrthoInfo: Hammer toe"
+    url: "https://www.orthoinfo.org/en/diseases--conditions/hammer-toe/"
+    supports: "A hammer toe is a deformity of the second, third or fourth toes, bent at the middle joint. Hammer toes are flexible at first; if left untreated they can become fixed and require surgery. Corns and calluses form where the toe rubs."
+  - id: shirzad2011
+    label: "Shirzad K et al. Lesser toe deformities. Journal of the American Academy of Orthopaedic Surgeons, 2011;19(8):505-514"
+    pmid: "21807918"
+    doi: "10.5435/00124635-201108000-00006"
+    supports: "Lesser toe deformities come from an imbalance between the intrinsic and extrinsic muscles; causes include shoes, injury, genetics, inflammatory arthritis and neuromuscular and metabolic disease; hallux valgus is often present; nonsurgical care relieves pressure; surgery is reserved for those whom nonsurgical care fails."
+  - id: colo2024
+    label: "Colò G et al. The effectiveness of shoe modifications and foot orthoses in conservative treatment of lesser toe deformities: a review of literature. Musculoskeletal Surgery, 2025;109(3):225-232 (online 2024)"
+    pmid: "39500821"
+    doi: "10.1007/s12306-024-00871-9"
+    supports: "Wide toe box, rocker and cushioned soles, felt pads and orthoses may ease symptoms; a metatarsal pad and thicker insoles lower pressure under the metatarsal heads; these measures appear often beneficial, but none of them is a permanent solution to the deformity."
+  - id: nnuh-lesser-toes
+    label: "Norfolk and Norwich University Hospitals NHS: Claw, hammer and mallet toe deformities (v6, 2023)"
+    url: "https://www.nnuh.nhs.uk/publication/download/lesser-toe-deformities-v6"
+    supports: "Wider toe box, pads and trimming calluses first; tendon release or transfer for a flexible deformity and fusion for a stiff one."
 ---
 
 A hammertoe is a toe that bends downward at its middle joint, so the toe looks a little like a hammer or an upside-down V. It most often affects the second, third or fourth toe. It can happen in one toe or in several.
 
 The bend comes from an imbalance between the muscles and tendons that pull the toe up and the ones that pull it down. Over time the tighter side wins and the joint stays bent. Foot shape, a long second toe, a bunion crowding the next toe, and shoes that are short or narrow in the front can all play a part.
 
-Early on, the toe is flexible, which means you can still straighten it with your fingers. Later the joint can stiffen and stay fixed. That difference matters, because a flexible hammertoe usually responds better to simple measures such as roomier shoes, padding and supports. Most of the discomfort comes from rubbing. The raised knuckle presses against the top of the shoe, the tip of the toe presses down into it, and corns form at those spots. A podiatrist can tell you which stage your toe has reached and what is likely to help.
+Early on, the toe is flexible, which means you can still straighten it with your fingers. Later the joint can stiffen and stay fixed. That difference matters, because it shapes the options: simple measures such as roomier shoes, padding and supports come first, and if surgery is ever needed, a flexible toe and a stiff toe are treated with different procedures. Much of the discomfort comes from rubbing. The raised knuckle presses against the top of the shoe, the tip of the toe presses down into it, and corns form at those spots. A podiatrist can tell you which stage your toe has reached and what is likely to help.

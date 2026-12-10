@@ -56,7 +56,7 @@ sections:
       - title: "Care for the wound"
         text: "Dead tissue is removed when it is safe to do so, and dressings keep the wound moist and protected. On the heel, dry black dead tissue (eschar) can look like a thick scab, but it means the skin beneath has died. Once a clinician has examined it and checked the blood flow, eschar that is dry, firm and stable, with no redness, swelling or softness around it, is usually left in place and watched at each visit."
       - title: "Support healing"
-        text: "Good nutrition, blood sugar control, keeping skin dry and treating infection all help. A deep heel wound may need an X-ray or an MRI to check the bone underneath."
+        text: "Good nutrition, blood sugar control, keeping skin dry and treating infection all help. A deep heel wound may need an X-ray to check the bone underneath, and an MRI may be ordered."
   - heading: "When to call today"
     kind: list
     items:

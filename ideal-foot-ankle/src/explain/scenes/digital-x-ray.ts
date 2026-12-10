@@ -141,7 +141,7 @@ const scene: XScene = {
     { state: 'b', at: [780, 380], text: 'Bone shows white, and overlapping bones brighter. Most breaks in the toes, foot and ankle show as a line through the bone.' },
     { state: 'b', at: [455, 236], text: 'Cartilage does not show, so each joint looks like a gap between bones. A narrowed gap with bone spurs is a sign of arthritis.' },
     { state: 'b', at: [376, 526], text: 'Bony growths show clearly, such as this spur on the underside of the heel bone.' },
-    { state: 'b', at: [270, 310], text: 'Tendons, ligaments and nerves barely show, so a normal X-ray does not rule out a soft-tissue injury. An ultrasound or MRI may be suggested.' },
+    { state: 'b', at: [270, 310], text: 'Tendons, ligaments and nerves barely show, so a normal X-ray does not rule out a soft-tissue injury. An ultrasound may be suggested, or an MRI may be ordered.' },
   ],
   sources: [
     'Lampignano JP, Kendrick LE. Bontrager’s Textbook of Radiographic Positioning and Related Anatomy. 9th ed. St. Louis: Elsevier; 2018.',
@@ -167,7 +167,7 @@ const scene: XScene = {
   ${plate}
 </g>
 <g class="only-b">
-  <path class="x-cut" d="M20,60 L1180,60 L1180,618 L20,618 Z"/>
+  <path class="x-frame" d="M70,138 L70,92 L116,92 M1084,92 L1130,92 L1130,138 M1130,552 L1130,598 L1084,598 M116,598 L70,598 L70,552"/>
   <path class="x-skin-faint" d="${X(skinL)}"/>
   ${B(m.calcaneus)}
   ${B(m.talus)}

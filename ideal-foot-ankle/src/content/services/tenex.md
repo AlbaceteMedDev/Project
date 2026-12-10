@@ -39,7 +39,7 @@ sections:
     items:
       - "Tenex treats long-standing wear in a tendon. It does not repair a tendon that has torn through"
       - "Results vary. Some people improve a lot, some a little, and some do not improve"
-      - "Research so far is encouraging, but much of it comes from small studies, and there is more for some tendons than for others"
+      - "Most of the research is on the elbow. For the Achilles tendon and the plantar fascia there are only a few small studies without comparison groups, and long-term results for the Achilles tendon are not known"
       - "Risks include infection, bleeding or bruising, nerve irritation, lasting soreness and injury to the tendon"
       - "A small incision does not remove the need for rehabilitation. The exercises remain an important part of recovery"
       - "Healing is slower in people who smoke or whose diabetes is poorly controlled"
@@ -56,6 +56,12 @@ faqs:
     a: "It depends on which tendon was treated and how much tissue was removed. Expect a period of protection, often in a walking boot, followed by a gradual return to shoes, exercises and activity over weeks to months. Your podiatrist will set out the stages for you."
   - q: "Does insurance cover Tenex?"
     a: "Coverage varies by plan, and some plans ask for authorization or for evidence that other care was tried first. The office can check your benefits before you commit to a date."
+sources:
+  - id: vajapey2021
+    label: "Vajapey S et al. Utility of percutaneous ultrasonic tenotomy for tendinopathies: a systematic review. Sports Health, 2021;13(3):258-264"
+    pmid: "33252310"
+    doi: "10.1177/1941738120951764"
+    supports: "Seven studies met the criteria: five on the elbow, one on the Achilles tendon and one on plantar fasciitis; level 4 evidence. Results for the Achilles tendon showed modest short-term improvement, and long-term data are lacking. Higher-quality comparative studies are needed."
 ---
 
 Tenex is a minimally invasive procedure for tendons that have been painful for a long time. Tendons are the strong cords that join muscle to bone. When one is overloaded for months, part of it can become worn and thickened, a change doctors call tendinosis or tendinopathy. That damaged tissue can keep hurting even after stretching, exercises and other care.

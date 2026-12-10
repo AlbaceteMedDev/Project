@@ -11,6 +11,9 @@
  *   id              The picture's id, for example 'runner-lacing'.
  *   sizes           As for Media.
  *   aspect?         'w:h'. Default: the shape recorded in the manifest.
+ *   focus?          CSS object-position for this placement, for example '50% 55%'. Default: the focal
+ *                   point recorded in the manifest. Use it where a slot crops the picture tighter than
+ *                   usual and the manifest's point would put the subject at the edge.
  *   widths?, loading?, fetchpriority?, radius?, fill?, class?   As for Media.
  *   decorative?     Give the picture an empty text alternative. Only where words right beside it
  *                   already say what it shows and the description would be noise.
@@ -23,6 +26,7 @@ interface Props {
   id: string;
   sizes: string;
   aspect?: string;
+  focus?: string;
   widths?: number[];
   loading?: 'lazy' | 'eager';
   fetchpriority?: 'high' | 'low' | 'auto';
@@ -34,10 +38,10 @@ interface Props {
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/lifestyle/*.jpg', { eager: true });
 
-const { id, aspect, decorative = false, ...rest } = Astro.props;
+const { id, aspect, focus, decorative = false, ...rest } = Astro.props;
 const picture = getLifestyle(id); // throws on an unknown id
 const file = files[`../../assets/lifestyle/${id}.jpg`];
 if (!file) throw new Error(`Lifestyle: src/assets/lifestyle/${id}.jpg is missing.`);
 ---
 
-<Media src={file.default} alt={decorative ? '' : picture.alt} aspect={aspect ?? picture.aspect} focus={picture.focus} {...rest} />
+<Media src={file.default} alt={decorative ? '' : picture.alt} aspect={aspect ?? picture.aspect} focus={focus ?? picture.focus} {...rest} />

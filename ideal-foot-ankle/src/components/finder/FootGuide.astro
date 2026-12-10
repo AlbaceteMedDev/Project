@@ -7,8 +7,13 @@
  * Marker places come from src/finder/guide-views.ts (the finder bases' own projection), so a
  * marker sits on the anatomy it names. Wound pages are linked only while woundCareShown is true.
  *
- * Without JavaScript  the inner-side view with its markers as links, and every card in a list.
- * With JavaScript     a view switch, one card at a time, and a status line for screen readers.
+ * Without JavaScript  the first view with its markers as links, the first card, and a list of every spot:
+ *                     following a link shows that spot's card in place of the first (:target).
+ * Card length       on phones and tablets "What it may be" and "What can help" fold into one disclosure,
+ *                   so the first screen of a card is what you may feel and when to call; from 62rem
+ *                   the fold is always open and its summary is hidden.
+ * With JavaScript     a view switch, one card at a time, and a status line for screen readers. The
+ *                     markers leave the tab order then: the chip row is the keyboard path.
  *
  * Target spacing  on narrow screens the forefoot markers of the sole and top views sit closer than
  *                 24px. The chip row under the picture offers every marker of the shown view as a 44px
@@ -144,20 +149,28 @@ const Hs = level === 2 ? 'h4' : 'h5';
         </div>
 
         <div class="tap__figure" data-figure>
-          {
-            pictures.map((p) => (
-              <picture class="tap__base" data-base={p.id} data-active={p.id === firstView.id ? '' : undefined} style={p.style}>
-                <source type="image/avif" srcset={p.avif} sizes="(min-width: 62rem) 60rem, 140vw" />
-                <img src={p.src} srcset={p.webp} sizes="(min-width: 62rem) 60rem, 140vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
-              </picture>
-            ))
-          }
+          <div class="tap__clip">
+            {
+              pictures.map((p) => (
+                <picture class="tap__base" data-base={p.id} data-active={p.id === firstView.id ? '' : undefined} style={p.style}>
+                  <source type="image/avif" srcset={p.avif} sizes="(min-width: 62rem) 60rem, 140vw" />
+                  <img src={p.src} srcset={p.webp} sizes="(min-width: 62rem) 60rem, 140vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
+                </picture>
+              ))
+            }
+            {
+              markers.map((m) => (
+                <div class="tap__layer" data-layer={m.view} data-active={m.view === firstView.id ? '' : undefined} aria-hidden="true">
+                  {m.spots.map(({ h, x, y, halo }) => (
+                    <span class="tap__halo" data-halo={h.id} data-active={h.id === first.id ? '' : undefined} style={`--x:${x}%;--y:${y}%;--halo:${halo}%`} />
+                  ))}
+                </div>
+              ))
+            }
+          </div>
           {
             markers.map((m) => (
               <div class="tap__layer" data-layer={m.view} data-active={m.view === firstView.id ? '' : undefined}>
-                {m.spots.map(({ h, x, y, halo }) => (
-                  <span class="tap__halo" data-halo={h.id} data-active={h.id === first.id ? '' : undefined} style={`--x:${x}%;--y:${y}%;--halo:${halo}%`} aria-hidden="true" />
-                ))}
                 {m.spots.map(({ h, x, y, side }) => (
                   <a
                     class="tap__dot"
@@ -175,6 +188,20 @@ const Hs = level === 2 ? 'h4' : 'h5';
             ))
           }
         </div>
+
+        <nav class="tap__index no-js-only" aria-label="Every spot">
+          <ul role="list">
+            {
+              spots.map((h) => (
+                <li>
+                  <a class="tap__pill" href={`#${uid}-${h.id}`}>
+                    {h.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
 
         <ul class="tap__chips" data-chips hidden>
           {
@@ -210,6 +237,9 @@ const Hs = level === 2 ? 'h4' : 'h5';
                 </ul>
               </div>
 
+              <details class="tap__fold disclose">
+                <summary>What it may be, and what can help</summary>
+                <div class="tap__fold-body">
               <div class="tap__block">
                 <Hs class="tap__h">What it may be</Hs>
                 <p class="tap__fine">Most common first.</p>
@@ -257,13 +287,15 @@ const Hs = level === 2 ? 'h4' : 'h5';
                   <p class="tap__fine">The right care depends on the cause. Your podiatrist will explain the options.</p>
                 </div>
               )}
+                </div>
+              </details>
 
               <div class:list={['tap__call', h.callNow.action === 'emergency' && 'is-emergency']}>
                 <Hs class="tap__h">{h.callNow.action === 'emergency' ? 'Call 911 or go to an emergency room if' : 'Call an office the same day if'}</Hs>
                 <p>{h.callNow.sign}</p>
               </div>
 
-              <details class="tap__more">
+              <details class="tap__more disclose">
                 <summary>What lies under this spot</summary>
                 <ul>
                   {h.structures.map((s) => (
@@ -271,7 +303,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
                   ))}
                 </ul>
               </details>
-              <details class="tap__more">
+              <details class="tap__more disclose">
                 <summary>Sources ({h.sources.length})</summary>
                 <ol class="tap__sources">
                   {h.sources.map((s) => (
@@ -304,6 +336,18 @@ const Hs = level === 2 ? 'h4' : 'h5';
   class IfaGuide extends HTMLElement {
     connectedCallback() {
       this.classList.add('is-live');
+      // The chips are the keyboard path; the markers stay for pointer and touch.
+      this.querySelectorAll<HTMLElement>('[data-dot]').forEach((dot) => dot.setAttribute('tabindex', '-1'));
+      // The markers pulse a few times once the picture is on screen, then rest.
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          this.toggleAttribute('data-inview', true);
+        });
+        const fig = this.querySelector('[data-figure]');
+        if (fig) io.observe(fig);
+      }
       this.querySelector<HTMLElement>('[data-views]')?.removeAttribute('hidden');
       this.querySelector<HTMLElement>('[data-chips]')?.removeAttribute('hidden');
       this.addEventListener('click', (event) => {
@@ -336,10 +380,9 @@ const Hs = level === 2 ? 'h4' : 'h5';
       this.mark('[data-layer]', 'data-active', (el) => el.dataset.layer === view);
       this.querySelectorAll<HTMLElement>('[data-chip-view]').forEach((li) => (li.hidden = li.dataset.chipView !== view));
       if (!chooseFirst) return;
-      const layer = this.querySelector<HTMLElement>(`[data-layer="${view}"]`);
-      const current = this.dataset.spot && layer?.querySelector(`[data-dot="${this.dataset.spot}"]`);
+      const current = this.dataset.spot && this.querySelector(`[data-layer="${view}"] [data-dot="${this.dataset.spot}"]`);
       if (!current) {
-        const firstDot = layer?.querySelector<HTMLElement>('[data-dot]');
+        const firstDot = this.querySelector<HTMLElement>(`[data-layer="${view}"] [data-dot]`);
         if (firstDot) this.select(firstDot.dataset.dot!, false);
       }
       const label = this.querySelector<HTMLElement>(`[data-view-btn="${view}"]`)?.textContent?.trim();
@@ -475,12 +518,28 @@ const Hs = level === 2 ? 'h4' : 'h5';
     padding-inline: var(--s-3);
   }
 
+  /*
+    The figure does not clip, so a marker's focus ring and label can reach past its edge; the pictures
+    and the glows sit in .tap__clip, which does. The section clips sideways so a label can never widen
+    the page.
+  */
+  .tap {
+    overflow-x: clip;
+  }
+
   .tap__figure {
     position: relative;
     aspect-ratio: 4 / 3;
-    overflow: hidden;
     border-radius: var(--r-tile);
     background: var(--c-stage);
+    isolation: isolate;
+  }
+
+  .tap__clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
     isolation: isolate;
   }
 
@@ -558,6 +617,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
   }
 
   .tap__core {
+    position: relative;
     width: 0.875rem;
     height: 0.875rem;
     border-radius: 50%;
@@ -583,23 +643,31 @@ const Hs = level === 2 ? 'h4' : 'h5';
     transform: scale(1.2);
   }
 
+  /* A ring that widens and fades: transform and opacity only, three times once the picture is in view. */
+  .tap__core::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgb(59 164 255 / 0.7);
+    opacity: 0;
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .tap__dot:not([aria-current='true']) .tap__core {
-      animation: guide-pulse 2.8s var(--ease) infinite;
+    .tap__grid[data-inview] .tap__dot:not([aria-current='true']) .tap__core::after {
+      animation: guide-ring 2.4s var(--ease) 3;
     }
   }
 
-  @keyframes guide-pulse {
-    0%,
-    100% {
-      box-shadow:
-        0 0 0 3px rgb(59 164 255 / 0.45),
-        0 0 14px 2px rgb(59 164 255 / 0.8);
+  @keyframes guide-ring {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
     }
-    50% {
-      box-shadow:
-        0 0 0 8px rgb(59 164 255 / 0),
-        0 0 18px 4px rgb(59 164 255 / 0.9);
+    to {
+      opacity: 0;
+      transform: scale(2.6);
     }
   }
 
@@ -657,6 +725,55 @@ const Hs = level === 2 ? 'h4' : 'h5';
 
   .is-live .tap__card:not([data-active]) {
     display: none;
+  }
+
+  /* Without scripting: the first card, or the one a marker or the spot list points to. */
+  :global(html:not(.js)) .tap__card:not([data-active]):not(:target),
+  :global(html:not(.js)) .tap__cards:has(.tap__card:target) .tap__card:not(:target) {
+    display: none;
+  }
+
+  .tap__fold {
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-2);
+  }
+
+  .tap__fold > summary {
+    color: var(--text);
+  }
+
+  .tap__fold-body {
+    display: grid;
+    gap: var(--s-5);
+    padding-top: var(--s-3);
+  }
+
+  /* From 62rem the card sits beside a sticky picture, so the fold is always open. */
+  @media (width >= 62rem) {
+    .tap__fold {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .tap__fold > summary {
+      display: none;
+    }
+
+    .tap__fold::details-content {
+      content-visibility: visible;
+    }
+
+    .tap__fold-body {
+      padding-top: 0;
+    }
+  }
+
+  .tap__index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding: 0;
+    list-style: none;
   }
 
   .tap__zone {
@@ -793,14 +910,6 @@ const Hs = level === 2 ? 'h4' : 'h5';
     font-size: var(--t-small);
   }
 
-  .tap__more summary {
-    min-height: var(--target, 44px);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    font-weight: var(--w-semibold);
-  }
-
   .tap__more ul,
   .tap__more ol {
     display: grid;
@@ -822,5 +931,45 @@ const Hs = level === 2 ? 'h4' : 'h5';
 
   .tap__safety {
     font-size: var(--t-small);
+  }
+
+  /*
+    Phones: the view buttons and the spot chips each take one row that scrolls sideways (the next button
+    shows at the edge), so the picture and the open card come up sooner. Every button stays in the tab
+    order, and a focused one scrolls into view.
+  */
+  @media (width < 48rem) {
+    .tap__views,
+    .tap__chips {
+      flex-wrap: nowrap;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      padding-block: 2px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+
+    .tap__views > *,
+    .tap__chips > li {
+      flex: none;
+    }
+
+    .tap__view,
+    .tap__chip {
+      white-space: nowrap;
+    }
+  }
+
+  /*
+    Where the phone dock shows (under 48rem wide, 30rem tall or more), it carries the same two actions,
+    Call and Request an appointment, on screen the whole time the card is: the card's own pair is not
+    drawn there. The safety line stays.
+  */
+  @media (width < 48rem) and (height >= 30rem) {
+    :global(body.has-dock) .tap__actions {
+      display: none;
+    }
   }
 </style>

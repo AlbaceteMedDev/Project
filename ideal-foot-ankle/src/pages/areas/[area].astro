@@ -59,6 +59,7 @@ const rankTitle = `From ${area.name}, nearest first`;
   title={`Podiatry near ${area.name}`}
   description={`${practice.name} offices nearest ${area.name}, ${area.region}, in order of approximate distance, with phone numbers and directions.`}
   breadcrumbs={[{ label: 'Locations', href: '/locations/' }, { label: area.name }]}
+  closing="compact"
 >
   {
     layout === 'stage' ? (
@@ -110,7 +111,7 @@ const rankTitle = `From ${area.name}, nearest first`;
     layout !== 'stage' && (
       <section class="section section--tight arank-section" aria-labelledby="offices-near">
         <div class="wrap">
-          <div class:list={['stage', 'arank', layout === 'panel' && 'arank--pictured']}>
+          <div class:list={['stage', 'stage-panel', 'arank', layout === 'panel' && 'arank--pictured']}>
             <div class="arank__head">
               <h2 class="h2" id="offices-near">
                 {rankTitle}
@@ -135,7 +136,7 @@ const rankTitle = `From ${area.name}, nearest first`;
     <div class="wrap">
       <SectionHead id="area-offices-title" title="Addresses and numbers" lead="Each office answers its own number. Call the one you will visit." />
       <div class="acards">
-        <OfficeCard office={nearest.office} headingLevel={3} picture={false} aligned distance={`${formatMiles(nearest.miles)}, the nearest`} />
+        <OfficeCard office={nearest.office} headingLevel={3} picture={false} number={false} aligned distance={`${formatMiles(nearest.miles)}, the nearest`} />
         {rest.map(({ office, miles }) => <OfficeCard office={office} variant="compact" headingLevel={3} aligned distance={formatMiles(miles)} />)}
       </div>
     </div>
@@ -273,11 +274,6 @@ const rankTitle = `From ${area.name}, nearest first`;
     aspect-ratio: 3 / 2;
     max-height: min(30rem, 48svh);
     width: 100%;
-  }
-
-  /* The couple walks near the middle of the frame; keep their backs and steps in view at any width. */
-  .astage__pic :global(img) {
-    object-position: 50% 55% !important;
   }
 
   .astage__pic::after {

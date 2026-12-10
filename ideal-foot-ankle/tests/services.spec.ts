@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { parse } from 'yaml';
 import { lifestyle } from '../src/data/lifestyle';
-import { practice } from '../src/data/practice';
+import { offices, practice } from '../src/data/practice';
 import { routes } from './routes';
 
 // The service pages: /conditions/<slug>/, /treatments/<slug>/, /wound-care/ and /wound-care/<slug>/,
@@ -163,11 +163,19 @@ test.describe('service pages', () => {
       // Every question, as a disclosure.
       for (const faq of s.faqs) await expect(page.locator('details > summary', { hasText: faq.q })).toHaveCount(1);
 
-      // The request link carries the topic; the three offices are tap targets.
+      // The request link carries the topic. The aside offers one Call control (it opens the call sheet)
+      // and lists no numbers; the three offices are listed once, as tap targets in office order, in the
+      // closing band above the footer.
       const request = page.locator('aside a[data-topic-link]');
       await expect(request).toHaveAttribute('href', `/request-appointment/?topic=${s.slug}`);
-      await expect(page.locator('aside a[href^="tel:"]')).toHaveCount(3);
-      for (const box of await page.locator('aside a[href^="tel:"]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) {
+      await expect(page.locator('aside.svc__aside .call-control:visible')).toHaveCount(1);
+      await expect(page.locator('aside.svc__aside .call-control:visible')).toContainText('Call an office');
+      await expect(page.locator('aside a[href^="tel:"]')).toHaveCount(0);
+      await expect(page.locator('main a[href^="tel:"]')).toHaveCount(0);
+      const band = page.locator('[data-closing-band]');
+      await expect(band).toHaveAttribute('data-mode', 'full');
+      expect(await band.locator('a[href^="tel:"]').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.office))).toEqual(offices.map((o) => o.id));
+      for (const box of await band.locator('a[href^="tel:"]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) {
         expect(box).toBeGreaterThanOrEqual(44);
       }
       await expect(page.locator('aside.svc__aside')).toContainText("Call for today's hours.");

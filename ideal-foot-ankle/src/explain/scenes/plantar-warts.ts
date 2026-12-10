@@ -150,14 +150,15 @@ function arteryY(x: number): number {
   }
   return at(lo, 1);
 }
-/** Vessels from the deeper artery down between the wart's lobes, ending in clots near the surface. */
+/** Vessels from the deeper artery down between the wart's lobes, ending in clots near the surface: the
+ * small dark dots the page describes (x-clot, near black). */
 function wartVessels(): string {
   let out = '';
   for (const s of SLITS) {
     const bot = callusTop(s) - 14;
     const top = arteryY(s) + 1;
     out += `<path class="x-artery" style="stroke-width:2" d="M${s - 2},${r1(top)} L${s - 2},${r1(bot)} M${s + 2},${r1(top)} L${s + 2},${r1(bot)}"/>`;
-    out += `<circle class="x-artery" style="stroke-width:6" cx="${s}" cy="${r1(bot)}" r="3.2"/>`;
+    out += `<circle class="x-clot" cx="${s}" cy="${r1(bot)}" r="5.6"/>`;
   }
   return out;
 }

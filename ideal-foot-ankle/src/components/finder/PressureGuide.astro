@@ -8,19 +8,29 @@
  * Levels are drawing values on one scale shared by every pattern; they are never shown as numbers.
  * The glow positions come from src/finder/pressure-regions.ts on the finder-sole base.
  *
- * Without JavaScript  the typical pattern, and every card in a list.
+ * Without JavaScript  the typical pattern and its card, with the other patterns as links: following one
+ *                     shows its card in place of the first (:target), so the section stays short.
  * With JavaScript     a pattern switch, one card at a time, glows that ease between patterns.
  *
  * Props
- *   only?   Pattern ids to show. Default: all.
- *   start?  Pattern whose card opens first. Default: the first shown.
+ *   only?      Pattern ids to show. Default: all.
+ *   start?     Pattern whose card opens first. Default: the first shown.
+ *   archLink?  Add a line pointing to the flat feet page, where a slider moves between arch heights.
+ *   print?     Draw the footprint as a pressure-plate print instead of the rendered foot: a grid of sensor
+ *              cells, lit where a typical sole touches the plate (heel, outer midfoot band, ball, toe pads,
+ *              merged into one print the way a gait lab draws it), with its outline and the same glows.
+ *              /where-does-it-hurt/ uses it, because the finder above it already shows the rendered
+ *              sole. The note under it then says it is a diagram.
  */
 import { getImage } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import soleBase from '../../assets/media/finder-sole.webp';
 import { hotspots, linkSlug, shownSlugs, ILLUSTRATION_LINE } from '../../data/hotspots';
 import { pressurePatterns, pressureRegions } from '../../data/pressure-patterns';
-import { heat, pressFrame, regionBox, regionShape } from '../../finder/pressure-regions';
+import { heat, pressFrame, regionBox, regionShape, PRESS_CROP } from '../../finder/pressure-regions';
+import { basePixel } from '../../finder/guide-views';
+import { PX_PER_UNIT } from '../../finder/views';
+import { DIAGRAM_NOTE } from '../../explain/render';
 import { servicePath, woundCareShown } from '../../lib/services';
 import Button from '../ui/Button.astro';
 import CallControl from '../ui/CallControl.astro';
@@ -29,8 +39,10 @@ import SafetyNote from '../ui/SafetyNote.astro';
 interface Props {
   only?: string[];
   start?: string;
+  archLink?: boolean;
+  print?: boolean;
 }
-const { only, start } = Astro.props;
+const { only, start, archLink = false, print = false } = Astro.props;
 
 const patterns = only ? pressurePatterns.filter((p) => only.includes(p.id)) : pressurePatterns;
 if (patterns.length === 0) throw new Error('PressureGuide: no patterns to show');
@@ -64,6 +76,28 @@ const cards = await Promise.all(
 );
 
 const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
+const plate = `${PRESS_CROP.x} ${PRESS_CROP.y} ${PRESS_CROP.w} ${PRESS_CROP.h}`;
+/*
+  The contact areas of a typical sole on the plate, in foot lengths in the model frame of the sole view (x across,
+  positive toward the big toe; z from the back of the heel): centre and half-widths. A blur-and-threshold
+  filter merges them into one print, as a distance-field union would.
+*/
+const contact: [number, number, number, number][] = [
+  [0, 0.11, 0.085, 0.105], // heel
+  [-0.045, 0.3, 0.07, 0.13], // outer midfoot band, back half
+  [-0.085, 0.53, 0.07, 0.15], // outer midfoot band, front half
+  [0.01, 0.71, 0.16, 0.06], // ball of the foot
+  [0.125, 0.72, 0.065, 0.07], // under the big toe
+  [0.13, 0.925, 0.05, 0.058], // big toe
+  [0.035, 0.905, 0.026, 0.029], // second to fifth toes
+  [-0.04, 0.885, 0.026, 0.028],
+  [-0.1, 0.85, 0.026, 0.027],
+  [-0.155, 0.805, 0.024, 0.025],
+];
+const pads = contact.map(([x, z, rx, rz]) => {
+  const [cx, cy] = basePixel('sole', [x, 0, z]);
+  return { cx: Math.round(cx), cy: Math.round(cy), rx: Math.round(rx * PX_PER_UNIT), ry: Math.round(rz * PX_PER_UNIT) };
+});
 ---
 
 <section class="press stage" aria-labelledby={`${uid}-title`}>
@@ -87,12 +121,61 @@ const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
             ))
           }
         </div>
+        <nav class="press__index no-js-only" aria-label="Pressure patterns">
+          <ul role="list">
+            {
+              patterns.map((p) => (
+                <li>
+                  <a class="press__pill" href={`#${uid}-c-${p.id}`}>
+                    {p.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
 
-        <div class="press__figure">
-          <picture class="press__base" style={frame}>
-            <source type="image/avif" srcset={avif.srcSet.attribute} sizes="(min-width: 62rem) 62rem, 180vw" />
-            <img src={webp.src} srcset={webp.srcSet.attribute} sizes="(min-width: 62rem) 62rem, 180vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
-          </picture>
+        <div class:list={['press__figure', print && 'press__figure--print']}>
+          {
+            print ? (
+              <svg class="press__print" viewBox={plate} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <pattern id={`${uid}-cells`} width="25" height="25" patternUnits="userSpaceOnUse" x={PRESS_CROP.x} y={PRESS_CROP.y}>
+                    <rect class="press__cell" x="3" y="3" width="19" height="19" rx="3" />
+                  </pattern>
+                  <pattern id={`${uid}-cells-on`} width="25" height="25" patternUnits="userSpaceOnUse" x={PRESS_CROP.x} y={PRESS_CROP.y}>
+                    <rect class="press__cell press__cell--on" x="3" y="3" width="19" height="19" rx="3" />
+                  </pattern>
+                  <g id={`${uid}-pads`}>
+                    {pads.map((p) => (
+                      <ellipse cx={p.cx} cy={p.cy} rx={p.rx} ry={p.ry} />
+                    ))}
+                  </g>
+                  <filter id={`${uid}-merge`} x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+                    <feGaussianBlur stdDeviation="14" />
+                    <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" />
+                  </filter>
+                  <filter id={`${uid}-edge`} x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+                    <feGaussianBlur stdDeviation="14" />
+                    <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="print" />
+                    <feMorphology in="print" operator="erode" radius="4" result="inner" />
+                    <feComposite in="print" in2="inner" operator="out" />
+                  </filter>
+                  <mask id={`${uid}-print`} maskUnits="userSpaceOnUse" x={PRESS_CROP.x} y={PRESS_CROP.y} width={PRESS_CROP.w} height={PRESS_CROP.h}>
+                    <use href={`#${uid}-pads`} fill="white" filter={`url(#${uid}-merge)`} />
+                  </mask>
+                </defs>
+                <rect x={PRESS_CROP.x} y={PRESS_CROP.y} width={PRESS_CROP.w} height={PRESS_CROP.h} fill={`url(#${uid}-cells)`} />
+                <rect x={PRESS_CROP.x} y={PRESS_CROP.y} width={PRESS_CROP.w} height={PRESS_CROP.h} fill={`url(#${uid}-cells-on)`} mask={`url(#${uid}-print)`} />
+                <use class="press__outline" href={`#${uid}-pads`} filter={`url(#${uid}-edge)`} />
+              </svg>
+            ) : (
+              <picture class="press__base" style={frame}>
+                <source type="image/avif" srcset={avif.srcSet.attribute} sizes="(min-width: 62rem) 62rem, 180vw" />
+                <img src={webp.src} srcset={webp.srcSet.attribute} sizes="(min-width: 62rem) 62rem, 180vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
+              </picture>
+            )
+          }
           <div class="press__heat" aria-hidden="true">
             {
               pressureRegions.map((r) => {
@@ -104,7 +187,9 @@ const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
                     class="press__glow"
                     data-region={r}
                     data-levels={JSON.stringify(Object.fromEntries(patterns.map((p) => [p.id, [heat(loads[p.id].level), loads[p.id].level, loads[p.id].vsTypical]])))}
-                    style={`--x:${b.x}%;--y:${b.y}%;--gw:${b.w}%;--gh:${b.h}%;--c:${heat(now.level)};--lv:${now.level}`}
+                    style={`--x:${b.x}%;--y:${b.y}%;--gw:${b.w}%;--gh:${b.h}%;--c-now:${heat(now.level)};--lv-now:${now.level};${patterns
+                      .map((p, i) => `--c-${i}:${heat(loads[p.id].level)};--lv-${i}:${loads[p.id].level}`)
+                      .join(';')}`}
                     data-shift={now.vsTypical}
                   />
                 );
@@ -118,13 +203,23 @@ const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
           <span class="press__ramp"></span>
           <span>More load</span>
         </div>
-        <p class="press__note">{ILLUSTRATION_LINE} The glow shows the direction of change reported in studies, not measured values.</p>
+        <p class="press__note">
+          {print ? `${DIAGRAM_NOTE} The outline is where a typical sole touches a pressure plate.` : ILLUSTRATION_LINE} The glow shows the direction of change
+          reported in studies, not measured values.
+        </p>
+        {
+          archLink && (
+            <p class="press__arch">
+              To move between a flat and a high arch step by step, use the slider on <a href="/conditions/flat-feet-high-arches/">Flat feet and high arches</a>.
+            </p>
+          )
+        }
       </div>
 
       <div class="press__cards">
         {
           cards.map(({ p, higher, lower, spots, read, helps }) => (
-            <article class="press__card" data-card={p.id} data-active={p.id === first.id ? '' : undefined} aria-labelledby={`${uid}-${p.id}`}>
+            <article class="press__card" id={`${uid}-c-${p.id}`} data-card={p.id} data-active={p.id === first.id ? '' : undefined} aria-labelledby={`${uid}-${p.id}`}>
               <p class="press__kicker">Pressure pattern</p>
               <h3 class="press__card-title" id={`${uid}-${p.id}`}>
                 {p.label}
@@ -192,11 +287,11 @@ const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
                 </div>
               )}
 
-              <details class="press__more">
+              <details class="press__more disclose">
                 <summary>How this picture was drawn</summary>
                 <p>{p.loadBasis}</p>
               </details>
-              <details class="press__more">
+              <details class="press__more disclose">
                 <summary>Sources ({p.sources.length})</summary>
                 <ol>
                   {p.sources.map((s) => (
@@ -361,6 +456,28 @@ const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
     object-fit: cover;
   }
 
+  /* The print: the plate's sensor cells, brighter inside the sole, and the sole's outline. */
+  .press__print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .press__cell {
+    fill: var(--c-azure-300);
+    fill-opacity: 0.06;
+  }
+
+  .press__cell--on {
+    fill-opacity: 0.2;
+  }
+
+  .press__outline {
+    fill: var(--c-azure-300);
+    opacity: 0.75;
+  }
+
   .press__heat {
     position: absolute;
     inset: 0;
@@ -369,6 +486,8 @@ const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
 
   /* One glow per region: colour and size follow the drawing level. */
   .press__glow {
+    --c: var(--c-now);
+    --lv: var(--lv-now);
     position: absolute;
     left: var(--x);
     top: var(--y);
@@ -428,6 +547,40 @@ const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
 
   .is-live .press__card:not([data-active]) {
     display: none;
+  }
+
+  /* Without scripting: the first card, or the one a pattern link points to. */
+  :global(html:not(.js)) .press__card:not([data-active]):not(:target),
+  :global(html:not(.js)) .press__cards:has(.press__card:target) .press__card:not(:target) {
+    display: none;
+  }
+
+  /* ... and the glows follow the card shown: slot n holds the levels of the nth pattern. */
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(1):target) .press__glow { --c: var(--c-0); --lv: var(--lv-0); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(2):target) .press__glow { --c: var(--c-1); --lv: var(--lv-1); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(3):target) .press__glow { --c: var(--c-2); --lv: var(--lv-2); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(4):target) .press__glow { --c: var(--c-3); --lv: var(--lv-3); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(5):target) .press__glow { --c: var(--c-4); --lv: var(--lv-4); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(6):target) .press__glow { --c: var(--c-5); --lv: var(--lv-5); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(7):target) .press__glow { --c: var(--c-6); --lv: var(--lv-6); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(8):target) .press__glow { --c: var(--c-7); --lv: var(--lv-7); }
+
+  .press__card {
+    scroll-margin-top: calc(var(--header-h, 4rem) + var(--s-4));
+  }
+
+  .press__index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .press__arch {
+    color: var(--muted);
+    font-size: var(--t-small);
+    max-width: var(--measure);
   }
 
   .press__kicker {
@@ -516,12 +669,7 @@ const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
   }
 
   .press__more summary {
-    min-height: var(--target, 44px);
-    display: flex;
-    align-items: center;
     color: var(--text);
-    cursor: pointer;
-    font-weight: var(--w-semibold);
   }
 
   .press__more ol {
@@ -539,5 +687,39 @@ const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
 
   .press__safety {
     font-size: var(--t-small);
+  }
+
+  /*
+    Phones: the pattern buttons take one row that scrolls sideways (the next one shows at the edge), and
+    the footprint is drawn a little smaller, so the card comes up sooner.
+  */
+  @media (width < 48rem) {
+    .press__switch {
+      flex-wrap: nowrap;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      padding-block: 2px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+
+    .press__btn {
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .press__figure {
+      width: min(100%, 17.5rem);
+      justify-self: center;
+    }
+  }
+
+  /* Where the phone dock shows, it carries Call and Request: the card's own pair is not drawn there. */
+  @media (width < 48rem) and (height >= 30rem) {
+    :global(body.has-dock) .press__actions {
+      display: none;
+    }
   }
 </style>

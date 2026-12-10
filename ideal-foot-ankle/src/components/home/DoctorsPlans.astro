@@ -18,13 +18,12 @@ interface Props {
 }
 
 const { id = 'people' } = Astro.props;
-const countWord = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] ?? String(n);
 ---
 
 <section class="section band-soft people" aria-labelledby={`${id}-doctors`} data-home-section="people">
   <div class="wrap people__grid">
     <div class="people__col">
-      <h2 class="h2 people__title" id={`${id}-doctors`}>{countWord(doctors.length)} podiatrists.</h2>
+      <h2 class="h2 people__title" id={`${id}-doctors`}>Podiatrists at the practice.</h2>
       <p class="people__lead">Each is a Doctor of Podiatric Medicine (DPM).</p>
       <ul class="people__list" role="list">
         {

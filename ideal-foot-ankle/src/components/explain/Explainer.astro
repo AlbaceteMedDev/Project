@@ -3,11 +3,16 @@
  * Explainer. The diagram at the top of a service page: what happens inside (conditions), how it works
  * (treatments) or what it shows (tests). A switch flips between the two states (healthy and the
  * condition, or before and during a treatment); numbered markers on the diagram match the notes beside
- * it. When the diagram first scrolls into view it starts in the first state and moves to the second, so
- * the change plays out once; with reduced motion it simply shows the second state.
+ * it. With scripting and motion the diagram is drawn in the first state; once most of it is on screen
+ * (or it fills half the window) it moves to the second, so the change plays out once. With reduced
+ * motion it simply shows the second state. Both lists of notes share one box, so the switch never
+ * changes the height of the page.
  *
- * Without the script both lists of notes show, each under its state's name, and the diagram shows the
- * second state.
+ * Narrow containers (under 34rem) get a compact crop drawn for phones: labels become lettered keys
+ * listed under the picture, and markers that would touch are pushed apart with a leader to their spot.
+ *
+ * Without the script there is no switch: both lists of notes show, each under its state's name, and
+ * the diagram shows the second state, so the first list carries no marker numbers.
  *
  * Props
  *   slug   The service slug; the scene comes from src/explain/scenes.
@@ -15,7 +20,7 @@
  */
 import '../../styles/explain.css';
 import { sceneFor } from '../../explain';
-import { DIAGRAM_NOTE, eyebrow, pointsOf, sceneSvg } from '../../explain/render';
+import { DIAGRAM_NOTE, eyebrow, partsList, pointsOf, sceneSvg } from '../../explain/render';
 import type { XState } from '../../explain/types';
 
 interface Props {
@@ -28,14 +33,15 @@ const scene = sceneFor(slug);
 if (!scene) throw new Error(`Explainer: no scene for "${slug}".`);
 const states: XState[] = ['a', 'b'];
 const svg = sceneSvg(scene, { uid: id, variant: 'feature' });
-const parts = scene.labels.filter((l) => !l.state).map((l) => l.text);
+const compact = sceneSvg(scene, { uid: `${id}-c`, variant: 'compact' });
+const keys = partsList(scene);
 ---
 
 <ifa-explain>
-  <figure class="xp xp--feature" id={id} data-state="b" aria-labelledby={`${id}-cap`}>
+  <figure class="xp xp--feature stage-panel" id={id} data-state="b" aria-labelledby={`${id}-cap`}>
     <div class="xp__bar">
       <p class="xp__eyebrow" id={`${id}-cap`}>{eyebrow[scene.kind]}</p>
-      <div class="xp__switch" role="group" aria-label="Show">
+      <div class="xp__switch js-only" role="group" aria-label="Show">
         {
           states.map((s) => (
             <button type="button" class="xp__opt" data-set={s} aria-pressed={s === 'b' ? 'true' : 'false'} aria-controls={id}>
@@ -47,10 +53,24 @@ const parts = scene.labels.filter((l) => !l.state).map((l) => l.text);
     </div>
     <div class="xp__body">
       <div class="xp__art">
-        <Fragment set:html={svg} />
-        {parts.length > 0 && <p class="xp__parts">{parts.join(' · ')}</p>}
+        <div class="xp__wide"><Fragment set:html={svg} /></div>
+        <div class="xp__tall"><Fragment set:html={compact} /></div>
+        {
+          keys.length > 0 && (
+            <ol class="xp__parts" aria-label="Parts named on the diagram">
+              {keys.map((k) => (
+                <li data-only={k.state}>
+                  <span class="xp__key" aria-hidden="true">
+                    {k.key}
+                  </span>
+                  {k.text}
+                </li>
+              ))}
+            </ol>
+          )
+        }
       </div>
-      <div class="xp__notes" aria-live="polite">
+      <div class="xp__notes">
         {
           states.map((s) => (
             <div class="xp__state" data-for={s}>
@@ -73,7 +93,7 @@ const parts = scene.labels.filter((l) => !l.state).map((l) => l.text);
     <figcaption class="xp__foot">
       <span>{DIAGRAM_NOTE}</span>
       <span>View: {scene.viewName}.</span>
-      <details class="xp__sources">
+      <details class="xp__sources disclose">
         <summary>Sources ({scene.sources.length})</summary>
         <ul>{scene.sources.map((s) => <li>{s}</li>)}</ul>
       </details>
@@ -88,6 +108,7 @@ const parts = scene.labels.filter((l) => !l.state).map((l) => l.text);
       if (!fig || fig.dataset.live) return;
       fig.dataset.live = 'true';
       const buttons = [...fig.querySelectorAll<HTMLButtonElement>('[data-set]')];
+      const notes = fig.querySelector<HTMLElement>('.xp__notes');
       let touched = false;
       const set = (state: string) => {
         fig.dataset.state = state;
@@ -95,19 +116,28 @@ const parts = scene.labels.filter((l) => !l.state).map((l) => l.text);
       };
       for (const b of buttons)
         b.addEventListener('click', () => {
+          // The notes are announced only after a press, never while the diagram plays on its own.
+          if (!touched) notes?.setAttribute('aria-live', 'polite');
           touched = true;
           set(b.dataset.set!);
         });
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (still || !('IntersectionObserver' in window)) return;
+      if (still || !('IntersectionObserver' in window)) {
+        fig.toggleAttribute('data-inview', true);
+        return;
+      }
+      // The stylesheet already draws state a until data-live is set, so this changes nothing on screen.
       set('a');
+      // Start when most of the diagram shows, or when it fills half the window (a tall one on a phone).
       const io = new IntersectionObserver(
         (entries) => {
-          if (!entries.some((e) => e.isIntersecting)) return;
+          const seen = entries.some((e) => e.isIntersecting && (e.intersectionRatio >= 0.45 || e.intersectionRect.height >= window.innerHeight * 0.5));
+          if (!seen) return;
           io.disconnect();
+          fig.toggleAttribute('data-inview', true);
           window.setTimeout(() => !touched && set('b'), 900);
         },
-        { threshold: 0.45 },
+        { threshold: [0, 0.1, 0.25, 0.45] },
       );
       io.observe(fig);
     }
@@ -187,50 +217,112 @@ const parts = scene.labels.filter((l) => !l.state).map((l) => l.text);
     min-width: 0;
   }
 
+  /* Wide containers draw the full view with text labels; narrow ones the compact crop with keys. */
+  .xp__tall,
   .xp__parts {
     display: none;
-    margin: 0.75rem 0 0;
-    color: var(--c-stage-mute);
-    font-size: var(--t-small);
   }
 
   @container xpart (width < 34rem) {
-    .xp__art :global(.x-labels) {
+    .xp__wide {
       display: none;
     }
+    .xp__tall,
     .xp__parts {
       display: block;
     }
   }
 
+  .xp__parts {
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+    columns: 2 9rem;
+    column-gap: 1.25rem;
+    color: var(--c-stage-soft);
+    font-size: var(--t-small);
+  }
+
+  .xp__parts li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding-block: 0.15rem;
+    break-inside: avoid;
+  }
+
   /*
-    Numbered markers are drawn at 20 units in a view scaled to 1100 units wide, so on screen they
-    measure 20 * (art width) / 1100 px. Under 34rem that drops below 14px. Each band scales them up
-    by 770 / (narrowest width in the band), which keeps the number at 14px or more.
+    A key drawn in the other state only stays in the list, in the quieter text colour with a dashed ring,
+    so the list never changes height and every line still reads at 4.5:1.
+  */
+  .xp__parts li {
+    transition: color 0.3s ease;
+  }
+
+  .xp[data-state='a'] .xp__parts [data-only='b'],
+  .xp[data-state='b'] .xp__parts [data-only='a'] {
+    color: var(--c-stage-mute);
+  }
+
+  .xp[data-state='a'] .xp__parts [data-only='b'] .xp__key,
+  .xp[data-state='b'] .xp__parts [data-only='a'] .xp__key {
+    border-style: dashed;
+    border-color: var(--c-stage-mute);
+    color: var(--c-stage-mute);
+  }
+
+  .xp__key {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border: 1.5px solid var(--c-stage-text);
+    border-radius: 50%;
+    color: var(--c-stage-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /*
+    Wide view: numbered markers are drawn at 20 units in a view scaled to 1100 units wide, so on screen
+    they measure 20 * (art width) / 1100 px. Between 34rem and the full width they stay at 1.
+  */
+
+  /*
+    Compact view: markers and keys are drawn for a 248px picture (a 13px marker radius there). On wider
+    pictures each band scales them down by about 248 / (widest width in the band), so the radius stays
+    between 12 and 15px.
   */
   @container xpart (width < 34rem) {
-    .xp__art :global(.x-mark) {
-      --mk: 1.6;
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 0.5;
     }
   }
   @container xpart (width < 30rem) {
-    .xp__art :global(.x-mark) {
-      --mk: 1.84;
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 0.57;
     }
   }
-  @container xpart (width < 26.25rem) {
-    .xp__art :global(.x-mark) {
-      --mk: 2.14;
+  @container xpart (width < 26rem) {
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 0.65;
     }
   }
-  @container xpart (width < 22.5rem) {
-    .xp__art :global(.x-mark) {
-      --mk: 2.57;
+  @container xpart (width < 23rem) {
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 0.75;
     }
   }
-  @container xpart (width < 18.75rem) {
-    .xp__art :global(.x-mark) {
-      --mk: 3.21;
+  @container xpart (width < 20rem) {
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 0.86;
+    }
+  }
+  @container xpart (width < 17.5rem) {
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 1;
     }
   }
 
@@ -240,13 +332,47 @@ const parts = scene.labels.filter((l) => !l.state).map((l) => l.text);
     font-weight: 700;
   }
 
+  /*
+    With the script both lists share one grid cell and only one is visible, so the box keeps the height of
+    the longer list and the page does not move when the state changes. Before the script starts (with
+    motion) the first list shows, as the diagram does.
+  */
+  :global(html.js) .xp__notes {
+    display: grid;
+  }
+
+  :global(html.js) .xp__state {
+    grid-area: 1 / 1;
+  }
+
   .xp[data-live][data-state='a'] .xp__state[data-for='b'],
   .xp[data-live][data-state='b'] .xp__state[data-for='a'] {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .xp:not([data-live]) .xp__state[data-for='b'] {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .xp:not([data-live]) .xp__state[data-for='a'] {
+      visibility: hidden;
+    }
+  }
+
+  /* Without the script both lists show, one under the other; the diagram shows only the second state. */
+  :global(html:not(.js)) .xp__state + .xp__state {
+    margin-block-start: 1.25rem;
+  }
+
+  :global(html:not(.js)) .xp__state[data-for='a'] .xp__n {
     display: none;
   }
 
-  .xp:not([data-live]) .xp__state + .xp__state {
-    margin-block-start: 1.25rem;
+  :global(html:not(.js)) .xp__state[data-for='a'] .xp__points li {
+    grid-template-columns: 1fr;
   }
 
   .xp__points {
@@ -290,13 +416,30 @@ const parts = scene.labels.filter((l) => !l.state).map((l) => l.text);
   }
 
   .xp__sources summary {
+    min-height: 2.75rem;
     color: var(--c-azure-300);
-    cursor: pointer;
   }
 
   .xp__sources ul {
     margin: 0.5rem 0 0;
     padding-inline-start: 1.1rem;
+  }
+
+  /* Phones: the switch spans the bar as two equal segments, and long state names wrap inside them. */
+  @media (width < 40rem) {
+    .xp__switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      inline-size: 100%;
+      border-radius: 1.4rem;
+    }
+
+    .xp__opt {
+      padding-inline: 0.6rem;
+      border-radius: 1.15rem;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
   }
 
   @media (width >= 64rem) {

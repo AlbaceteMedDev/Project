@@ -36,13 +36,13 @@ sections:
       - title: "After"
         text: "The gel is wiped off, and you do not need to do anything special afterward. Because the picture is live, your podiatrist can often point out what it shows as the scan is done."
       - title: "If more detail is needed"
-        text: "Ultrasound findings are read alongside your exam and any X-rays. If the problem seems to lie inside a bone or deep within a joint, another test such as an MRI may be suggested."
+        text: "Ultrasound findings are read alongside your exam and any X-rays. If the problem seems to lie inside a bone or deep within a joint, an MRI may be ordered."
   - heading: "Good to know"
     kind: list
     items:
       - "Ultrasound uses no X-ray radiation, and diagnostic scans have no known harmful effects"
       - "It can be used if you are pregnant or have a pacemaker or metal implants"
-      - "It cannot see through bone, so problems inside a bone or deep in a joint may need an X-ray or MRI"
+      - "It cannot see through bone, so problems inside a bone or deep in a joint may need an X-ray, and an MRI may be ordered"
       - "How much a scan shows depends on how deep the tissue lies and on the experience of the person scanning"
       - "A scan can look normal when a tendon is sore, and can show changes that are not causing symptoms. Results are read alongside your exam"
       - "A sudden pop or snap at the back of the ankle with trouble pushing off the foot needs medical care right away. Call the office or go to urgent care"

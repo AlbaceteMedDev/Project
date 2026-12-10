@@ -56,6 +56,9 @@ export const TISSUE_LIST = Object.freeze([
   { id: 43, key: 'gas', name: 'Gas in soft tissue', group: 'wound', precedence: 47 },
   { id: 44, key: 'sinusTract', name: 'Sinus tract (fluid-filled)', group: 'wound', precedence: 46 },
   { id: 45, key: 'osteomyelitis', name: 'Osteomyelitis (marrow edema and cortical erosion)', group: 'wound', precedence: 82 },
+  // soft-tissue layer (spec 3.1)
+  { id: 46, key: 'septum', name: 'Fibrous septum (fat lobule septa)', group: 'base', precedence: 23 },
+  { id: 47, key: 'plantarPlate', name: 'Plantar plate (fibrocartilage)', group: 'base', precedence: 61 },
 ]);
 
 /** key -> numeric id, e.g. TISSUES.cortical === 8. */

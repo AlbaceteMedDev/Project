@@ -20,7 +20,7 @@ sections:
     items:
       - "People with a long-lasting problem in a tendon, the cord that joins muscle to bone, that has not improved enough with rest, guided exercises and supportive shoes"
       - "People with plantar fasciitis, an irritation of the band of tissue under the heel, that has lasted for months despite stretching and orthotics"
-      - "People with long-lasting Achilles tendinitis, an overuse problem in the tendon at the back of the ankle. Research here is less encouraging. In some careful trials PRP did no better than an injection with no active treatment"
+      - "People with long-lasting Achilles tendinitis, an overuse problem in the tendon at the back of the ankle. Research here is less encouraging. In two careful trials for the Achilles tendon, PRP did no better than a saline injection or a sham needle"
       - "Active people with certain sports-related tendon injuries, as one part of a guided recovery plan"
       - "People weighing a procedure for a long-lasting tendon problem who want to ask whether PRP is worth trying first"
   - heading: "What to expect"
@@ -55,6 +55,17 @@ faqs:
     a: "Cortisone is a steroid medicine that calms inflammation, the body's swelling response. It often acts within days, and the effect may wear off. PRP is made from your own blood and is aimed at the body's repair process, so any benefit comes more slowly. Each has its own risks and limits. Your podiatrist can explain how the two compare for your problem."
   - q: "Does insurance cover PRP injections?"
     a: "Coverage for PRP varies from plan to plan. Before you schedule the injection, ask the office to check your benefits."
+sources:
+  - id: devos2010
+    label: "de Vos RJ et al. Platelet-rich plasma injection for chronic Achilles tendinopathy: a randomized controlled trial. JAMA, 2010;303(2):144-149"
+    pmid: "20068208"
+    doi: "10.1001/jama.2009.1986"
+    supports: "54 patients doing eccentric exercises: a PRP injection did not improve pain and activity more than a saline injection at 24 weeks."
+  - id: kearney2021
+    label: "Kearney RS et al. Effect of platelet-rich plasma injection vs sham injection on tendon dysfunction in patients with chronic midportion Achilles tendinopathy: a randomized clinical trial. JAMA, 2021;326(2):137-144"
+    pmid: "34255009"
+    doi: "10.1001/jama.2021.6986"
+    supports: "240 adults: a single PRP injection into the tendon did not reduce Achilles tendon dysfunction at 6 months compared with a sham, a dry needle placed under the skin that did not enter the tendon."
 ---
 
 PRP stands for platelet-rich plasma. Plasma is the liquid part of blood. Platelets are tiny cell fragments in it that help blood clot. They also carry proteins called growth factors, which take part in the body's repair process. To make PRP, a small sample of your own blood is spun in a machine that separates its parts, and the portion with the most platelets is collected.

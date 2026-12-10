@@ -15,11 +15,13 @@
  *   x-tendon    tendon;  x-lig ligament;  x-muscle muscle
  *   x-nerve     nerve (a stroke);  x-artery, x-vein (strokes)
  *   x-nail      nail plate;  x-bed nail bed
+ *   x-clot      a clotted capillary: a small near-black dot (plantar warts)
  *   x-fault     the problem: fills orange and glows
  *   x-tool      an instrument or treatment: azure
  *   x-wave      pressure, sound or light waves (a stroke)
  *   x-arrow     a force or movement (a stroke with an arrowhead)
  *   x-cut       a cut plane or the edge of a cut-away (dashed)
+ *   x-frame     the corners of an image field (an X-ray picture): short solid brackets
  *   x-ground    the floor line
  * State classes: only-a, only-b (shown in one state); x-move (moves in state b by --tx, --ty, --rot
  * around transform-origin, which the scene sets in its style attribute).

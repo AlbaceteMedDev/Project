@@ -445,7 +445,7 @@ export default {
     },
   ],
   caveat:
-    'Your podiatrist will set your own plan and timeline. This page shows a typical course from published studies, not advice for you. The scans are computer-generated illustrations, not a patient’s images; an MRI, when needed, is done at an imaging centre.',
+    'Your podiatrist will set your own plan and timeline. This page shows a typical course from published studies, not advice for you. The scans are computer-generated illustrations, not a patient’s images; if an MRI is ordered, it is done at an imaging centre.',
   sources: [
     {
       id: 'zanetti1997',

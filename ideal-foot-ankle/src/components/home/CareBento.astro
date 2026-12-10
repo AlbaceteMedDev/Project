@@ -12,15 +12,17 @@
  *   phone           one column, in source order.
  *
  * Lines under the titles are the finder's own symptom hints (src/data/zones.ts) and the group blurbs
- * (src/lib/services.ts); counts come from the services collection.
+ * (src/lib/services.ts); counts come from the services collection. Under the buttons, a line links wound
+ * care only while its pages are shown (woundCareShown); while the offer is planned it says so.
  *
  * Props
  *   id?   id of the section heading. Default "care-title".
  */
 import '../../styles/explain.css';
+import { practice } from '../../data/practice';
 import { zones, type ZoneId } from '../../data/zones';
-import { getConditions, getByGroup, getTreatments, groupMeta } from '../../lib/services';
-import { areaOf, conditionAreas } from '../services/service-helpers';
+import { getConditions, getByGroup, getTreatments, groupMeta, woundCareShown } from '../../lib/services';
+import { areaOf, conditionAreas, WOUND_CARE_NOTE } from '../services/service-helpers';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import Lifestyle from '../ui/Lifestyle.astro';
@@ -76,6 +78,8 @@ const tiles: Tile[] = [
   { size: 'sm', title: 'Ball of the foot', text: hint('ball'), href: '/where-does-it-hurt/#zone-ball', cta: 'Show where it hurts', pic: L('subway-stairs') },
 ];
 
+const woundLine = woundCareShown ? (practice.offers.woundCare === 'yes' ? groupMeta.wound.blurb : `${groupMeta.wound.blurb} ${WOUND_CARE_NOTE}`) : null;
+
 const sizes: Record<Tile['size'], string> = {
   lg: '(min-width: 90rem) 760px, (min-width: 68rem) 55vw, (min-width: 40rem) 92vw, 100vw',
   md: '(min-width: 90rem) 540px, (min-width: 68rem) 40vw, (min-width: 40rem) 46vw, 100vw',
@@ -118,6 +122,13 @@ const sizes: Record<Tile['size'], string> = {
       <Button href="/conditions/" variant="primary" iconEnd="arrow-right">See all {conditions.length} conditions</Button>
       <Button href="/treatments/" iconEnd="arrow-right">See all {treatments.length} treatments</Button>
     </div>
+    {
+      woundLine && (
+        <p class="care__wound">
+          <a href="/wound-care/">{groupMeta.wound.label}</a>: {woundLine}
+        </p>
+      )
+    }
   </div>
 </section>
 
@@ -261,11 +272,48 @@ const sizes: Record<Tile['size'], string> = {
     }
   }
 
+  /*
+    Phones: the list becomes a row that scrolls sideways, one item and the edge of the next in view,
+    so the section stays about one screen tall. Every item is still a link in reading order.
+  */
+  @media (width < 40rem) {
+    .care__grid {
+      position: relative;
+      grid-auto-flow: column;
+      grid-auto-columns: 84%;
+      grid-template-columns: none;
+      gap: var(--s-4);
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      padding-block-end: var(--s-3);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+    }
+
+    .care__tile {
+      scroll-snap-align: start;
+    }
+  }
+
   .care__all {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-3);
     margin-block-start: var(--s-6);
+  }
+
+  .care__wound {
+    max-width: var(--measure);
+    margin-block-start: var(--s-5);
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .care__wound a {
+    color: var(--link);
+    font-weight: var(--w-semibold);
   }
 
   /* Tablets: two columns; the first and last tiles take the row. */

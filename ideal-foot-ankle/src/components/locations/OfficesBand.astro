@@ -11,6 +11,8 @@
  *   lead?           One sentence under the heading. Default: none.
  *   id?             id of the heading. Default "offices-title". Give a second band on a page its own.
  *   anchors?        Put the office id on each card (#astoria, #floral-park, #manhattan). For /locations/.
+ *   rail?           On phones, the cards sit in one row that scrolls sideways, one card in view and the
+ *                   edge of the next, instead of a tall stack. For the home page.
  */
 import { offices } from '../../data/practice';
 import SectionHead from '../ui/SectionHead.astro';
@@ -22,15 +24,16 @@ interface Props {
   lead?: string;
   id?: string;
   anchors?: boolean;
+  rail?: boolean;
 }
 
-const { headingLevel = 2, title = 'Three offices. Call the one nearest you.', lead, id = 'offices-title', anchors = false } = Astro.props;
+const { headingLevel = 2, title = 'Three offices. Call the one nearest you.', lead, id = 'offices-title', anchors = false, rail = false } = Astro.props;
 const cardLevel = (headingLevel + 1) as 3 | 4;
 ---
 
 <section class="offices-band" aria-labelledby={id}>
   <SectionHead level={headingLevel} id={id} title={title} lead={lead} />
-  <div class="offices-band__grid">
+  <div class:list={['offices-band__grid', rail && 'offices-band__grid--rail']}>
     {offices.map((office) => <OfficeCard office={office} headingLevel={cardLevel} id={anchors ? office.id : undefined} aligned />)}
   </div>
 </section>
@@ -40,6 +43,28 @@ const cardLevel = (headingLevel + 1) as 3 | 4;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--gap);
+  }
+
+  @media (width < 40rem) {
+    /* position: relative keeps absolutely placed descendants (visually hidden text) inside the scroller. */
+    .offices-band__grid--rail {
+      position: relative;
+      grid-auto-flow: column;
+      grid-auto-columns: 86%;
+      grid-template-columns: none;
+      gap: var(--s-4);
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      padding-block-end: var(--s-3);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+    }
+
+    .offices-band__grid--rail > :global(*) {
+      scroll-snap-align: start;
+    }
   }
 
   @media (width >= 40rem) {

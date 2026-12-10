@@ -34,7 +34,7 @@ sections:
       - title: "After"
         text: "Digital images are ready to view on a screen soon after they are taken. Your podiatrist explains what they show and what that means for your care. You do not need to do anything special afterward."
       - title: "If more detail is needed"
-        text: "When an X-ray does not explain your symptoms, another test may be suggested. A diagnostic ultrasound looks at soft tissues such as tendons and ligaments. Some problems call for an MRI or CT scan."
+        text: "When an X-ray does not explain your symptoms, another test may be suggested. A diagnostic ultrasound looks at soft tissues such as tendons and ligaments. For some problems, an MRI or CT scan may be ordered."
   - heading: "Good to know"
     kind: list
     items:

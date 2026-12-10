@@ -8,7 +8,6 @@ import FilterTargets from '../../components/services/FilterTargets.astro';
 import ServiceCards from '../../components/services/ServiceCards.astro';
 import ZoneFilter from '../../components/services/ZoneFilter.astro';
 import { areaOf, conditionAreas } from '../../components/services/service-helpers';
-import { arrangeGrid, gridColumns } from '../../components/services/service-media';
 import Button from '../../components/ui/Button.astro';
 import PageHead from '../../components/ui/PageHead.astro';
 import SectionHead from '../../components/ui/SectionHead.astro';
@@ -17,17 +16,8 @@ import Base from '../../layouts/Base.astro';
 import { getConditions, groupMeta } from '../../lib/services';
 
 const conditions = await getConditions();
-const used: string[] = [];
 const areas = conditionAreas
-  .map((area) => {
-    const services = conditions.filter((s) => areaOf(s) === area.id);
-    const arrangement = arrangeGrid(
-      services.map((s) => s.id),
-      { columns: gridColumns('index'), exclude: [...used] },
-    );
-    used.push(...arrangement.pictures.map((p) => p.id));
-    return { ...area, services, arrangement };
-  })
+  .map((area) => ({ ...area, services: conditions.filter((s) => areaOf(s) === area.id) }))
   .filter((area) => area.services.length > 0);
 const offered = zones.filter((z) => conditions.some((s) => s.data.zones.includes(z.id))).map((z) => z.id);
 ---
@@ -49,7 +39,7 @@ const offered = zones.filter((z) => conditions.some((s) => s.data.zones.includes
           areas.map((area) => (
             <section class="cond-area" id={area.id} aria-labelledby={`${area.id}-title`} data-filter-group>
               <SectionHead id={`${area.id}-title`} title={area.title} />
-              <ServiceCards services={area.services} arrangement={area.arrangement} />
+              <ServiceCards services={area.services} />
             </section>
           ))
         }

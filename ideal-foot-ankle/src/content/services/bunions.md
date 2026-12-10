@@ -10,7 +10,7 @@ related: [bunion-surgery, custom-orthotics, kinesiology-taping, digital-x-ray]
 summary: "A bunion is a bony bump at the base of the big toe that forms as the joint drifts out of line, often making shoes painful."
 atAGlance:
   - "A shift in the bones of the big-toe joint, not a growth on the side of the foot"
-  - "Tends to progress slowly over years"
+  - "Can keep changing after 50: in one study, about 1 in 3 older adults reported more angling over 7 years"
   - "Roomier shoes, padding and orthotics can ease symptoms"
   - "Surgery is the only way to correct the alignment"
   - "A weight-bearing X-ray shows how far the joint has moved"
@@ -60,10 +60,16 @@ faqs:
     a: "Surgery is usually discussed when pain or deformity limits everyday activity and conservative measures have not helped enough. Appearance alone is generally not a reason to operate. The decision is yours to make with your podiatrist after reviewing your X-rays."
   - q: "Does insurance cover bunion care?"
     a: "Coverage depends on your plan and on what is medically necessary. The office can check your benefits before your visit."
+sources:
+  - id: menz2023
+    label: "Menz HB et al. Incidence and progression of hallux valgus: a prospective cohort study. Arthritis Care & Research, 2023;75(1):166-173"
+    pmid: "34268894"
+    doi: "10.1002/acr.24754"
+    supports: "1,482 adults aged 50 and over in North Staffordshire, followed for 7 years with self-rated line drawings, not X-rays: progression in 497 (33.6%) participants, a count that includes people without hallux valgus at the start; progression was not associated with any baseline factor. New hallux valgus was linked to age, foot pain and very narrow toe-box shoes worn at ages 20 to 29."
 ---
 
 A bunion, which doctors call hallux valgus, is a change in the joint at the base of the big toe. The long bone behind the toe drifts toward the inside of the foot while the toe itself leans toward its neighbors. The bump you can see is the head of that bone sitting out of line.
 
-Bunions usually develop slowly. Foot shape runs in families, and that is the main reason some people get them and others do not. Tight or pointed shoes do not create a bunion on their own, but they press on the joint and tend to make it hurt sooner.
+A bunion can keep changing in adulthood. In a large study of adults aged 50 and over, about 1 in 3 rated their big toe as more angled 7 years later, and nothing measured at the start showed whose toe would change. Foot shape runs in families, and that is the main reason some people get them and others do not. Tight or pointed shoes do not create a bunion on their own, but they press on the joint and tend to make it hurt sooner.
 
 Not every bunion needs treatment. Many cause little trouble for years. When one starts to hurt, rub or crowd the other toes, a podiatrist can confirm how far the joint has moved and lay out the options, starting with the simplest. The aim is comfortable walking in shoes you are willing to wear.

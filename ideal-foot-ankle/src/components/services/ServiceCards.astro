@@ -3,32 +3,34 @@
  * ServiceCards. A grid of story cards, one per service: the picture on top, the category label, the
  * bold title, the summary in full and "Read more". The whole card is one link.
  *
- * Pictures come from service-media.ts. `arrangeGrid` gives every card its own picture (no picture twice
- * in the grid, none from `exclude`) and makes neighbours differ in subject, scale and tone at the
- * layout's column counts. Each item carries data-pic-* attributes so the tests can check that rule.
- * A card with a render carries "Illustration, not patient data." at its foot. Where the arrangement
- * picks a render and the service has an explainer diagram (src/explain), the card shows the diagram's
- * crop instead, marked "Diagram, not to scale.".
+ * Pictures: every service with an explainer diagram (src/explain) shows the card crop of its own
+ * diagram, marked "Diagram, not to scale.". So a card's picture belongs to its service alone, and no
+ * lifestyle picture or shared render is cycled through the grids from page to page. A service without
+ * a diagram falls back to `arrangeGrid` (service-media.ts), which gives it its own render or lifestyle
+ * picture; a render carries "Illustration, not patient data." at the card's foot. Each item carries
+ * data-pic-* attributes so the tests can check that no picture repeats on a page.
+ *
+ * Layout (index): three across from 64rem; a short last row never leaves a lone card under an empty
+ * row: a group of four sits four across, and a last row of two shares the row half and half.
  *
  * Props
  *   services       Service[]
  *   layout?        'index' (default: three across from 64rem, two from 40rem, one below)
  *                  | 'related' (four across from 64rem, two from 40rem, one below)
- *   exclude?       Picture ids already on the page.
+ *   exclude?       Picture ids already on the page (used only for services without a diagram).
  *   level?         Heading level of the card titles: 2 | 3 (default) | 4
  *   pageSlug?      The page the grid sits on; its picture rules (renders only, no barefoot) apply to
- *                  every card.
- *   arrangement?   A result of `arrangeGrid` for these services, when the page needs the chosen
- *                  picture ids (to keep them out of a later grid). Computed here when absent.
+ *                  every fallback card.
+ *   arrangement?   A result of `arrangeGrid` for these services. Only fallback cards read it.
  *   class?, id?
  */
 import '../../styles/explain.css';
 import { illustrationNote, getMedia } from '../../data/media';
-import { tileArt } from '../../explain';
+import { hasScene, tileArt } from '../../explain';
 import { servicePath, type Service } from '../../lib/services';
 import StoryCard from '../ui/StoryCard.astro';
 import { categoryOf } from './service-helpers';
-import { arrangeGrid, gridColumns, noBarefoot, rendersOnly, type Arrangement } from './service-media';
+import { arrangeGrid, gridColumns, noBarefoot, rendersOnly, type Arrangement, type PictureInfo } from './service-media';
 
 interface Props {
   services: Service[];
@@ -43,48 +45,46 @@ interface Props {
 
 const { services, layout = 'index', exclude = [], level = 3, pageSlug, arrangement, class: className, id } = Astro.props;
 
-const { pictures, checked } =
-  arrangement ??
-  arrangeGrid(
-    services.map((s) => s.id),
-    {
-      columns: gridColumns(layout),
-      exclude,
-      rendersOnly: pageSlug ? rendersOnly(pageSlug) : false,
-      noBarefoot: pageSlug ? noBarefoot(pageSlug) : false,
-    },
-  );
+// Fallback pictures only for services that have no diagram of their own.
+const plain = services.filter((s) => !hasScene(s.id));
+const fallback =
+  plain.length === 0
+    ? { pictures: [] as PictureInfo[], checked: gridColumns(layout) }
+    : (arrangement && arrangement.pictures.length === services.length
+        ? { pictures: services.map((s, i) => [s, arrangement.pictures[i]!] as const).filter(([s]) => !hasScene(s.id)).map(([, p]) => p), checked: arrangement.checked }
+        : arrangeGrid(
+            plain.map((s) => s.id),
+            {
+              columns: gridColumns(layout),
+              exclude,
+              rendersOnly: pageSlug ? rendersOnly(pageSlug) : false,
+              noBarefoot: pageSlug ? noBarefoot(pageSlug) : false,
+            },
+          ));
+const fallbackFor = new Map(plain.map((s, i) => [s.id, fallback.pictures[i]!]));
 const sizes =
   layout === 'related'
     ? '(min-width: 90rem) 330px, (min-width: 64rem) 23vw, (min-width: 40rem) 45vw, 100vw'
     : '(min-width: 90rem) 440px, (min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 100vw';
 ---
 
-<ul class:list={['svc-cards', `svc-cards--${layout}`, className]} id={id} data-neighbours-checked={checked.join(',')}>
+<ul class:list={['svc-cards', `svc-cards--${layout}`, className]} id={id} data-neighbours-checked={fallback.checked.join(',')}>
   {
-    services.map((s, i) => {
-      const pic = pictures[i]!;
-      // A diagram replaces the shared scan or relief render; lifestyle pictures stay, so a grid mixes
-      // photographs and diagrams and no foot render repeats.
-      const art = pic.kind === 'media' ? tileArt(s.id, `xt-${id ?? layout}-${pageSlug ?? 'index'}-${s.id}`) : undefined;
-      const render = !art && pic.kind === 'media' ? getMedia(pic.id) : null;
+    services.map((s) => {
+      const art = tileArt(s.id, `xt-${id ?? layout}-${pageSlug ?? 'index'}-${s.id}`);
+      const pic = art ? null : fallbackFor.get(s.id)!;
+      const render = pic && pic.kind === 'media' ? getMedia(pic.id) : null;
+      const attrs = art
+        ? { 'data-pic': `diagram:${s.id}`, 'data-pic-kind': 'diagram', 'data-pic-subject': `diagram:${s.id}`, 'data-pic-scale': 'drawing', 'data-pic-tone': 'stage' }
+        : { 'data-pic': pic!.id, 'data-pic-kind': pic!.kind, 'data-pic-subject': pic!.subject, 'data-pic-scale': pic!.scale, 'data-pic-tone': pic!.tone };
       return (
-        <li
-          class="svc-cards__item"
-          data-service={s.id}
-          data-zones={s.data.zones.join(' ')}
-          data-pic={pic.id}
-          data-pic-kind={art ? 'diagram' : pic.kind}
-          data-pic-subject={pic.subject}
-          data-pic-scale={pic.scale}
-          data-pic-tone={pic.tone}
-        >
+        <li class="svc-cards__item" data-service={s.id} data-zones={s.data.zones.join(' ')} {...attrs}>
           {art ? (
             <StoryCard as="div" href={servicePath(s)} category={categoryOf(s.data.group)} title={s.data.title} text={s.data.summary} level={level} art={art} />
           ) : render ? (
             <StoryCard as="div" href={servicePath(s)} category={categoryOf(s.data.group)} title={s.data.title} text={s.data.summary} level={level} src={render.src} alt={render.alt} focus={render.focus} sizes={sizes} />
           ) : (
-            <StoryCard as="div" href={servicePath(s)} category={categoryOf(s.data.group)} title={s.data.title} text={s.data.summary} level={level} lifestyle={pic.id} sizes={sizes} />
+            <StoryCard as="div" href={servicePath(s)} category={categoryOf(s.data.group)} title={s.data.title} text={s.data.summary} level={level} lifestyle={pic!.id} sizes={sizes} />
           )}
           {render && <p class="fine svc-cards__note">{illustrationNote}</p>}
           {art && <p class="fine svc-cards__note">Diagram, not to scale.</p>}
@@ -111,8 +111,23 @@ const sizes =
   }
 
   @media (width >= 64rem) {
+    /* Twelve tracks: three cards a row, each four tracks wide. */
     .svc-cards--index {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .svc-cards--index > .svc-cards__item {
+      grid-column: span 4;
+    }
+
+    /* A last row of two (5, 8 ... cards): the two share the row. */
+    .svc-cards--index:has(> .svc-cards__item:nth-child(3n + 2):last-child) > .svc-cards__item:nth-last-child(-n + 2) {
+      grid-column: span 6;
+    }
+
+    /* One card left over (4, 7 ... cards): the last four sit four across, so no card stands alone. */
+    .svc-cards--index:has(> .svc-cards__item:nth-child(3n + 1):last-child) > .svc-cards__item:nth-last-child(-n + 4) {
+      grid-column: span 3;
     }
 
     .svc-cards--related {
@@ -137,6 +152,7 @@ const sizes =
     overflow: visible;
     -webkit-line-clamp: unset;
     line-clamp: none;
+    max-inline-size: 34em;
     text-wrap: pretty;
   }
 

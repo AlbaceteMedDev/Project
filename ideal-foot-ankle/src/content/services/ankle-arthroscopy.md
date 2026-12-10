@@ -28,7 +28,7 @@ sections:
     kind: steps
     steps:
       - title: "Before"
-        text: "Your podiatrist examines the ankle and reviews your health history, your X-rays and any other imaging, such as an MRI scan. You will hear what is likely to be done inside the joint and how that shapes your recovery. You will get instructions about medicines, eating and drinking, and arranging a ride home."
+        text: "Your podiatrist examines the ankle and reviews your health history, your X-rays and any other imaging, such as an MRI if one was ordered. You will hear what is likely to be done inside the joint and how that shapes your recovery. You will get instructions about medicines, eating and drinking, and arranging a ride home."
       - title: "During"
         text: "You are given anesthesia. It may be general, which puts you to sleep, or regional, which numbs the leg. The options are discussed beforehand. A few small incisions are made, most often at the front of the ankle. Sterile fluid is run through the joint to open it up and keep the view clear. The surgeon passes in the arthroscope, a thin camera, and uses small instruments to do the work. That can mean removing loose fragments, trimming scar tissue or bone spurs, or treating damaged cartilage."
       - title: "After"

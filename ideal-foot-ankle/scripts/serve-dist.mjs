@@ -5,6 +5,8 @@
 //
 // Serves index.html for directories, redirects a directory path without a trailing slash to the path with
 // one (as static hosts do), sends 404.html with status 404 for misses, and sets a content type per extension.
+// Answers a single byte range (Range: bytes=a-b, a-, -n) with 206 and Content-Range, as browsers ask for
+// video that way; a range it cannot satisfy gets 416.
 // Defaults: dir "dist", port 4321. Binds to 127.0.0.1.
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -48,7 +50,29 @@ const TYPES = {
   '.wasm': 'application/wasm',
   '.map': 'application/json; charset=utf-8',
   '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.bin': 'application/octet-stream',
 };
+
+/** Parse one "bytes=" range against a file size: [start, end] inclusive, 'bad' if unsatisfiable, null if absent or multi-range. */
+function byteRange(header, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec((header ?? '').trim());
+  if (!m || (m[1] === '' && m[2] === '')) return null;
+  let start;
+  let end;
+  if (m[1] === '') {
+    const n = Number(m[2]);
+    if (n === 0) return 'bad';
+    start = Math.max(0, size - n);
+    end = size - 1;
+  } else {
+    start = Number(m[1]);
+    end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+  }
+  if (start >= size || start > end) return 'bad';
+  return [start, end];
+}
 
 function isFile(path) {
   try {
@@ -68,12 +92,20 @@ function isDirectory(path) {
 
 function send(req, res, status, file) {
   const type = TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream';
-  res.writeHead(status, {
-    'Content-Type': type,
-    'Content-Length': statSync(file).size,
-    'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff',
-  });
+  const size = statSync(file).size;
+  const headers = { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes' };
+  const range = status === 200 ? byteRange(req.headers.range, size) : null;
+  if (range === 'bad') {
+    res.writeHead(416, { ...headers, 'Content-Range': `bytes */${size}` });
+    return res.end();
+  }
+  if (range) {
+    const [start, end] = range;
+    res.writeHead(206, { ...headers, 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${size}` });
+    if (req.method === 'HEAD') return res.end();
+    return createReadStream(file, { start, end }).pipe(res);
+  }
+  res.writeHead(status, { ...headers, 'Content-Length': size });
   if (req.method === 'HEAD') return res.end();
   createReadStream(file).pipe(res);
 }

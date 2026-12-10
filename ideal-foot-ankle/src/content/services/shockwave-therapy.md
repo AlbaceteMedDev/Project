@@ -39,7 +39,7 @@ sections:
     kind: list
     items:
       - "Results vary. Some people get clear relief, some get partial relief and some notice no change"
-      - "The research is strongest for plantar fasciitis that has lasted many months. For long-lasting Achilles tendon pain the results are more mixed, and there is less research for other problems"
+      - "The research is strongest for plantar fasciitis that has lasted many months. The clearest results are for focused shockwave; results with radial shockwave have been less consistent. For long-lasting Achilles tendon pain the results are more mixed, and there is less research for other problems"
       - "Common side effects are short-lived soreness, redness, swelling, bruising or tingling in the treated area"
       - "It may not be suitable if you are pregnant, have a bleeding disorder, take blood-thinning medicine, or have an infection, a tumor or reduced feeling in the area"
       - "It is generally not used over the growth plates of children, the areas where bones are still growing"
@@ -56,6 +56,17 @@ faqs:
     a: "EPAT is one form of shockwave therapy. The letters stand for extracorporeal pulse activation technology. Extracorporeal means outside the body. The pressure pulses are made in the applicator and passed through the skin, so nothing breaks the skin and no electric current is used on you."
   - q: "Does insurance cover shockwave therapy?"
     a: "Coverage varies by plan, and it helps to know where you stand before you begin. Ask the office to check your benefits ahead of your first session."
+sources:
+  - id: sun2017
+    label: "Sun J et al. Extracorporeal shock wave therapy is effective in treating chronic plantar fasciitis: a meta-analysis of RCTs. Medicine, 2017;96(15):e6621"
+    pmid: "28403111"
+    doi: "10.1097/MD.0000000000006621"
+    supports: "Nine trials (935 patients) of chronic plantar fasciitis: focused shockwave relieved pain compared with placebo; radial shockwave also did, but with significant heterogeneity, and the authors drew no firm conclusion for radial or general shockwave."
+  - id: guimaraes2023
+    label: "Guimarães JS et al. Effects of therapeutic interventions on pain due to plantar fasciitis: a systematic review and meta-analysis. Clinical Rehabilitation, 2023;37(6):727-746"
+    pmid: "36571559"
+    doi: "10.1177/02692155221143865"
+    supports: "236 trials: in the medium and long term, only shockwave therapy reduced plantar fasciitis pain compared with control."
 ---
 
 Shockwave therapy uses pulses of pressure, a little like strong sound waves, to treat sore tissue from outside the body. A handheld applicator sends the pulses through the skin into a painful heel or tendon. Despite the name, there is no electric shock. EPAT is one form of this treatment. The letters stand for extracorporeal pulse activation technology, and extracorporeal simply means outside the body.

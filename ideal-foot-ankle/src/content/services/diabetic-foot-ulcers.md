@@ -108,7 +108,7 @@ sources:
   - id: senneville2023
     label: "Senneville and others 2023, IWGDF and IDSA guidelines on the diagnosis and treatment of diabetes-related foot infections"
     pmid: "37779323"
-    supports: "Diagnosis and grading of diabetic foot infection and osteomyelitis; X-ray first, MRI when the diagnosis remains in doubt."
+    supports: "Diagnosis and grading of diabetic foot infection and osteomyelitis; X-ray first; an MRI may be ordered when the diagnosis remains in doubt."
   - id: pickwell2013
     label: "Pickwell and others 2013, Eurodiale: impact of ulcer location on ulcer healing. Diabetes Metab Res Rev"
     pmid: "23390115"

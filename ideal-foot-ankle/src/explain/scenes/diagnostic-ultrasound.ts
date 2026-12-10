@@ -91,7 +91,7 @@ const scene: XScene = {
   slug: 'diagnostic-ultrasound',
   kind: 'shows',
   view: [-20, 40, 1300, 580],
-  tile: [770, 140, 450, 300],
+  tile: [300, 80, 660, 440],
   viewName: 'the inner side of the right foot, lying face down with a probe under the heel, and the live picture on the screen',
   states: { a: 'How the picture is made', b: 'The picture on the screen' },
   alt: {
@@ -115,7 +115,7 @@ const scene: XScene = {
     { state: 'a', at: [PX + 220, PY + 120], text: 'Each layer sends back echoes. The probe picks them up, and a computer turns them into a live picture on the screen.' },
     { state: 'b', at: S(320, 160), text: 'The plantar fascia shows as a bright band of fibres, and its thickness can be measured on the screen.' },
     { state: 'b', at: S(150, 165), text: 'Here the band is thickened and darker where it starts on the heel bone, a common finding in plantar fasciitis.' },
-    { state: 'b', at: S(130, 280), text: 'Sound does not pass into bone, so its surface shows as a bright line with a dark shadow below. Problems inside a bone may need an X-ray or MRI.' },
+    { state: 'b', at: S(130, 280), text: 'Sound does not pass into bone, so its surface shows as a bright line with a dark shadow below. Problems inside a bone may need an X-ray, and an MRI may be ordered.' },
     { state: 'b', at: [SOLE + 150, YM + 40], text: 'The picture is live, so tissue can be watched as the foot moves. It can also help guide a needle during some injections.' },
   ],
   sources: [

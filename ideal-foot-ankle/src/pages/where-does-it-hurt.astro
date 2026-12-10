@@ -1,11 +1,11 @@
 ---
 /**
  * /where-does-it-hurt/: the finder on a page of its own, with a short guide to using it, what it cannot
- * do, the arch explorer, and the ways on to the condition and treatment indexes.
+ * do, one footprint section (pressure patterns, flat and high arches among them) and the ways on to
+ * the condition and treatment indexes. One finder only: the spot guide lives on the home page.
  */
-import ArchExplorer from '../components/finder/ArchExplorer.astro';
 import Finder from '../components/finder/Finder.astro';
-import FootGuide from '../components/finder/FootGuide.astro';
+import { finderNoJsCss } from '../components/finder/finder-nojs';
 import PressureGuide from '../components/finder/PressureGuide.astro';
 import Button from '../components/ui/Button.astro';
 import Base from '../layouts/Base.astro';
@@ -16,8 +16,8 @@ import Base from '../layouts/Base.astro';
   description="Choose the part of your foot or ankle that hurts to see the conditions often felt there and the treatments that go with them. Educational, not a diagnosis."
   breadcrumbs={[{ label: 'Where does it hurt?' }]}
 >
+  <Fragment slot="head" set:html={`<style>${finderNoJsCss()}</style>`} />
   <Finder headingLevel={1} />
-
 
   <section class="section section--tight guide" aria-labelledby="guide-title">
     <div class="wrap guide__grid">
@@ -44,14 +44,7 @@ import Base from '../layouts/Base.astro';
     </div>
   </section>
 
-  <FootGuide title="Look closer: tap the spot." lead="Seventeen spots, each with what you may feel there, what it may be, what can help, and when to call the same day." />
-  <PressureGuide />
-
-  <div class="section section--tight band-soft">
-    <div class="wrap">
-      <ArchExplorer headingLevel={2} />
-    </div>
-  </div>
+  <PressureGuide archLink print />
 
   <section class="section section--tight browse" aria-labelledby="browse-title">
     <div class="wrap browse__inner">

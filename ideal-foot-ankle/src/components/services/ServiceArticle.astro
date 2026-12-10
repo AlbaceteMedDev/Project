@@ -6,11 +6,15 @@
  * Order, top to bottom:
  *   page head: category label (Condition, Treatment, Imaging, Wound care), title, summary, the kind
  *     and the body areas as tags (each area opens the finder at that zone);
- *   "See a podiatrist" aside: Request an appointment (with the topic), the three offices' numbers,
- *     "Call for today's hours." and a card that opens the finder at the service's first zone.
- *     Phones: right after the summary. Desktop: a sticky column beside the article;
- *   the large picture (a render with "Illustration, not patient data." under it, or a lifestyle picture);
- *   the article: At a glance, the body, the sections by kind (lists, steps as a vertical list, the
+ *   "See a podiatrist" aside: Request an appointment (with the topic), one Call control (it opens the
+ *     call sheet with the three offices), "Call for today's hours." and a card that opens the finder at
+ *     the service's first zone. Phones: right after the summary. Desktop: a sticky column beside the
+ *     article. The office numbers themselves are listed once, in the closing band above the footer, so
+ *     the aside stays short and the diagram comes sooner on a phone;
+ *   the large picture: the page's explainer diagram, else a render with "Illustration, not patient data."
+ *     under it, else a lifestyle picture;
+ *   At a glance. Phones: after the picture. Desktop: in the right half of the head row, beside the title;
+ *   the article: the body, the sections by kind (lists, steps as a vertical list, the
  *     urgent section as a dark panel with the urgent-care line), Structures involved after the first
  *     section, the arch explorer where it belongs, the questions and the educational line;
  *   See inside: the imaging viewer and care journeys, when there are any;
@@ -23,7 +27,7 @@
  */
 import { render } from 'astro:content';
 import { illustrationNote, getMedia } from '../../data/media';
-import { offices, practice } from '../../data/practice';
+import { practice } from '../../data/practice';
 import { zones as zoneList } from '../../data/zones';
 import Base from '../../layouts/Base.astro';
 import { absoluteUrl } from '../../lib/seo';
@@ -38,7 +42,7 @@ import Icon from '../ui/Icon.astro';
 import Lifestyle from '../ui/Lifestyle.astro';
 import Media from '../ui/Media.astro';
 import PageHead from '../ui/PageHead.astro';
-import PhoneLink from '../ui/PhoneLink.astro';
+import CallControl from '../ui/CallControl.astro';
 import SafetyNote from '../ui/SafetyNote.astro';
 import SectionHead from '../ui/SectionHead.astro';
 import { HOURS_LINE } from '../ui/office';
@@ -48,7 +52,7 @@ import Explainer from '../explain/Explainer.astro';
 import { hasScene } from '../../explain';
 import ServiceCards from './ServiceCards.astro';
 import ZoneTag from './ZoneTag.astro';
-import { arrangeGrid, gridColumns, noBarefoot, rendersOnly, topPictureFor } from './service-media';
+import { topPictureFor } from './service-media';
 import { EDUCATIONAL_LINE, WOUND_CARE_NOTE, categoryOf, crumbFor, relatedFor, zonesFor } from './service-helpers';
 
 interface Props {
@@ -111,20 +115,21 @@ const isWoundPage = data.group === 'wound';
 const woundConfirmed = practice.offers.woundCare === 'yes';
 
 /* ---- pictures ---- */
+const scene = hasScene(slug);
 const top = topPictureFor(slug);
-const topRender = top.kind === 'media' ? getMedia(top.id) : null;
-const pageRules = { rendersOnly: rendersOnly(slug), noBarefoot: noBarefoot(slug) };
-const typesArrangement = types.length > 0 ? arrangeGrid(types.map((s) => s.id), { columns: gridColumns('related'), exclude: [top.id], ...pageRules }) : null;
+const topRender = !scene && top.kind === 'media' ? getMedia(top.id) : null;
+const topPic = scene ? `diagram:${slug}` : top.id;
 const typeIds = new Set(types.map((t) => t.id));
 const related = (await relatedFor(service, 4 + types.length)).filter((s) => !typeIds.has(s.id)).slice(0, 4);
-const relatedArrangement = arrangeGrid(
-  related.map((s) => s.id),
-  { columns: gridColumns('related'), exclude: [top.id, ...(typesArrangement?.pictures.map((p) => p.id) ?? [])], ...pageRules },
-);
 const topSizes = '(min-width: 90rem) 1280px, 94vw';
 
 /* ---- sections ---- */
 const isUrgent = (heading: string) => /^When to (be seen promptly|call today)$/i.test(heading.trim());
+/* The page's sources, after the questions: a PubMed link from the PMID, else a DOI link, else the URL. */
+const sources = data.sources.map((s) => ({
+  ...s,
+  href: s.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${s.pmid}/` : s.doi ? `https://doi.org/${s.doi}` : (s.url ?? null),
+}));
 const sections = data.sections.map((section, index) => ({ ...section, index, urgent: isUrgent(section.heading), id: `section-${index + 1}` }));
 const archBefore = ['flat-feet-high-arches', 'custom-orthotics'].includes(slug) ? (sections.find((s) => s.urgent)?.index ?? sections.length) : -1;
 const woundLink = woundCareShown && (slug === 'diabetic-foot-care' || slug === 'skin-infections');
@@ -167,12 +172,29 @@ if (data.faqs.length > 0) {
 <Base title={data.title} description={data.summary} ogType="article" breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
   <div class="section svc-top">
     <div class:list={['wrap', 'svc', isWoundPage && !woundConfirmed && 'svc--note']} data-service={slug} data-group={data.group}>
-      <PageHead class="svc__head" category={category} title={data.title} lead={data.summary} id="svc-title">
-        <div slot="meta" class="cluster svc__tags">
-          <KindTag group={data.group} />
-          {data.zones.map((zone) => <ZoneTag zone={zone} />)}
-        </div>
-      </PageHead>
+      <div class="svc__intro">
+        <PageHead class="svc__head" category={category} title={data.title} lead={data.summary} id="svc-title">
+          <div slot="meta" class="cluster svc__tags">
+            <KindTag group={data.group} />
+            {data.zones.map((zone) => <ZoneTag zone={zone} />)}
+          </div>
+        </PageHead>
+
+        {
+          data.atAGlance.length > 0 && (
+            <section class="svc__glance svc-glance" aria-labelledby="svc-glance-title">
+              <h2 class="svc-glance__title" id="svc-glance-title">
+                At a glance
+              </h2>
+              <ul class="svc-glance__list">
+                {data.atAGlance.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
 
       {
         isWoundPage && !woundConfirmed && (
@@ -188,15 +210,7 @@ if (data.faqs.length > 0) {
           <Button href={`/request-appointment/?topic=${slug}`} variant="primary" full data-request-action data-topic-link>
             Request an appointment
           </Button>
-          <ul class="svc-aside__offices" aria-label="Call an office">
-            {
-              offices.map((office) => (
-                <li>
-                  <PhoneLink office={office} variant="row" />
-                </li>
-              ))
-            }
-          </ul>
+          <CallControl label="Call an office" full />
           <p class="svc-aside__hours">{HOURS_LINE}</p>
         </div>
         {
@@ -214,8 +228,8 @@ if (data.faqs.length > 0) {
       </aside>
 
       {
-        hasScene(slug) ? (
-          <div class="svc__figure" data-pic={top.id} data-pic-kind="diagram">
+        scene ? (
+          <div class="svc__figure" data-pic={topPic} data-pic-kind="diagram">
             <Explainer slug={slug} />
           </div>
         ) : topRender ? (
@@ -235,21 +249,6 @@ if (data.faqs.length > 0) {
       }
 
       <article class="svc__article" aria-labelledby="svc-title">
-        {
-          data.atAGlance.length > 0 && (
-            <section class="svc-glance" aria-labelledby="svc-glance-title">
-              <h2 class="svc-glance__title" id="svc-glance-title">
-                At a glance
-              </h2>
-              <ul class="svc-glance__list">
-                {data.atAGlance.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
-
         <div class="prose svc-body">
           <Content />
         </div>
@@ -349,17 +348,41 @@ if (data.faqs.length > 0) {
           )
         }
 
+        {
+          sources.length > 0 && (
+            <details class="svc-sources disclose" id="svc-sources">
+              <summary>Sources ({sources.length})</summary>
+              <ol class="svc-sources__list">
+                {sources.map((s) => (
+                  <li>
+                    <p class="svc-sources__label">
+                      {s.href ? (
+                        <a href={s.href} rel="noopener">
+                          {s.label}
+                        </a>
+                      ) : (
+                        s.label
+                      )}
+                    </p>
+                    <p class="svc-sources__supports">Supports: {s.supports}</p>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )
+        }
+
         {hasUrgent ? <p class="svc-edu">{EDUCATIONAL_LINE}</p> : <SafetyNote class="svc-edu-pair" />}
       </article>
     </div>
   </div>
 
   {
-    typesArrangement && (
+    types.length > 0 && (
       <section class="section band-soft svc-types" aria-labelledby="svc-types-title">
         <div class="wrap stack svc-related__stack">
           <SectionHead id="svc-types-title" title="Types of wound" lead={groupMeta.wound.blurb} />
-          <ServiceCards services={types} layout="related" arrangement={typesArrangement} pageSlug={slug} />
+          <ServiceCards services={types} layout="related" exclude={[topPic]} pageSlug={slug} id="svc-types" />
         </div>
       </section>
     )
@@ -368,7 +391,7 @@ if (data.faqs.length > 0) {
   {
     /* The tap guide repeats the same scan foot on every page; a page with its own diagram leaves it to
        the home page and the finder page. */
-    guide && !hasScene(slug) && <FootGuide only={guide.only} title={guide.title} lead={guide.lead} />
+    guide && !scene && <FootGuide only={guide.only} title={guide.title} lead={guide.lead} />
   }
 
   <SeeInside>
@@ -378,10 +401,10 @@ if (data.faqs.length > 0) {
 
   {
     related.length > 0 && (
-      <section class:list={['section', 'svc-related', !typesArrangement && 'band-soft']} aria-labelledby="svc-related-title">
+      <section class:list={['section', 'svc-related', types.length === 0 && 'band-soft']} aria-labelledby="svc-related-title">
         <div class="wrap stack svc-related__stack">
           <SectionHead id="svc-related-title" title="Related care" />
-          <ServiceCards services={related} layout="related" arrangement={relatedArrangement} pageSlug={slug} />
+          <ServiceCards services={related} layout="related" exclude={[topPic]} pageSlug={slug} id="svc-related" />
         </div>
       </section>
     )
@@ -402,6 +425,7 @@ if (data.faqs.length > 0) {
       'head'
       'aside'
       'figure'
+      'glance'
       'article';
     row-gap: var(--s-6);
   }
@@ -412,12 +436,26 @@ if (data.faqs.length > 0) {
       'note'
       'aside'
       'figure'
+      'glance'
       'article';
   }
 
-  .svc > :global(.svc__head) {
+  /*
+    Below 64rem the intro box steps aside (display: contents), so the head and At a glance take their own
+    rows and the call panel stays right under the summary. From 64rem the intro is the head row: the title
+    on the left and At a glance in the right half.
+  */
+  .svc__intro {
+    display: contents;
+  }
+
+  .svc :global(.svc__head) {
     grid-area: head;
     margin-block-end: 0;
+  }
+
+  .svc__glance {
+    grid-area: glance;
   }
 
   .svc__note {
@@ -467,6 +505,23 @@ if (data.faqs.length > 0) {
       position: sticky;
       top: calc(var(--header-h) + var(--s-5));
       align-self: start;
+    }
+
+    .svc__intro {
+      grid-area: head;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      align-items: center;
+    }
+
+    .svc__intro > :global(.svc__head),
+    .svc__intro > .svc__glance {
+      grid-area: auto;
+    }
+
+    .svc__intro > .svc__glance {
+      max-width: none;
     }
   }
 
@@ -546,17 +601,6 @@ if (data.faqs.length > 0) {
     font-size: var(--t-h4);
     font-weight: var(--w-bold);
     line-height: 1.25;
-  }
-
-  .svc-aside__offices {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .svc-aside__offices > li + li {
-    border-top: 1px solid var(--line);
   }
 
   .svc-aside__hours {
@@ -743,6 +787,23 @@ if (data.faqs.length > 0) {
     line-height: 1.25;
   }
 
+  /* A short warm rule above the title marks the panel as the one about urgent signs. */
+  .svc-urgent__title::before {
+    content: '';
+    display: block;
+    inline-size: 2.5rem;
+    block-size: 3px;
+    margin-block-end: var(--s-3);
+    border-radius: 2px;
+    background: var(--c-warm);
+  }
+
+  @media (forced-colors: active) {
+    .svc-urgent__title::before {
+      background: CanvasText;
+    }
+  }
+
   .svc-urgent__list {
     color: var(--heading);
   }
@@ -757,6 +818,29 @@ if (data.faqs.length > 0) {
   .svc-faqs {
     display: grid;
     gap: var(--s-5);
+  }
+
+  .svc-sources {
+    max-width: calc(var(--measure) + 4rem);
+    padding-block-start: var(--s-3);
+    border-top: 1px solid var(--line);
+    color: var(--text);
+  }
+
+  .svc-sources__list {
+    display: grid;
+    gap: var(--s-4);
+    margin: var(--s-3) 0 0;
+    padding-inline-start: var(--s-5);
+    font-size: var(--t-small);
+  }
+
+  .svc-sources__label {
+    color: var(--text);
+  }
+
+  .svc-sources__supports {
+    color: var(--muted);
   }
 
   .svc-faqs__list {

@@ -334,9 +334,12 @@ const titleId = `${id}-title`;
       border: 1px solid CanvasText;
     }
 
-    /* The chosen area is drawn with an outline, not by its fill alone. */
+    /*
+      The chosen area is drawn with an outline, not by its fill alone. The stage keeps its dark colours,
+      so the outline is white: the system Highlight can be as dark as the stage in forced light themes.
+    */
     .finder__picks :global(.btn[aria-pressed='true']) {
-      outline: 3px solid Highlight;
+      outline: 3px solid #fff;
       outline-offset: 2px;
     }
   }

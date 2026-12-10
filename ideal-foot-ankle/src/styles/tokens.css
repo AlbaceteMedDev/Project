@@ -37,6 +37,8 @@
   --c-stage: #05070b; /* true dark: hero, finder, closing, footer */
   --c-stage-2: #0c0f15; /* panels on a stage */
   --c-stage-3: #171b24; /* raised controls on a stage */
+  --c-stage-raised: #1b2029; /* a stage panel on the dark-scheme page: one clear step above it */
+  --c-stage-edge: #343b48; /* the hairline that separates a stage from the dark-scheme page */
   --c-stage-line: #2a303c; /* dividers on a stage */
   --c-stage-border: #a3a8b1; /* control boundaries on a stage, and outlines over pictures */
   --c-stage-text: #ffffff;
@@ -44,6 +46,7 @@
   --c-stage-soft: #c5cad3; /* secondary text on a stage */
   --c-stage-mute: #99a0ac; /* tertiary text on a stage */
 
+  --c-warm: #ff8a3d; /* the problem in a diagram; the rule over the urgent-signs panel. Decoration only, never text */
   --c-azure-200: #b9deff;
   --c-azure-300: #7cc4ff; /* links and focus on a stage */
   --c-azure-400: #3ba4ff; /* the luminous accent */

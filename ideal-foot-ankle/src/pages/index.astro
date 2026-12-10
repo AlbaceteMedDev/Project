@@ -44,7 +44,7 @@ import Base from '../layouts/Base.astro';
 const intro = `${practice.name} is a podiatry practice with offices in ${officeNames()}.`;
 ---
 
-<Base title={`${practice.name} | Podiatry in ${officeNames()}`} description={`${intro} Show us where it hurts and find the right visit.`}>
+<Base title={`${practice.name} | Podiatry in ${officeNames()}`} description={`${intro} Show us where it hurts and find the right visit.`} closing="compact">
   <HeroStage />
 
   <section class="phones" aria-labelledby="phones-title" data-home-section="phones">
@@ -80,7 +80,7 @@ const intro = `${practice.name} is a podiatry practice with offices in ${officeN
   <!-- OfficesBand is its own labelled region; this wrapper only gives it the section spacing. -->
   <div class="section offices" data-home-section="offices">
     <div class="wrap">
-      <OfficesBand />
+      <OfficesBand rail />
     </div>
   </div>
 </Base>

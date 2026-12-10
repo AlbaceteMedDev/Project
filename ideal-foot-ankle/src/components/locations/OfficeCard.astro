@@ -15,6 +15,9 @@
  *                   repeat across pages (the area pages), so each page keeps its own pictures.
  *   id?             id on the card, for in-page links (#astoria on /locations/)
  *   distance?       A short approximate distance shown beside the area label, for example "about 1 mile".
+ *   number?         Show the number as large text. Default true. Pass false where the page already shows
+ *                   this office's number above the card (the nearest office on an area page): the card
+ *                   then keeps its "Call <office>" pill in the number's row, so rows still line up.
  *   aligned?        Set by OfficesBand and the area pages: the card shares its rows with its neighbours
  *                   (CSS subgrid), so names, addresses and numbers line up across a row of cards. All
  *                   cards in one row must be pictured, or all without a picture.
@@ -45,11 +48,12 @@ interface Props {
   id?: string;
   distance?: string;
   aligned?: boolean;
+  number?: boolean;
   loading?: 'lazy' | 'eager';
   class?: string;
 }
 
-const { office, headingLevel = 3, variant = 'card', picture = true, id, distance, aligned = false, loading = 'lazy', class: className } = Astro.props;
+const { office, headingLevel = 3, variant = 'card', picture = true, id, distance, aligned = false, number = true, loading = 'lazy', class: className } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const caution = addressCaution(office);
 const still = officeStill(office);
@@ -113,13 +117,21 @@ const headingId = `ocard-${office.id}-${variant}`;
     {cityLine(office)}
   </address>
   <div class="ocard__number">
-    <PhoneLink office={office} variant="display" />
+    {
+      number ? (
+        <PhoneLink office={office} variant="display" />
+      ) : (
+        <Button href={telHref(office.phone)} variant="primary" icon="phone" size="sm" data-office={office.id}>
+          Call {office.name}
+        </Button>
+      )
+    }
   </div>
   <p class="ocard__hours">{HOURS_LINE}</p>
   <div class="ocard__caution">{caution && <p>{caution}</p>}</div>
   <div class="ocard__actions">
     {
-      full && (
+      full && number && (
         <Button href={telHref(office.phone)} variant="primary" icon="phone" size="sm">
           Call {office.name}
         </Button>

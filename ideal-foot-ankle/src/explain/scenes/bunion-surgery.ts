@@ -146,7 +146,7 @@ const scene: XScene = {
   slug: 'bunion-surgery',
   kind: 'how',
   view: [0, 0, 740, 894],
-  tile: [230, 412, 468, 312],
+  tile: [200, 455, 560, 374],
   viewName: 'bones of the big toe and first metatarsal of the right foot, seen from above',
   states: { a: 'Before', b: 'During surgery' },
   alt: {

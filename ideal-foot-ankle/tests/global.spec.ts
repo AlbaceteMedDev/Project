@@ -21,6 +21,28 @@ async function axe(page: Page) {
   expect(summary).toEqual([]);
 }
 
+/**
+ * The control that opens the preferences sits at the foot of the page, so opening it scrolls to the end,
+ * where the sticky header covers whichever footer link is at the top of the window. Axe reads a link
+ * half under the header as a small target, though a visitor can scroll it clear (WCAG 2.5.8 measures the
+ * target, not the moment). So before axe runs, scroll back until no link or button is cut by the header's
+ * edge; everything is still checked, from a scroll position where nothing is half hidden.
+ */
+async function clearOfHeader(page: Page) {
+  await page.evaluate(() => {
+    const header = document.querySelector('.site-header');
+    if (!header) return;
+    for (let i = 0; i < 40; i++) {
+      const edge = header.getBoundingClientRect().bottom;
+      const cut = [...document.querySelectorAll('a[href], button')]
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.height > 0 && r.top < edge && r.bottom > edge);
+      if (cut.length === 0 || scrollY === 0) return;
+      window.scrollBy({ top: Math.min(...cut.map((r) => r.top)) - edge - 1, behavior: 'instant' });
+    }
+  });
+}
+
 async function searchReady(page: Page) {
   await page.waitForFunction(() => customElements.get('ifa-search') !== undefined);
 }
@@ -28,6 +50,17 @@ async function searchReady(page: Page) {
 const dialog = (page: Page) => page.locator('#site-search');
 const input = (page: Page) => page.locator('#site-search-input');
 const options = (page: Page) => page.locator('#site-search-results [role="option"]');
+
+/**
+ * Waits until the dialog and everything in it have finished moving (the opening fade, a colour change on
+ * the field), so axe reads the colours a visitor sees and not a frame half-way through the fade.
+ */
+async function settled(page: Page) {
+  await dialog(page).evaluate(async (el) => {
+    await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined)));
+  });
+  await expect.poll(() => dialog(page).evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+}
 
 /** Opens search the way a pointer would: the visible search control. */
 async function openByPointer(page: Page) {
@@ -227,13 +260,16 @@ test.describe('search dialog', () => {
   test('axe: the dialog open, with results, with one active, and with no results', async ({ page }) => {
     await page.goto('/conditions/');
     await openByPointer(page);
+    await settled(page);
     await axe(page);
     await input(page).fill('heel');
     await expect(options(page).first()).toBeVisible();
     await page.keyboard.press('ArrowDown');
+    await settled(page);
     await axe(page);
     await input(page).fill('qwxzv');
     await expect(page.locator('#site-search [data-view="none"]')).toBeVisible();
+    await settled(page);
     await axe(page);
   });
 
@@ -437,6 +473,8 @@ test.describe('preferences', () => {
     await page.waitForFunction(() => customElements.get('ifa-preferences') !== undefined);
     await page.locator('[data-prefs-trigger]').click();
     await expect(page.locator('#site-prefs')).toBeVisible();
+    await clearOfHeader(page);
+    await expect(page.locator('#site-prefs')).toBeVisible();
     await axe(page);
   });
 });
@@ -507,7 +545,136 @@ test.describe('not-found page', () => {
   });
 });
 
+/* ------------------------------------------------------------------ footer ------------------------------ */
+
+test.describe('footer folds', () => {
+  const PANELS = ['#footer-offices-panel', '#footer-areas-panel', '#footer-plans-panel'];
+
+  test('on a phone, offices, areas and plans each open from a heading button; wider, they are always open', async ({ page }, info) => {
+    await page.goto('/conditions/');
+    const toggles = page.locator('#site-footer [data-fold-toggle]');
+    await expect(toggles).toHaveCount(PANELS.length);
+    if (info.project.name !== 'phone') {
+      await expect(page.locator('#site-footer [data-fold-toggle]:visible')).toHaveCount(0);
+      for (const id of PANELS) await expect(page.locator(id)).toBeVisible();
+      return;
+    }
+    for (const [i, id] of PANELS.entries()) {
+      const toggle = toggles.nth(i);
+      await expect(toggle).toBeVisible();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(toggle).toHaveAttribute('aria-controls', id.slice(1));
+      expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await expect(page.locator(id)).toBeHidden();
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator(id)).toBeVisible();
+    }
+    await expect(page.locator('#footer-offices-panel a[href^="tel:"]')).toHaveCount(offices.length);
+    await toggles.first().click();
+    await expect(toggles.first()).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator(PANELS[0])).toBeHidden();
+    // Care and Your visit (the no-script menu target) never fold.
+    await expect(page.locator('#footer-nav .footer__links').first()).toBeVisible();
+  });
+
+  test('without scripting, or on paper, nothing folds', async ({ browser, page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the folds exist only on narrow screens');
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const bare = await context.newPage();
+    await bare.goto('/conditions/');
+    await expect(bare.locator('#site-footer [data-fold-toggle]:visible')).toHaveCount(0);
+    for (const id of PANELS) await expect(bare.locator(id)).toBeVisible();
+    await context.close();
+    await page.goto('/conditions/');
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('#site-footer [data-fold-toggle]:visible')).toHaveCount(0);
+    await expect(page.locator(PANELS[0])).toBeVisible();
+  });
+});
+
+/* ------------------------------------------------------------------ forced colours ---------------------- */
+
+test.describe('forced colours', () => {
+  /** The system Highlight pair, and the colours of every toggle on show, pressed or not. */
+  async function toggles(page: Page) {
+    return page.evaluate(async () => {
+      // A toggle eases between its states: read it once it has arrived.
+      const all = [...document.querySelectorAll<HTMLElement>('[aria-pressed]')];
+      await Promise.all(all.flatMap((el) => el.getAnimations()).map((a) => a.finished.catch(() => undefined)));
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;forced-color-adjust:none;background:Highlight;color:HighlightText';
+      document.body.append(probe);
+      const highlight = getComputedStyle(probe).backgroundColor;
+      const highlightText = getComputedStyle(probe).color;
+      probe.remove();
+      const shown = all.filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+      return {
+        highlight,
+        highlightText,
+        toggles: shown.map((el) => ({
+          name: `${el.className.split(' ')[0]} "${el.textContent?.trim().slice(0, 24)}"`,
+          pressed: el.getAttribute('aria-pressed') === 'true',
+          bg: getComputedStyle(el).backgroundColor,
+          color: getComputedStyle(el).color,
+        })),
+      };
+    });
+  }
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`(${colorScheme}) every pressed toggle is drawn in the highlight colours, and no other toggle is`, async ({ page }) => {
+      test.setTimeout(45_000);
+      await page.emulateMedia({ forcedColors: 'active', colorScheme });
+      const pages: [string, string | null][] = [
+        ['/', null],
+        ['/where-does-it-hurt/', 'button.finder__zone'],
+        ['/locations/', 'button[data-area]'],
+        ['/conditions/plantar-fasciitis/', null],
+      ];
+      for (const [path, press] of pages) {
+        await page.goto(path);
+        await expect(page.locator('[aria-pressed]:visible').first()).toBeVisible();
+        if (press) {
+          const target = page.locator(`${press}:visible`).first();
+          await target.scrollIntoViewIfNeeded();
+          await target.click();
+          await expect(target).toHaveAttribute('aria-pressed', 'true');
+        }
+        const { highlight, highlightText, toggles: shown } = await toggles(page);
+        expect(shown.filter((t) => t.pressed).length, `${path}: pressed toggles on show`).toBeGreaterThan(0);
+        for (const t of shown) {
+          if (t.pressed) {
+            expect(t.bg, `${path} ${t.name}`).toBe(highlight);
+            expect(t.color, `${path} ${t.name}`).toBe(highlightText);
+          } else expect(t.bg, `${path} ${t.name}`).not.toBe(highlight);
+        }
+      }
+    });
+  }
+});
+
 test.describe('without JavaScript', () => {
+  test('no visible button that does nothing, on the main pages', async ({ browser }, info) => {
+    test.setTimeout(60_000);
+    const context = await browser.newContext({ javaScriptEnabled: false, ...(info.project.name === 'phone' ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {}) });
+    const page = await context.newPage();
+    const paths = ['/', '/where-does-it-hurt/', '/conditions/bunions/', '/treatments/shockwave-therapy/', '/locations/', `/locations/${offices[0].id}/`, '/new-patients/', '/request-appointment/', '/doctors/', '/treatments/'];
+    for (const path of paths) {
+      await page.goto(path);
+      // A button works without scripting only as a form's submit button, or as a popover or command invoker.
+      const dead = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('button, [role="button"]')]
+          .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
+          .filter((el) => !el.hasAttribute('popovertarget') && !el.hasAttribute('commandfor'))
+          .filter((el) => !(el instanceof HTMLButtonElement && el.type === 'submit' && el.form))
+          .map((el) => `${el.className.split(' ')[0]} "${el.textContent?.trim().slice(0, 30)}"`),
+      );
+      expect(dead, path).toEqual([]);
+    }
+    await context.close();
+  });
+
   test('no dead controls; the dock and every number still work', async ({ browser }, info) => {
     const context = await browser.newContext({ javaScriptEnabled: false, ...(info.project.name === 'phone' ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {}) });
     const page = await context.newPage();

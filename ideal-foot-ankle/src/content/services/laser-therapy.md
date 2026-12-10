@@ -39,7 +39,7 @@ sections:
     kind: list
     items:
       - "Results vary from person to person, and relief may be temporary"
-      - "Some studies suggest it can ease pain in certain tendon and heel problems. The research is uneven, and it is more limited for ankle sprains and for arthritis in the foot and ankle"
+      - "Most of the research used lower-power lasers, and some of those studies found short-term pain relief in certain tendon and heel problems. The higher-power Class IV type used here has had less study. The research is uneven, and it is more limited for ankle sprains and for arthritis in the foot and ankle"
       - "It does not repair a torn tendon, reverse arthritis or replace rehabilitation after an injury"
       - "A new injury needs an exam before any laser treatment. Call the office promptly if you cannot put weight on the foot. If the foot or ankle looks crooked or out of place, or the foot is numb, cold or pale, go to an emergency room"
       - "Side effects are uncommon and usually mild, such as short-lived warmth, redness or soreness. Too much heat can burn the skin, so speak up if it feels hot"
@@ -57,6 +57,17 @@ faqs:
     a: "No. Laser therapy uses light, and shockwave therapy uses pulses of pressure. Both are non-surgical options for certain tendon and heel problems, and they feel different during a session. Your podiatrist can explain which one, if either, suits your problem."
   - q: "Does insurance cover Class IV laser therapy?"
     a: "Coverage differs from plan to plan, and it can differ from one therapy to another. The office can check your benefits before your first session."
+sources:
+  - id: tumilty2010
+    label: "Tumilty S et al. Low level laser treatment of tendinopathy: a systematic review with meta-analysis. Photomedicine and Laser Surgery, 2010;28(1):3-16"
+    pmid: "19708800"
+    doi: "10.1089/pho.2008.2470"
+    supports: "25 controlled trials of low-level laser for tendinopathy: 12 showed positive effects and 13 were inconclusive or showed no effect. All trials were of low-level laser, not higher-power Class IV devices."
+  - id: guimaraes2023
+    label: "Guimarães JS et al. Effects of therapeutic interventions on pain due to plantar fasciitis: a systematic review and meta-analysis. Clinical Rehabilitation, 2023;37(6):727-746"
+    pmid: "36571559"
+    doi: "10.1177/02692155221143865"
+    supports: "236 trials: low-level laser therapy, among other treatments, reduced plantar fasciitis pain compared with control in the short term; in the medium and long term only shockwave therapy did."
 ---
 
 Class IV laser therapy is a treatment that uses light. A handheld device shines concentrated light through the skin onto a sore tendon or joint. It is not a surgical laser. Nothing is cut, and most people feel only gentle warmth. Class IV is the name of the laser's power category, and the treatment is sometimes called high-intensity laser therapy.

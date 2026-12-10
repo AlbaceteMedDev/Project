@@ -41,7 +41,7 @@ sections:
       - title: "Exam and imaging"
         text: "Your podiatrist feels along the tendon for tender, thickened or swollen areas, checks the strength and flexibility of your calf, and tests that the tendon is intact. A diagnostic ultrasound can show thickening or small tears inside the tendon. An X-ray may be used to look for a spur at the heel."
       - title: "Reduce the load, then rebuild"
-        text: "Treatment starts with easing back on the activities that aggravate the tendon, without stopping all movement. A guided program of calf stretches and slow strengthening exercises is the core of care. A heel lift, supportive shoes or custom orthotics can reduce strain while the tendon recovers."
+        text: "Treatment starts with easing back on the activities that aggravate the tendon, without stopping all movement. A guided program of calf stretches and slow strengthening exercises is the core of care. A heel lift and supportive shoes can reduce strain while the tendon recovers."
       - title: "Add in-office therapies"
         text: "If progress stalls, shockwave therapy (EPAT), which sends pulses of pressure through the skin, or Class IV laser therapy, which uses light, may be offered alongside the exercises. They may help some people, and neither helps everyone. There is more research behind shockwave therapy than laser therapy for this tendon, and several sessions are typical. PRP injections, made from a sample of your own blood, are sometimes discussed. Research on PRP for the Achilles tendon is mixed, with some studies finding no clear benefit, and results vary."
       - title: "Procedures for stubborn cases"
@@ -67,6 +67,17 @@ faqs:
     a: "A tendon that has been painful and worn for a long time is weaker than a healthy one, so a tear is possible, though most people with tendinitis do not have one. A sudden pop, sharp pain and difficulty pushing off are the warning signs. If that happens, get medical care right away."
   - q: "Does insurance cover treatment for Achilles tendinitis?"
     a: "Coverage varies by plan and by treatment, including for therapies such as shockwave, laser and PRP. The office can check your benefits before you begin."
+sources:
+  - id: rabusin2021
+    label: "Rabusin CL et al. Efficacy of heel lifts versus calf muscle eccentric exercise for mid-portion Achilles tendinopathy (HEALTHY): a randomised trial. British Journal of Sports Medicine, 2021;55(9):486-492"
+    pmid: "32988930"
+    doi: "10.1136/bjsports-2019-101776"
+    supports: "100 adults with mid-portion Achilles tendinopathy: pain and function (VISA-A) improved by 26.0 points with in-shoe heel lifts and 17.4 points with eccentric exercise at 12 weeks; the difference favoured heel lifts but did not reach the 10-point minimum important difference."
+  - id: munteanu2015
+    label: "Munteanu SE et al. Effectiveness of customised foot orthoses for Achilles tendinopathy: a randomised controlled trial. British Journal of Sports Medicine, 2015;49(15):989-994"
+    pmid: "25246441"
+    doi: "10.1136/bjsports-2014-093845"
+    supports: "140 adults with mid-portion Achilles tendinopathy doing eccentric calf exercises: customised foot orthoses were no more effective than sham orthoses at any time point up to 12 months. This is why custom orthotics are no longer named among the measures that reduce strain."
 ---
 
 The Achilles tendon is the thick cord you can feel at the back of your ankle. It joins the calf muscles to the heel bone and is the largest tendon in the body. You use it every time you push off the ground to walk, climb stairs, run or jump.

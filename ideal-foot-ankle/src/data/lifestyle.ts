@@ -109,7 +109,7 @@ export const lifestyle: LifestylePicture[] = [
     themes: ['older-adults', 'outdoors'],
     barefoot: false,
     large: true,
-    focus: '78% 60%',
+    focus: '54% 58%',
   },
   {
     id: 'basketball-pivot',

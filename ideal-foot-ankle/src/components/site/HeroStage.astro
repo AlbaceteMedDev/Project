@@ -15,9 +15,12 @@
  *                      moves when the script arrives. No pager, no film.
  * With JavaScript      a pager with chapter names and progress, previous and next, and a Pause button
  *                      (the first control after the chapter's own buttons). Inactive chapters are inert.
- *   Film               only from 62rem (992px), never with Save-Data or reduced motion; only the active
- *                      chapter's loop is fetched (made on activation, preload="none"); the poster shows
- *                      until it plays.
+ *   Film               only from 62rem (992px), never with Save-Data or reduced motion, and not before
+ *                      the page has loaded and the browser is idle. Only the active chapter's loop is
+ *                      fetched (made on activation, preload="none"), and only for chapter 1 or a chapter
+ *                      the visitor chose: the auto-advance shows the other chapters' posters, so it never
+ *                      starts a download by itself. The poster shows until the film plays. Loops are
+ *                      1280x720, about 0.25 to 0.6 MB each.
  *   Auto-advance       about 9s per chapter, from 62rem without Save-Data or reduced motion. It holds while
  *                      the pointer rests on the words or the controls, while keyboard focus is inside, while
  *                      the tab is hidden or the stage is off screen, and stops for good on Pause or after any
@@ -252,6 +255,10 @@ const WIDE = '(min-width: 62rem)';
     #running = false;
     #holds = new Set<string>();
     #ready = false;
+    /** Film waits for the load event and an idle moment, so it never competes with the page itself. */
+    #filmReady = false;
+    /** Chapters whose film may be fetched: the first, and any the visitor chose. */
+    #filmChapters = new Set<number>([0]);
     /** The timer: an animation of the current chapter's progress bar. Web Animations, so the site-wide
         reduced-motion rule (which clamps CSS animations to nothing) cannot turn it into an instant loop. */
     #timer: Animation | undefined;
@@ -319,8 +326,20 @@ const WIDE = '(min-width: 62rem)';
 
       // Once the page has loaded, let the other chapters' stills load quietly so a change never shows a gap.
       const prime = () => this.frames.forEach((frame) => frame.classList.add('is-primed'));
-      if (document.readyState === 'complete') prime();
-      else window.addEventListener('load', prime, { once: true });
+      const filmLater = () => {
+        const go = () => {
+          this.#filmReady = true;
+          this.#syncFilm(false);
+        };
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(go, { timeout: 2500 });
+        else setTimeout(go, 1200);
+      };
+      const loaded = () => {
+        prime();
+        filmLater();
+      };
+      if (document.readyState === 'complete') loaded();
+      else window.addEventListener('load', loaded, { once: true });
 
       this.classList.add('is-enhanced');
       this.#render();
@@ -380,6 +399,7 @@ const WIDE = '(min-width: 62rem)';
       if (byVisitor) {
         // Any manual change stops the auto-advance for good; Play starts it again.
         this.#running = false;
+        this.#filmChapters.add(this.#index);
         const status = this.querySelector('[data-status]');
         const name = this.chapters[this.#index]?.dataset.name ?? '';
         if (status) status.textContent = `Chapter ${this.#index + 1} of ${n}: ${name}`;
@@ -445,7 +465,8 @@ const WIDE = '(min-width: 62rem)';
       const play = this.#running && this.#motionAllowed && !this.#holds.has('hidden') && !this.#holds.has('offscreen');
       this.frames.forEach((frame, k) => {
         const active = k === this.#index;
-        if (active && play) {
+        const mayFetch = this.#filmReady && (this.#filmChapters.has(k) || frame.querySelector('video') !== null);
+        if (active && play && mayFetch) {
           const video = this.#film(frame);
           if (restart && video.paused && video.readyState > 0) video.currentTime = 0;
           video.play().catch(() => {});

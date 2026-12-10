@@ -11,13 +11,19 @@
  * Widths
  *   75rem and up     brand, offices and the three link columns side by side
  *   48 to 75rem      brand above; three offices across; three link columns across
- *   under 48rem      one column; the first two link lists side by side
+ *   under 48rem      one column; the first two link lists side by side. With scripting, Offices, Areas
+ *                    served and the insurance plans fold: each heading becomes a button (aria-expanded)
+ *                    that opens its list, so the footer is about one screen tall instead of two and a
+ *                    half. The office numbers are in the closing band right above, or in the page itself
+ *                    where the band is compact. Care and Your visit stay open: they are the site menu
+ *                    without scripting (#footer-nav), and without scripting nothing folds.
  * The office blocks share their rows (subgrid), so the three phone numbers sit on one line whether or
  * not an office carries a note about its address.
  */
 import { areas, insurancePlans, offices, practice } from '../../data/practice';
 import { lifestyleDisclosure } from '../../data/lifestyle';
 import Preferences from '../global/Preferences.astro';
+import Icon from '../ui/Icon.astro';
 import PhoneLink from '../ui/PhoneLink.astro';
 import { addressCaution, cityLine, HOURS_LINE, streetLine } from '../ui/office';
 import Logo from './Logo.astro';
@@ -43,7 +49,13 @@ const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(
       </div>
 
       <section class="footer__offices" aria-labelledby="footer-offices">
-        <h2 class="footer__title" id="footer-offices">Offices</h2>
+        <h2 class="footer__title" id="footer-offices">
+          <button type="button" class="footer__toggle" aria-expanded="false" aria-controls="footer-offices-panel" data-fold-toggle>
+            Offices<Icon name="chevron-down" class="footer__chev" />
+          </button>
+          <span class="footer__label">Offices</span>
+        </h2>
+        <div class="footer__panel" id="footer-offices-panel" data-fold-panel>
         <ul class="footer__office-list">
           {
             offices.map((office) => {
@@ -65,7 +77,8 @@ const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(
             })
           }
         </ul>
-        <p class="footer__hours">Hours vary by office and by day. {HOURS_LINE}</p>
+        <p class="footer__hours">{HOURS_LINE}</p>
+        </div>
       </section>
 
       <nav class="footer__nav" id="footer-nav" aria-label="Site" tabindex="-1">
@@ -82,8 +95,13 @@ const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(
           </ul>
         </div>
         <div class="footer__areas">
-          <h2 class="footer__title" id="footer-areas">Areas served</h2>
-          <ul class="footer__links" aria-labelledby="footer-areas">
+          <h2 class="footer__title" id="footer-areas">
+            <button type="button" class="footer__toggle" aria-expanded="false" aria-controls="footer-areas-panel" data-fold-toggle>
+              Areas served<Icon name="chevron-down" class="footer__chev" />
+            </button>
+            <span class="footer__label">Areas served</span>
+          </h2>
+          <ul class="footer__links footer__panel" id="footer-areas-panel" aria-labelledby="footer-areas" data-fold-panel>
             {areas.map((area) => <li><a href={`/areas/${area.id}/`}>{area.name}</a></li>)}
           </ul>
         </div>
@@ -91,12 +109,19 @@ const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(
     </div>
 
     <section class="footer__plans" aria-labelledby="footer-plans">
-      <h2 class="footer__title" id="footer-plans">Insurance plans the practice lists</h2>
-      <p class="measure-none">{insurancePlans.join(', ')}.</p>
-      <p class="measure-none">
-        <strong>Confirm your plan with the office before your visit.</strong>
-        <a href="/new-patients/#insurance">Check a plan</a>
-      </p>
+      <h2 class="footer__title" id="footer-plans">
+        <button type="button" class="footer__toggle" aria-expanded="false" aria-controls="footer-plans-panel" data-fold-toggle>
+          Insurance plans the practice lists<Icon name="chevron-down" class="footer__chev" />
+        </button>
+        <span class="footer__label">Insurance plans the practice lists</span>
+      </h2>
+      <div class="footer__panel" id="footer-plans-panel" data-fold-panel>
+        <p class="measure-none">{insurancePlans.join(', ')}.</p>
+        <p class="measure-none">
+          <strong>Confirm your plan with the office before your visit.</strong>
+          <a href="/new-patients/#insurance">Check a plan</a>
+        </p>
+      </div>
     </section>
 
     <div class="footer__prefs" data-noprint>
@@ -118,6 +143,20 @@ const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(
   </div>
 </footer>
 
+<script>
+  // Phones: the folded footer sections open and close from their heading buttons. The buttons and the
+  // folded state exist only under 48rem with scripting (CSS); this only keeps the state in step.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('#site-footer [data-fold-toggle]')) {
+    const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    if (!panel) continue;
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      panel.toggleAttribute('data-open', open);
+    });
+  }
+</script>
+
 <style>
   .site-footer {
     padding-block: var(--s-8) var(--s-6);
@@ -138,6 +177,86 @@ const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(
     font-weight: var(--w-semibold);
     line-height: 1.3;
     letter-spacing: 0;
+  }
+
+  /*
+    Folds (phones, with scripting): the heading's button replaces its plain label, and a closed panel is
+    not drawn. Everywhere else the button is not drawn and the panel is always open.
+  */
+  .footer__toggle {
+    display: none;
+  }
+
+  @media (width < 48rem) {
+    :global(html.js) .footer__toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      width: 100%;
+      min-height: var(--target);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--heading);
+      font: inherit;
+      font-size: var(--t-ui);
+      font-weight: var(--w-semibold);
+      text-align: start;
+      cursor: pointer;
+    }
+
+    :global(html.js) .footer__toggle:hover {
+      color: var(--link);
+    }
+
+    :global(html.js) .footer__label {
+      display: none;
+    }
+
+    :global(html.js) .footer__title:has(.footer__toggle) {
+      margin-block-end: 0;
+    }
+
+    :global(html.js) .footer__panel:not([data-open]) {
+      display: none;
+    }
+
+    :global(html.js) .footer__panel[data-open] {
+      padding-block: var(--s-2) var(--s-4);
+    }
+
+    /* The chevron is the Icon component's svg, so it carries no scope attribute of its own. */
+    .footer__toggle :global(.footer__chev) {
+      flex: none;
+      transition: rotate var(--dur) var(--ease);
+    }
+
+    .footer__toggle[aria-expanded='true'] :global(.footer__chev) {
+      rotate: 180deg;
+    }
+
+    /* The three folds read as one list of rows, with a hairline between them. */
+    :global(html.js) :is(.footer__offices, .footer__areas, .footer__plans) {
+      border-top: 1px solid var(--line);
+    }
+
+    :global(html.js) .footer__grid {
+      gap: var(--s-6) var(--gap);
+    }
+
+    :global(html.js) .footer__nav {
+      row-gap: 0;
+    }
+
+    :global(html.js) .footer__nav > :not(.footer__areas) {
+      padding-block-end: var(--s-5);
+    }
+
+    :global(html.js) .footer__plans {
+      margin-block-start: 0;
+      padding-block-start: 0;
+    }
   }
 
   /* ---- brand ---- */
@@ -242,7 +361,8 @@ const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(
     border-top: 1px solid var(--line);
   }
 
-  .footer__plans {
+  .footer__plans,
+  .footer__plans .footer__panel {
     display: grid;
     gap: var(--s-1);
   }
@@ -365,6 +485,19 @@ const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(
     .footer__nav,
     .footer__plans {
       display: none;
+    }
+
+    /* A printed page is often under 48rem wide: nothing folds on paper. */
+    .footer__toggle {
+      display: none !important;
+    }
+
+    .footer__label {
+      display: inline !important;
+    }
+
+    .footer__panel {
+      display: block !important;
     }
   }
 </style>

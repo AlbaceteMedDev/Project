@@ -96,7 +96,7 @@ const scene: XScene = {
     { state: 'a', at: [940, 270], text: 'PRP may be considered for a long-lasting tendon or heel problem, such as a worn Achilles tendon, after simpler care has had a fair trial.' },
     { state: 'b', at: [470, 314], text: 'The layer richest in platelets is drawn off into a syringe. This is platelet-rich plasma (PRP), made from your own blood.' },
     { state: 'b', at: [880, 380], text: 'After cleaning, and numbing if needed, the PRP is injected into the sore tissue. Ultrasound may be used to guide the needle.' },
-    { state: 'b', at: [940, 240], text: 'Research is mixed. For the Achilles tendon, some careful trials found PRP did no better than an injection with no active treatment.' },
+    { state: 'b', at: [940, 240], text: 'Research is mixed. In two careful trials for the Achilles tendon, PRP did no better than a saline injection or a sham needle.' },
     { state: 'b', at: [940, 412], text: 'The area is often more sore for a few days. Any improvement tends to come gradually, over weeks to months, alongside exercises.' },
   ],
   sources: [

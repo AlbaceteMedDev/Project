@@ -1,13 +1,13 @@
 ---
 /**
- * PracticeFigures. One statement in very large type about what the practice is, then four figures:
- * offices, doctors, conditions and treatments. Every number and every detail line is computed from
+ * PracticeFigures. One statement in very large type about what the practice is, then three figures:
+ * offices, conditions and treatments. No head count of the doctors: the names are on the doctors band. Every number and every detail line is computed from
  * src/data/practice.ts and the services collection; nothing here is typed by hand.
  *
  * Props
  *   id?   id of the section heading (visually hidden). Default "practice-title".
  */
-import { doctors, offices, practice } from '../../data/practice';
+import { offices, practice } from '../../data/practice';
 import { getByGroup, getConditions, getTreatments } from '../../lib/services';
 import Figures from '../ui/Figures.astro';
 import Statement from '../ui/Statement.astro';
@@ -26,11 +26,9 @@ const nonsurgical = (await getByGroup('nonsurgical')).length;
 const diagnostic = (await getByGroup('diagnostic')).length;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const nOffices: number = offices.length;
-const nDoctors: number = doctors.length;
 
 const items = [
   { value: nOffices, label: nOffices === 1 ? 'Office' : 'Offices', detail: offices.map((o) => `${o.name}, ${o.region}`) },
-  { value: nDoctors, label: nDoctors === 1 ? 'Doctor' : 'Doctors', detail: doctors.map((d) => `${d.name}, ${d.degree}`) },
   { value: conditions.length, label: 'Conditions', detail: 'Each explained in plain language' },
   {
     value: treatments.length,

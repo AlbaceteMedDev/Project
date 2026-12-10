@@ -65,6 +65,7 @@ const jsonLd = {
   description={`The ${office.name} office of ${practice.name}: ${officeAddressLine(office)}. Phone ${office.phone}. Call for today's hours.`}
   breadcrumbs={[{ label: 'Locations', href: '/locations/' }, { label: office.name }]}
   jsonLd={jsonLd}
+  closing="compact"
 >
   {
     layout === 'behind' ? (

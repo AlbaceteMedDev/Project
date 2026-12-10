@@ -12,6 +12,9 @@
  * links become toggle buttons, the view switch appears, and a live foot turns between the views
  * (src/finder/live-foot.ts) where WebGL is available and motion is welcome.
  *
+ * The no-script rules for each zone are in finder-nojs.ts; the page puts them in <head> (Base's "head"
+ * slot), so no <style> sits inside the section.
+ *
  * Props
  *   headingLevel?   1 | 2. Default 2. The title's level; result and sub-headings follow it.
  *   id?             id of the section. Default "finder".
@@ -29,7 +32,7 @@ import {
   type Service,
 } from '../../lib/services';
 import { geometry } from '../../finder/geometry.generated';
-import { finderViews, zoneHome, CROP, type FinderView } from '../../finder/views';
+import { finderViews, CROP, type FinderView } from '../../finder/views';
 import pointsUrl from '../../finder/foot-points.bin?url';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
@@ -82,28 +85,6 @@ const views = finderViews.map((view) => ({
 const pathId = (view: FinderView, zone: ZoneId | 'skin') => `${id}-p-${view}-${zone}`;
 const maskId = (view: FinderView, zone: ZoneId) => `${id}-m-${view}-${zone}`;
 
-/*
- * Without scripting, :target shows a result. These rules, written from the data, also bring up the
- * zone's view and outline and mark its link. Scripting adds .is-enhanced and takes over.
- */
-const scope = `#${id}:not(.is-enhanced)`;
-const noJsCss = zones
-  .map((zone) => {
-    const view = zoneHome[zone.id];
-    const when = `${scope}:has(#zone-${zone.id}:target)`;
-    const shape = zone.id === 'skin' ? '.finder__skin' : `.finder__hit[data-zone="${zone.id}"]`;
-    return [
-      `${when} [data-base]{opacity:0;visibility:hidden}`,
-      `${when} [data-base="${view}"]{opacity:1;visibility:visible}`,
-      `${when} [data-shapes]{visibility:hidden}`,
-      `${when} [data-shapes="${view}"]{visibility:visible}`,
-      `${when} [data-shapes="${view}"] ${shape}{--_stroke:var(--link);--_fill:var(--_fill-on)}`,
-      zone.id === 'skin' ? '' : `${when} [data-shapes="${view}"] [data-veil="${zone.id}"]{opacity:.55}`,
-      `${when} [data-zone-link="${zone.id}"]{--_row-bg:var(--bg-sunk);--_row-bd:var(--link)}`,
-      `${when} [data-empty]{display:none}`,
-    ].join('');
-  })
-  .join('');
 ---
 
 <section class="finder" id={id} aria-labelledby={`${id}-title`} data-finder>
@@ -116,7 +97,7 @@ const noJsCss = zones
       </p>
     </header>
 
-    <ifa-finder class="finder__stage stage" data-points={pointsUrl}>
+    <ifa-finder class="finder__stage stage stage-panel" data-points={pointsUrl}>
       <div class="finder__grid">
         <div class="finder__figure-col">
           <div class="finder__views js-only" role="group" aria-label="View of the foot" data-views>
@@ -139,6 +120,7 @@ const noJsCss = zones
                       alt={view.base.alt}
                       sizes="(min-width: 75rem) 52rem, (min-width: 48rem) 60vw, 130vw"
                       widths={[480, 768, 1024, 1440]}
+                      fetchpriority={view.id === 'sole' ? 'high' : undefined}
                       fill
                     />
                   </div>
@@ -286,7 +268,6 @@ const noJsCss = zones
       <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-status></p>
     </ifa-finder>
   </div>
-  <Fragment set:html={`<style>${noJsCss}</style>`} />
 </section>
 
 <script>

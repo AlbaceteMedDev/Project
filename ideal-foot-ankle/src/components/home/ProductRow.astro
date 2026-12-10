@@ -6,8 +6,8 @@
  * picture on the page surface, never over it.
  *
  * Pictures alternate a lifestyle picture with a diagram crop, so no two diagrams are neighbours at any
- * width: four across from 64rem, one tile per row (picture beside the words) from 40rem, stacked on
- * phones. Counts in the taglines come from the services collection.
+ * width: four across from 64rem, one tile per row (picture beside the words) from 40rem, a row that
+ * scrolls sideways on phones. Counts in the taglines come from the services collection.
  *
  * Props
  *   id?   id of the section heading. Default "products-title".
@@ -39,7 +39,7 @@ interface Product {
 }
 
 const products: Product[] = [
-  { title: 'Where does it hurt?', tagline: 'Tap the spot that hurts.', href: '/where-does-it-hurt/', pic: L('road-race') },
+  { title: 'Where does it hurt?', tagline: 'Tap the spot that hurts.', href: '/where-does-it-hurt/', pic: L('first-steps-morning') },
   { title: 'Digital X-ray and ultrasound', tagline: 'See bone and soft tissue.', href: '/treatments/#group-diagnostic', pic: D('diagnostic-ultrasound') },
   { title: orthotics.data.title, tagline: 'Inserts made for your feet.', href: servicePath(orthotics), pic: L('orthotics-still-life') },
   {
@@ -218,6 +218,29 @@ const sizes = '(min-width: 90rem) 330px, (min-width: 64rem) 23vw, (min-width: 40
     .product__link:focus-visible {
       outline: var(--focus-w) solid var(--focus);
       outline-offset: var(--focus-offset);
+    }
+  }
+
+  /*
+    Phones: the four tiles become a row that scrolls sideways, one tile and the edge of the next in view,
+    like the care tiles and the reading cards further down, so "Start here." is about one screen tall
+    instead of four. The padding leaves room for a tile's focus ring, which the scroller would clip.
+  */
+  @media (width < 40rem) {
+    .products__grid {
+      grid-auto-flow: column;
+      grid-auto-columns: 78%;
+      gap: var(--s-5);
+      margin: calc(var(--s-7) - var(--s-4)) calc(-1 * var(--gutter)) calc(-1 * var(--s-4));
+      padding: var(--s-4) var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+    }
+
+    .product {
+      scroll-snap-align: start;
     }
   }
 

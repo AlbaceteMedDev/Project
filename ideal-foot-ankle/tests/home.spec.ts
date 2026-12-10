@@ -119,14 +119,14 @@ test.describe('home page', () => {
   test('the figures equal the data', async ({ page }) => {
     await page.goto('/');
     const figures = page.locator('[data-home-section="statement"] .figure');
-    await expect(figures).toHaveCount(4);
+    // No head count of the doctors: offices, conditions, treatments and tests.
+    await expect(figures).toHaveCount(3);
     const values = await figures.locator('.figure__num').allInnerTexts();
-    expect(values.map(Number)).toEqual([offices.length, doctors.length, count('condition'), count('surgical', 'nonsurgical', 'diagnostic')]);
-    expect(await figures.locator('.figure__label').allInnerTexts()).toEqual(['Offices', 'Doctors', 'Conditions', 'Treatments and tests']);
+    expect(values.map(Number)).toEqual([offices.length, count('condition'), count('surgical', 'nonsurgical', 'diagnostic')]);
+    expect(await figures.locator('.figure__label').allInnerTexts()).toEqual(['Offices', 'Conditions', 'Treatments and tests']);
     const details = await figures.locator('.figure__detail').evaluateAll((dds) => dds.map((dd) => [...dd.querySelectorAll('span')].map((s) => s.textContent?.trim())));
     expect(details[0]).toEqual(offices.map((o) => `${o.name}, ${o.region}`));
-    expect(details[1]).toEqual(doctors.map((d) => `${d.name}, DPM`));
-    expect(details[3]).toEqual([`${count('surgical')} surgical procedures`, `${count('nonsurgical')} non-surgical treatments`, `${count('diagnostic')} imaging tests`]);
+    expect(details[2]).toEqual([`${count('surgical')} surgical procedures`, `${count('nonsurgical')} non-surgical treatments`, `${count('diagnostic')} imaging tests`]);
     // The two "see all" buttons carry the same counts.
     await expect(page.getByRole('link', { name: `See all ${count('condition')} conditions` })).toHaveAttribute('href', '/conditions/');
     await expect(page.getByRole('link', { name: `See all ${count('surgical', 'nonsurgical', 'diagnostic')} treatments` })).toHaveAttribute('href', '/treatments/');
@@ -147,7 +147,9 @@ test.describe('home page', () => {
     for (const d of doctors) await expect(people.getByRole('link', { name: `${d.name}, DPM` })).toHaveAttribute('href', '/doctors/');
     await expect(people).toContainText('Confirm your plan with the office before your visit.');
     // Wound care is linked only while its pages are shown.
-    await expect(page.locator('[data-home-section="see-inside"] a[href="/wound-care/"]')).toHaveCount(woundShown ? 1 : 0);
+    await expect(page.locator('[data-home-section="care"] a[href="/wound-care/"]')).toHaveCount(woundShown ? 1 : 0);
+    // The imaging section is about imaging only.
+    await expect(page.locator('[data-home-section="see-inside"] a[href="/wound-care/"]')).toHaveCount(0);
   });
 
   test('no picture repeats on the page, and neighbours in each grid differ', async ({ page }) => {
@@ -213,22 +215,22 @@ test.describe('home page', () => {
     await page.goto('/');
     expect(await sections(page)).toEqual(SECTION_ORDER);
     await expect(page.locator('[data-pic-grid] > [data-pic]')).toHaveCount(14);
-    await expect(page.locator('[data-home-section="statement"] .figure')).toHaveCount(4);
+    await expect(page.locator('[data-home-section="statement"] .figure')).toHaveCount(3);
     await context.close();
   });
 });
 
 test.describe('doctors page', () => {
-  test('lists the four doctors with DPM, and nothing about any one of them beyond that', async ({ page }) => {
+  test('lists the doctors with DPM, and nothing about any one of them beyond that', async ({ page }) => {
     await page.goto('/doctors/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('Doctors');
     const names = await page.locator('main .docs__name').evaluateAll((items) => items.map((li) => li.textContent?.replace(/\s+/g, ' ').trim()));
     expect(names).toEqual(doctors.map((d) => `${d.name}, ${d.degree}`));
-    // No portrait: the page's one picture is a lifestyle picture, and no picture is named after a doctor.
-    const alts = await page.locator('main img').evaluateAll((imgs) => imgs.map((img) => img.getAttribute('alt') ?? ''));
-    expect(alts).toHaveLength(1);
-    for (const d of doctors) expect(alts[0]).not.toContain(d.name.split(' ').at(-1)!);
+    // No portrait and no person at all: the head is typographic, so the page has no picture.
+    await expect(page.locator('main img')).toHaveCount(0);
+    // No head count of the doctors in the copy.
+    await expect(page.locator('main')).not.toContainText(/\b(two|three|four|five|six) (podiatrists|doctors)\b/i);
   });
 
   test('explains a first visit and links to new patients and to the request page', async ({ page }) => {

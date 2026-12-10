@@ -38,7 +38,7 @@ sections:
     items:
       - "Surgery does not help everyone. Some people still have heel pain afterward"
       - "Risks include infection, nerve irritation or numbness in the heel, a tender scar, slow healing and blood clots"
-      - "Releasing the fascia can lower the arch and may cause aching along the outer side of the foot"
+      - "Releasing the fascia can lower the arch a little and may cause aching along the outer side of the foot, more often when more of the fascia is released"
       - "Smoking, poorly controlled diabetes and poor circulation raise the risk of healing problems"
       - "After surgery, call the office promptly if you notice spreading redness, warmth, pus or a fever, or if pain is getting worse instead of better"
       - "Pain or swelling in the calf can be a sign of a blood clot, so call right away. Chest pain or trouble breathing is an emergency, so call 911"
@@ -53,6 +53,17 @@ faqs:
     a: "It varies with the technique and with you. Expect a period of limited walking in a surgical shoe or boot, then a gradual return to regular shoes and activity over weeks to months. Full comfort can take longer. Your podiatrist will give you a timeline for your case."
   - q: "Is plantar fasciitis surgery covered by insurance?"
     a: "That depends on your plan and on whether surgery is medically necessary for you. Many plans look for a documented trial of non-surgical care first. The office can check your benefits and any authorization your plan requires."
+sources:
+  - id: brugh2002
+    label: "Brugh AM, Fallat LM, Savoy-Moore RT. Lateral column symptomatology following plantar fascial release: a prospective study. Journal of Foot and Ankle Surgery, 2002;41(6):365-371"
+    pmid: "12500787"
+    doi: "10.1016/s1067-2516(02)80082-5"
+    supports: "47 patients (50 feet) after open or endoscopic plantar fascia release: 15 feet developed pain along the outer side of the foot; those feet had more of the fascia released (about 61% against 49%), and outer-foot symptoms were more likely when more than half was released."
+  - id: johannsen2023
+    label: "Johannsen F et al. The effect of endoscopic partial plantar fasciotomy on morphologic and functional properties of the foot. Foot & Ankle International, 2023;44(5):415-423"
+    pmid: "37002598"
+    doi: "10.1177/10711007231160741"
+    supports: "25 patients one year after endoscopic partial release: small changes in foot length, arch index (+0.05) and Foot Posture Index (+1.0); navicular position on MRI did not change. The authors called the changes minimal, which is why the page says the arch can lower a little."
 ---
 
 Plantar fasciitis surgery releases part of the plantar fascia, the thick band of tissue that runs under the foot from the heel bone to the base of the toes. Doctors call the operation a plantar fascia release or a plantar fasciotomy. Cutting part of the band where it attaches to the heel eases the tension on the sore tissue.

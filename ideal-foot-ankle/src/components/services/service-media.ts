@@ -13,7 +13,12 @@
  *  - No barefoot lifestyle picture on a skin, nail, wart, fungal, diabetic or wound subject.
  *  - Wound pages never show a lifestyle picture: a render or nothing.
  *  - In a grid, neighbours differ in subject, scale and tone, and no picture appears twice on a page.
- *    `arrangeGrid` picks from each service's candidates until that holds.
+ *    `arrangeGrid` picks from each service's candidates until that holds. There is no shared fallback
+ *    list: a service shows its own pictures or its zone's renders, never another service's.
+ *
+ * Every service now has an explainer diagram (src/explain), and the page top and every card show that
+ * diagram instead (ServiceArticle, ServiceCards). These plans remain the fallback for a service added
+ * without a diagram.
  */
 import { getLifestyle, type LifestyleScale } from '../../data/lifestyle';
 import { getMedia, mediaForZone } from '../../data/media';
@@ -121,9 +126,6 @@ const plans: Record<string, Plan> = {
   'venous-ulcers': { top: M('scan-ankle'), cards: [M('scan-ankle'), M('relief-raking-side'), M('scan-inner-side')], zones: ['ankle'], rendersOnly: true },
 };
 
-/** Lifestyle pictures by theme, used only when a service's own candidates all clash. */
-const lifestyleFallback = ['dog-walk', 'subway-stairs', 'park-walk-couple', 'treadmill', 'gardener', 'winter-boots', 'chef-on-shift', 'road-race'];
-
 /** Renders that never stand for a service (office scenes, closing stage, portrait crops). */
 const notForServices = new Set(['scan-three-quarter-portrait', 'relief-three-quarter-portrait']);
 
@@ -170,7 +172,6 @@ export function cardCandidates(slug: string, page: { rendersOnly?: boolean; noBa
   const bare = noBarefoot(slug) || page.noBarefoot === true;
   const refs: PictureRef[] = [...plan.cards];
   for (const zone of plan.zones ?? []) for (const m of mediaForZone(zone)) refs.push(M(m.id));
-  if (!own) for (const id of lifestyleFallback) refs.push(L(id));
   const seen = new Set<string>();
   return refs
     .filter((ref) => !(ref.kind === 'media' && notForServices.has(ref.id)))

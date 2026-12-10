@@ -121,6 +121,12 @@
   stroke: rgb(255 255 255 / 0.9);
   stroke-width: 1.2;
 }
+.xp-svg .x-clot {
+  /* A clotted capillary: the small dark dot seen in a wart. Near-black brown with a faint warm rim. */
+  fill: #1c0d07;
+  stroke: rgb(255 214 170 / 0.55);
+  stroke-width: 1.2;
+}
 .xp-svg .x-bed {
   fill: rgb(255 150 150 / 0.22);
   stroke: none;
@@ -169,6 +175,14 @@
   stroke-width: 1.5;
   stroke-dasharray: 6 6;
 }
+/* The corners of an image field (an X-ray or scan picture): four short solid brackets. */
+.xp-svg .x-frame {
+  fill: none;
+  stroke: rgb(var(--x-skin) / 0.6);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .xp-svg .x-ground {
   fill: none;
   stroke: rgb(255 255 255 / 0.22);
@@ -205,15 +219,61 @@
   font-weight: 700;
 }
 
-/* Two states. Without the script both states' art shows only where the art allows it: state b. */
+/* Compact view: lettered keys for the labels, and a leader where a marker had to move off its spot. */
+.xp-svg .x-key {
+  transform-box: view-box;
+  transform: scale(var(--mk, 1));
+}
+.xp-svg .x-key circle {
+  fill: var(--x-ink);
+  stroke: #e6e9ee;
+}
+.xp-svg .x-key text {
+  fill: #e6e9ee;
+  font-weight: 700;
+}
+.xp-svg .x-lead {
+  stroke: rgb(230 233 238 / 0.7);
+}
+.xp-svg .x-anchor {
+  fill: #e6e9ee;
+}
+
+/*
+  Two states. Without the script the art shows state b. Labels, keys and markers fade out first and the
+  new ones fade in after, so two sets of words never sit on top of each other.
+*/
 .xp-svg .only-a,
 .xp-svg .only-b {
   transition: opacity 0.6s ease;
+}
+.xp-svg :is(.x-label, .x-mark, .x-key):is(.only-a, .only-b) {
+  transition: opacity 0.3s ease 0.3s;
 }
 .xp[data-state='a'] .only-b,
 .xp[data-state='b'] .only-a,
 .xp:not([data-state]) .only-a {
   opacity: 0;
+}
+.xp[data-state='a'] :is(.x-label, .x-mark, .x-key).only-b,
+.xp[data-state='b'] :is(.x-label, .x-mark, .x-key).only-a {
+  transition: opacity 0.25s ease;
+}
+
+/*
+  With scripting and motion, an explainer that has not started yet shows state a, so the first paint
+  matches what the script will set and nothing flips back on load.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  html.js .xp--feature:not([data-live]) .only-b {
+    opacity: 0;
+  }
+  html.js .xp--feature:not([data-live]) .only-a {
+    opacity: 1;
+  }
+  html.js .xp--feature:not([data-live]) .x-move {
+    transform: none;
+  }
 }
 .xp-svg .x-move {
   transform-box: view-box;
@@ -243,20 +303,24 @@
     transform: scale(1);
   }
 }
+/*
+  The pulses run a few times once the diagram is in view (the script sets data-inview), then rest. They
+  start again when the state is switched to b.
+*/
 @media (prefers-reduced-motion: no-preference) {
-  .xp[data-state='b'] .x-fault,
-  .xp[data-state='b'] .x-heat {
-    animation: xp-pulse 2.8s ease-in-out infinite;
+  .xp[data-inview][data-state='b'] .x-fault,
+  .xp[data-inview][data-state='b'] .x-heat {
+    animation: xp-pulse 2.8s ease-in-out 3;
   }
-  .xp[data-state='b'] .x-wave.x-pulse {
+  .xp[data-inview][data-state='b'] .x-wave.x-pulse {
     transform-box: fill-box;
     transform-origin: var(--wo, 0% 50%);
-    animation: xp-wave 1.8s ease-out infinite;
+    animation: xp-wave 1.8s ease-out 4;
   }
-  .xp[data-state='b'] .x-wave.x-pulse:nth-child(2) {
+  .xp[data-inview][data-state='b'] .x-wave.x-pulse:nth-child(2) {
     animation-delay: 0.6s;
   }
-  .xp[data-state='b'] .x-wave.x-pulse:nth-child(3) {
+  .xp[data-inview][data-state='b'] .x-wave.x-pulse:nth-child(3) {
     animation-delay: 1.2s;
   }
 }
@@ -273,7 +337,19 @@
   filter: var(--haze);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .xp[data-state='b'] .x-tingle {
-    animation: xp-pulse 1.6s ease-in-out infinite;
+  .xp[data-inview][data-state='b'] .x-tingle {
+    animation: xp-pulse 1.6s ease-in-out 4;
+  }
+}
+
+/*
+  Forced colours: the diagram keeps its own colours (system colours would flatten it to one ink) and
+  carries its own dark ground, because the stage around it turns to the system Canvas, which is white
+  in a light theme: the light labels and leader lines are drawn for the dark stage.
+*/
+@media (forced-colors: active) {
+  .xp-svg {
+    forced-color-adjust: none;
+    background: var(--c-stage);
   }
 }

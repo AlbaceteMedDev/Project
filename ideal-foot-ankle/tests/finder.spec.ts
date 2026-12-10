@@ -9,6 +9,8 @@ import AxeBuilder from '@axe-core/playwright';
 type AxePage = ConstructorParameters<typeof AxeBuilder>[0]['page'];
 
 const PAGE = '/where-does-it-hurt/';
+/** The arch explorer lives on the flat feet and high arches page; the finder page has one tool, the finder. */
+const ARCH_PAGE = '/conditions/flat-feet-high-arches/';
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function ready(page: Page) {
@@ -260,7 +262,7 @@ test.describe('finder without JavaScript', () => {
   });
 
   test('the arch explorer shows its three shapes', async ({ page }) => {
-    await page.goto(PAGE);
+    await page.goto(ARCH_PAGE);
     const stills = page.locator('ifa-arch figure:visible');
     await expect(stills).toHaveCount(3);
     await expect(page.getByRole('img', { name: /^Flat arch:/ })).toBeVisible();
@@ -286,7 +288,7 @@ test.describe('finder in its no-script state', () => {
 
 test.describe('arch explorer', () => {
   test('the slider redraws the print and names each position, by keyboard', async ({ page }) => {
-    await page.goto(PAGE);
+    await page.goto(ARCH_PAGE);
     const range = page.getByRole('slider', { name: 'Arch height' });
     await expect(range).toHaveAttribute('aria-valuetext', 'Neutral arch');
     const before = await page.locator('ifa-arch [data-band="0"]').getAttribute('d');

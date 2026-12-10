@@ -82,15 +82,18 @@ const VIEWS = {
   medial: { d: [-1, 0, 0], up: [0, 1, 0], title: 'Medial (from the medial side)' },
   // standard dorsoplantar: the tube angled 15 degrees toward the heel, so the leg projects
   // obliquely over the hindfoot as on a real film (the model's leg ends at 0.57 L: faded out)
-  // the leg is faded out above the ankle, as on a standard DP taken with the knee bent (a standing
-  // leg seen 15 degrees from its axis would cover the hindfoot)
-  dp: { d: [0, -Math.cos(TILT), -Math.sin(TILT)], up: [0, 0, 1], title: 'Dorsoplantar, 15 deg toward the heel', clipY: 0.36, fadeY: 0.06 },
+  // the leg is left out down to the malleolar tips: the phantom stands with the leg vertical, so a
+  // beam 15 degrees from its axis would see the distal tibia end-on as a dense block over the talus;
+  // on a real DP the knee is bent and the leg projects obliquely behind the hindfoot
+  dp: { d: [0, -Math.cos(TILT), -Math.sin(TILT)], up: [0, 0, 1], title: 'Dorsoplantar, 15 deg toward the heel', clipY: 0.26, fadeY: 0.04 },
   // review view of the sole: the leg above the ankle is left out
   plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below), leg above the ankle left out', clipY: 0.3, fadeY: 0.08 },
   ankleAP: { d: [0, 0, -1], up: [0, 1, 0], title: 'Ankle AP (from the front)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
-  ankleMortise: { d: norm([Math.sin((15 * Math.PI) / 180), 0, -Math.cos((15 * Math.PI) / 180)]), up: [0, 1, 0], title: 'Ankle mortise (AP, leg turned 15 deg inward)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
+  // mortise: the beam perpendicular to the intermalleolar line, tangent to the talofibular facet (about
+  // 10 degrees of internal rotation in this phantom, whose lateral malleolus lies 7 mm behind the medial)
+  ankleMortise: { d: norm([Math.sin((10 * Math.PI) / 180), 0, -Math.cos((10 * Math.PI) / 180)]), up: [0, 1, 0], title: 'Ankle mortise (AP, leg turned 10 deg inward)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
   // medial oblique: the foot turned 45 degrees inward (lateral border raised), vertical beam
-  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45 deg medial oblique', clipY: 0.36, fadeY: 0.06 },
+  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45 deg medial oblique', clipY: 0.26, fadeY: 0.04 },
 };
 
 /** Orthographic ray-march through the label volume with trilinear mu; one pass gives the
@@ -112,7 +115,9 @@ function project(vol, view, scaleUp = 2) {
     u0 = Math.max(u0, view.crop.u[0]); u1 = Math.min(u1, view.crop.u[1]);
     v0 = Math.max(v0, view.crop.v[0]); v1 = Math.min(v1, view.crop.v[1]);
   }
-  const px = h / scaleUp;
+  // cropped views (the ankle) are sampled finer so every picture keeps a long edge of at least 1400 px
+  const su = Math.max(scaleUp, 1400 / (Math.max(u1 - u0, v1 - v0) / h));
+  const px = h / su;
   const W = Math.ceil((u1 - u0) / px), Hh = Math.ceil((v1 - v0) / px);
   const step = h * 0.7;
   const nT = Math.ceil((t1 - t0) / step);

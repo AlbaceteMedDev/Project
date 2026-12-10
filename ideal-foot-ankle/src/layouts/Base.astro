@@ -11,12 +11,16 @@
  *   ogType?        'website' (default) | 'article'
  *   hideDock?      Do not render the mobile Call / Request dock on this page.
  *   hideClosing?   Do not render the closing call-to-action band (it renders on every page by default).
+ *   closing?       'full' (default) | 'compact'. The closing band's mode. Pages that already show the office
+ *                  numbers above the band (home, /locations/, office and area pages) pass 'compact', so the
+ *                  numbers are not repeated in the band; it then offers the request form instead.
  *   bodyClass?     Extra class on <body>.
  *   noindex?       Keep this page out of search engines even on a live build (the styleguide).
  *   italicTitle?   No effect. The site has one face (Albert Sans) and no italic display face to preload;
  *                  the prop is still accepted so older callers compile.
  *
  * Slot: the content of <main id="main">. The page supplies exactly one <h1>.
+ * Slot "head": extra elements for <head>, such as page-generated no-script rules (the finder's).
  *
  * Renders, in order: skip link, preview ribbon (while practice.preview), header, breadcrumbs, <main>,
  * closing band, footer, dock, mobile menu, search dialog, call sheet, JSON-LD.
@@ -63,12 +67,13 @@ interface Props {
   ogType?: 'website' | 'article';
   hideDock?: boolean;
   hideClosing?: boolean;
+  closing?: 'full' | 'compact';
   bodyClass?: string;
   noindex?: boolean;
   italicTitle?: boolean;
 }
 
-const { title, description, breadcrumbs = [], jsonLd, ogType = 'website', hideDock = false, hideClosing = false, bodyClass, noindex = false } = Astro.props;
+const { title, description, breadcrumbs = [], jsonLd, ogType = 'website', hideDock = false, hideClosing = false, closing = 'full', bodyClass, noindex = false } = Astro.props;
 
 const pathname = Astro.url.pathname;
 const seo = buildSeo({ title, description, pathname, ogType, noindex });
@@ -173,6 +178,7 @@ const themeDark = tokens.dark.bg ? toHex(tokens.dark.bg.rgb) : undefined;
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {!practice.preview && !noindex && <link rel="sitemap" href="/sitemap-index.xml" />}
+    <slot name="head" />
   </head>
   <body class:list={[bodyClass, !hideDock && 'has-dock', practice.preview && 'has-ribbon']}>
     <SkipLink />
@@ -182,7 +188,7 @@ const themeDark = tokens.dark.bg ? toHex(tokens.dark.bg.rgb) : undefined;
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    {!hideClosing && <ClosingBand />}
+    {!hideClosing && <ClosingBand mode={closing} />}
     <Footer />
     {!hideDock && <Dock />}
     <MobileMenu />

@@ -10,8 +10,8 @@
  * scan or relief renders, which stay in the hero and the "where it hurts" stage.
  *
  * Links to /see-inside/ (and its #explore part) appear only when that page is in the build, so the
- * home page never links to a page that does not exist. The wound care line appears only while wound
- * care pages are shown (woundCareShown); while the offer is planned it says so.
+ * home page never links to a page that does not exist. The wound care line lives with the care tiles
+ * (CareBento), not here: this section is about imaging only.
  *
  * Words come from the services collection (each test's first "at a glance" line, verbatim) and from
  * the scene's own labels; nothing here adds a clinical claim.
@@ -24,11 +24,9 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { getEntry } from 'astro:content';
 import { illustrationNote } from '../../data/media';
-import { practice } from '../../data/practice';
 import { sceneFor } from '../../explain';
 import { DIAGRAM_NOTE, sceneSvg } from '../../explain/render';
-import { groupMeta, servicePath, woundCareShown } from '../../lib/services';
-import { WOUND_CARE_NOTE } from '../services/service-helpers';
+import { servicePath } from '../../lib/services';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import Stage from '../ui/Stage.astro';
@@ -97,7 +95,6 @@ const sourcesForExplore = [seeInsideFile, ...(existsSync(anatomyDir) ? readdirSy
   (f): f is string => Boolean(f) && existsSync(f!) && f!.endsWith('.astro'),
 );
 const hasExplore = Boolean(seeInsideFile) && sourcesForExplore.some((f) => /id=["'`{]+explore["'`}]/.test(readFileSync(f, 'utf8')));
-const woundLine = woundCareShown ? (practice.offers.woundCare === 'yes' ? groupMeta.wound.blurb : `${groupMeta.wound.blurb} ${WOUND_CARE_NOTE}`) : null;
 ---
 
 <Stage aria-labelledby={id} class="inside" data-home-section="see-inside">
@@ -130,13 +127,6 @@ const woundLine = woundCareShown ? (practice.offers.woundCare === 'yes' ? groupM
               </Button>
             )}
           </div>
-        )
-      }
-      {
-        woundLine && (
-          <p class="inside__wound">
-            <a href="/wound-care/">{groupMeta.wound.label}</a>: {woundLine}
-          </p>
         )
       }
     </div>
@@ -230,16 +220,6 @@ const woundLine = woundCareShown ? (practice.offers.woundCare === 'yes' ? groupM
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-3);
-  }
-
-  .inside__wound {
-    color: var(--muted);
-    font-size: var(--t-small);
-  }
-
-  .inside__wound a {
-    color: var(--link);
-    font-weight: var(--w-semibold);
   }
 
   .inside__figure {

@@ -1716,3 +1716,138 @@
     }
   }
 }
+
+/*
+  Dark scheme: the stage (#05070b) and the dark page (#0d0f13) are almost the same colour, so a stage
+  that sits on the page carries a hairline edge. Full-width bands get a line above and below; rounded
+  panels (give them the class .stage-panel) get a line all round. The safety box on service pages is raised one clear step above the page.
+  Unlayered on purpose: these must win over the components' own scoped rules.
+*/
+@media (prefers-color-scheme: dark) {
+  html:not([data-scheme='light']) :is(section, footer, div).stage:not(.stage .stage, .stage-panel, .svc-urgent) {
+    box-shadow:
+      inset 0 1px 0 var(--c-stage-edge),
+      inset 0 -1px 0 var(--c-stage-edge);
+  }
+
+  html:not([data-scheme='light']) .stage-panel {
+    outline: 1px solid var(--c-stage-edge);
+    outline-offset: -1px;
+  }
+
+  html:not([data-scheme='light']) .svc-urgent {
+    --bg: var(--c-stage-raised);
+    outline: 1px solid var(--c-stage-edge);
+    outline-offset: -1px;
+  }
+}
+
+html[data-scheme='dark'] :is(section, footer, div).stage:not(.stage .stage, .stage-panel, .svc-urgent) {
+  box-shadow:
+    inset 0 1px 0 var(--c-stage-edge),
+    inset 0 -1px 0 var(--c-stage-edge);
+}
+
+html[data-scheme='dark'] .stage-panel {
+  outline: 1px solid var(--c-stage-edge);
+  outline-offset: -1px;
+}
+
+html[data-scheme='dark'] .svc-urgent {
+  --bg: var(--c-stage-raised);
+  outline: 1px solid var(--c-stage-edge);
+  outline-offset: -1px;
+}
+
+/*
+  Forced colours (Windows High Contrast): the system paints every toggle the same, so the pressed one is
+  drawn in the system highlight colours. Shared by the explainer switch, the finder's view and place
+  buttons, the guides' chips and pattern buttons and the preference buttons. The colours are !important
+  because each component's own pressed rule (a scoped, more specific selector) sets a background and a
+  colour too, and with forced-color-adjust: none those would show instead: white on the white Canvas.
+  Text inside the button (a place's hint line, for example) takes the button's colour.
+*/
+@media (forced-colors: active) {
+  [aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    border-color: Highlight !important;
+    outline: 2px solid CanvasText;
+    outline-offset: 1px;
+  }
+
+  [aria-pressed='true'] * {
+    color: inherit !important;
+  }
+
+  button[aria-pressed='false'] {
+    border: 1px solid ButtonText;
+  }
+
+  /*
+    A stage band keeps its authored dark colours (see .stage-band above). In forced light themes the
+    system Highlight is a dark navy and ButtonText is black, both close to the stage's near-black ground,
+    so a pressed toggle there is drawn as a white fill with dark text, and the others with a light edge.
+    This holds in forced light and forced dark alike, because the ground is the same in both.
+  */
+  .stage-band [aria-pressed='true'] {
+    background: #fff !important;
+    color: #05070b !important;
+    border-color: #fff !important;
+    outline-color: #fff;
+  }
+
+  .stage-band button[aria-pressed='false'] {
+    border-color: rgb(255 255 255 / 0.72);
+  }
+}
+
+/*
+  Disclosure: a <details class="disclose"> whose summary carries a chevron that turns down when open and
+  an underline on hover and keyboard focus. Shared by the guides' cards, the explainer's sources and the
+  sources on service pages. Unlayered so it wins over a component's own summary rule.
+*/
+details.disclose > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target, 44px);
+  cursor: pointer;
+  list-style: none;
+  font-weight: var(--w-semibold);
+  text-decoration-line: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+details.disclose > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.disclose > summary::before {
+  content: '';
+  flex: none;
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  margin-inline: 0.15em 0.1em;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: translateX(-0.1em) rotate(-45deg);
+  transition: transform var(--dur-fast, 150ms) var(--ease, ease);
+}
+
+details.disclose[open] > summary::before {
+  transform: translateY(-0.12em) rotate(45deg);
+}
+
+details.disclose > summary:hover,
+details.disclose > summary:focus-visible {
+  text-decoration-line: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details.disclose > summary::before {
+    transition: none;
+  }
+}

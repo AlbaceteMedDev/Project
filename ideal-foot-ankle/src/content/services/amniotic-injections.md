@@ -55,6 +55,15 @@ faqs:
     a: "It varies, and some people do not notice one. When there is improvement, it tends to come gradually over weeks to months. Your podiatrist will check on your progress and go over other options if the injection has not helped."
   - q: "Does insurance cover amniotic injections?"
     a: "Coverage for amniotic injections differs from one plan to the next. Before you decide, ask the office to check your benefits."
+sources:
+  - id: fda-consumer-alert
+    label: "U.S. Food and Drug Administration: Consumer Alert on Regenerative Medicine Products Including Stem Cells and Exosomes (content current as of 9 April 2024)"
+    url: "https://www.fda.gov/vaccines-blood-biologics/consumers-biologics/consumer-alert-regenerative-medicine-products-including-stem-cells-and-exosomes"
+    supports: "Products made from amniotic fluid, umbilical cord blood or Wharton’s jelly have not been approved for the treatment of any orthopedic condition, such as osteoarthritis or tendonitis; the only FDA-approved stem cell products consist of blood-forming stem cells. Read 10 December 2026; confirm the page before launch."
+  - id: fda-approved-list
+    label: "U.S. Food and Drug Administration: Approved Cellular and Gene Therapy Products (content current as of 30 October 2026)"
+    url: "https://www.fda.gov/vaccines-blood-biologics/cellular-gene-therapy-products/approved-cellular-and-gene-therapy-products"
+    supports: "The FDA list of approved cellular and gene therapy products names no amniotic or placental product. Read 10 December 2026; confirm the page before launch."
 ---
 
 Amniotic tissue is the thin membrane, and sometimes the fluid, that surrounds a baby during pregnancy. After a birth it is normally discarded. With the mother's consent it can instead be donated, tested and processed into a product that can be injected. An amniotic injection places a small amount of that product into or around a sore area, such as a tendon, a joint or the plantar fascia, the band of tissue under the heel.

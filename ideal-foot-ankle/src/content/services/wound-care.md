@@ -116,7 +116,7 @@ sources:
   - id: iwgdf-practical2023
     label: "Schaper and others 2023, IWGDF Practical Guidelines on the prevention and management of diabetes-related foot disease"
     pmid: "37243927"
-    supports: "Debridement, and not debriding a non-infected ulcer with severe ischemia; dressings to control moisture; offloading; infection signs may be blunted; X-ray for ulcers deeper than skin; MRI when in doubt; remission and prevention after healing; a red, hot, swollen foot."
+    supports: "Debridement, and not debriding a non-infected ulcer with severe ischemia; dressings to control moisture; offloading; infection signs may be blunted; X-ray for ulcers deeper than skin; an MRI may be ordered when the diagnosis is in doubt; remission and prevention after healing; a red, hot, swollen foot."
   - id: bus2023
     label: "Bus and others 2023, IWGDF guidelines on offloading foot ulcers in persons with diabetes"
     pmid: "37226568"
