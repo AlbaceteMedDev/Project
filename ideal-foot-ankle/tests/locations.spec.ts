@@ -396,7 +396,11 @@ test.describe('reflow and accessibility', () => {
     await page.addInitScript(() => localStorage.setItem('ifa:office', 'astoria'));
     await page.goto('/locations/');
     await finderReady(page);
-    await page.getByRole('button', { name: 'Bellerose', exact: true }).click();
+    const pick = page.getByRole('button', { name: 'Bellerose', exact: true });
+    await pick.click();
+    await expect(pick).toHaveAttribute('aria-pressed', 'true');
+    // The colours settle before axe measures them: a transition caught part way is not what anyone reads.
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
     expect(await axe(page)).toEqual([]);
   });
 

@@ -1026,8 +1026,10 @@ test.describe('no picture below the head copies the explainer, as drawn', () => 
 });
 
 test.describe('a pair band tile shows what its caption names, as drawn', () => {
-  // Each tile sits under a state's name. Where that state draws shapes of its own (only-a, only-b), at
-  // least half of one such shape lies inside the tile: else the caption names a step the tile leaves out.
+  // Each tile sits under a state's name. Where that state draws shapes of its own (only-a, only-b; faint
+  // lines and guides aside), points sampled along those shapes as drawn, every 6 units, fall inside the
+  // tile: at least 12, or half of them when the state draws less. Else the caption names a step the tile
+  // leaves out (a tile of the tendon under 'Preparing the PRP').
   for (const p of plan.filter((x) => x.pictures.some((pic) => pic.states.length > 1))) {
     test(`${p.path}`, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name !== 'desktop', 'measures the feature view, drawn at desktop width');
@@ -1039,24 +1041,22 @@ test.describe('a pair band tile shows what its caption names, as drawn', () => {
             const art = document.querySelector('main svg.xp-svg--feature .x-art') as SVGGraphicsElement | null;
             if (!art) return null;
             const leaf = 'path, circle, ellipse, rect, line, polyline, polygon';
-            const guide = /\bx-(?:cut|ground|frame|skin-faint|marrow|soft|skin-fill)\b/;
+            const skip = /\bx-(?:cut|ground|frame|skin-faint|marrow|soft|skin-fill)\b/;
             const out: Record<string, { own: number; held: number }> = {};
             for (const s of states) {
-              const shapes = [...art.querySelectorAll(`.only-${s}`)].flatMap((el) => (el.matches(leaf) ? [el] : [...el.querySelectorAll(leaf)])) as SVGGraphicsElement[];
+              const shapes = [...art.querySelectorAll(`.only-${s}`)].flatMap((el) => (el.matches(leaf) ? [el] : [...el.querySelectorAll(leaf)])) as SVGGeometryElement[];
               let own = 0;
               let held = 0;
               for (const el of shapes) {
-                if (guide.test(el.getAttribute('class') ?? '') || el.closest('.x-label, .x-key')) continue;
-                const b = el.getBBox();
-                if (!b.width && !b.height) continue;
+                if (skip.test(el.getAttribute('class') ?? '') || el.closest('.x-label, .x-key')) continue;
                 const m = art.getScreenCTM()!.inverse().multiply(el.getScreenCTM()!);
-                const pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
-                const [x0, x1] = [Math.min(...pts.map((q) => q.x)), Math.max(...pts.map((q) => q.x))];
-                const [y0, y1] = [Math.min(...pts.map((q) => q.y)), Math.max(...pts.map((q) => q.y))];
-                const ix = Math.max(0, Math.min(x1, box[0] + box[2]) - Math.max(x0, box[0]));
-                const iy = Math.max(0, Math.min(y1, box[1] + box[3]) - Math.max(y0, box[1]));
-                own++;
-                if (ix * iy >= 0.5 * Math.max(1, (x1 - x0) * (y1 - y0))) held++;
+                const length = el.getTotalLength();
+                const n = Math.max(1, Math.ceil(length / 6));
+                for (let k = 0; k <= n; k++) {
+                  const q = el.getPointAtLength((length * k) / n).matrixTransform(m);
+                  own++;
+                  if (q.x >= box[0] && q.x <= box[0] + box[2] && q.y >= box[1] && q.y <= box[1] + box[3]) held++;
+                }
               }
               out[s] = { own, held };
             }
@@ -1065,7 +1065,10 @@ test.describe('a pair band tile shows what its caption names, as drawn', () => {
           { box, states: pic.states },
         );
         expect(shown, 'the explainer art is drawn').not.toBeNull();
-        for (const s of pic.states) if (shown![s]!.own) expect(shown![s]!.held, `band ${pic.box}: state ${s} holds half of at least one of its ${shown![s]!.own} own shapes`).toBeGreaterThan(0);
+        for (const s of pic.states) {
+          const { own, held } = shown![s]!;
+          if (own) expect(held, `band ${pic.box}: state ${s} holds ${held} of the ${own} points along its own shapes`).toBeGreaterThanOrEqual(Math.min(12, own / 2));
+        }
       }
     });
   }
