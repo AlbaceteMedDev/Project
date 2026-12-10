@@ -38,6 +38,24 @@ export const TISSUE_LIST = Object.freeze([
   { id: 27, key: 'callusMature', name: 'Fracture callus, mature', group: 'pathology', precedence: 88 },
   { id: 28, key: 'metal', name: 'Metal (screw, wire, pin)', group: 'procedure', precedence: 100 },
   { id: 29, key: 'scar', name: 'Scar or granulation tissue', group: 'pathology', precedence: 36 },
+  // soft-tissue classes split out for the anatomy inventory (spec 11.2); 'vessel' stays for legacy
+  { id: 30, key: 'artery', name: 'Artery', group: 'base', precedence: 50 },
+  { id: 31, key: 'vein', name: 'Vein', group: 'base', precedence: 50 },
+  { id: 32, key: 'lymphatic', name: 'Lymphatic vessel', group: 'base', precedence: 49 },
+  { id: 33, key: 'tendonSheath', name: 'Tendon sheath (thin synovial fluid layer)', group: 'base', precedence: 59 },
+  { id: 34, key: 'retinaculum', name: 'Retinaculum', group: 'base', precedence: 58 },
+  { id: 35, key: 'bursa', name: 'Bursa (physiologic, near-empty)', group: 'base', precedence: 45 },
+  // wound tissues (spec 10)
+  { id: 36, key: 'hyperkeratosis', name: 'Hyperkeratosis (plantar callosity, thickened epidermis)', group: 'wound', precedence: 12 },
+  { id: 37, key: 'granulation', name: 'Wound bed: granulation tissue', group: 'wound', precedence: 37 },
+  { id: 38, key: 'slough', name: 'Wound bed: slough (fibrin and fluid)', group: 'wound', precedence: 38 },
+  { id: 39, key: 'eschar', name: 'Wound bed: eschar (dry necrotic tissue)', group: 'wound', precedence: 39 },
+  { id: 40, key: 'macerated', name: 'Macerated skin', group: 'wound', precedence: 11 },
+  { id: 41, key: 'newEpithelium', name: 'New epithelium (thin epidermis)', group: 'wound', precedence: 11 },
+  { id: 42, key: 'pus', name: 'Pus or abscess (fluid collection)', group: 'wound', precedence: 46 },
+  { id: 43, key: 'gas', name: 'Gas in soft tissue', group: 'wound', precedence: 47 },
+  { id: 44, key: 'sinusTract', name: 'Sinus tract (fluid-filled)', group: 'wound', precedence: 46 },
+  { id: 45, key: 'osteomyelitis', name: 'Osteomyelitis (marrow edema and cortical erosion)', group: 'wound', precedence: 82 },
 ]);
 
 /** key -> numeric id, e.g. TISSUES.cortical === 8. */

@@ -1,12 +1,12 @@
 import type { XScene } from '../types';
 
 /*
-  Hammertoe surgery on the second toe of the right foot, seen from the outer side, close up, toes to
+  Hammertoe surgery on the second toe of the right foot, seen from the inner side, close up, toes to
   the left, skin see-through. Scale 14 units per millimetre.
   Proportions from standard adult measurements, as on the hammertoes page: second metatarsal tilted
   down about 15 degrees, its head about 13 mm tall; toe bones (phalanges) about 24, 10 and 8 mm long.
   Before: a rigid hammertoe, the middle joint (proximal interphalangeal) bent down about 76 degrees
-  and the knuckle joint bent up about 27 degrees.
+  and the joint where the toe meets the foot (metatarsophalangeal) bent up about 27 degrees.
   After, one common way to fix a rigid hammertoe (Coughlin, Dorris and Polk 2000): the rounded head of
   the first toe bone and the cupped base of the middle one trimmed flat (about 5 mm of bone in all),
   the flat ends pressed together so they can heal as one piece (a fusion), and a pin about 1.1 to
@@ -81,13 +81,14 @@ const ellipse = (c: P, rx: number, ry: number, deg: number) =>
   smooth(Array.from({ length: 16 }, (_, i): P => add(c, rot([rx * Math.cos(rad(i * 22.5)), ry * Math.sin(rad(i * 22.5))], deg))));
 
 
-/* The toe is built facing right at 10 units per millimetre (as on the hammertoes page), then turned to
-   face left, as seen from the outer side, and enlarged 1.4 times: g() makes that change. */
+/* The toe is built facing right at 10 units per millimetre (as on the hammertoes page, seen from the
+   outer side), then turned to face left, as seen from the inner side, and enlarged 1.4 times: g()
+   makes that change. */
 const S = 1.4;
 const g = ([x, y]: P): P => [1240 - S * x, S * y - 330];
 const G = (pts: P[]) => pts.map(g);
 
-/* H: centre of the metatarsal head, where the toe turns at the knuckle joint. */
+/* H: centre of the metatarsal head, where the toe turns where it meets the foot. */
 const H: P = [300, 440];
 const mt = frame(H, 15);
 interface Pose {
@@ -153,7 +154,7 @@ function skin(f: F): string {
       ...([[-560, -92], [-480, -90], [-260, -90], [-120, -98], [-24, -108]] as P[]).map(mt),
       f.pp([92, -86]), f.pp([195, -70]), ...(f === fa ? [f.pp([270, -68])] : []), f.pip(68, -1), f.mp([60, -55]), f.mp([110, -50]),
       f.dp([40, -42]), f.dp([100, -42]), f.dp([140, -33]), f.dp([155, -12]), f.dp([154, 10]), f.dp([136, 34]), f.dp([92, 48]), f.dp([40, 50]),
-      f.mp([70, 52]), f.pip(f === fa ? 70 : 60, 1), f.pp([200, 62]), f.pp([130, 76]), f.pp([96, 98]),
+      f.mp([70, 52]), f.pip(f === fa ? 76 : 60, 1), f.pp([200, 62]), f.pp([130, 76]), f.pp([96, 98]),
       [372, 590], [300, 599], [150, 600], [0, 598], [-200, 594], [-560, 586],
     ]),
   );
@@ -171,7 +172,8 @@ const flexor = (f: F) =>
   band(
     G([
       ...([[-560, 62], [-420, 58], [-160, 58], [-40, 82]] as P[]).map(mt),
-      f.pp([70, 70]), f.pp([160, 44]), ...(f === fa ? [f.pp([235, 46]), f.mp([40, 42])] : [f.pip(44, 1)]), f.mp([90, 34]), f.dp([22, 36]),
+      // Bent: the tendon curves round the underside of the bent joint, held close to it by its sheath.
+      f.pp([70, 70]), f.pp([160, 44]), ...(f === fa ? [f.pp([215, 48]), f.pip(62, 1), f.mp([62, 44]), f.mp([90, 36])] : [f.pip(44, 1), f.mp([90, 34])]), f.dp([22, 36]),
     ]),
     20,
   );
@@ -185,9 +187,18 @@ const CAP = g(fb.dp([222, 0]));
 const mid = (a: P, b: P): P => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const KNUCKLE = g(add(mid(fa.pp([270, -68]), fa.pip(68, -1)), [0, -6])); // top of the bent middle joint
 const JOINT = g(fa.PIP);
-/* The two cut lines, marked on the bent toe. */
-const cutPP = smooth(G(([[CUT_PP, -64], [CUT_PP, 64]] as P[]).map(fa.pp)), false);
-const cutMP = smooth(G(([[CUT_MP, -62], [CUT_MP, 62]] as P[]).map(fa.mp)), false);
+/* The bone to be taken out, outlined on the bent toe just inside the bone edges: the rounded head of
+   the first toe bone beyond its cut, the joint, and the lips of the middle bone's cupped base before
+   its cut. */
+const linePath = (pts: P[]) => `M${pts.map((p) => `${r1(p[0])},${r1(p[1])}`).join(' L')} Z`;
+const removed = linePath(
+  G([
+    fa.pp([CUT_PP + 2, -30]),
+    ...arc([285, 0], 31, -103, 25, 10).map(fa.pp),
+    fa.mp([34, -31]), fa.mp([CUT_MP - 2, -28]), fa.mp([CUT_MP - 2, 0]), fa.mp([CUT_MP - 2, 28]), fa.mp([34, 31]),
+    fa.pp([CUT_PP + 2, 29]),
+  ]),
+);
 
 /* Turns in the picture are mirrored, so their signs flip. */
 const ROT1 = -(B.a1 - A.a1);
@@ -201,11 +212,11 @@ const scene: XScene = {
   slug: 'hammertoe-surgery',
   kind: 'how',
   view: [-80, 0, 1160, 560],
-  tile: [-30, 160, 600, 400],
-  viewName: 'the second toe of the right foot from the outer side, close up, skin see-through',
+  tile: [-40, 190, 510, 340],
+  viewName: 'the second toe of the right foot from the inner side, close up, skin see-through',
   states: { a: 'Before', b: 'Straightened and pinned' },
   alt: {
-    a: 'Seen from the outer side, the toe points left and is bent sharply down at its middle joint, which glows orange, with an orange corn on top of the raised knuckle. Dashed lines cross the two bone ends at that joint.',
+    a: 'Seen from the inner side, the toe points left and is bent sharply down at its middle joint, which glows orange, with an orange corn on top of the raised knuckle. A dashed outline marks the bone ends at that joint that are to be trimmed.',
     b: 'The toe is straight. The rounded bone ends at the middle joint have been trimmed and the flat ends meet. A thin blue pin runs from the first toe bone out through the tip of the toe, where its end is capped.',
   },
   labels: [
@@ -213,7 +224,7 @@ const scene: XScene = {
     { text: 'Tendons', at: g(mt([-170, -60])), to: [1070, 48], anchor: 'end' },
     { text: 'Stiff, bent middle joint', at: JOINT, to: [250, 48], anchor: 'end', state: 'a' },
     { text: 'Corn', at: add(KNUCKLE, [12, -8]), to: [560, 48], anchor: 'start', state: 'a' },
-    { text: 'Bone to be trimmed', at: g(fa.mp([CUT_MP, 60])), to: [560, 470], anchor: 'start', state: 'a' },
+    { text: 'Bone to be trimmed', at: g(fa.pp([306, 8])), to: [560, 470], anchor: 'start', state: 'a' },
     { text: 'Trimmed ends, joined', at: g(fb.pp([CUT_PP, -26])), to: [440, 120], anchor: 'middle', state: 'b' },
     { text: 'Pin', at: g(fb.pp([200, 0])), to: [560, 480], anchor: 'start', state: 'b' },
     { text: 'Capped pin end', at: add(CAP, [0, -18]), to: [10, 250], anchor: 'start', state: 'b' },
@@ -258,8 +269,7 @@ ${cl(arc([0, 0], 65.5, -60, 60, 6).map(mt))}
   </g>
 </g>
 <g class="only-a">
-  <path class="x-cut" d="${cutPP}"/>
-  <path class="x-cut" d="${cutMP}"/>
+  <path class="x-cut" style="stroke-width:2.5" d="${removed}"/>
   <path class="x-fault" d="${ellipse(add(KNUCKLE, [0, 3]), 50, 15, 4)}"/>
 </g>
 <g class="only-b">

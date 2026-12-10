@@ -104,6 +104,58 @@ test.describe('office order', () => {
   }
 });
 
+test.describe('each page its own picture and arrangement', () => {
+  /**
+   * Where the top picture sits, read from the page at 1440px: on a dark stage or not; behind the h1, above
+   * it, below it, at its start or its end; and whether it runs to the window's edge.
+   */
+  async function topPicture(page: Page) {
+    return page.evaluate(() => {
+      const h1 = document.querySelector('main h1')!.getBoundingClientRect();
+      const img = [...document.querySelectorAll<HTMLImageElement>('main img')].find((i) => i.getBoundingClientRect().width > 0)!;
+      const r = img.getBoundingClientRect();
+      const file = (img.currentSrc || img.src).split('/').pop()!.split('.')[0];
+      const behind = r.left <= h1.left && r.right >= h1.right && r.top <= h1.top && r.bottom >= h1.bottom;
+      const place = behind ? 'behind' : r.bottom <= h1.top ? 'above' : r.top >= h1.bottom ? 'below' : r.right <= h1.left ? 'start' : 'end';
+      const stage = img.closest('.stage') !== null;
+      const edge = r.left <= 0 || r.right >= document.documentElement.clientWidth;
+      return { file, arrangement: `${stage ? 'stage' : 'page'} ${place}${edge ? ' to-edge' : ''}` };
+    });
+  }
+
+  test('no two of the nine pages open with the same picture or the same arrangement', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'arrangements are compared at 1440px');
+    const seen: Record<string, { file: string; arrangement: string }> = {};
+    for (const route of ownedRoutes) {
+      await page.goto(route);
+      seen[route] = await topPicture(page);
+    }
+    const files = Object.values(seen).map((s) => s.file);
+    const arrangements = Object.values(seen).map((s) => s.arrangement);
+    expect(new Set(files).size, JSON.stringify(seen, null, 1)).toBe(ownedRoutes.length);
+    expect(new Set(arrangements).size, JSON.stringify(seen, null, 1)).toBe(ownedRoutes.length);
+  });
+
+  for (const route of [...officeRoutes, ...areaRoutes]) {
+    test(`${route}: no capitals sit above the h1, and the office cards carry no office still`, async ({ page }) => {
+      await page.goto(route);
+      await expect(page.locator('main .page-head .label')).toHaveCount(0);
+      await expect(page.locator('main .page-head .page-head__kicker')).toHaveCount(0);
+      await expect(page.locator('main [data-office-card] .ocard__pic')).toHaveCount(0);
+    });
+  }
+
+  for (const office of offices) {
+    test(`/locations/${office.id}/ gives its own number once, in the head, and names its area`, async ({ page }) => {
+      await page.goto(`/locations/${office.id}/`);
+      await expect(page.locator(`main a[href="${telHref(office.phone)}"]`)).toHaveCount(1);
+      await expect(page.locator(`.ohead a[href="${telHref(office.phone)}"]`)).toHaveCount(1);
+      await expect(page.locator('.ohead')).toContainText(office.region);
+      if (office.note) await expect(page.locator('.ohead')).toContainText(office.note);
+    });
+  }
+});
+
 test.describe('numbers, directions and the address caution', () => {
   for (const route of ownedRoutes) {
     test(`${route}: every tel: link is one of the three office numbers, and no map is embedded`, async ({ page }) => {

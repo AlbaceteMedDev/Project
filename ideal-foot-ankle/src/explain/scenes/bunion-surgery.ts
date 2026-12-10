@@ -146,7 +146,7 @@ const scene: XScene = {
   slug: 'bunion-surgery',
   kind: 'how',
   view: [0, 0, 740, 894],
-  tile: [220, 405, 480, 320],
+  tile: [230, 412, 468, 312],
   viewName: 'bones of the big toe and first metatarsal of the right foot, seen from above',
   states: { a: 'Before', b: 'During surgery' },
   alt: {
@@ -163,11 +163,11 @@ const scene: XScene = {
     { text: 'First metatarsal', at: z([300, 552]), to: z([200, 556]), anchor: 'end' },
   ],
   points: [
-    { state: 'a', at: z([231, 410]), text: 'The bump is the end of the first metatarsal, which has drifted toward the other foot. Shaving it off alone is rarely enough.' },
+    { state: 'a', at: z([254, 413]), text: 'The bump is the end of the first metatarsal, which has drifted toward the other foot. Shaving it off alone is rarely enough.' },
     { state: 'a', at: z(tipA), text: 'The big toe angles toward the second toe and can crowd it.' },
     { state: 'a', at: z([330, 470]), text: 'There are many bunion procedures. The right one depends on how far the joint has shifted, whether it is arthritic and how flexible the foot is.' },
     { state: 'b', at: z([240, 500]), text: 'With a minimally invasive approach the surgeon works through a few small incisions, guided by live X-ray.' },
-    { state: 'b', at: z([C[0] + side[0] * 22 - ax[0] * 6, C[1] + side[1] * 22 - ax[1] * 6]), text: 'The first metatarsal is cut across near its end.' },
+    { state: 'b', at: z([C[0] + side[0] * 22 - ax[0] * 9, C[1] + side[1] * 22 - ax[1] * 9]), text: 'The first metatarsal is cut across near its end.' },
     { state: 'b', at: z([266, 398]), text: 'The end of the bone slides toward the second toe, back over the two small bones beneath the joint (sesamoids), bringing the big toe joint back into line.' },
     { state: 'b', at: z([303, 528]), text: 'Small screws or pins hold the bone in its new position while it heals.' },
   ],
@@ -202,7 +202,7 @@ ${others}
   <path class="x-tool" style="stroke-width:5" d="${line([[250, 446], [262, 446]])}"/>
   <path class="x-tool" style="stroke-width:5" d="${line([[255, 487], [267, 487]])}"/>
   <path class="x-tool" style="stroke-width:5" d="${line([[256, 528], [268, 528]])}"/>
-  <path class="x-arrow" d="${line([[H2[0] + 34, H2[1] - 8], [H2[0] + 54, H2[1] - 13]])}"/>
+  <path class="x-arrow" d="${line([[H2[0] + 40, H2[1] - 9.7], [H2[0] + 55, H2[1] - 13.5]])}"/>
 </g>
 `,
 };

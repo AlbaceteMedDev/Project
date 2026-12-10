@@ -11,15 +11,22 @@
  *   office          Office (from practice.ts)
  *   headingLevel?   2 | 3 | 4. Default 3.
  *   variant?        'card' (default) | 'compact' (no picture, smaller number, Directions only)
+ *   picture?        For 'card': show the still. Default true. Pass false where the same still would
+ *                   repeat across pages (the area pages), so each page keeps its own pictures.
  *   id?             id on the card, for in-page links (#astoria on /locations/)
  *   distance?       A short approximate distance shown beside the area label, for example "about 1 mile".
- *   aligned?        Set by OfficesBand: the card shares its rows with its neighbours (CSS subgrid), so
- *                   names, addresses and numbers line up across a row of cards.
+ *   aligned?        Set by OfficesBand and the area pages: the card shares its rows with its neighbours
+ *                   (CSS subgrid), so names, addresses and numbers line up across a row of cards. All
+ *                   cards in one row must be pictured, or all without a picture.
  *   loading?        'lazy' (default) | 'eager' for the picture
  *   class?
  *
  * With JavaScript a "Make this my office" control appears at the foot (see ./mine.ts), and a
  * "Your office" tag marks the remembered office.
+ *
+ * The area label ("QUEENS") is a card category: it sits under the picture, never over it. A card without
+ * a picture names the area in sentence case under the office name instead, so no capitals sit above a
+ * heading.
  */
 import { directionsHref, telHref, type Office } from '../../data/practice';
 import Button from '../ui/Button.astro';
@@ -34,6 +41,7 @@ interface Props {
   office: Office;
   headingLevel?: 2 | 3 | 4;
   variant?: 'card' | 'compact';
+  picture?: boolean;
   id?: string;
   distance?: string;
   aligned?: boolean;
@@ -41,21 +49,23 @@ interface Props {
   class?: string;
 }
 
-const { office, headingLevel = 3, variant = 'card', id, distance, aligned = false, loading = 'lazy', class: className } = Astro.props;
+const { office, headingLevel = 3, variant = 'card', picture = true, id, distance, aligned = false, loading = 'lazy', class: className } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const caution = addressCaution(office);
 const still = officeStill(office);
 const full = variant === 'card';
+const pictured = full && picture;
+const headingId = `ocard-${office.id}-${variant}`;
 ---
 
 <article
-  class:list={['ocard', `ocard--${variant}`, aligned && 'ocard--aligned', className]}
+  class:list={['ocard', `ocard--${variant}`, pictured ? 'ocard--pictured' : 'ocard--plain', aligned && 'ocard--aligned', className]}
   id={id}
   data-office-card={office.id}
-  aria-labelledby={`ocard-${office.id}-${variant}`}
+  aria-labelledby={headingId}
 >
   {
-    full && (
+    pictured && (
       <div class="ocard__pic">
         <Media
           src={still.src}
@@ -70,18 +80,34 @@ const full = variant === 'card';
       </div>
     )
   }
-  {full && <p class="ocard__note">{STILL_NOTE}</p>}
-  <div class="ocard__top">
-    <p class="label ocard__area">{office.region}</p>
-    {distance && <p class="ocard__distance">{distance}</p>}
-    <p class="ocard__mine" data-mine-for={office.id} hidden>
-      <Icon name="check" />
-      Your office
-    </p>
-  </div>
-  <Heading class="ocard__name" id={`ocard-${office.id}-${variant}`}>
+  {pictured && <p class="ocard__note">{STILL_NOTE}</p>}
+  {
+    pictured ? (
+      <div class="ocard__top">
+        <p class="label ocard__area">{office.region}</p>
+        {distance && <p class="ocard__distance">{distance}</p>}
+        <p class="ocard__mine" data-mine-for={office.id} hidden>
+          <Icon name="check" />
+          Your office
+        </p>
+      </div>
+    ) : null
+  }
+  <Heading class="ocard__name" id={headingId}>
     <a href={`/locations/${office.id}/`}>{office.name}</a>
   </Heading>
+  {
+    !pictured && (
+      <div class="ocard__top ocard__top--under">
+        <p class="ocard__region">{office.region}</p>
+        {distance && <p class="ocard__distance">{distance}</p>}
+        <p class="ocard__mine" data-mine-for={office.id} hidden>
+          <Icon name="check" />
+          Your office
+        </p>
+      </div>
+    )
+  }
   <address class="ocard__address">
     {streetLine(office)}<br />
     {cityLine(office)}
@@ -129,19 +155,19 @@ const full = variant === 'card';
     margin-inline: clamp(1rem, 0.6rem + 1.2vw, 1.5rem);
   }
 
-  .ocard--compact {
+  .ocard--plain {
     padding-block-start: var(--s-5);
   }
 
   /* A row of cards shares its rows, so names, addresses and numbers line up whatever wraps. */
   @supports (grid-template-rows: subgrid) {
-    .ocard--aligned.ocard--card {
+    .ocard--aligned.ocard--pictured {
       grid-row: span 10;
       grid-template-rows: subgrid;
       row-gap: 0;
     }
 
-    .ocard--aligned.ocard--compact {
+    .ocard--aligned.ocard--plain {
       grid-row: span 8;
       grid-template-rows: subgrid;
       row-gap: 0;
@@ -178,8 +204,13 @@ const full = variant === 'card';
     margin-block-start: var(--s-5);
   }
 
-  .ocard--compact .ocard__top {
+  .ocard__top--under {
     margin-block-start: 0;
+  }
+
+  .ocard__region {
+    color: var(--muted);
+    font-size: var(--t-small);
   }
 
   .ocard__distance {

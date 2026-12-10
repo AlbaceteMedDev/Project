@@ -14,7 +14,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { bakeVolume, unpackTissue, unpackBone, unpackTex } from './bake.mjs';
+import { bakeVolume } from './bake.mjs';
 import { makePhantom, TISSUES, BONE_IDS, BONE_INFO, MM } from './index.mjs';
 import { norm, cross, sub, add, scale, dot } from './sdf.mjs';
 import { EXAMPLES } from './examples.mjs';
@@ -34,7 +34,7 @@ const want = (n) => !ONLY || ONLY.has(n) || [...ONLY].some((o) => n.startsWith(o
 mkdirSync(OUT, { recursive: true });
 
 /* ---------- attenuation per tissue (per L of path) ---------- */
-const MU = new Float32Array(32);
+const MU = new Float32Array(64);
 MU[TISSUES.skin] = 1.1;
 MU[TISSUES.fat] = 1.0;
 MU[TISSUES.fatPad] = 1.0;
@@ -50,14 +50,14 @@ MU[TISSUES.osteophyte] = 40;
 MU[TISSUES.callusMature] = 30;
 MU[TISSUES.callusImmature] = 9;
 MU[TISSUES.metal] = 420;
-const SOFT_MASK = new Uint8Array(32);
-for (const t of [1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 20, 21, 22, 23, 29]) SOFT_MASK[t] = 1;
+const SOFT_MASK = new Uint8Array(64);
+for (const t of [1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]) SOFT_MASK[t] = 1;
 
 /** mu of a voxel code; cancellous uses the trabecular density. */
 function muOf(c) {
-  const t = c & 31;
-  if (t === TISSUES.cancellous) return 5 + 17 * ((c >> 10) / 63);
-  if (t === TISSUES.marrowEdema) return 4 + 12 * ((c >> 10) / 63);
+  const t = c & 63;
+  if (t === TISSUES.cancellous) return 5 + 17 * ((c >> 11) / 31);
+  if (t === TISSUES.marrowEdema) return 4 + 12 * ((c >> 11) / 31);
   return MU[t];
 }
 
@@ -76,14 +76,19 @@ function hsl(h, s, l) {
 }
 
 /* ---------- views: ray direction d and image basis (right, up), orthographic ---------- */
+const TILT = (15 * Math.PI) / 180;
 const VIEWS = {
   lateral: { d: [1, 0, 0], up: [0, 1, 0], title: 'Lateral (from the lateral side)' },
   medial: { d: [-1, 0, 0], up: [0, 1, 0], title: 'Medial (from the medial side)' },
-  // the leg above the malleoli is left out of the views along the leg, as a tilted beam would
-  dp: { d: [0, -1, 0], up: [0, 0, 1], title: 'Dorsoplantar (from above)', clipY: 0.32 },
-  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below)', clipY: 0.32 },
+  // standard dorsoplantar: the tube angled 15 degrees toward the heel, so the leg projects
+  // obliquely over the hindfoot as on a real film (the model's leg ends at 0.57 L: faded out)
+  dp: { d: [0, -Math.cos(TILT), -Math.sin(TILT)], up: [0, 0, 1], title: 'Dorsoplantar, tube 15 deg toward the heel', clipY: 0.565, fadeY: 0.12 },
+  // review view of the sole: the leg above the ankle is left out
+  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below), leg above the ankle left out', clipY: 0.3, fadeY: 0.08 },
   ankleAP: { d: [0, 0, -1], up: [0, 1, 0], title: 'Ankle AP (from the front)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
-  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45° medial oblique', clipY: 0.32 },
+  ankleMortise: { d: norm([Math.sin((15 * Math.PI) / 180), 0, -Math.cos((15 * Math.PI) / 180)]), up: [0, 1, 0], title: 'Ankle mortise (AP, leg turned 15 deg inward)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
+  // medial oblique: the foot turned 45 degrees inward (lateral border raised), vertical beam
+  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45 deg medial oblique', clipY: 0.565, fadeY: 0.12 },
 };
 
 /** Orthographic ray-march through the label volume with trilinear mu; one pass gives the
@@ -112,6 +117,7 @@ function project(vol, view, scaleUp = 2) {
   const acc = new Float32Array(W * Hh * 5);
   const ih = 1 / h;
   const clipY = view.clipY ?? Infinity;
+  const fadeY = view.fadeY ?? 0.09;
   for (let j = 0; j < Hh; j++) {
     const v = v1 - (j + 0.5) * px;
     for (let i = 0; i < W; i++) {
@@ -123,8 +129,8 @@ function project(vol, view, scaleUp = 2) {
         const fx = (bx + d[0] * t - origin[0]) * ih - 0.5;
         const wy = by + d[1] * t;
         if (wy > clipY) continue;
-        // fade the leg out over the 0.09 L below the clip height (no cut edge, no end-on rings)
-        const fade = wy > clipY - 0.09 ? (clipY - wy) / 0.09 : 1;
+        // fade the leg out below the clip height (no cut edge, no end-on rings)
+        const fade = wy > clipY - fadeY ? (clipY - wy) / fadeY : 1;
         const fy = (wy - origin[1]) * ih - 0.5;
         const fz = (bz + d[2] * t - origin[2]) * ih - 0.5;
         if (fx < 0 || fy < 0 || fz < 0 || fx >= nx - 1 || fy >= ny - 1 || fz >= nz - 1) continue;
@@ -140,8 +146,8 @@ function project(vol, view, scaleUp = 2) {
           az * ((1 - ay) * ((1 - ax) * muOf(c001) + ax * muOf(c101)) + ay * ((1 - ax) * muOf(c011) + ax * muOf(c111)));
         // nearest voxel decides bone vs soft and the colour
         const nc = codes[base + (az > 0.5 ? o : 0) + (ay > 0.5 ? nx : 0) + (ax > 0.5 ? 1 : 0)];
-        const bi = ((nc >> 5) & 31) - 1;
-        const tt = nc & 31;
+        const bi = ((nc >> 6) & 31) - 1;
+        const tt = nc & 63;
         const ms = m * step * fade;
         if (SOFT_MASK[tt] || tt === 0) {
           soft += ms;
@@ -224,7 +230,7 @@ function centroidLabels(vol, P) {
     for (let iy = 0; iy < ny; iy += 2)
       for (let ix = 0; ix < nx; ix += 2) {
         const c = codes[(iz * ny + iy) * nx + ix];
-        const b = ((c >> 5) & 31) - 1;
+        const b = ((c >> 6) & 31) - 1;
         if (b < 0) continue;
         const s = sums[b];
         s[0] += origin[0] + ix * h; s[1] += origin[1] + iy * h; s[2] += origin[2] + iz * h; s[3]++;
@@ -362,7 +368,7 @@ async function main() {
   console.log('baking normal volume...');
   const vol = await bakeVolume({}, { h: H });
   console.log(`  ${vol.nx}x${vol.ny}x${vol.nz} ${vol.cached ? 'cached' : `${vol.ms} ms`}`);
-  files.push(...(await renderViews(vol, '', ['lateral', 'medial', 'dp', 'plantar', 'ankleAP', 'oblique45'])));
+  files.push(...(await renderViews(vol, '', ['lateral', 'medial', 'dp', 'plantar', 'ankleAP', 'ankleMortise', 'oblique45'])));
 
   const ph = makePhantom({});
   const L = ph.landmarks;

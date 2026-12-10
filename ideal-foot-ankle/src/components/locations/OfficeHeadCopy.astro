@@ -1,7 +1,8 @@
 ---
 /**
- * OfficeHeadCopy. The words of an office page's head, for a dark stage: the area label, the h1
- * "<Office> office", the address, the address caution (Astoria) and the practice's note (Manhattan),
+ * OfficeHeadCopy. The words of an office page's head, for a dark stage: the h1 "<Office> office" with
+ * the area under it in sentence case (no capitals above the heading), the address, the address caution
+ * (Astoria) and the practice's note (Manhattan),
  * the number as a large white pill, "Call for today's hours.", Directions and "Make this my office".
  * Used by src/pages/locations/[office].astro, which places the office's still beside or behind it.
  *
@@ -26,7 +27,9 @@ const caution = addressCaution(office);
 ---
 
 <div class="ohc">
-  <PageHead category={office.region} title={`${office.name} office`} id="office-title" />
+  <PageHead title={`${office.name} office`} id="office-title">
+    <Fragment slot="meta"><span class="ohc__region">{office.region}</span></Fragment>
+  </PageHead>
   <address class="ohc__address">
     {streetLine(office)}<br />
     {cityLine(office)}
@@ -74,6 +77,12 @@ const caution = addressCaution(office);
 
   .ohc :global(.page-head) {
     margin-block-end: 0;
+  }
+
+  .ohc__region {
+    color: var(--text);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
   }
 
   .ohc__address {

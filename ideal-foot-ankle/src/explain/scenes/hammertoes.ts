@@ -1,7 +1,7 @@
 import type { XScene } from '../types';
 
 /*
-  The second toe of the right foot from the inner side, close up, toes to the right, inside a shoe
+  The second toe of the right foot from the outer side, close up, toes to the right, inside a shoe
   cut away down the middle. Skin see-through. Scale 10 units per millimetre, floor (the insole) at
   y = 600.
   Proportions from standard adult measurements: second metatarsal tilted down about 15 degrees toward
@@ -11,9 +11,10 @@ import type { XScene } from '../types';
   ball of the foot. Toe box of the shoe about 10 mm above the top of a toe that lies flat.
   Healthy: the toe lies almost flat, its bones turned down 9, 14 and 24 degrees from level, the pad
   of the tip on the insole.
-  Hammertoe: the middle joint (proximal interphalangeal) bent down a further 71 degrees, the knuckle
-  joint where the toe meets the foot bent up a further 21 degrees and the end joint straightened
-  about 30 degrees, so the knuckle rises into the toe box and the tip presses down.
+  Hammertoe: the middle joint (proximal interphalangeal) bent down a further 71 degrees, the joint
+  where the toe meets the foot (metatarsophalangeal) bent up a further 21 degrees and the end joint
+  straightened about 30 degrees, so the knuckle of the middle joint rises into the toe box and the
+  tip presses down.
 */
 
 type P = [number, number];
@@ -82,7 +83,7 @@ function band(center: P[], w: number): string {
 const ellipse = (c: P, rx: number, ry: number, deg: number) =>
   smooth(Array.from({ length: 16 }, (_, i): P => add(c, rot([rx * Math.cos(rad(i * 22.5)), ry * Math.sin(rad(i * 22.5))], deg))));
 
-/* The joints. H: centre of the metatarsal head, where the toe turns at the knuckle joint. */
+/* The joints. H: centre of the metatarsal head, where the toe turns where it meets the foot. */
 const H: P = [300, 440];
 const mt = frame(H, 15);
 interface Pose {
@@ -154,7 +155,7 @@ function skin(f: ReturnType<typeof frames>): string {
     ...([[-760, -92], [-480, -90], [-260, -90], [-120, -98], [-24, -108]] as P[]).map(mt),
     f.pp([92, -86]), f.pp([195, -70]), f.pp([270, -68]), f.pip(68, -1), f.mp([60, -55]), f.mp([110, -50]),
     f.dp([40, -42]), f.dp([100, -42]), f.dp([140, -33]), f.dp([155, -12]), f.dp([154, 10]), f.dp([136, 34]), f.dp([92, 48]), f.dp([40, 50]),
-    f.mp([70, 52]), f.pip(70, 1), f.pp([200, 62]), f.pp([130, 76]), f.pp([96, 98]),
+    f.mp([70, 52]), f.pip(f === fb ? 76 : 70, 1), f.pp([200, 62]), f.pp([130, 76]), f.pp([96, 98]),
     [372, 590], [300, 599], [150, 600], [0, 598], [-200, 594], [-460, 588],
   ]);
 }
@@ -171,7 +172,10 @@ const flexor = (f: ReturnType<typeof frames>) =>
   band(
     [
       ...([[-760, 62], [-420, 58], [-160, 58], [-40, 82]] as P[]).map(mt),
-      f.pp([70, 70]), f.pp([170, 44]), f.pp([235, 46]), f.mp([40, 42]), f.mp([90, 34]), f.dp([22, 36]),
+      f.pp([70, 70]), f.pp([170, 44]),
+      // Bent: the tendon curves round the underside of the bent joint, held close to it by its sheath.
+      ...(f === fb ? [f.pp([215, 48]), f.pip(62, 1), f.mp([62, 44]), f.mp([90, 36])] : [f.pp([235, 46]), f.mp([40, 42]), f.mp([90, 34])]),
+      f.dp([22, 36]),
     ],
     14,
   );
@@ -185,7 +189,9 @@ const shoe = smooth(
   ],
   false,
 );
-const TIP = fb.dp([150, 22]); // where the tip of the bent toe presses on the insole
+/* Where the tip of the bent toe presses on the insole: the corn sits in the skin of the tip, its
+   lowest point about 0.3 mm above the insole line. */
+const TIP = fb.dp([140, 14]);
 
 const ROT1 = B.a1 - A.a1;
 const ROT2 = B.a2 - A.a2 - ROT1;
@@ -197,7 +203,7 @@ const scene: XScene = {
   kind: 'inside',
   view: [-60, 150, 1100, 560],
   tile: [320, 250, 555, 370],
-  viewName: 'the second toe of the right foot from the inner side, inside a shoe cut away down the middle, skin see-through',
+  viewName: 'the second toe of the right foot from the outer side, inside a shoe cut away down the middle, skin see-through',
   states: { a: 'Healthy', b: 'Hammertoe' },
   alt: {
     a: 'The second toe lies almost flat on the insole under the toe box of the shoe. Its three small bones line up, with a tendon along the top and another underneath.',
@@ -214,15 +220,15 @@ const scene: XScene = {
     { text: 'Corn', at: add(KNUCKLE, [-14, 4]), to: [520, 262], anchor: 'end', state: 'b' },
   ],
   points: [
-    { state: 'a', at: fa.pp([140, 0]), text: 'Each smaller toe has three short bones, with a middle joint and an end joint, and meets the foot at a knuckle joint.' },
+    { state: 'a', at: fa.pp([140, 0]), text: 'The second toe has three short bones, with a middle joint and an end joint. It meets the foot at the ball of the foot.' },
     { state: 'a', at: mt([-60, -66]), text: 'Tendons on top pull the toe straight and tendons underneath bend it down. When the two sides balance, the toe lies flat with room above it in the shoe.' },
     { state: 'b', at: fb.mp([55, 0]), text: 'In a hammertoe the middle joint bends down and stays bent, most often in the second, third or fourth toe. It is flexible at first and can stiffen over time.' },
     { state: 'b', at: add(KNUCKLE, [40, -34]), text: 'The raised knuckle rubs against the top of the shoe, and a corn forms on top of it.' },
-    { state: 'b', at: add(TIP, [44, -8]), text: 'The tip of the toe presses down into the shoe, where a corn or callus can form too.' },
+    { state: 'b', at: add(TIP, [56, -4]), text: 'The tip of the toe presses down into the shoe, where a corn or callus can form too.' },
     { state: 'b', at: fb.pp([150, 66]), text: 'The tendons that bend the toe win over the ones that straighten it. Short or narrow shoes, high heels, a long second toe and a bunion can all play a part.' },
   ],
   sources: [
-    'Coughlin MJ. Lesser-toe abnormalities. J Bone Joint Surg Am. 2002;84(8):1446-1469.',
+    'Coughlin MJ, Dorris J, Polk E. Operative repair of the fixed hammertoe deformity. Foot Ankle Int. 2000;21(2):94-104.',
     'Shirzad K, Kiesau CD, DeOrio JK, Parekh SG. Lesser toe deformities. J Am Acad Orthop Surg. 2011;19(8):505-514.',
   ],
   art: `
@@ -252,7 +258,7 @@ ${cartMt}
 <g class="only-b">
   <ellipse class="x-heat" cx="${r1(KNUCKLE[0])}" cy="${r1(KNUCKLE[1])}" rx="62" ry="44"/>
   <path class="x-fault" d="${ellipse(add(KNUCKLE, [-4, 2]), 38, 11, -6)}"/>
-  <path class="x-fault" d="${ellipse(add(TIP, [0, 2]), 22, 8, -10)}"/>
+  <path class="x-fault" d="${ellipse(TIP, 22, 8, -10)}"/>
 </g>
 `,
 };

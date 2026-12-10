@@ -198,11 +198,39 @@ const parts = scene.labels.filter((l) => !l.state).map((l) => l.text);
     .xp__art :global(.x-labels) {
       display: none;
     }
-    .xp__art :global(.x-mark) {
-      --mk: 1.7;
-    }
     .xp__parts {
       display: block;
+    }
+  }
+
+  /*
+    Numbered markers are drawn at 20 units in a view scaled to 1100 units wide, so on screen they
+    measure 20 * (art width) / 1100 px. Under 34rem that drops below 14px. Each band scales them up
+    by 770 / (narrowest width in the band), which keeps the number at 14px or more.
+  */
+  @container xpart (width < 34rem) {
+    .xp__art :global(.x-mark) {
+      --mk: 1.6;
+    }
+  }
+  @container xpart (width < 30rem) {
+    .xp__art :global(.x-mark) {
+      --mk: 1.84;
+    }
+  }
+  @container xpart (width < 26.25rem) {
+    .xp__art :global(.x-mark) {
+      --mk: 2.14;
+    }
+  }
+  @container xpart (width < 22.5rem) {
+    .xp__art :global(.x-mark) {
+      --mk: 2.57;
+    }
+  }
+  @container xpart (width < 18.75rem) {
+    .xp__art :global(.x-mark) {
+      --mk: 3.21;
     }
   }
 

@@ -1,7 +1,7 @@
 /* Review-grade label volume of the phantom, baked on CPU worker threads (Node only).
  *
  * Used by the bone checks and review views. Each voxel holds a 16-bit code:
- *   bits 0-4 tissue id, bits 5-9 bone index + 1 (0 = no bone), bits 10-15 trabecular density 0..63.
+ *   bits 0-5 tissue id, bits 6-10 bone index + 1 (0 = no bone), bits 11-15 trabecular density 0..31.
  * Interior soft tissue far from any bone is written as subcutaneous fat without per-voxel queries,
  * so this volume is for bone review, not for soft-tissue imaging (the engine's volume.mjs bakes
  * the full label volume).
@@ -20,9 +20,10 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const CACHE_DIR = join(HERE, '..', '.cache');
 export const BONE_BOX = Object.freeze({ min: [-0.2, -0.004, -0.04], max: [0.2, 0.585, 1.04] });
 
-export const unpackTissue = (c) => c & 31;
-export const unpackBone = (c) => ((c >> 5) & 31) - 1;
-export const unpackTex = (c) => (c >> 10) / 63;
+export const unpackTissue = (c) => c & 63;
+export const unpackBone = (c) => ((c >> 6) & 31) - 1;
+export const unpackTex = (c) => (c >> 11) / 31;
+export const pack = (t, b, tex) => t | ((b + 1) << 6) | (Math.round(tex * 31) << 11);
 
 function sourceHash() {
   const h = createHash('sha1');
@@ -38,7 +39,7 @@ export async function bakeVolume(state = {}, opts = {}) {
   const nx = Math.ceil((box.max[0] - box.min[0]) / h);
   const ny = Math.ceil((box.max[1] - box.min[1]) / h);
   const nz = Math.ceil((box.max[2] - box.min[2]) / h);
-  const key = createHash('sha1').update(JSON.stringify({ state, h, box, v: 3 })).update(sourceHash()).digest('hex').slice(0, 16);
+  const key = createHash('sha1').update(JSON.stringify({ state, h, box, v: 4 })).update(sourceHash()).digest('hex').slice(0, 16);
   if (!existsSync(CACHE_DIR)) mkdirSync(CACHE_DIR, { recursive: true });
   const file = join(CACHE_DIR, `bones-vol-${key}.bin`);
   const vol = { nx, ny, nz, h, origin: [...box.min], state };
@@ -81,7 +82,6 @@ async function workerMain() {
   const hw = ph.structures.filter((s) => s.group === 'hardware').map((s) => ph.sdf[s.id]);
   const art = BONE_IDS.map((id) => ph.sdf[`${id}.articular`]);
   const hasExtras = (state.hardware && state.hardware.length) || (state.lesions && state.lesions.length);
-  const pack = (t, b, tex) => t | ((b + 1) << 5) | (Math.round(tex * 63) << 10);
   for (let bz = k * B; bz < nz; bz += n * B) {
     const z1 = Math.min(nz, bz + B);
     for (let by = 0; by < ny; by += B) {

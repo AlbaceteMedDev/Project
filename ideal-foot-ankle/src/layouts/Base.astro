@@ -91,6 +91,21 @@ const themeDark = tokens.dark.bg ? toHex(tokens.dark.bg.rgb) : undefined;
     <meta name="text-scale" content="scale" />
     {themeLight && <meta name="theme-color" content={themeLight} media="(prefers-color-scheme: light)" data-theme="light" />}
     {themeDark && <meta name="theme-color" content={themeDark} media="(prefers-color-scheme: dark)" data-theme="dark" />}
+    <!--
+      Page-to-page transition opt-in, inline so it applies from the first style pass. From the bundled
+      stylesheet it could apply late: a style pass that ran before that file had loaded read the opt-in
+      as off, and the browser aborted the transition with an error (13 of 16 test navigations).
+    -->
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition {
+          navigation: none;
+        }
+      }
+    </style>
     <script is:inline>
       // Before first paint: mark scripting as available, apply the stored text size and colour scheme,
       // and offer same-origin prefetch on hover where speculation rules exist.

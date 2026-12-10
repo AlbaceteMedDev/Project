@@ -50,12 +50,12 @@ const scene: XScene = {
     { text: 'Custom insert', at: [396, 462], to: [396, 646], anchor: 'middle', state: 'b' },
   ],
   points: [
-    { state: 'a', at: [250, 572], text: 'On a flat insole, most of the pressure under the foot gathers in two places: the heel and the ball of the foot.' },
-    { state: 'a', at: [520, 455], text: 'The inner arch stands clear of a flat insole, so it shares little of the load.' },
+    { state: 'a', at: [250, 572], text: 'On a flat insole, pressure under the foot peaks in two places: the heel and the ball of the foot.' },
+    { state: 'a', at: [520, 404], text: 'The inner arch stands clear of a flat insole, so it shares little of the load.' },
     { state: 'a', at: [866, 446], text: 'Pressure that gathers there can bother a sore heel, a painful joint or an irritated nerve in the ball of the foot.' },
     { state: 'b', at: [600, 424], text: 'A custom insert is made from a cast or scan of your foot after an exam, so it follows the shape of your arch.' },
     { state: 'b', at: [522, 556], text: 'Touching more of the sole, it shares the load along the foot and can take pressure off the heel and the ball of the foot.' },
-    { state: 'b', at: [76, 452], text: 'Firmer inserts are designed to guide how the foot moves and steady the heel. Softer ones cushion and spread pressure away from tender spots.' },
+    { state: 'b', at: [76, 452], text: 'Firmer inserts are designed to guide how the foot moves and take strain off sore tissue. Softer ones cushion and spread pressure away from tender spots.' },
     { state: 'b', at: [1006, 440], text: 'It supports the foot only while you wear it and does not reshape it. It needs a shoe with room, ideally one with an insole you can take out.' },
   ],
   sources: [

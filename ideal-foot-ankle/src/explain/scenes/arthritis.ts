@@ -208,7 +208,7 @@ const scene: XScene = {
     { state: 'a', at: [520, 389], text: 'Smooth cartilage covers the bone ends so they glide over each other. In the ankle it is thin, only about 1 to 1.6 mm.' },
     { state: 'a', at: [738, 622], text: 'A tough capsule closes the joint. Its thin lining makes a slippery fluid that keeps the joint moving smoothly.' },
     { state: 'b', at: [610, 446], text: 'In osteoarthritis, the most common type, the cartilage wears thin. In the ankle it can follow an old injury, such as a fracture or a bad sprain, sometimes many years before.' },
-    { state: 'b', at: [536, 388], text: 'The bones sit closer together. A weight-bearing X-ray shows how much space is left in the joint. Worn cartilage does not grow back.' },
+    { state: 'b', at: [510, 388], text: 'The bones sit closer together. A weight-bearing X-ray shows how much space is left in the joint. Worn cartilage does not grow back.' },
     { state: 'b', at: [736, 630], text: 'Small ridges of extra bone, called bone spurs, can form around the edges of the joint. The joint stiffens, aches and can swell.' },
     { state: 'b', at: [282, 702], text: 'Other types work differently. In rheumatoid arthritis the immune system inflames the joint lining; in gout, crystals collect in the joint.' },
   ],

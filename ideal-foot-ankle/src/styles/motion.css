@@ -5,16 +5,8 @@
   catches an element part-way through its entry.
 */
 
-/* Cross-document view transitions. Every page ships this rule, so both ends of a navigation opt in. */
-@view-transition {
-  navigation: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-}
+/* Cross-document view transitions: the opt-in rule is inline in the head of Base.astro, so it applies
+   from the first style pass. The names and timings below only shape the transition. */
 
 @supports (view-transition-name: none) {
   /* One element per page carries each name: the header, and the single h1. */

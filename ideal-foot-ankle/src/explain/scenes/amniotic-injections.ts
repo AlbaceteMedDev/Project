@@ -12,8 +12,14 @@ import type { XScene } from '../types';
   Order from the bone down: the inner (medial) bump of the heel bone, where the fascia and the short
   muscles of the sole start; the big-toe muscle (abductor hallucis) along the inner side; the
   little-toe muscle (abductor digiti minimi) under the outer bump; the plantar fascia; the heel's fat
-  pad in small fat-filled pockets; skin. The needle comes in from the inner side of the heel, the
-  usual route to the start of the fascia.
+  pad in small fat-filled pockets; skin. The plantar fascia is thickest in its central part, under the
+  short muscles; it thins toward each side and wraps under the big-toe muscle (medial band) and the
+  little-toe muscle (lateral band). The needle comes in from the inner side of the heel, the usual route
+  to the start of the fascia.
+
+  The statements that the product is not a stem cell treatment and that the FDA has not approved any
+  amniotic product for these uses repeat the service page's own wording; the sources below cover the
+  anatomy, the research and the thickened fascia.
 */
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -28,8 +34,12 @@ const abductorHallucis =
 const abductorDigitiMinimi =
   'M680,300 C708,310 744,330 754,358 C760,380 734,394 704,396 C684,396 668,390 658,378 C674,358 680,332 680,300 Z';
 const flexorBrevis = 'M534,382 C552,368 584,366 604,372 C622,378 640,382 652,384 L652,392 C610,392 560,394 520,396 Z';
-// Plantar fascia: a band under the short muscles, thick and sore where it starts on the inner bump.
-const fascia = 'M440,396 C500,400 600,394 700,392 L702,404 C600,408 500,414 444,412 Z';
+// Plantar fascia: thick central part under the short muscles, tapering into a thin medial band under the
+// big-toe muscle and a thin lateral band under the little-toe muscle. Thick and sore where it starts on
+// the inner bump.
+const fascia =
+  'M370,380 C384,390 404,398 430,400 C470,402 520,400 560,398 C620,396 670,394 704,398 C724,398 744,390 760,374 ' +
+  'C746,396 724,404 700,404 C660,408 600,412 560,412 C510,412 470,410 440,406 C410,404 386,396 370,380 Z';
 const faultFascia = 'M448,384 C468,392 500,396 540,396 C560,396 574,398 580,402 C574,412 556,416 532,418 C496,420 466,418 446,412 C440,404 442,392 448,384 Z';
 const fatPad =
   'M370,400 C420,404 600,410 726,400 C716,446 700,470 680,484 C640,500 470,500 430,484 C400,466 380,436 370,400 Z';
@@ -90,20 +100,20 @@ const scene: XScene = {
     b: 'A syringe of processed amniotic product comes in from the inner side of the heel, and its needle tip rests at the sore start of the fascia, with small dots of product spread around it.',
   },
   labels: [
-    { text: 'Heel bone (calcaneus)', at: [600, 220], to: [830, 170] },
-    { text: 'Plantar fascia', at: [698, 398], to: [830, 330] },
-    { text: 'Fat pad', at: [620, 470], to: [830, 430] },
-    { text: 'Outer side', at: [786, 300], to: [830, 250] },
+    { text: 'Heel bone (calcaneus)', at: [600, 220], to: [800, 170] },
+    { text: 'Plantar fascia', at: [698, 400], to: [800, 330] },
+    { text: 'Fat pad', at: [620, 470], to: [800, 430] },
+    { text: 'Outer side', at: [786, 300], to: [800, 250] },
     { text: 'Inner side', at: [328, 250], to: [300, 140], anchor: 'end' },
     { text: 'Big toe muscle', at: [400, 320], to: [300, 240], anchor: 'end', state: 'a' },
     { text: 'Amniotic product', at: along(250), to: [210, 560], anchor: 'middle', state: 'b' },
   ],
   points: [
-    { state: 'a', at: [562, 408], text: 'In long-lasting plantar fasciitis, the band under the heel (plantar fascia) is thickened and sore where it starts on the heel bone.' },
-    { state: 'a', at: [632, 400], text: 'An amniotic injection is generally considered only after stretching, supportive shoes, orthotics and guided exercises have had a fair trial.' },
+    { state: 'a', at: [515, 436], text: 'In long-lasting plantar fasciitis, the band under the heel (plantar fascia) is thickened and sore where it starts on the heel bone.' },
+    { state: 'a', at: [560, 250], text: 'An amniotic injection is generally considered only after stretching, supportive shoes, orthotics and guided exercises have had a fair trial.' },
     { state: 'b', at: along(300), text: 'The product is made from the membrane around a baby, donated after a birth, then tested and processed. It is not a stem cell treatment.' },
     { state: 'b', at: along(120), text: 'After the skin is cleaned, and numbed if needed, it is injected into or around the sore tissue. Ultrasound may be used to guide the needle.' },
-    { state: 'b', at: [560, 438], text: 'The tissue holds natural proteins (growth factors) involved in healing. Whether injecting them eases pain is still being studied; they have not been shown to regrow tissue.' },
+    { state: 'b', at: [542, 428], text: 'The tissue holds natural proteins (growth factors) involved in healing. Whether injecting them eases pain is still being studied; they have not been shown to regrow tissue.' },
     { state: 'b', at: [560, 250], text: 'Studies so far are small and results vary. The FDA has not approved any amniotic product as a treatment for heel pain, tendon problems or arthritis.' },
   ],
   sources: [

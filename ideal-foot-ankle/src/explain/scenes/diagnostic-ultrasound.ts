@@ -6,15 +6,17 @@ import type { XScene } from '../types';
   of the table, leg to the left, sole facing right, toes down (cut off below the arch). This is the
   shared medial drawing reflected across its diagonal, so the leg runs level and the foot is a true
   right foot; about 31 units per centimetre. A probe lies along the sole under the heel, over the
-  start of the plantar fascia, the usual place to scan it.
+  start of the plantar fascia, the usual place to scan it. Its face is about 4 cm long, the width of the
+  picture. A linear probe like this sends flat fronts of sound straight in, which is why the picture is
+  a rectangle; they reach the bone surface and do not pass into it.
 
   Right: the live picture, as the screen shows it, with the probe's face along the top: skin, then
   the heel's fat pad, then the plantar fascia running from its start on the heel bone (left) toward
   the toes (right), the short muscle of the sole under it, and the bony surface of the heel bone, a
   bright line with a shadow beneath it because sound does not pass into bone. Picture about 4 cm
   wide and 2.7 cm deep, 110 units per centimetre. The fascia is about 3 mm thick away from the heel
-  and about 6 mm where it starts, as in plantar fasciitis (a thickness over 4 mm is the usual sign;
-  McMillan et al. 2009).
+  and about 4.5 mm where it starts, as in plantar fasciitis (a thickness over 4 mm is the usual sign;
+  McMillan et al. 2009). The leg lies on the table, which follows the front of the shin.
 */
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -27,10 +29,10 @@ const tf = (d: string, f: (x: number, y: number) => [number, number]) =>
 const P = (x: number, y: number): [number, number] => [y + 40, x - 60];
 const F = (d: string) => tf(d, P);
 
-// Probe on the sole under the heel; its face lies along X = SOLE + gel.
+// Probe on the sole under the heel; its face lies along X = SOLE + gel, 124 units (4 cm) long.
 const SOLE = 511;
-const Y0 = 132;
-const Y1 = 292;
+const Y0 = 150;
+const Y1 = 274;
 const YM = (Y0 + Y1) / 2;
 const probe = `
 <path class="x-tool" d="M${SOLE + 6},${Y0} L${SOLE + 64},${Y0 - 4} C${SOLE + 76},${Y0 - 4} ${SOLE + 82},${Y0 + 6} ${SOLE + 82},${Y0 + 18} L${SOLE + 82},${Y1 - 18} C${SOLE + 82},${Y1 - 6} ${SOLE + 76},${Y1 + 4} ${SOLE + 64},${Y1 + 4} L${SOLE + 6},${Y1} Z"/>
@@ -38,13 +40,14 @@ const probe = `
 <path class="x-tool" d="M${SOLE + 196},${YM - 5} C${SOLE + 224},${YM - 5} ${SOLE + 224},${YM + 40} ${SOLE + 248},${YM + 40} L${SOLE + 248},${YM + 50} C${SOLE + 214},${YM + 50} ${SOLE + 214},${YM + 5} ${SOLE + 196},${YM + 5} Z"/>
 <path class="x-tool" d="M${SOLE},${Y0 + 2} L${SOLE + 6},${Y0} L${SOLE + 6},${Y1} L${SOLE},${Y1 - 2} Z"/>`;
 
-// Sound going in (half rings from the middle of the probe face) and echoes coming back (small half
-// rings from the fascia and the bone surface, opening toward the probe).
-const out = [40, 70, 100]
-  .map((r) => `<path class="x-wave" d="M${SOLE},${YM - r} A${r},${r} 0 0 0 ${SOLE},${YM + r}"/>`)
+// Sound going in: flat fronts parallel to the probe face, stopping short of the heel bone's surface
+// (X about 466 at the top of the probe face, 432 at the bottom). Echoes coming back: small arcs from the
+// bone surface, bulging toward the probe.
+const out = [12, 24, 36]
+  .map((d) => `<path class="x-wave" d="M${SOLE - d},${Y0 + 10} L${SOLE - d},${Y1 - 10}"/>`)
   .join('');
 const echo = (x: number, y: number) =>
-  [10, 20]
+  [7, 14]
     .map((r) => `<path class="x-wave" d="M${x},${y - r} A${r},${r} 0 0 1 ${x},${y + r}"/>`)
     .join('');
 
@@ -87,19 +90,19 @@ const cross = (u: number, v: number) => {
 const scene: XScene = {
   slug: 'diagnostic-ultrasound',
   kind: 'shows',
-  view: [-20, 40, 1300, 640],
+  view: [-20, 40, 1300, 580],
   tile: [770, 140, 450, 300],
   viewName: 'the inner side of the right foot, lying face down with a probe under the heel, and the live picture on the screen',
   states: { a: 'How the picture is made', b: 'The picture on the screen' },
   alt: {
-    a: 'A person lies face down with the foot over the end of the table. A probe rests on gel along the sole under the heel and sends rings of sound into the heel; small echoes come back from the plantar fascia and the heel bone. A screen beside it shows the live picture.',
+    a: 'A person lies face down with the foot over the end of the table. A probe rests on gel along the sole under the heel and sends flat fronts of sound into the heel, which stop at the heel bone; small echoes come back toward the probe. A screen beside it shows the live picture.',
     b: 'The picture on the screen: skin along the top, the heel fat pad, the plantar fascia as a bright band that is thickened and glowing orange where it starts on the heel bone, the muscle beneath it, and the bright surface of the heel bone with a dark shadow below.',
   },
   labels: [
     { text: 'Probe', at: [SOLE + 140, YM], to: [SOLE + 140, 86], anchor: 'middle' },
     { text: 'Gel', at: [SOLE + 3, Y1 - 6], to: [SOLE + 40, 380], state: 'a' },
     { text: 'Heel bone', at: P(260, 330), to: [180, 86], anchor: 'middle', state: 'a' },
-    { text: 'Plantar fascia', at: P(400, 446), to: [360, 520], anchor: 'middle', state: 'a' },
+    { text: 'Plantar fascia', at: P(400, 446), to: [580, 520], anchor: 'start', state: 'a' },
     { text: 'Screen', at: [PX + W + 11, PY + 200], to: [PX + W + 11, PY + H + 70], anchor: 'middle', state: 'a' },
     { text: 'Skin', at: S(300, 10), to: [PX + 300, 98], anchor: 'middle', state: 'b' },
     { text: 'Fat pad', at: S(330, 128), to: S(210, 92), anchor: 'middle', state: 'b' },
@@ -107,11 +110,11 @@ const scene: XScene = {
     { text: 'Heel bone surface', at: S(40, 258), to: [PX + 60, PY + H + 70], anchor: 'middle', state: 'b' },
   ],
   points: [
-    { state: 'a', at: [SOLE + 40, Y0 - 34], text: 'Gel is spread on the skin, and a small handheld probe is held against it. Here it lies along the sole, under the heel.' },
-    { state: 'a', at: [425, 140], text: 'The probe sends sound waves, pitched too high to hear, into the heel. No radiation is used.' },
+    { state: 'a', at: [SOLE + 40, Y0 - 34], text: 'A water-based gel lets sound pass from the probe into the skin. Here the small handheld probe lies along the sole, under the heel.' },
+    { state: 'a', at: [487, Y0 - 20], text: 'The probe sends sound waves, pitched too high to hear, into the heel. No radiation is used.' },
     { state: 'a', at: [PX + 220, PY + 120], text: 'Each layer sends back echoes. The probe picks them up, and a computer turns them into a live picture on the screen.' },
-    { state: 'b', at: S(320, 186), text: 'The plantar fascia shows as a bright band of fibres, and its thickness can be measured on the screen.' },
-    { state: 'b', at: S(150, 232), text: 'Here the band is thickened and darker where it starts on the heel bone, a common finding in plantar fasciitis.' },
+    { state: 'b', at: S(320, 160), text: 'The plantar fascia shows as a bright band of fibres, and its thickness can be measured on the screen.' },
+    { state: 'b', at: S(150, 165), text: 'Here the band is thickened and darker where it starts on the heel bone, a common finding in plantar fasciitis.' },
     { state: 'b', at: S(130, 280), text: 'Sound does not pass into bone, so its surface shows as a bright line with a dark shadow below. Problems inside a bone may need an X-ray or MRI.' },
     { state: 'b', at: [SOLE + 150, YM + 40], text: 'The picture is live, so tissue can be watched as the foot moves. It can also help guide a needle during some injections.' },
   ],
@@ -120,7 +123,7 @@ const scene: XScene = {
     'Bushberg JT, Seibert JA, Leidholdt EM Jr, Boone JM. The Essential Physics of Medical Imaging. 3rd ed. Philadelphia: Lippincott Williams & Wilkins; 2012.',
   ],
   art: `
-<path class="x-ground" d="M-20,404 L232,404"/>
+<path class="x-ground" d="M-20,363 L232,404"/>
 <path class="x-skin-fill" d="${F(m.skin)}"/>
 <path class="x-skin-line" d="${F(m.skinLine)}"/>
 <path class="x-cut" d="${F(m.cut)}"/>
@@ -137,7 +140,7 @@ const scene: XScene = {
 <path class="x-fascia" d="${F(m.plantarFascia)}"/>
 <g class="only-b"><path class="x-fault" d="${F('M198,425 C230,428 270,432 300,434 L302,446 C268,446 232,444 203,437 Z')}"/></g>
 ${probe}
-<g class="only-a">${out}${echo(...P(250, 450))}${echo(...P(200, 425))}</g>
+<g class="only-a">${out}${echo(...P(260, 416))}${echo(...P(312, 402))}</g>
 <path class="x-tool" d="${frame}" fill-rule="evenodd"/>
 <path class="x-skin" d="${skinBand}"/>
 <path class="x-soft" d="${fatPad}"/>

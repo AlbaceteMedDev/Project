@@ -46,8 +46,8 @@ function strip(line: P[], h: number, roundStart: boolean, roundEnd: boolean): st
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     return [(-(b[1] - a[1]) / len) * h, ((b[0] - a[0]) / len) * h];
   };
-  const left: P[] = line.map((p, i) => [p[0] + normal(i)[0], p[1] + normal(i)[1]]);
-  const right: P[] = line.map((p, i) => [p[0] - normal(i)[0], p[1] - normal(i)[1]]).reverse();
+  const left: P[] = line.map((p, i): P => [p[0] + normal(i)[0], p[1] + normal(i)[1]]);
+  const right: P[] = line.map((p, i): P => [p[0] - normal(i)[0], p[1] - normal(i)[1]]).reverse();
   const cap = (round: boolean, to: P) => (round ? ` A${h},${h} 0 0 0 ${r1(to[0])},${r1(to[1])}` : ` L${r1(to[0])},${r1(to[1])}`);
   const side = (pts: P[]) => smooth(pts, false).replace(/^M[^C]*/, '');
   return (

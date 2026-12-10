@@ -421,3 +421,247 @@ export class SuperEllipsoid {
     return (e - 1) * this.rm;
   }
 }
+
+/* ---------- silhouettes and hulls (bones drawn as their radiographic outlines) ---------- */
+
+/** Uniform Catmull-Rom point on p1..p2 with neighbours p0, p3. */
+function cr2(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+  return [f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])];
+}
+
+/**
+ * Closed smooth outline in a plane: a Catmull-Rom spline through the control points, sampled into
+ * a polyline (`per` samples per span). d(a, b) is the exact signed distance to that polyline
+ * (negative inside), in the units of the points.
+ */
+export class Outline {
+  constructor(pts, per = 6) {
+    const n = pts.length;
+    const P = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      for (let k = 0; k < per; k++) P.push(cr2(p0, p1, p2, p3, k / per));
+    }
+    const m = P.length;
+    this.n = m;
+    this.ax = new Float64Array(m); this.ay = new Float64Array(m);
+    this.ex = new Float64Array(m); this.ey = new Float64Array(m); this.ie = new Float64Array(m);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < m; i++) {
+      const a = P[i], b = P[(i + 1) % m];
+      this.ax[i] = a[0]; this.ay[i] = a[1];
+      this.ex[i] = b[0] - a[0]; this.ey[i] = b[1] - a[1];
+      const l2 = this.ex[i] * this.ex[i] + this.ey[i] * this.ey[i];
+      this.ie[i] = l2 > 0 ? 1 / l2 : 0;
+      x0 = Math.min(x0, a[0]); y0 = Math.min(y0, a[1]); x1 = Math.max(x1, a[0]); y1 = Math.max(y1, a[1]);
+    }
+    this.bb = [x0, y0, x1, y1];
+    this.points = P;
+  }
+  d(a, b) {
+    const bb = this.bb;
+    // far outside: the distance to the box is a good enough (lower) bound with the right sign
+    const ox = a < bb[0] ? bb[0] - a : a > bb[2] ? a - bb[2] : 0;
+    const oy = b < bb[1] ? bb[1] - b : b > bb[3] ? b - bb[3] : 0;
+    if (ox > 3 || oy > 3) return Math.sqrt(ox * ox + oy * oy);
+    let best = Infinity, inside = false;
+    const n = this.n, AX = this.ax, AY = this.ay, EX = this.ex, EY = this.ey, IE = this.ie;
+    for (let i = 0; i < n; i++) {
+      const px = a - AX[i], py = b - AY[i];
+      let t = (px * EX[i] + py * EY[i]) * IE[i];
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const dx = px - EX[i] * t, dy = py - EY[i] * t;
+      const q = dx * dx + dy * dy;
+      if (q < best) best = q;
+      // crossing number
+      const ya = AY[i], yb = ya + EY[i];
+      if ((ya > b) !== (yb > b)) {
+        const xc = AX[i] + ((b - ya) / (yb - ya)) * EX[i];
+        if (a < xc) inside = !inside;
+      }
+    }
+    const r = Math.sqrt(best);
+    return inside ? -r : r;
+  }
+}
+
+/**
+ * A bone drawn as its outlines in three orthogonal views (the visual hull of the silhouettes),
+ * with edges rounded by a smooth intersection of radius k. Coordinates of the outlines are in mm in
+ * the frame (o, U, V, W): `side` in (U, V), `top` in (U, W), `front` in (W, V). Any one may be
+ * omitted. o is in L units; U, V, W are orthonormal (W need not be U x V).
+ */
+export class Hull {
+  constructor({ o, U, V, W, side, top, front, k = 3, mmPerL = 260 }) {
+    this.o = o; this.U = norm(U); this.V = norm(V); this.W = norm(W);
+    this.side = side ? new Outline(side) : null;
+    this.top = top ? new Outline(top) : null;
+    this.front = front ? new Outline(front) : null;
+    this.k = k;
+    this.s = mmPerL;
+    // bounds: the box of the outlines in the local frame
+    const lo = [-Infinity, -Infinity, -Infinity], hi = [Infinity, Infinity, Infinity];
+    const lim = (ax, a0, a1) => { lo[ax] = Math.max(lo[ax], a0); hi[ax] = Math.min(hi[ax], a1); };
+    if (this.side) { lim(0, this.side.bb[0], this.side.bb[2]); lim(1, this.side.bb[1], this.side.bb[3]); }
+    if (this.top) { lim(0, this.top.bb[0], this.top.bb[2]); lim(2, this.top.bb[1], this.top.bb[3]); }
+    if (this.front) { lim(2, this.front.bb[0], this.front.bb[2]); lim(1, this.front.bb[1], this.front.bb[3]); }
+    for (let i = 0; i < 3; i++) if (!Number.isFinite(lo[i]) || !Number.isFinite(hi[i])) throw new Error('Hull needs two outlines covering every axis');
+    let box = null;
+    for (let i = 0; i < 8; i++) {
+      const lu = (i & 1 ? hi[0] : lo[0]) / mmPerL, lv = (i & 2 ? hi[1] : lo[1]) / mmPerL, lw = (i & 4 ? hi[2] : lo[2]) / mmPerL;
+      const p = add(o, add(add(scale(this.U, lu), scale(this.V, lv)), scale(this.W, lw)));
+      box = box ? boxUnion(box, [p[0], p[1], p[2], p[0], p[1], p[2]]) : [p[0], p[1], p[2], p[0], p[1], p[2]];
+    }
+    this.box = box;
+    this.lo = lo; this.hi = hi;
+  }
+  /** Local mm coordinates of a world point. */
+  local(x, y, z) {
+    const px = x - this.o[0], py = y - this.o[1], pz = z - this.o[2];
+    const s = this.s, U = this.U, V = this.V, W = this.W;
+    return [(px * U[0] + py * U[1] + pz * U[2]) * s, (px * V[0] + py * V[1] + pz * V[2]) * s, (px * W[0] + py * W[1] + pz * W[2]) * s];
+  }
+  d(x, y, z) {
+    const px = x - this.o[0], py = y - this.o[1], pz = z - this.o[2];
+    const s = this.s, U = this.U, V = this.V, W = this.W;
+    const u = (px * U[0] + py * U[1] + pz * U[2]) * s;
+    const v = (px * V[0] + py * V[1] + pz * V[2]) * s;
+    const w = (px * W[0] + py * W[1] + pz * W[2]) * s;
+    let d = -Infinity;
+    const k = this.k;
+    if (this.side) {
+      d = this.side.d(u, v);
+      // well outside one silhouette: that distance is a lower bound of the hull's, good enough
+      if (d > 4 * k) return d / s;
+    }
+    if (this.top) { const e = this.top.d(u, w); d = d === -Infinity ? e : smax(d, e, k); }
+    if (this.front) { const e = this.front.d(w, v); d = d === -Infinity ? e : smax(d, e, k); }
+    return d / s;
+  }
+}
+
+/**
+ * Loft with asymmetric superelliptic sections along a -> b (frame: u along a->b, v closest to `up`,
+ * w = `side` direction made orthogonal; default w = u x v). Stations
+ * [{ t, up, dn, wp, wn, cv, cw, n, tp }]: half-extents toward +v, -v, +w, -w (L units), centre
+ * offsets, exponent (2 ellipse .. 4 rounded rectangle) and taper tp (the w extents scale by
+ * 1 + tp * v / rv: > 0 wider toward +v), interpolated by Catmull-Rom. Ends are rounded
+ * caps of axial radius opts.capA / opts.capB.
+ */
+export class Loft2 {
+  constructor(a, b, up, stations, opts = {}) {
+    const u = norm(sub(b, a));
+    let v = sub(up, scale(u, dot(up, u)));
+    v = norm(v);
+    let w = opts.side ? sub(opts.side, add(scale(u, dot(opts.side, u)), scale(v, dot(opts.side, v)))) : cross(u, v);
+    w = norm(w);
+    this.ax = a[0]; this.ay = a[1]; this.az = a[2];
+    this.ux = u[0]; this.uy = u[1]; this.uz = u[2];
+    this.vx = v[0]; this.vy = v[1]; this.vz = v[2];
+    this.wx = w[0]; this.wy = w[1]; this.wz = w[2];
+    this.frame = { u, v, w };
+    this.len = len(sub(b, a));
+    this.capA = opts.capA ?? 0;
+    this.capB = opts.capB ?? 0;
+    const st = stations.map((s) => ({ t: s.t, up: s.up ?? s.rv, dn: s.dn ?? s.rv, wp: s.wp ?? s.rw, wn: s.wn ?? s.rw, cv: s.cv || 0, cw: s.cw || 0, n: s.n || 2, tp: s.tp || 0 }));
+    this.ts = st.map((s) => s.t);
+    this.TP = st.map((s) => s.tp);
+    this.hasTP = st.some((s) => s.tp !== 0);
+    this.UP = st.map((s) => s.up); this.DN = st.map((s) => s.dn);
+    this.WP = st.map((s) => s.wp); this.WN = st.map((s) => s.wn);
+    this.CV = st.map((s) => s.cv); this.CW = st.map((s) => s.cw); this.N = st.map((s) => s.n);
+    let m = 0;
+    for (const s of st) m = Math.max(m, s.up + Math.abs(s.cv), s.dn + Math.abs(s.cv), s.wp * (1 + Math.abs(s.tp)) + Math.abs(s.cw), s.wn * (1 + Math.abs(s.tp)) + Math.abs(s.cw));
+    m = Math.max(m, this.capA, this.capB);
+    this.box = boxUnion(boxAround(a, m), boxAround(b, m));
+  }
+  at(t, v = 0, w = 0) {
+    const s = t * this.len;
+    return [this.ax + this.ux * s + this.vx * v + this.wx * w, this.ay + this.uy * s + this.vy * v + this.wy * w, this.az + this.uz * s + this.vz * v + this.wz * w];
+  }
+  d(x, y, z) {
+    const px = x - this.ax, py = y - this.ay, pz = z - this.az;
+    const s = px * this.ux + py * this.uy + pz * this.uz;
+    let t = s / this.len;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const ds = s - t * this.len;
+    const ts = this.ts;
+    const cv = crInterp(ts, this.CV, t), cw = crInterp(ts, this.CW, t);
+    const pv = px * this.vx + py * this.vy + pz * this.vz - cv;
+    const pw = px * this.wx + py * this.wy + pz * this.wz - cw;
+    const rv = pv >= 0 ? crInterp(ts, this.UP, t) : crInterp(ts, this.DN, t);
+    let rw = pw >= 0 ? crInterp(ts, this.WP, t) : crInterp(ts, this.WN, t);
+    if (this.hasTP) {
+      // taper: the section widens toward +v (tp > 0) or toward -v (tp < 0), a trapezoid
+      const q = pv / rv;
+      rw *= 1 + crInterp(ts, this.TP, t) * (q < -1 ? -1 : q > 1 ? 1 : q);
+    }
+    const n = crInterp(ts, this.N, t);
+    const av = Math.abs(pv) / rv, aw = Math.abs(pw) / rw;
+    const e = n === 2 ? Math.sqrt(av * av + aw * aw) : Math.pow(Math.pow(av, n) + Math.pow(aw, n), 1 / n);
+    let rm = rv < rw ? rv : rw;
+    // distance scale: the radius the point is nearest to (better than the smaller one for flat sections)
+    if (e > 0) {
+      const fv = av / e, fw = aw / e;
+      rm = (rv * fv * fv + rw * fw * fw) / (fv * fv + fw * fw + 1e-12);
+    }
+    if (ds === 0) return (e - 1) * rm;
+    const c = ds < 0 ? this.capA || rm : this.capB || rm;
+    const q = ds / c;
+    if (c < rm) {
+      const aq = q < 0 ? -q : q;
+      rm += (c - rm) * (aq < 1 ? aq : 1);
+    }
+    return (Math.sqrt(e * e + q * q) - 1) * rm;
+  }
+}
+
+/**
+ * Tube along a Catmull-Rom path through points with radii (a groove carver or a ridge).
+ * Distance to the sampled polyline minus the interpolated radius.
+ */
+export class Tube {
+  constructor(pts, radii, per = 8) {
+    const n = pts.length;
+    const P = [], R = [];
+    const g = (i) => pts[Math.max(0, Math.min(n - 1, i))];
+    const gr = (i) => radii[Math.max(0, Math.min(n - 1, i))];
+    for (let i = 0; i < n - 1; i++) {
+      for (let k = 0; k < per; k++) {
+        const t = k / per;
+        const q = [0, 1, 2].map((c) => {
+          const f = (a, b, cc, d) => 0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - d) * t * t + (-a + 3 * b - 3 * cc + d) * t * t * t);
+          return f(g(i - 1)[c], g(i)[c], g(i + 1)[c], g(i + 2)[c]);
+        });
+        P.push(q);
+        R.push(gr(i) + (gr(i + 1) - gr(i)) * t);
+      }
+    }
+    P.push(pts[n - 1]); R.push(radii[n - 1]);
+    this.P = P; this.R = R;
+    let box = null;
+    for (let i = 0; i < P.length; i++) {
+      const b = boxAround(P[i], R[i]);
+      box = box ? boxUnion(box, b) : b;
+    }
+    this.box = box;
+  }
+  d(x, y, z) {
+    let best = Infinity;
+    const P = this.P, R = this.R;
+    for (let i = 0; i + 1 < P.length; i++) {
+      const a = P[i], b = P[i + 1];
+      const ex = b[0] - a[0], ey = b[1] - a[1], ez = b[2] - a[2];
+      const px = x - a[0], py = y - a[1], pz = z - a[2];
+      const l2 = ex * ex + ey * ey + ez * ez;
+      let t = l2 > 0 ? (px * ex + py * ey + pz * ez) / l2 : 0;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const dx = px - ex * t, dy = py - ey * t, dz = pz - ez * t;
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz) - (R[i] + (R[i + 1] - R[i]) * t);
+      if (d < best) best = d;
+    }
+    return best;
+  }
+}

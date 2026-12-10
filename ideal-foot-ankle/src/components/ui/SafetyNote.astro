@@ -20,3 +20,10 @@ const { variant = 'plain', urgentOnly = false, class: className } = Astro.props;
   {!urgentOnly && <p class="safety__kind">Educational, not a diagnosis.</p>}
   <p>Severe pain, an open wound, signs of infection, or diabetes with a foot wound: call an office now. For an emergency, call 911.</p>
 </div>
+
+<style>
+  /* Keep the line at a readable measure (80 characters or fewer) wherever the note sits. */
+  .safety p {
+    max-inline-size: 52ch;
+  }
+</style>

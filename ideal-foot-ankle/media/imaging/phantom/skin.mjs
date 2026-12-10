@@ -1,13 +1,14 @@
 /* Imaging phantom: the skin surface.
  *
- * Started as a copy of media/scan/foot-sdf.mjs (the scan renderer's foot) and owned by the phantom
- * from here on; the scan renderer will switch to this file later. Refinements for anatomy go here.
+ * A copy of media/scan/foot-sdf.mjs (the scan renderer's foot), owned by the phantom from here on;
+ * the scan renderer will switch to this file later. Refinements for anatomy go here and are listed:
+ *   (none yet)
+ *
  * Exports keep the original names (footSDF, footNormal, FOOT, BOUNDS, zoneOf, ZONE_IDS) and add
  * skinSDF as the phantom's name for the same function.
  *
- * Refinements so far: the toes follow the phalanges of the skeleton (the lesser toes reach their
- * pulps 4-5 mm beyond the distal phalanges, the hallux sits lower over a lower proximal phalanx), and
- * the leg above the ankle is a little wider and centred over the tibia and fibula.
+ * Units: foot length = 1. Axes: x = medial (+, big-toe side) / lateral (-), y = up from the
+ * floor, z = heel (0) to tip of the big toe (1). Right-handed.
  */
 
 const smin = (a, b, k) => {
@@ -62,20 +63,34 @@ export const FOOT = {
     { a: [-0.04, 0.145, 0.37], b: [-0.078, 0.054, 0.705], ra: 0.09, rb: 0.052 },
     { a: [-0.058, 0.095, 0.33], b: [-0.136, 0.05, 0.655], ra: 0.092, rb: 0.05 },
   ],
-  // toes, hallux first: knuckle, middle joint, tip, three radii
-  toes: [
-    { p: [[0.124, 0.07, 0.77], [0.122, 0.058, 0.872], [0.122, 0.046, 0.964]], r: [0.05, 0.046, 0.036], pad: { c: [0.12, 0.042, 0.945], r: [0.05, 0.038, 0.055] }, nail: { c: [0.122, 0.079, 0.958], r: [0.031, 0.007, 0.033] } },
-    { p: [[0.046, 0.054, 0.79], [0.046, 0.045, 0.871], [0.046, 0.022, 0.965]], r: [0.035, 0.0305, 0.024], nail: { c: [0.046, 0.044, 0.959], r: [0.018, 0.0055, 0.018] } },
-    { p: [[-0.017, 0.05, 0.78], [-0.021, 0.044, 0.855], [-0.024, 0.021, 0.945]], r: [0.034, 0.03, 0.024], nail: { c: [-0.024, 0.043, 0.939], r: [0.017, 0.0055, 0.017] } },
-    { p: [[-0.078, 0.052, 0.75], [-0.086, 0.041, 0.823], [-0.092, 0.02, 0.908]], r: [0.033, 0.0295, 0.024], nail: { c: [-0.092, 0.042, 0.902], r: [0.016, 0.005, 0.016] } },
-    { p: [[-0.137, 0.046, 0.7], [-0.142, 0.038, 0.773], [-0.148, 0.019, 0.851]], r: [0.032, 0.029, 0.024], nail: { c: [-0.148, 0.041, 0.845], r: [0.015, 0.005, 0.014] } },
+  // the fat pad under each metatarsal head: it carries the weight of the forefoot, so it sinks
+  // just below the floor and flattens into the contact area of the ball of the foot
+  ballPads: [
+    { c: [0.12, 0.022, 0.728], r: [0.048, 0.032, 0.056] },
+    { c: [0.05, 0.022, 0.756], r: [0.042, 0.032, 0.054] },
+    { c: [-0.016, 0.023, 0.746], r: [0.04, 0.032, 0.052] },
+    { c: [-0.076, 0.024, 0.716], r: [0.038, 0.032, 0.05] },
+    { c: [-0.132, 0.025, 0.666], r: [0.036, 0.032, 0.048] },
   ],
+  // toes, hallux first: knuckle, middle joint, tip, three radii. The lesser toes rise a little to
+  // the middle joint and come down to a pad that rests on the floor, as in quiet standing.
+  toes: [
+    { p: [[0.126, 0.062, 0.765], [0.124, 0.06, 0.86], [0.121, 0.052, 0.944]], r: [0.05, 0.048, 0.05], pad: { c: [0.12, 0.04, 0.938], r: [0.052, 0.045, 0.058] }, nail: { c: [0.121, 0.0965, 0.953], r: [0.034, 0.008, 0.036] } },
+    { p: [[0.046, 0.05, 0.79], [0.046, 0.06, 0.866], [0.046, 0.034, 0.934]], r: [0.035, 0.0335, 0.0345], pad: { c: [0.046, 0.024, 0.928], r: [0.031, 0.027, 0.036] }, nail: { c: [0.046, 0.0645, 0.943], r: [0.02, 0.006, 0.02] } },
+    { p: [[-0.017, 0.048, 0.78], [-0.017, 0.058, 0.846], [-0.017, 0.033, 0.904]], r: [0.034, 0.0325, 0.0335], pad: { c: [-0.017, 0.024, 0.898], r: [0.03, 0.026, 0.035] }, nail: { c: [-0.017, 0.0625, 0.913], r: [0.019, 0.006, 0.019] } },
+    { p: [[-0.078, 0.046, 0.75], [-0.078, 0.055, 0.808], [-0.078, 0.032, 0.86]], r: [0.033, 0.0315, 0.0325], pad: { c: [-0.078, 0.023, 0.854], r: [0.029, 0.025, 0.033] }, nail: { c: [-0.078, 0.0605, 0.869], r: [0.018, 0.006, 0.018] } },
+    { p: [[-0.137, 0.044, 0.7], [-0.137, 0.051, 0.752], [-0.136, 0.03, 0.798]], r: [0.032, 0.0305, 0.0315], pad: { c: [-0.136, 0.022, 0.792], r: [0.027, 0.024, 0.031] }, nail: { c: [-0.136, 0.0575, 0.806], r: [0.017, 0.006, 0.016] } },
+  ],
+  // the webs between the toes on the sole: the skin of the ball runs on under the first half of
+  // each toe, so from below the toes part only at the crease where the toe pads begin
+  web: [[0.122, 0.034, 0.79], [0.046, 0.03, 0.808], [-0.017, 0.03, 0.798], [-0.078, 0.029, 0.768], [-0.137, 0.028, 0.718]],
+  webR: 0.026,
   instep: { c: [0.018, 0.2, 0.47], r: [0.1, 0.078, 0.13] },
   leg: [
-    { a: [-0.008, 0.22, 0.238], b: [-0.008, 0.47, 0.232], ra: 0.132, rb: 0.116 },
-    { a: [-0.008, 0.47, 0.232], b: [-0.008, 1.1, 0.196], ra: 0.116, rb: 0.172 },
+    { a: [0, 0.22, 0.238], b: [0, 0.47, 0.232], ra: 0.132, rb: 0.116 },
+    { a: [0, 0.47, 0.232], b: [0, 1.1, 0.196], ra: 0.116, rb: 0.172 },
   ],
-  legSx: 0.96,
+  legSx: 0.9,
   achilles: { a: [-0.004, 0.14, 0.066], b: [0, 1.1, 0.1], ra: 0.04, rb: 0.05 },
   malMed: { c: [0.104, 0.305, 0.262], r: 0.05 },
   malLat: { c: [-0.112, 0.262, 0.222], r: 0.05 },
@@ -92,6 +107,11 @@ export function footSDF(x, y, z) {
   for (let i = 0; i < 5; i++) {
     const R = F.rays[i];
     d = smin(d, cap(x, y, z, R.a, R.b, R.ra, R.rb), 0.045);
+  }
+  if (z > 0.55 && y < 0.1) {
+    let pads = 1e3;
+    for (const P of F.ballPads) pads = Math.min(pads, ell(x, y, z, P.c, P.r));
+    d = smin(d, pads, 0.03);
   }
 
   // leg, tendon, ankle bones
@@ -118,6 +138,9 @@ export function footSDF(x, y, z) {
       t = smin(t, ell(x, y, z, T.nail.c, T.nail.r), 0.004);
       toes = Math.min(toes, t);
     }
+    let web = 1e3;
+    for (let i = 0; i + 1 < F.web.length; i++) web = Math.min(web, cap(x, y, z, F.web[i], F.web[i + 1], F.webR, F.webR));
+    toes = smin(toes, web, 0.02);
     d = smin(d, toes, 0.024);
   }
 

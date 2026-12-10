@@ -4,8 +4,9 @@
  * presented as the office: "Illustration." sits under it) and the number as a white pill. Each office
  * arranges the still differently: Astoria at the end of the row, Floral Park at the start, Manhattan
  * behind the words. Then: what to know before going (no transit or parking details are invented; the
- * practice has published none in practice.ts), the neighbourhoods by distance, and the other two
- * offices as compact cards. JSON-LD for the office, without hours.
+ * practice has published none in practice.ts), the other two offices as compact cards on the soft band,
+ * and the neighbourhoods by distance. The number shows once in the content (the white pill in the head);
+ * the closing band and the footer carry all three. JSON-LD for the office, without hours.
  * Owned by package C. Facts come from src/data/practice.ts only.
  */
 import AreasStrip from '../../components/locations/AreasStrip.astro';
@@ -14,7 +15,6 @@ import OfficeHeadCopy from '../../components/locations/OfficeHeadCopy.astro';
 import { DIRECTIONS_NOTE, STILL_NOTE, formatMiles, officeStill } from '../../components/locations/locations';
 import Icon from '../../components/ui/Icon.astro';
 import Media from '../../components/ui/Media.astro';
-import PhoneLink from '../../components/ui/PhoneLink.astro';
 import SafetyNote from '../../components/ui/SafetyNote.astro';
 import SectionHead from '../../components/ui/SectionHead.astro';
 import Stage from '../../components/ui/Stage.astro';
@@ -132,12 +132,9 @@ const jsonLd = {
         <section class="ovisit__item" aria-labelledby="visit-call">
           <h3 class="h4" id="visit-call">
             <Icon name="phone" />
-            Phone and hours
+            Hours and urgent problems
           </h3>
-          <p>
-            <PhoneLink office={office} variant="line" />
-          </p>
-          <p>{HOURS_LINE} Hours are not listed on this site; the office gives them by phone.</p>
+          <p>{HOURS_LINE} Hours are not listed on this site; the office gives them by phone, on the number at the top of this page.</p>
           <SafetyNote urgentOnly />
         </section>
 
@@ -176,26 +173,25 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section section--tight" aria-label="Neighbourhoods">
-    <div class="wrap">
-      <AreasStrip
-        from={office}
-        title={`Neighbourhoods, by distance from ${office.name}`}
-        lead="Straight-line distances, rounded. Each neighbourhood's page lists the three offices from nearest to farthest."
-      />
-    </div>
-  </section>
-
   <section class="section band-soft" aria-labelledby="others-title">
     <div class="wrap">
       <SectionHead id="others-title" title="The other two offices" lead="Each answers its own number." />
       <div class="oothers">
         {
           others.map(({ office: other, miles }) => (
-            <OfficeCard office={other} variant="compact" headingLevel={3} distance={`${formatMiles(miles)} from ${office.name}`} />
+            <OfficeCard office={other} variant="compact" headingLevel={3} aligned distance={`${formatMiles(miles)} from ${office.name}`} />
           ))
         }
       </div>
+    </div>
+  </section>
+  <section class="section" aria-label="Neighbourhoods">
+    <div class="wrap">
+      <AreasStrip
+        from={office}
+        title={`Neighbourhoods, by distance from ${office.name}`}
+        lead="Straight-line distances, rounded. Each neighbourhood's page lists the three offices from nearest to farthest."
+      />
     </div>
   </section>
 </Base>

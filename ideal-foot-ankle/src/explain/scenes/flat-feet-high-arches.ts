@@ -14,16 +14,20 @@ import type { XScene } from '../types';
 
   State b, a flexible flat foot as in posterior tibial tendon dysfunction (Johnson and Strom 1989;
   Kohls-Gatzoulis et al. 2004): the heel bone tilts outward under the ankle bone (drawn at 12 degrees),
-  the soft heel and the lower Achilles tendon lean with it, the arch sags so the inner side of the
-  midfoot bulges, and more of the outer toes show beyond the heel. A high arch tends the other way,
+  turning about a point inside the heel bone, below the joint under the talus (subtalar joint). That
+  joint is drawn as two matching arcs centred on the same point, the heel bone's top convex as its
+  posterior facet is, so the heel bone slides under the talus without a gap opening or the bones
+  overlapping. The soft heel and the lower Achilles tendon lean with it, the arch sags so the inner
+  side of the midfoot bulges, and more of the outer toes show beyond the heel. A high arch tends the other way,
   with the heel tipped inward (Manoli and Graham 2005).
 */
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const TILT = 12; // degrees of outward heel tilt in state b
-const PIVOT: [number, number] = [500, 476]; // top of the heel bone, under the ankle bone
+const PIVOT: [number, number] = [500, 560]; // inside the heel bone: centre of the subtalar joint arcs
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
-/** Lean of the soft heel in state b: nothing above the ankle, full tilt below the top of the heel bone. */
+/** Lean of the soft heel in state b, about the same PIVOT as the heel bone: nothing above the ankle,
+ *  full tilt below the top of the heel bone. */
 const lean = (x: number, y: number): [number, number] => [
   x + Math.tan((TILT * Math.PI) / 180) * (y - PIVOT[1]) * smooth((y - 420) / 80),
   y,
@@ -52,13 +56,16 @@ const tibia =
 const fibula =
   'M566,30 L600,30 C600,150 602,250 604,320 C608,360 610,400 600,426 C594,438 580,442 570,436 ' +
   'C558,428 550,400 550,372 C550,340 556,300 558,250 C562,160 566,90 566,30 Z';
+/** Talus: its underside a concave arc of radius 90 about PIVOT. */
 const talus =
-  'M470,374 C490,368 528,368 546,374 C552,396 556,420 558,442 C556,456 548,464 538,468 ' +
-  'C516,472 486,472 466,468 C456,462 454,446 456,430 C458,410 462,390 470,374 Z';
+  'M470,374 C490,368 528,368 546,374 C552,396 556,420 558,442 C558,458 552,472 541,480 ' +
+  'A90,90 0 0,0 465,477 C458,472 454,452 456,430 C458,410 462,390 470,374 Z';
+/** Heel bone: its top a convex arc of radius 84 about PIVOT (a 6-unit joint space), the inner shelf
+ *  (sustentaculum tali) on the left. */
 const calcaneus =
-  'M432,480 C452,474 530,472 556,478 C562,502 566,540 562,566 C556,584 530,590 500,590 ' +
-  'C470,590 446,584 440,566 C436,544 440,516 446,500 C438,498 430,492 432,480 Z';
-const fatPad = 'M440,572 C456,594 544,594 562,572 C568,596 562,610 540,615 C514,620 486,620 460,615 C442,610 434,594 440,572 Z';
+  'M448,494 A84,84 0 0,1 562,503 C566,524 568,548 562,566 C556,584 530,590 500,590 ' +
+  'C470,590 446,584 440,566 C436,548 436,532 440,522 C432,516 428,506 432,500 C435,495 441,493 448,494 Z';
+const fatPad = 'M440,572 C456,594 544,594 562,572 C568,596 562,610 540,614 C514,617 484,616 462,610 C444,604 434,592 440,572 Z';
 const ptt =
   'M450,30 C449,160 447,260 444,356 C441,384 438,404 432,420 C428,436 424,448 420,468 ' +
   'L434,472 C434,464 436,456 438,448 C446,428 454,400 457,356 C460,260 463,160 464,30 Z';
@@ -76,7 +83,7 @@ const scene: XScene = {
   slug: 'flat-feet-high-arches',
   kind: 'inside',
   view: [60, 10, 900, 680],
-  tile: [315, 360, 405, 270],
+  tile: [280, 335, 441, 294],
   viewName: 'the lower right leg and heel from behind, standing, skin see-through',
   states: { a: 'Typical arch', b: 'Flat foot' },
   alt: {
@@ -85,24 +92,24 @@ const scene: XScene = {
   },
   labels: [
     { text: 'Shin bone (tibia)', at: [465, 232], to: [340, 196], anchor: 'end' },
-    { text: 'Posterior tibial tendon', at: [455, 300], to: [340, 290], anchor: 'end' },
+    { text: 'Arch tendon', at: [455, 300], to: [340, 290], anchor: 'end' },
     { text: 'Inner ankle bone', at: [424, 376], to: [340, 396], anchor: 'end' },
     { text: 'Arch, inner side', at: [391, 560], to: [340, 640], anchor: 'end', state: 'a' },
     { text: 'Arch, inner side', at: [351, 548], to: [330, 640], anchor: 'end', state: 'b' },
-    { text: 'Fibula', at: [584, 200], to: [662, 150] },
+    { text: 'Outer leg bone (fibula)', at: [584, 200], to: [662, 150] },
     { text: 'Achilles tendon', at: [524, 300], to: [662, 260] },
     { text: 'Outer ankle bone', at: [604, 410], to: [662, 380] },
     { text: 'Heel bone (calcaneus)', at: [550, 560], to: [662, 520], state: 'a' },
-    { text: 'Heel bone (calcaneus)', at: [565, 560], to: [662, 520], state: 'b' },
+    { text: 'Heel bone (calcaneus)', at: [548, 560], to: [662, 520], state: 'b' },
     { text: 'Outer toes', at: [664, 604], to: [720, 660], state: 'b' },
   ],
   points: [
     { state: 'a', at: [520, 604], text: 'Seen from behind, the heel bone usually sits nearly straight under the leg, and the Achilles tendon runs straight down to it.' },
-    { state: 'a', at: [412, 236], text: 'The posterior tibial tendon runs behind the inner ankle bone and under the foot to the arch. It helps hold up the arch.' },
+    { state: 'a', at: [412, 236], text: 'The arch tendon (posterior tibial tendon) runs behind the inner ankle bone and under the foot to the arch. It helps hold up the arch.' },
     { state: 'a', at: [372, 520], text: 'Arch height varies a great deal from person to person. Many flat or high-arched feet cause no trouble at all.' },
     { state: 'b', at: [556, 604], text: 'In a flat foot the heel bone tilts outward under the ankle, and the lower Achilles tendon bends with it.' },
     { state: 'b', at: [334, 500], text: 'The arch sags toward the floor and the inner side of the foot bulges, so most of the sole touches the ground.' },
-    { state: 'b', at: [398, 424], text: 'This strains the tendons and ligaments on the inside of the ankle. An arch that falls in adult life, often on one side, can mean this tendon is weakening.' },
+    { state: 'b', at: [398, 424], text: 'This can strain the tendons and ligaments on the inside of the ankle. An arch that falls in adult life, often on one side, can mean this tendon is weakening.' },
     { state: 'b', at: [704, 596], text: 'More of the outer toes show from behind. A high arch tends the other way: the heel tips inward and more weight falls on the heel and the ball of the foot.' },
   ],
   sources: [

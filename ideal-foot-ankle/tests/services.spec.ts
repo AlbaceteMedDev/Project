@@ -100,7 +100,13 @@ async function neighbourClashes(page: Page): Promise<string[]> {
         const below = boxes.filter((b) => Math.abs(b.r.left - a.r.left) < 2 && b.r.top > a.r.top).sort((x, y) => x.r.top - y.r.top)[0];
         for (const b of [right, below]) {
           if (!b) continue;
-          for (const key of ['pic', 'picSubject', 'picScale', 'picTone'] as const) {
+          // Two explainer diagrams: each is drawn for its own service, so they differ by drawing. Their
+          // subject, scale and tone fields describe the render they replaced, which neither card shows.
+          const keys =
+            a.el.dataset.picKind === 'diagram' && b.el.dataset.picKind === 'diagram'
+              ? (['pic'] as const)
+              : (['pic', 'picSubject', 'picScale', 'picTone'] as const);
+          for (const key of keys) {
             if (a.el.dataset[key] === b.el.dataset[key]) problems.push(`${a.el.dataset.service} / ${b.el.dataset.service}: same ${key} "${a.el.dataset[key]}"`);
           }
         }
@@ -164,7 +170,7 @@ test.describe('service pages', () => {
       for (const box of await page.locator('aside a[href^="tel:"]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) {
         expect(box).toBeGreaterThanOrEqual(44);
       }
-      await expect(page.locator('aside')).toContainText("Call for today's hours.");
+      await expect(page.locator('aside.svc__aside')).toContainText("Call for today's hours.");
 
       // JSON-LD parses and names the page.
       const ld = await jsonLd(page);
@@ -275,7 +281,7 @@ test.describe('indexes', () => {
     expect(listed.sort()).toEqual(conditions.map((s) => s.slug).sort());
     await expect(page.locator('#condition-list a[href^="/wound-care/"]')).toHaveCount(0);
     await expect(page.locator('.cond-area h2')).toHaveText(['Heel and arch', 'Forefoot and toes', 'Ankle, Achilles and top of the foot', 'Skin and nails']);
-    await expect(page.locator('a[href="/where-does-it-hurt/"]').last()).toBeVisible();
+    await expect(page.locator('main a[href="/where-does-it-hurt/"]').last()).toBeVisible();
   });
 
   test('/treatments/ lists the seventeen treatments in three groups and the care track', async ({ page }) => {
@@ -383,6 +389,8 @@ test.describe('320px reflow', () => {
       expect(overflow).toBeLessThanOrEqual(1);
       const wide = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('main *')]
+          // Shapes inside an <svg> may run past its frame; the svg clips them, so measure the svg itself.
+          .filter((el) => !(el instanceof SVGElement && !(el instanceof SVGSVGElement)))
           .filter((el) => el.checkVisibility() && el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
           .map((el) => `${el.tagName.toLowerCase()}.${el.className}`)
           .slice(0, 5),

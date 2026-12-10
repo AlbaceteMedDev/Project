@@ -82,7 +82,7 @@ const scene: XScene = {
   slug: 'fractures',
   kind: 'inside',
   view: [0, -25, 735, 910],
-  tile: [10, 420, 435, 290],
+  tile: [10, 430, 435, 290],
   viewName: 'outer half of the front of the right foot, bones seen from above',
   states: { a: 'Healthy', b: 'Common fractures' },
   alt: {
@@ -101,7 +101,7 @@ const scene: XScene = {
   ],
   points: [
     { state: 'a', at: z([436, 540]), text: 'The long bones behind the toes, the metatarsals, take load with every step, and more with running and jumping.' },
-    { state: 'a', at: z([520, 612]), text: 'On the outer edge, the base of the fifth metatarsal has a knob where a tendon from the outer side of the leg attaches.' },
+    { state: 'a', at: z([524, 588]), text: 'On the outer edge, the base of the fifth metatarsal has a knob where a tendon from the outer side of the leg attaches.' },
     { state: 'a', at: z([548, 300]), text: 'Each toe is a short row of small bones, out in front where they are easily stubbed.' },
     { state: 'b', at: z([410, 470]), text: 'A stress fracture is a hairline crack that builds up when a bone is loaded again and again, as with a fast increase in running or walking. It may not show on the first X-ray.' },
     { state: 'b', at: z([524, 588]), text: 'Rolling the ankle can pull on the tendon attached there hard enough to break the base of the fifth metatarsal.' },

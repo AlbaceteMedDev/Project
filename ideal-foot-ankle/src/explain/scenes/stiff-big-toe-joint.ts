@@ -7,8 +7,9 @@ import type { XScene } from '../types';
   circle of 10 mm radius, the centre the toe turns about), the shaft about 14 mm tall and tilted down
   20 degrees toward the toes; the joint space about 2 mm; first bone of the big toe (proximal phalanx)
   about 30 mm long and its base about 15 mm tall; end bone (distal phalanx) about 23 mm long; a
-  sesamoid about 12 by 7 mm under the head; skin about 4 to 5 mm over the top of the joint and about
-  20 mm under the ball of the foot.
+  sesamoid about 12 by 7 mm under the head; skin about 4 to 5 mm over the top of the joint; under the
+  ball of the foot about 25 mm from the centre of the head to the skin, which leaves about 8 mm of soft
+  tissue under the sesamoid.
   Healthy: the toe bent up about 70 degrees from the line of the metatarsal. Stiff joint (hallux
   rigidus, Coughlin and Shurnas 2003): the cartilage worn thin, mostly on top of the head; a spur on the
   top edge of the metatarsal head and a smaller one on the top of the toe bone's base; the toe bent up
@@ -58,9 +59,9 @@ const headCart = (a0: number, a1: number) => smooth(arc(a0, a1, 82.5, 82.5, 12),
 /* The toe, drawn along its own axis from the joint centre; turned to angle A in the picture. */
 const toeFrame = frame(A);
 const pp: P[] = [
-  [76, -60], [120, -52], [200, -38], [272, -40], [306, -37], [332, -22], [339, 0], [332, 22], [306, 38],
-  [272, 42], [200, 41], [120, 54], [78, 62],
-  [86, 42], [91.5, 21], [93.5, 0], [91.5, -21], [86, -42],
+  [120, -52], [200, -38], [272, -40], [306, -37], [332, -22], [339, 0], [332, 22], [306, 38],
+  [272, 42], [200, 41], [120, 54], [101, 61.5], [90, 62.5], [83.5, 58.5], [81, 51.5],
+  [84, 43.5], [91.5, 21], [93.5, 0], [91.5, -21], [84, -43.5], [81, -51.5], [83.5, -58.5], [90, -62.5], [101, -61.5],
 ];
 const dp: P[] = [
   [331, -36], [362, -38], [400, -28], [442, -23], [482, -26], [506, -19], [515, 0], [506, 18], [482, 25],
@@ -68,37 +69,40 @@ const dp: P[] = [
   [339, 22], [343, 10], [344.5, 0], [343, -10], [339, -22],
 ];
 const nail: P[] = [[404, -44], [470, -51], [522, -48], [542, -36], [538, -33], [518, -42], [470, -45], [406, -38]];
-const phalanxSpur: P[] = [[80, -58], [86, -70], [98, -77], [112, -70], [118, -55]];
+const phalanxSpur: P[] = [[84, -61], [83, -71], [90, -77], [104, -73], [118, -55]];
 
 /* Skin: the forefoot stays put; the toe's skin turns with it, joined over and under the joint. */
 const top: P[] = [[-200, 150], [-40, 176], [80, 200], [200, 226], [300, 262], [355, 300]];
-const sole: P[] = [[300, 602], [170, 598], [40, 586], [-80, 570], [-200, 556]];
+const sole: P[] = [[300, 630], [170, 625], [40, 608], [-80, 586], [-200, 566]];
 const toeSkin: P[] = [
   [150, -82], [260, -68], [360, -62], [440, -59], [512, -54], [548, -32], [562, 0], [552, 32], [516, 58],
   [440, 86], [360, 92], [270, 96], [210, 103], [168, 118],
 ];
 const TOP_END = -112; // where the forefoot's skin meets the joint, in degrees about J
-const BALL = 100; // the ball of the foot, under the sesamoid
+const BALL = 100; // the ball of the foot, under the sesamoid (angle about J; the skin there is 200 from J)
+/* Over the spur (state b only, toe at angle B) the skin rises in one smooth hump about 4 mm over the
+   spur, then runs level into the toe's own skin, so the two join without a step. */
+const HUMP: P[] = [[386, 295], [414, 287], [440, 283], [464, 287], [487, 300], [512, 314]];
 function skin(dir: number, spur: boolean): string {
-  const turn = frame(dir);
-  const ds = -62 + dir; // where the toe's own skin starts on top
-  const ps = 42 + dir; // and underneath
-  const n = Math.max(1, Math.round((ds - TOP_END) / 5));
-  const overTop =
-    ds > TOP_END + 2
-      ? Array.from({ length: n + 1 }, (_, i) => {
-          const a = TOP_END + ((ds - TOP_END) * i) / n;
-          return pol(a, 118 + (spur ? 24 * Math.exp(-(((a + 92) / 20) ** 2)) : 0));
-        })
-      : [pol(TOP_END, 118)];
-  const under = Array.from({ length: 13 }, (_, i) => pol(ps + ((BALL - ps) * i) / 12, 170 + 25 * (1 - i / 12) ** 2));
-  return smooth([...top, ...overTop, ...toeSkin.map(turn), ...under, ...sole]);
+  const ps = 42 + dir; // where the toe's own skin ends underneath
+  const overTop = spur ? HUMP : [pol(TOP_END, 118)];
+  const under = Array.from({ length: 13 }, (_, i) => pol(ps + ((BALL - ps) * i) / 12, 200 + 5 * (1 - i / 12) ** 2));
+  return smooth([...top, ...overTop, ...toeSkin.map(frame(dir)), ...under, ...sole]);
 }
 
-/* The spur on top of the metatarsal head, and the worn surface beside it. */
+/* The spur on top of the metatarsal head. Its base lies on the head's outline (the radii are measured
+   from the outline drawn above, so no part of it sits inside the bone), from the neck to the edge of the
+   joint surface; it tapers into the neck behind and rises as a ridge whose crest leans forward, toward
+   the toe base it blocks. */
+const OUTLINE: [number, number][] = [
+  [-65, 80.3], [-68, 80.3], [-72, 80.3], [-76, 80.3], [-80, 80.2], [-84, 80.2], [-88, 80.1], [-92, 79.9],
+  [-96, 78.5], [-100, 77.7], [-104, 77.9], [-108, 79.6], [-112, 82.8], [-116, 86.5],
+];
 const spur = smooth([
-  ...arc(-124, -76, 79, 79, 5),
-  pol(-70, 94), pol(-77, 116), pol(-90, 126), pol(-105, 120), pol(-117, 104), pol(-125, 90),
+  ...OUTLINE.map(([a, r]) => pol(a, r)),
+  ...[[-113, 89], [-107, 94], [-100, 101], [-93, 107.5], [-87, 112.5], [-81, 116.5], [-76, 117], [-72, 112], [-69.5, 104], [-68, 95], [-66.5, 87]].map(
+    ([a, r]) => pol(a, r),
+  ),
 ]);
 /** An ellipse centred at c, tilted by deg. */
 const ellipse = (c: P, rx: number, ry: number, deg: number) =>
@@ -120,7 +124,7 @@ const R = 610; // radius of the arrow that shows how far the toe bends
 const scene: XScene = {
   slug: 'stiff-big-toe-joint',
   kind: 'inside',
-  view: [-10, -60, 1100, 700],
+  view: [-10, -60, 1100, 750],
   tile: [220, 190, 420, 280],
   viewName: 'the big toe joint from the inner side, close up, skin see-through',
   states: { a: 'Healthy', b: 'Stiff big toe joint' },
@@ -131,18 +135,18 @@ const scene: XScene = {
   labels: [
     { text: 'First metatarsal', at: mtFrame([-420, 0]), to: [70, 90], anchor: 'start' },
     { text: 'Big toe joint', at: pol(12, 88), to: [700, 520] },
-    { text: 'Sesamoid', at: SES, to: [300, 622], anchor: 'end' },
+    { text: 'Sesamoid', at: SES, to: [300, 674], anchor: 'end' },
     { text: 'Big toe', at: toeA([200, 0]), to: [790, 150], state: 'a' },
     { text: 'Big toe', at: toeB([200, 0]), to: [790, 150], state: 'b' },
     { text: 'Cartilage', at: pol(55, 82.5), to: [700, 592], state: 'a' },
-    { text: 'Worn cartilage', at: pol(-60, 82.5), to: [560, 190], state: 'b' },
-    { text: 'Bone spur', at: pol(-92, 116), to: [330, 190], anchor: 'end', state: 'b' },
+    { text: 'Worn cartilage', at: pol(-50, 82.5), to: [560, 190], state: 'b' },
+    { text: 'Bone spur', at: pol(-86, 104), to: [330, 190], anchor: 'end', state: 'b' },
   ],
   points: [
     { state: 'a', at: pol(-102, 168), text: 'The big toe joint has to bend upward every time you push off to take a step.' },
-    { state: 'a', at: pol(40, 132), text: 'Smooth cartilage covers the ends of both bones, so they glide over each other easily.' },
+    { state: 'a', at: pol(28, 138), text: 'Smooth cartilage covers the ends of both bones, so they glide over each other easily.' },
     { state: 'b', at: pol(-62, 44), text: 'In a stiff big toe joint (hallux rigidus) the cartilage wears thin, usually from wear-and-tear arthritis, and bending becomes painful.' },
-    { state: 'b', at: pol(-142, 150), text: 'The body lays down extra bone along the edges of the joint. A spur on top forms a hard bump that can rub inside shoes.' },
+    { state: 'b', at: pol(-124, 124), text: 'The body lays down extra bone along the edges of the joint. A spur on top forms a hard bump that can rub inside shoes.' },
     { state: 'b', at: pol(-2, R), text: 'The spur and the worn joint stop the toe bending up as far. Pushing off, squatting and shoes with a heel tend to hurt first.' },
   ],
   sources: [
@@ -159,7 +163,7 @@ const scene: XScene = {
 <g class="only-b">
   <path class="x-cart" style="stroke-width:2" d="${headCart(-22, 12)}"/>
   <path class="x-cart" style="stroke-width:2" d="${headCart(34, 94)}"/>
-  <path class="x-fault-line" style="stroke-width:3" d="${headCart(-76, -32)}"/>
+  <path class="x-fault-line" style="stroke-width:3" d="${headCart(-63, -32)}"/>
   <path class="x-fault" d="${spur}"/>
 </g>
 <g class="x-move" style="--rot:${TURN}deg;--tx:-5px;--ty:1px;transform-origin:${J[0]}px ${J[1]}px">
@@ -167,12 +171,12 @@ const scene: XScene = {
   <path class="x-bone" d="${toePath(dp)}"/>
   <path class="x-nail" d="${toePath(nail)}"/>
   <path class="x-cart" d="${smooth(arc(-40, 40, 41, 41, 8, [300, 0]).map(toeFrame), false)}"/>
-  <path class="x-cart only-a" d="${smooth(arc(-36, 36, 91, 91, 10, [0, 0]).map(toeFrame), false)}"/>
-  <path class="x-cart only-b" style="stroke-width:2" d="${smooth(arc(4, 34, 91, 91, 6, [0, 0]).map(toeFrame), false)}"/>
+  <path class="x-cart only-a" d="${smooth(arc(-30, 30, 91, 91, 10, [0, 0]).map(toeFrame), false)}"/>
+  <path class="x-cart only-b" style="stroke-width:2" d="${smooth(arc(4, 30, 91, 91, 6, [0, 0]).map(toeFrame), false)}"/>
   <path class="x-fault only-b" d="${toePath(phalanxSpur)}"/>
 </g>
-<path class="x-arrow only-a" d="${smooth(arc(8, A + 4, R, R, 12), false)}"/>
-<path class="x-arrow only-b" d="${smooth(arc(8, B + 4, R, R, 6), false)}"/>
+<path class="x-arrow only-a" d="${smooth(arc(20, A + 4, R, R, 14), false)}"/>
+<path class="x-arrow only-b" d="${smooth(arc(20, B + 4, R, R, 7), false)}"/>
 `,
 };
 
