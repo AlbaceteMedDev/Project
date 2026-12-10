@@ -1787,15 +1787,15 @@ html[data-scheme='dark'] .svc-urgent {
 
   /*
     A stage band keeps its authored dark colours (see .stage-band above). In forced light themes the
-    system Highlight is a dark navy and ButtonText is black, both close to the stage's near-black ground,
-    so a pressed toggle there is drawn as a white fill with dark text, and the others with a light edge.
-    This holds in forced light and forced dark alike, because the ground is the same in both.
+    system Highlight is a dark navy and ButtonText is black, both close to the stage's near-black ground.
+    A pressed toggle there keeps the Highlight fill, like every other pressed toggle, and gains a white
+    edge and ring so its shape shows on the stage; the others get a light edge. This holds in forced
+    light and forced dark alike, because the ground is the same in both.
   */
   .stage-band [aria-pressed='true'] {
-    background: #fff !important;
-    color: #05070b !important;
     border-color: #fff !important;
-    outline-color: #fff;
+    outline: 3px solid #fff;
+    outline-offset: 2px;
   }
 
   .stage-band button[aria-pressed='false'] {

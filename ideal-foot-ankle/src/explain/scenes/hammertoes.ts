@@ -210,10 +210,10 @@ const scene: XScene = {
     b: 'The toe bends down sharply at its middle joint, so the knuckle rises up against the toe box and the tip presses into the insole. An orange corn sits on top of the knuckle where it rubs the shoe, and a smaller one at the tip.',
   },
   labels: [
-    { text: 'Long foot bone (metatarsal)', at: mt([-300, 0]), to: [-40, 205], anchor: 'start' },
-    { text: 'Tendon on top (extensor)', at: mt([-170, -60]), to: [370, 205], anchor: 'start' },
-    { text: 'Shoe', at: [872, 395], to: [890, 205], anchor: 'start' },
-    { text: 'Tendon underneath (flexor)', at: mt([-200, 58]), to: [-40, 672], anchor: 'start' },
+    { text: 'Long foot bone (metatarsal)', at: mt([-60, 0]), to: [140, 205], anchor: 'middle' },
+    { text: 'Tendon on top (extensor)', at: mt([0, -80]), to: [370, 205], anchor: 'start' },
+    { text: 'Shoe', at: [790, 349], to: [890, 205], anchor: 'start' },
+    { text: 'Tendon underneath (flexor)', at: [270, 509], to: [150, 672], anchor: 'middle' },
     { text: 'Toe bones (phalanges)', at: fa.pp([220, 0]), to: [520, 672], anchor: 'start', state: 'a' },
     { text: 'Middle joint', at: fa.PIP, to: [690, 262], anchor: 'start', state: 'a' },
     { text: 'Bent middle joint', at: fb.PIP, to: [690, 262], anchor: 'start', state: 'b' },
@@ -224,7 +224,7 @@ const scene: XScene = {
     { state: 'a', at: mt([-60, -66]), text: 'Tendons on top pull the toe straight and tendons underneath bend it down. When the two sides balance, the toe lies flat with room above it in the shoe.' },
     { state: 'b', at: fb.mp([55, 0]), text: 'In a hammertoe the middle joint bends down and stays bent, most often in the second, third or fourth toe. It is flexible at first and can stiffen over time.' },
     { state: 'b', at: add(KNUCKLE, [40, -34]), text: 'The raised knuckle rubs against the top of the shoe, and a corn forms on top of it.' },
-    { state: 'b', at: add(TIP, [56, -4]), text: 'The tip of the toe presses down into the shoe, where a corn or callus can form too.' },
+    { state: 'b', at: add(TIP, [48, -4]), text: 'The tip of the toe presses down into the shoe, where a corn or callus can form too.' },
     { state: 'b', at: fb.pp([150, 66]), text: 'The tendons that bend the toe win over the ones that straighten it. Short or narrow shoes, high heels, a long second toe and a bunion can all play a part.' },
   ],
   sources: [
