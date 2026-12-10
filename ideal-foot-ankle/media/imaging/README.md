@@ -54,9 +54,13 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
 - Each detector pixel integrates linear attenuation along its ray (trilinear ray marching at 0.6
   voxel steps with per-pixel jitter) through an attenuation volume built from the labels with
   partial-volume mixing; cancellous bone is a marrow/trabecula mix following the trabecular
-  texture. The sesamoid view integrates only a slab around the metatarsal heads.
-- The leg continues above the phantom top as a mirror-repeat of its top 24 mm (below the bone end
-  caps) up to 0.75 L, so the tibia and fibula run out of the field as they do on a real film.
+  texture. The sesamoid view integrates only a slab around the metatarsal heads; its rays run
+  nearly along the metatarsal shafts, so its line integrals get a 0.38 mm blur across the shafts
+  (`look.aaMm`) that removes the voxel staircase of the cortex, which would show as fine stripes.
+- The leg continues above the baked top as its top cross-section extruded upwards, fading out at
+  a height set per view (`leg` in VIEWS): past the upper field edge on the ankle views, just above
+  the plafond on the seated medial oblique, so the tibia and fibula run out of the field as they
+  do on a real film.
 - Detector: scatter halo (10 %, 12 mm), quantum noise in the log domain (σ = 1/√(N·E)),
   logarithmic compression of thick overlaps, range compression (the 20 mm background is replaced
   by a saturating level and the local detail is boosted 1.3×), unsharp masking at 1.2 mm and a
@@ -167,40 +171,40 @@ no browser is needed. Output is deterministic: noise and textures are seeded fro
 
 ## Timings
 
-Measured on the build machine (3 worker threads), full atlas, while other jobs shared the
-machine. On an idle machine the same bake took 17.8 s; with the volume cached (`.cache/`) the
-bake is a 0.7 s read. Slice series are rendered in pairs (both windows or both sequences from one
-pass), so a pair's time is listed once.
+Measured on the build machine (3 worker threads), full atlas, while two other builds shared its
+four cores, so the figures are pessimistic (an idle machine baked the volume in 17.8 s). With the
+volume cached (`.cache/`) the bake is a read of under a second. Slice series are rendered in
+pairs (both windows or both sequences from one pass), so a pair's time is listed once.
 
 | Stage | Time |
 | --- | ---: |
-| Structure survey (cached afterwards) | 5.0 s |
-| Volume bake at 0.5 mm, 3 threads: 271 × 305 × 583 = 48.2 M voxels, 74 % skipped as air, 12.7 M evaluated, 1.88 M boundary voxels supersampled 2×2×2 (blocks 2.0 s, voxels 8.3 s, supersampling 18.5 s) | 28.8 s |
-| xray-foot-dp (1 image) | 12.6 s |
-| xray-foot-lat (1 image) | 9.9 s |
-| xray-foot-obl (1 image) | 5.6 s |
-| xray-ankle-ap (1 image) | 14.3 s |
-| xray-ankle-mortise (1 image) | 14.1 s |
-| xray-ankle-lat (1 image) | 9.9 s |
-| xray-sesamoid-axial (1 image) | 4.5 s |
-| xray-calcaneal-axial (1 image) | 14.2 s |
-| ct-sag (2 series, 58 images) | 12.6 s |
-| ct-ax (2 series, 68 images) | 12.0 s |
-| ct-cor (2 series, 72 images) | 6.9 s |
-| mri-sag (2 series, 42 images) | 13.6 s |
-| mri-ax (2 series, 82 images) | 21.8 s |
-| mri-cor (2 series, 66 images) | 21.0 s |
-| mri-fore (2 series, 60 images) | 16.4 s |
-| us-plantar-fascia-long (1 image) | 1.3 s |
-| us-achilles-long (1 image) | 1.3 s |
-| us-atfl-long (1 image) | 0.7 s |
-| us-interspace3-short (1 image) | 1.3 s |
-| section-nail-transverse (1 image) | 23.1 s |
-| section-nail-sagittal (1 image) | 29.0 s |
-| section-skin-layers (1 image) | 20.1 s |
-| Export (WebP, all series) | 33.1 s |
-| Contact sheets and overlay check | 7.8 s |
-| **Total** | **341.8 s** |
+| Structure survey (cached afterwards) | 12.1 s |
+| Volume bake at 0.5 mm, 3 threads: 48.2 M voxels, 21.6 M evaluated, 3.03 M boundary voxels supersampled 2×2×2 (blocks 3.0 s, voxels 21.6 s, supersampling 36.8 s) | 61.9 s |
+| xray-foot-dp (1 image) | 5.2 s |
+| xray-foot-lat (1 image) | 5.7 s |
+| xray-foot-obl (1 image) | 3.4 s |
+| xray-ankle-ap (1 image) | 6.3 s |
+| xray-ankle-mortise (1 image) | 6.9 s |
+| xray-ankle-lat (1 image) | 5.5 s |
+| xray-sesamoid-axial (1 image) | 2.8 s |
+| xray-calcaneal-axial (1 image) | 7.7 s |
+| ct-sag (2 series, 58 images) | 8.9 s |
+| ct-ax (2 series, 68 images) | 8.7 s |
+| ct-cor (2 series, 70 images) | 5.4 s |
+| mri-sag (2 series, 44 images) | 15.0 s |
+| mri-ax (2 series, 80 images) | 18.3 s |
+| mri-cor (2 series, 66 images) | 16.3 s |
+| mri-fore (2 series, 60 images) | 15.0 s |
+| us-plantar-fascia-long (1 image) | 1.9 s |
+| us-achilles-long (1 image) | 1.5 s |
+| us-atfl-long (1 image) | 2.7 s |
+| us-interspace3-short (1 image) | 2.6 s |
+| section-nail-transverse (1 image) | 59.4 s |
+| section-nail-sagittal (1 image) | 38.8 s |
+| section-skin-layers (1 image) | 56.5 s |
+| Export (WebP, all series) | 14.0 s |
+| Contact sheets and overlay check | 3.9 s |
+| **Total** | **388.0 s** |
 
 ## What is simulated and what is simplified
 

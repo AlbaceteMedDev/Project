@@ -194,7 +194,7 @@ const scene: XScene = {
     { text: 'Worn cartilage', at: [565, r1(domeY(565) - worn(565) / 2)], to: [900, 320], anchor: 'start', state: 'b' },
     { text: 'Inner ankle bone', at: [790, 470], to: [900, 440], anchor: 'start' },
     { text: 'Joint capsule', at: [706, 586], to: [900, 560], anchor: 'start', state: 'a' },
-    { text: 'Bone spurs', at: settled([700, 592]), to: [900, 560], anchor: 'start', state: 'b' },
+    { text: 'Bone spurs', at: [700, 592], to: [900, 560], anchor: 'start', state: 'b' },
     { text: 'Ankle bone (talus)', at: [590, 600], to: [900, 760], anchor: 'start' },
     { text: 'Ligament', at: [372, 280], to: [130, 220], anchor: 'end' },
     { text: 'Lining (synovium)', at: [362, 360], to: [130, 320], anchor: 'end', state: 'a' },

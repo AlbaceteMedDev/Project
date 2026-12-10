@@ -212,7 +212,7 @@ const scene: XScene = {
   labels: [
     { text: 'Long foot bone (metatarsal)', at: mt([-60, 0]), to: [140, 205], anchor: 'middle' },
     { text: 'Tendon on top (extensor)', at: mt([0, -80]), to: [370, 205], anchor: 'start' },
-    { text: 'Shoe', at: [790, 349], to: [890, 205], anchor: 'start' },
+    { text: 'Shoe', at: [790, 349], to: [955, 290], anchor: 'start' },
     { text: 'Tendon underneath (flexor)', at: [270, 509], to: [150, 672], anchor: 'middle' },
     { text: 'Toe bones (phalanges)', at: fa.pp([220, 0]), to: [520, 672], anchor: 'start', state: 'a' },
     { text: 'Middle joint', at: fa.PIP, to: [690, 262], anchor: 'start', state: 'a' },

@@ -26,7 +26,7 @@ const scene: XScene = {
     { text: 'Toe bone', at: [400, 292], to: [190, 270], anchor: 'end' },
     { text: 'Nerve and artery', at: [298, 428], to: [190, 400], anchor: 'end' },
     { text: 'Fat pad', at: [470, 460], to: [190, 500], anchor: 'end' },
-    { text: 'Nail edge in skin', at: [690, 232], to: [830, 300], state: 'b' },
+    { text: 'Nail edge in skin', at: [689, 214], to: [830, 265], state: 'b' },
     { text: 'Swollen fold', at: [726, 168], to: [830, 120], state: 'b' },
   ],
   points: [

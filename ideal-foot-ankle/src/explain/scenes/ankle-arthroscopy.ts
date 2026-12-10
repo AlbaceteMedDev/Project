@@ -140,7 +140,7 @@ const scene: XScene = {
     { text: 'Cartilage', at: [607, 330], to: [800, 300] },
     { text: 'Outer ankle bone', at: [690, 420], to: [800, 430] },
     { text: 'Achilles tendon', at: [540, 672], to: [800, 700] },
-    { text: 'Scar tissue', at: [650, 280], to: [800, 214], state: 'a' },
+    { text: 'Scar tissue', at: [650, 280], to: [750, 100], state: 'a' },
     { text: 'Camera (arthroscope)', at: [291, 104], to: [258, 114], anchor: 'end', state: 'b' },
     { text: 'Shaver', at: [712, 90], to: [800, 120], state: 'b' },
   ],
