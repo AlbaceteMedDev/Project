@@ -1,0 +1,75 @@
+---
+/**
+ * Notes. "Good to know" as numbered notes under a wide strip of the page's own diagram, the treatment
+ * at work (the second state). The notes keep their words; groupsOf sorts them when they sort cleanly and
+ * always puts the ones that already say when to call last, under "When to call". The numbers run on
+ * across the groups.
+ *
+ * In a side-by-side pair (comparison-led pages) the notes take one column.
+ *
+ * Every group's <ul> is a direct child of the <section>, so the section's items are its `section > ul > li`.
+ *
+ * Props
+ *   section   Section (archetypes.ts)
+ *   groups    ItemGroup[] (groupsOf)
+ *   scene     XScene
+ *   art       The art id passed to sceneArt
+ *   card?     True inside a pair
+ *   box?      The crop (picturesOf in page-plan.ts); else the strip, or the card's crop in a pair
+ *   class?
+ */
+import type { Box } from '../../explain/render';
+import type { XScene } from '../../explain/types';
+import SceneCrop from './SceneCrop.astro';
+import { leadFor, type ItemGroup, type Section } from './archetypes';
+import { cardBox, stripAround } from './teach';
+
+interface Props {
+  section: Section;
+  groups: ItemGroup[];
+  scene: XScene;
+  art: string;
+  card?: boolean;
+  box?: Box;
+  class?: string;
+}
+
+const { section, groups, scene, art, card = false, box: asked, class: className } = Astro.props;
+const box = asked ?? (card ? cardBox(scene, 'b') : stripAround(scene));
+let n = 0;
+const numbered = groups.map((g) => ({ ...g, rows: g.items.map((text) => ({ text, n: ++n })) }));
+const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const body = section.body ? paragraphs(section.body) : [];
+---
+
+<section class:list={['arc', 'arc-notes', card && 'arc-notes--card', className]} aria-labelledby={section.id} data-kind="list" data-list="notes">
+  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+  <SceneCrop class="arc-notes__pic" art={art} box={box} state="b" />
+  {
+    numbered.map((group) => (
+      <Fragment>
+        {group.label && <h3 class="arc-group">{group.label}</h3>}
+        <ul class="arc-items arc-notes__list">
+          {group.rows.map((row) => {
+            const { lead, rest } = leadFor(section, row.text);
+            return (
+              <li>
+                <span class="arc-num" aria-hidden="true">
+                  {row.n}
+                </span>
+                {rest ? (
+                  <span class="arc-item">
+                    <span class="arc-lead">{lead}</span> <span class="arc-rest">{rest}</span>
+                  </span>
+                ) : (
+                  <span class="arc-item arc-item--one">{lead}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Fragment>
+    ))
+  }
+  {body.map((p) => <p>{p}</p>)}
+</section>

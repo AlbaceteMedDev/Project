@@ -1,0 +1,78 @@
+---
+/**
+ * FitList. "Who it may help" (a treatment) or "Who gets it" (a wound) beside a tall crop of the page's
+ * own diagram: the first state when it shows the problem before care, else the problem itself (fitState
+ * in teach.ts). One item per row, set large, in the page's own words. When an item names a condition
+ * page, a chip under it opens that page (each page once per block, at its first mention).
+ *
+ * In a side-by-side pair (comparison-led pages) the crop sits above the list.
+ *
+ * Props
+ *   section   Section (archetypes.ts)
+ *   scene     XScene
+ *   art       The art id passed to sceneArt
+ *   named     Condition pages each item names, by item
+ *   card?     True inside a pair: the crop above the list, full width, at the card aspect
+ *   box?      The crop (picturesOf in page-plan.ts); else fitBox, or the card's crop in a pair
+ *   class?
+ */
+import type { Box } from '../../explain/render';
+import type { XScene } from '../../explain/types';
+import { servicePath, shortTitle, type Service } from '../../lib/services';
+import Icon from '../ui/Icon.astro';
+import SceneCrop from './SceneCrop.astro';
+import type { Section } from './archetypes';
+import { cardBox, fitBox, fitState, problemOnLeft } from './teach';
+
+interface Props {
+  section: Section;
+  scene: XScene;
+  art: string;
+  named: Service[][];
+  card?: boolean;
+  box?: Box;
+  class?: string;
+}
+
+const { section, scene, art, named, card = false, box: asked, class: className } = Astro.props;
+const items = section.items ?? [];
+const state = fitState(scene);
+const box = asked ?? (card ? cardBox(scene, state) : fitBox(scene, state));
+const flip = !card && problemOnLeft(scene);
+const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const body = section.body ? paragraphs(section.body) : [];
+const rows = 2 + body.length;
+---
+
+<section
+  class:list={['arc', 'arc-fit', card && 'arc-fit--card', flip && 'arc-fit--flip', className]}
+  aria-labelledby={section.id}
+  data-kind="list"
+  data-list="fit"
+  style={`--rows: ${rows}; --span: ${rows + 1}`}
+>
+  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+  <SceneCrop class="arc-fit__pic" art={art} box={box} state={state} />
+  <ul class="arc-items arc-fit__list">
+    {
+      items.map((item, i) => (
+        <li>
+          <span class="arc-fit__text">{item}</span>
+          {(named[i] ?? []).length > 0 && (
+            <ul class="arc-chips">
+              {(named[i] ?? []).map((s) => (
+                <li>
+                  <a class="arc-chip" href={servicePath(s)}>
+                    {shortTitle(s)}
+                    <Icon name="arrow-right" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+  {body.map((p) => <p>{p}</p>)}
+</section>

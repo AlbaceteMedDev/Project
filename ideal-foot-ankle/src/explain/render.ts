@@ -58,7 +58,7 @@ export function partsList(scene: XScene) {
   return [...parts.values()];
 }
 
-type Box = [number, number, number, number];
+export type Box = [number, number, number, number];
 
 /** The narrowest picture width (CSS px) the compact view is drawn for, and its marker radius there. */
 export const COMPACT_MIN_PX = 248;
@@ -154,6 +154,22 @@ function defs(uid: string, fade: Box): string {
 <mask id="${uid}-fx" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${uid}-gx)"/></mask>
 <mask id="${uid}-fy" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${uid}-gy)"/></mask>
 </defs>`;
+}
+
+/**
+ * The scene's art once, faded at the edges of its view, as a group other SVGs on the page draw with
+ * <use href="#<uid>-art">: any crop of the scene, in either state, for the weight of a few attributes.
+ * The group carries `xp-svg` so the colour roles in explain.css reach every copy; `xp-art` lets a copy
+ * take its state from the --xp-k custom property on its own SVG (0 is state a, 1 is state b). The
+ * returned SVG draws nothing itself. A copy sets --glow, --haze and --arrow (see `artVars`).
+ */
+export function sceneArt(scene: XScene, uid: string): string {
+  return `<svg class="xp-svg xp-def" aria-hidden="true" focusable="false" style="${artVars(uid)}"><defs>${defs(uid, scene.view)}<g id="${uid}-art" class="xp-svg xp-art"><g mask="url(#${uid}-fy)"><g class="x-art" mask="url(#${uid}-fx)">${scene.art}</g></g></g></defs></svg>`;
+}
+
+/** The custom properties a copy of `sceneArt` needs on its SVG for glows, hazes and arrowheads. */
+export function artVars(uid: string): string {
+  return `--glow:url(#${uid}-glow);--haze:url(#${uid}-haze);--arrow:url(#${uid}-arrow)`;
 }
 
 /** The overlap of two boxes: the part of the crop the scene's view covers. */

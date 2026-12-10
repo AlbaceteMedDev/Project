@@ -54,6 +54,26 @@
   --c-azure-600: #0b6fd3; /* button hover on white, white label */
   --c-azure-700: #085aad; /* links on white */
 
+  /* Region hues: one per area of the foot on the service pages (see [data-region] below). Each has a
+     text colour on dark (300), a mark colour on dark (400) and a text and mark colour on light (700).
+     None is azure: azure is the accent and the link colour, so a hued numeral or chip never reads as a
+     link (contrast.mjs fails a region hue that equals the link or accent colour). */
+  --c-teal-300: #5fd3c3;
+  --c-teal-400: #2fb4a2;
+  --c-teal-700: #0a6b61;
+  --c-violet-300: #b9abff;
+  --c-violet-400: #9480ff;
+  --c-violet-700: #5a40cc;
+  --c-green-300: #7fd6a0;
+  --c-green-400: #3fb86c;
+  --c-green-700: #1a6e3a;
+  --c-rose-300: #ff9fc4;
+  --c-rose-400: #f0669e;
+  --c-rose-700: #ad2359;
+  --c-plum-300: #e2a8f0;
+  --c-plum-400: #c873dc;
+  --c-plum-700: #852a99;
+
   /* ---- role colours: the frame follows the colour scheme, stages do not ---- */
   --bg: #ffffff; /* page */
   --bg-soft: #f4f5f7; /* alternate bands, cards */
@@ -156,6 +176,70 @@
 .stage--2 {
   --bg: #0c0f15;
   --bg-soft: #171b24;
+}
+
+/*
+  Region hues. A service page sets data-region from its body zones: heel and arch, the forefoot (toes,
+  big-toe joint, ball), the ankle (ankle, Achilles, top of the foot), nails and skin, and wound care.
+    --region        marks: list markers, step treads, lit zones on a map. 3:1 on every surface
+    --region-ink    words in the hue: step numerals, group labels, chips. 4.5:1 on bg, bg-soft and
+                    bg-sunk, in both schemes and on a stage
+  A region hue marks things (treads, numerals, group labels, chips, rings, map fills); it is never a panel
+  background. Azure stays the action and link colour, and warm stays urgent-only.
+  Like the role tokens: a light fallback, then light / dark pairs. They are not remapped on a stage:
+  light-dark() follows the stage's dark colour-scheme, so a stage inside a page shows the dark values.
+  `node src/styles/contrast.mjs` checks every region.
+*/
+[data-region='ankle'] {
+  --region: var(--c-plum-700);
+  --region-ink: var(--c-plum-700);
+}
+
+[data-region='heel'] {
+  --region: var(--c-teal-700);
+  --region-ink: var(--c-teal-700);
+}
+
+[data-region='forefoot'] {
+  --region: var(--c-violet-700);
+  --region-ink: var(--c-violet-700);
+}
+
+[data-region='skin'] {
+  --region: var(--c-green-700);
+  --region-ink: var(--c-green-700);
+}
+
+[data-region='wound'] {
+  --region: var(--c-rose-700);
+  --region-ink: var(--c-rose-700);
+}
+
+@supports (color: light-dark(#fff, #000)) {
+  [data-region='ankle'] {
+    --region: light-dark(var(--c-plum-700), var(--c-plum-400));
+    --region-ink: light-dark(var(--c-plum-700), var(--c-plum-300));
+  }
+
+  [data-region='heel'] {
+    --region: light-dark(var(--c-teal-700), var(--c-teal-400));
+    --region-ink: light-dark(var(--c-teal-700), var(--c-teal-300));
+  }
+
+  [data-region='forefoot'] {
+    --region: light-dark(var(--c-violet-700), var(--c-violet-400));
+    --region-ink: light-dark(var(--c-violet-700), var(--c-violet-300));
+  }
+
+  [data-region='skin'] {
+    --region: light-dark(var(--c-green-700), var(--c-green-400));
+    --region-ink: light-dark(var(--c-green-700), var(--c-green-300));
+  }
+
+  [data-region='wound'] {
+    --region: light-dark(var(--c-rose-700), var(--c-rose-400));
+    --region-ink: light-dark(var(--c-rose-700), var(--c-rose-300));
+  }
 }
 
 :root {

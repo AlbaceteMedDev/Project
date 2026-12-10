@@ -1,0 +1,69 @@
+---
+/**
+ * StoryBand. One full-bleed band between two blocks of a service page, at most one per page, built from
+ * the page's own diagram (a <use> copy of the art ServiceArticle puts on the page once).
+ *
+ *   pair   the same crop twice, in the scene's two states, each under the state's own name, on the
+ *          soft band colour;
+ *   line   the dark stage: a close-up beside one sentence the page already says (bandLine in teach.ts:
+ *          it stands alone, no figures, no practice name), unchanged.
+ *
+ * Both crops frame the problem with room to spare on every side (bandFrames; fitPlan falls back from a
+ * line band to a pair band, and drops a pair band, when they would not). Every word and picture repeats
+ * what the page says and shows elsewhere, so the band is hidden from assistive technology. The diagram
+ * line sits under the picture.
+ *
+ * The band runs to the screen's edges on phones. Beside the call panel on wide screens it runs from the
+ * screen's left edge to the article's right edge, so the panel stays clear.
+ *
+ * Props
+ *   kind     'pair' | 'line'
+ *   line?    The line band's sentence
+ *   scene    XScene
+ *   art      The art id passed to sceneArt
+ *   box?     The crop (picturesOf in page-plan.ts); else bandBox
+ *   class?
+ */
+import { DIAGRAM_NOTE, artVars, type Box } from '../../explain/render';
+import type { XScene, XState } from '../../explain/types';
+import { bandBox } from './teach';
+import '../../styles/explain.css';
+
+interface Props {
+  kind: 'pair' | 'line';
+  line?: string;
+  scene: XScene;
+  art: string;
+  box?: Box;
+  class?: string;
+}
+
+const { kind, line, scene, art, box: asked, class: className } = Astro.props;
+const box = (asked ?? bandBox(scene, kind)).join(' ');
+const states: XState[] = kind === 'pair' ? ['a', 'b'] : ['b'];
+const size = !line ? undefined : line.length > 84 ? 'long' : line.length > 52 ? 'mid' : 'short';
+---
+
+<div class:list={['arc-band', `arc-band--${kind}`, size && `arc-band--${size}`, kind === 'line' && 'stage', className]} aria-hidden="true" data-band={kind}>
+  <div class="arc-band__inner">
+    {kind === 'line' && line && <p class="arc-band__line">{line}</p>}
+    <figure class="arc-band__fig xp">
+      <div class="arc-band__pics">
+        {
+          states.map((state) => (
+            <div class="arc-band__tile">
+              <svg
+                class="xp-svg arc-band__svg"
+                viewBox={box}
+                preserveAspectRatio="xMidYMid slice"
+                focusable="false"
+                style={`${artVars(art)};--xp-k:${state === 'b' ? 1 : 0}`}><use href={`#${art}-art`} /></svg>
+              {kind === 'pair' && <p class="arc-band__state">{scene.states[state]}</p>}
+            </div>
+          ))
+        }
+      </div>
+      <figcaption class="arc-band__note">{DIAGRAM_NOTE}</figcaption>
+    </figure>
+  </div>
+</div>

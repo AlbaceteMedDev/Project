@@ -39,7 +39,7 @@ import { getMedia, illustrationNote } from '../data/media';
 import { offices } from '../data/practice';
 import { zones } from '../data/zones';
 import { getConditions, getServices, getTreatments, groupMeta, servicePath, treatmentGroups } from '../lib/services';
-import { PAIRS, checkAll, parseTokens, toHex } from '../styles/contrast.mjs';
+import { PAIRS, checkAll, checkRegions, parseTokens, regionClashes, toHex } from '../styles/contrast.mjs';
 import tokensCss from '../styles/tokens.css?raw';
 
 // ---------- Tokens, read from tokens.css ----------
@@ -96,6 +96,7 @@ const tokenGroups: { id: string; title: string; test: (name: string) => boolean 
   { id: 'palette', title: 'Palette', test: (n) => n.startsWith('--c-') },
   { id: 'roles', title: 'Colour roles', test: (n) => roleNames.includes(n.slice(2)) },
   { id: 'layers', title: 'Scrims and backdrop', test: (n) => /^--(scrim|backdrop)/.test(n) },
+  { id: 'regions', title: 'Region hues', test: (n) => /^--region(-ink)?$/.test(n) },
   { id: 'type', title: 'Type', test: (n) => /^--(font|w-|t-|lh-|ls-|text-scale)/.test(n) },
   { id: 'space', title: 'Space', test: (n) => /^--(s-\d|section|gutter|gap)/.test(n) },
   { id: 'layout', title: 'Layout', test: (n) => /^--(container|measure|header-h|ribbon-h|dock-h)/.test(n) },
@@ -119,6 +120,25 @@ const ratioOf = (scheme: 'light' | 'dark' | 'stage', fg: string, bg: string): st
   const row = rows.find((r) => r.scheme === scheme && r.fg === fg && r.bg === bg);
   return row ? `${row.ratio.toFixed(2)}:1` : '';
 };
+
+/* Region hues: one per area of the foot on the service pages ([data-region] in tokens.css). */
+const regionRows = checkRegions(tokens);
+const regionUse: Record<string, string> = {
+  region: 'Treads, markers, rings, map fills',
+  'region-ink': 'Numerals, group labels, chips',
+};
+const regionHex = (region: string, side: 'light' | 'dark', name: string): string => {
+  const tok = tokens.regions[region]?.[side][name];
+  return tok ? toHex(tok.rgb) : 'n/a';
+};
+const regionWorst = (region: string): string => {
+  const list = regionRows.filter((r) => r.region === region && r.min === 4.5);
+  const worst = [...list].sort((a, b) => a.ratio - b.ratio)[0];
+  return worst ? `${worst.ratio.toFixed(2)}:1 worst text pair` : '';
+};
+const regionFailures = regionRows.filter((r) => !r.pass);
+/* No region hue may be the link or accent colour (azure), or a hued chip would read as a link. */
+const clashes = regionClashes(tokens);
 
 const typeTokens = group('type').filter((t) => t.name.startsWith('--t-'));
 const weights = group('type').filter((t) => t.name.startsWith('--w-'));
@@ -298,6 +318,47 @@ const surfaces = [
               ))
             }
           </ul>
+
+          <h3 class="h4">Region hues</h3>
+          <p>
+            {`Condition, treatment and wound pages carry the hue of their area of the foot: ${Object.keys(tokens.regions).join(', ')}. The same three names in each; ${regionRows.length} pairs checked in both schemes and on stages.`}
+            {regionFailures.length === 0 ? ' All of them pass.' : ` ${regionFailures.length} fail.`}
+            {clashes.length === 0 ? ' None is the link or accent colour.' : ` ${clashes.length} share the link or accent colour.`}
+          </p>
+          <div class="sg-scroll" role="region" aria-label="Region hues" tabindex="0">
+            <table class="sg-table">
+              <thead>
+                <tr>
+                  <th scope="col">Region</th>
+                  {group('regions').map((t) => (
+                    <th scope="col">
+                      <code>{t.name}</code>
+                    </th>
+                  ))}
+                  <th scope="col">Contrast</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  Object.keys(tokens.regions).map((region) => (
+                    <tr data-region={region}>
+                      <th scope="row">{region}</th>
+                      {group('regions').map((t) => (
+                        <td>
+                          <span class="sg-chip sg-chip--sm" style={`color-scheme: light; background: var(${t.name})`} data-keep-colors aria-hidden="true" />
+                          <code>{regionHex(region, 'light', t.name.slice(2))}</code>{' '}
+                          <span class="sg-chip sg-chip--sm" style={`color-scheme: dark; background: var(${t.name})`} data-keep-colors aria-hidden="true" />
+                          <code>{regionHex(region, 'dark', t.name.slice(2))}</code>
+                          <span class="sg-meta">{regionUse[t.name.slice(2)]}</span>
+                        </td>
+                      ))}
+                      <td class="tnum">{regionWorst(region)}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
 
           <h3 class="h4" id="sg-pairs">Checked pairs</h3>
           <p>

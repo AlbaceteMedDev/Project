@@ -55,7 +55,8 @@ export function over(top, alpha, bottom) {
 /**
  * @typedef {{ rgb: number[], alpha: number, css: string }} Token
  * @typedef {Record<string, Token>} Scheme
- * @typedef {{ palette: Scheme, fallback: Scheme, light: Scheme, dark: Scheme, stage: Scheme, stage2: Scheme, problems: string[] }} Tokens
+ * @typedef {{ fallback: Scheme, light: Scheme, dark: Scheme }} RegionHue
+ * @typedef {{ palette: Scheme, fallback: Scheme, light: Scheme, dark: Scheme, stage: Scheme, stage2: Scheme, regions: Record<string, RegionHue>, problems: string[] }} Tokens
  * @typedef {'light' | 'dark' | 'stage' | 'stage2'} SchemeName
  * @typedef {{ scheme: SchemeName, fg: string, bg: string, min: number, use: string, ratio: number, pass: boolean, missing?: boolean }} Row
  */
@@ -151,7 +152,7 @@ function lightDark(value) {
  */
 export function parseTokens(css) {
   /** @type {Tokens} */
-  const t = { palette: {}, fallback: {}, light: {}, dark: {}, stage: {}, stage2: {}, problems: [] };
+  const t = { palette: {}, fallback: {}, light: {}, dark: {}, stage: {}, stage2: {}, regions: {}, problems: [] };
   const all = declarations(css);
   const isRoot = (/** @type {string[]} */ c) => c.length === 1 && c[0] === ':root';
   const inSupports = (/** @type {string[]} */ c) => c.length === 2 && /^@supports\b.*light-dark/.test(c[0] ?? '') && c[1] === ':root';
@@ -181,6 +182,34 @@ export function parseTokens(css) {
   for (const d of all) if (selectorHas(d.context, '.stage--2')) {
     const tok = colour(d.value, t.palette);
     if (tok) t.stage2[d.name] = tok;
+  }
+
+  // Region hues: `[data-region='x']` rules, a fallback at the top level and light / dark pairs in the
+  // @supports block. Kept apart from the schemes above; checkRegions() reads them.
+  const regionOf = (/** @type {string} */ sel) => /^\[data-region='([\w-]+)'\]$/.exec(sel.trim())?.[1];
+  for (const d of all) {
+    const top = d.context.length === 1 ? regionOf(d.context[0] ?? '') : undefined;
+    const sup = d.context.length === 2 && /^@supports\b.*light-dark/.test(d.context[0] ?? '') ? regionOf(d.context[1] ?? '') : undefined;
+    const name = top ?? sup;
+    if (!name) continue;
+    const r = (t.regions[name] ??= { fallback: {}, light: {}, dark: {} });
+    if (top) {
+      const tok = colour(d.value, t.palette);
+      if (tok) r.fallback[d.name] = tok;
+    } else {
+      const parts = lightDark(d.value);
+      const [l, dk] = parts ? parts.map((p) => colour(p, t.palette)) : [null, null];
+      if (l) r.light[d.name] = l;
+      if (dk) r.dark[d.name] = dk;
+      if (!l || !dk) t.problems.push(`region ${name} --${d.name}: cannot read ${d.value}`);
+    }
+  }
+  for (const [name, r] of Object.entries(t.regions)) {
+    for (const [prop, light] of Object.entries(r.light)) {
+      const fb = r.fallback[prop];
+      if (!fb) t.problems.push(`region ${name} --${prop}: no fallback value`);
+      else if (toHex(fb.rgb) !== toHex(light.rgb)) t.problems.push(`region ${name} --${prop}: fallback ${fb.css} differs from the light value ${light.css}`);
+    }
   }
 
   // The fallback (browsers without light-dark()) must repeat the light values, and every role that
@@ -351,11 +380,79 @@ export function checkAll(tokens) {
   return rows;
 }
 
+/**
+ * Region hue pairs: [foreground, background, minimum, use]. A name starting `region` is the region's
+ * own token; any other name is a role token of the scheme. Checked in the light and dark scheme of the
+ * frame, and with the dark values on a stage and on the second stage tone.
+ * @type {Pair[]}
+ */
+export const REGION_PAIRS = ['bg', 'bg-soft', 'bg-sunk'].flatMap((bg) => /** @type {Pair[]} */ ([
+  ['region-ink', bg, 4.5, 'numerals, group labels and chips in the region hue'],
+  ['region', bg, 3, 'list markers, step treads, rings, lit zones'],
+]));
+
+/**
+ * Every region hue against the frame (both schemes) and stages (dark values).
+ * @param {Tokens} tokens
+ * @returns {(Row & { region: string })[]}
+ */
+export function checkRegions(tokens) {
+  /** @type {(Row & { region: string })[]} */
+  const rows = [];
+  /** @type {[SchemeName, 'light' | 'dark'][]} */
+  const plan = [['light', 'light'], ['dark', 'dark'], ['stage', 'dark'], ['stage2', 'dark']];
+  for (const [region, hue] of Object.entries(tokens.regions)) {
+    for (const [scheme, side] of plan) {
+      const pick = (/** @type {string} */ n) => (n.startsWith('region') ? (hue[side][n]?.rgb ?? null) : resolve(tokens, scheme, n));
+      for (const [fg, bg, min, use] of REGION_PAIRS) {
+        const a = pick(fg);
+        const b = pick(bg);
+        if (!a || !b) {
+          rows.push({ region, scheme, fg, bg, min, use, ratio: 0, pass: false, missing: true });
+          continue;
+        }
+        const ratio = contrast(a, b);
+        rows.push({ region, scheme, fg, bg, min, use, ratio, pass: ratio >= min });
+      }
+    }
+  }
+  return rows;
+}
+
+/**
+ * Region hues that are the link or accent colour, in either scheme: a numeral, chip or group label in
+ * such a hue reads as a link. Each problem names the region, the token and the colour it shares.
+ * @param {Tokens} tokens
+ * @returns {string[]}
+ */
+export function regionClashes(tokens) {
+  /** @type {string[]} */
+  const out = [];
+  /** @type {[SchemeName, 'light' | 'dark'][]} */
+  const plan = [['light', 'light'], ['dark', 'dark']];
+  for (const [region, hue] of Object.entries(tokens.regions)) {
+    for (const [scheme, side] of plan) {
+      for (const name of ['region', 'region-ink']) {
+        const own = hue[side][name]?.rgb;
+        if (!own) continue;
+        for (const role of ['link', 'accent']) {
+          const other = resolve(tokens, scheme, role);
+          if (other && toHex(own) === toHex(other)) out.push(`region ${region} --${name} (${scheme}) is the ${role} colour ${toHex(own)}`);
+        }
+      }
+    }
+  }
+  return out;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const tokens = readTokens();
   const rows = checkAll(tokens);
-  let failed = tokens.problems.length;
+  const regionRows = checkRegions(tokens);
+  const clashes = regionClashes(tokens);
+  let failed = tokens.problems.length + clashes.length;
   for (const p of tokens.problems) console.log('PROBLEM  ' + p);
+  for (const p of clashes) console.log('CLASH    ' + p);
   const titles = { light: 'Frame, light scheme', dark: 'Frame, dark scheme', stage: 'Stage (both schemes) and words over pictures', stage2: 'Second stage tone (both schemes)' };
   for (const scheme of /** @type {SchemeName[]} */ (['light', 'dark', 'stage', 'stage2'])) {
     console.log(`\n${titles[scheme]}`);
@@ -370,7 +467,19 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (text) console.log(`worst text pair: ${text.fg} on ${text.bg} ${text.ratio.toFixed(2)}:1`);
     if (ui) console.log(`worst 3:1 pair: ${ui.fg} on ${ui.bg} ${ui.ratio.toFixed(2)}:1`);
   }
-  console.log(`\n${rows.length} pairs checked.`);
+  console.log('\nRegion hues (light and dark frame; dark values on a stage)');
+  for (const region of Object.keys(tokens.regions)) {
+    const list = regionRows.filter((r) => r.region === region);
+    const bad = list.filter((r) => !r.pass);
+    failed += bad.length;
+    for (const r of bad) console.log(`${r.missing ? 'MISSING' : 'FAIL   '} ${r.ratio.toFixed(2).padStart(6)} (min ${r.min})  ${region} ${r.scheme}: ${r.fg} on ${r.bg}  [${r.use}]`);
+    const worst = list.filter((r) => r.min === 4.5 && !r.missing).sort((a, b) => a.ratio - b.ratio)[0];
+    const worstUi = list.filter((r) => r.min === 3 && !r.missing).sort((a, b) => a.ratio - b.ratio)[0];
+    console.log(
+      `${bad.length ? 'FAIL   ' : 'ok     '} ${region.padEnd(9)} ${list.length} pairs; worst text ${worst ? `${worst.fg} on ${worst.bg} (${worst.scheme}) ${worst.ratio.toFixed(2)}:1` : '-'}; worst mark ${worstUi ? `${worstUi.fg} on ${worstUi.bg} (${worstUi.scheme}) ${worstUi.ratio.toFixed(2)}:1` : '-'}`,
+    );
+  }
+  console.log(`\n${rows.length + regionRows.length} pairs checked.`);
   console.log(failed ? `${failed} problem(s)` : 'All pairs pass in both schemes, on stages and over pictures.');
   process.exit(failed ? 1 : 0);
 }

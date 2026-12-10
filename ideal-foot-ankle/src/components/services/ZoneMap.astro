@@ -1,0 +1,248 @@
+---
+/**
+ * ZoneMap. The body areas a page names (its zones), lit in the page's region hue on the finder's
+ * drawing of the foot. One view, or two when the areas do not all show in one (the sole and the top,
+ * say). Skin has no outline of its own, so it lights the edge of the foot. A list under the drawing
+ * names the lit areas; each opens the finder at that area.
+ *
+ * The drawing sits on a stage (dark in both schemes) and keeps its own colours in forced-colours mode.
+ * It carries the diagram line. The SVG is hidden from assistive technology: the list says the same.
+ *
+ * Props
+ *   zones    The page's zones, in its own order
+ *   class?
+ */
+import { zones as zoneList, type ZoneId } from '../../data/zones';
+import { geometry, type FinderView } from '../../finder/geometry.generated';
+import { DIAGRAM_NOTE } from '../../explain/render';
+
+interface Props {
+  zones: ZoneId[];
+  class?: string;
+}
+
+const { zones, class: className } = Astro.props;
+
+const ORDER: FinderView[] = ['sole', 'top', 'inner', 'back'];
+const viewName: Record<FinderView, string> = { sole: 'Sole', top: 'Top of the foot', inner: 'Inner side', back: 'Back of the heel' };
+
+/*
+  The view each area reads best in, for a tie: the ankle from the inner side (the bony knob and the lower
+  leg above it; from the top it would light most of the top of the foot), the Achilles from behind, the
+  top of the foot and the nails from above, the rest from below.
+*/
+const PREFER: Partial<Record<ZoneId, FinderView>> = { ankle: 'inner', achilles: 'back', top: 'top', toenails: 'top' };
+const preferredIn = (v: FinderView, among: ZoneId[]) => {
+  const i = among.findIndex((z) => (PREFER[z] ?? 'sole') === v && geometry[v].zones[z]);
+  return i < 0 ? among.length : i;
+};
+
+/* The fewest views (two at most) that show every area with an outline; a tie goes to the view the
+   page's first area reads best in. */
+const shaped: ZoneId[] = zones.filter((z) => z !== 'skin');
+const remaining = new Set(shaped);
+const chosen: FinderView[] = [];
+while (remaining.size > 0 && chosen.length < 2) {
+  const count = (v: FinderView) => [...remaining].filter((z) => geometry[v].zones[z]).length;
+  const left = shaped.filter((z) => remaining.has(z));
+  const best = [...ORDER].sort((a, b) => count(b) - count(a) || preferredIn(a, left) - preferredIn(b, left) || ORDER.indexOf(a) - ORDER.indexOf(b))[0]!;
+  if (count(best) === 0) break;
+  chosen.push(best);
+  for (const z of [...remaining]) if (geometry[best].zones[z]) remaining.delete(z);
+}
+if (chosen.length === 0) chosen.push('sole');
+const views = ORDER.filter((v) => chosen.includes(v));
+const skin = zones.includes('skin');
+
+/** The silhouette's bounds, padded, as a viewBox. */
+function boxOf(path: string): string {
+  const nums = (path.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const xs = nums.filter((_, i) => i % 2 === 0);
+  const ys = nums.filter((_, i) => i % 2 === 1);
+  const pad = 40;
+  const x = Math.min(...xs) - pad;
+  const y = Math.min(...ys) - pad;
+  return `${x} ${y} ${Math.max(...xs) + pad - x} ${Math.max(...ys) + pad - y}`;
+}
+
+const drawn = views.map((v) => {
+  const g = geometry[v];
+  const all = Object.entries(g.zones) as [ZoneId, string][];
+  return {
+    view: v,
+    box: boxOf(g.silhouette),
+    silhouette: g.silhouette,
+    faint: all.filter(([z]) => !shaped.includes(z)).map(([, d]) => d),
+    lit: all.filter(([z]) => shaped.includes(z)).map(([, d]) => d),
+  };
+});
+const legend = zones.map((z) => ({ id: z, label: zoneList.find((x) => x.id === z)?.label ?? z }));
+---
+
+<figure class:list={['zone-map', className]}>
+  <div class="zone-map__stage stage">
+    <div class="zone-map__views" data-views={drawn.length}>
+      {
+        drawn.map((d) => (
+          <div class="zone-map__view">
+            <svg class="zone-map__svg" viewBox={d.box} aria-hidden="true" focusable="false">
+              <path class:list={['zm-sil', skin && 'zm-sil--lit']} d={d.silhouette} />
+              {d.faint.map((p) => (
+                <path class="zm-zone" d={p} />
+              ))}
+              {d.lit.map((p) => (
+                <path class="zm-zone zm-zone--lit" d={p} />
+              ))}
+            </svg>
+            <p class="zone-map__name">{viewName[d.view]}</p>
+          </div>
+        ))
+      }
+    </div>
+    <ul class="zone-map__legend">
+      {
+        legend.map((z) => (
+          <li>
+            <a href={`/where-does-it-hurt/#zone-${z.id}`}>
+              <span class:list={['zone-map__swatch', z.id === 'skin' && 'zone-map__swatch--edge']} aria-hidden="true" />
+              {z.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <figcaption class="zone-map__note">{DIAGRAM_NOTE}</figcaption>
+</figure>
+
+<style>
+  .zone-map {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    align-content: start;
+  }
+
+  .zone-map__stage {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    box-shadow: inset 0 0 0 1px var(--c-stage-line);
+  }
+
+  .zone-map__views {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
+    gap: var(--s-4);
+    justify-items: center;
+  }
+
+  .zone-map__views[data-views='2'] {
+    --n: 2;
+  }
+
+  .zone-map__view {
+    display: grid;
+    gap: var(--s-2);
+    justify-items: center;
+    inline-size: 100%;
+  }
+
+  .zone-map__svg {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 26rem;
+    forced-color-adjust: none;
+  }
+
+  .zm-sil {
+    fill: var(--bg-sunk);
+    stroke: var(--line-strong);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .zm-sil--lit {
+    stroke: var(--region);
+    stroke-width: 4px;
+  }
+
+  .zm-zone {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .zm-zone--lit {
+    fill: var(--region);
+    fill-opacity: 0.55;
+    stroke: var(--region);
+    stroke-width: 2.5px;
+  }
+
+  .zone-map__name {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .zone-map__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    justify-content: center;
+  }
+
+  .zone-map__legend a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-block-size: var(--target);
+    padding-inline: 0.9em;
+    border: var(--border) solid var(--line-strong);
+    border-radius: var(--r-pill);
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+    text-decoration: none;
+  }
+
+  .zone-map__legend a:hover {
+    border-color: var(--region);
+  }
+
+  .zone-map__legend a:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .zone-map__swatch {
+    inline-size: 0.85em;
+    block-size: 0.85em;
+    border: 2px solid var(--region);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--region) 55%, transparent);
+  }
+
+  .zone-map__swatch--edge {
+    background: none;
+  }
+
+  .zone-map__note {
+    color: var(--muted);
+    font-size: var(--t-small);
+    line-height: 1.45;
+  }
+
+  /* Forced colours: the panel and the links take the system colours; the drawing keeps its own. */
+  @media (forced-colors: active) {
+    .zone-map__stage {
+      outline: 1px solid CanvasText;
+    }
+
+    .zone-map__swatch {
+      forced-color-adjust: none;
+    }
+  }
+</style>

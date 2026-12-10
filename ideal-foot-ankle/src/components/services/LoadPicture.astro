@@ -1,0 +1,98 @@
+---
+/**
+ * LoadPicture. A causes list (What can cause it, What makes it worse, Why some wounds stall) as a load
+ * picture: a crop of the page's own diagram around the problem, with one numbered arrow per item
+ * pointing at it. The numbered legend under the picture carries every item, in the page's own words.
+ *
+ * When the items sort into the cause groups (groupsOf), the arrows follow them: groups about the body
+ * ("Your feet and body", "Health and injury") come in solid from the left; groups about the day ("Shoes
+ * and socks", "Activity and load", "Skin and germs") come in dashed from the right. Each group label
+ * carries a sample of its line, and the body groups are listed first, so the numbers run in reading
+ * order. A list that does not sort keeps one style: half its arrows from each side, numbers only.
+ *
+ * Every group's <ul> is a direct child of the <section>, so the section's items are its `section > ul > li`.
+ *
+ * Props
+ *   section   Section (archetypes.ts)
+ *   groups    ItemGroup[] (groupsOf)
+ *   scene     XScene
+ *   art       The art id passed to sceneArt
+ *   box?      The crop (picturesOf in page-plan.ts); else loadBox
+ *   class?
+ */
+import type { Box } from '../../explain/render';
+import type { XScene } from '../../explain/types';
+import SceneCrop from './SceneCrop.astro';
+import { loadSplit, type ItemGroup, type Section } from './archetypes';
+import { loadArrows, loadBox, pctIn, problemAt } from './teach';
+
+interface Props {
+  section: Section;
+  groups: ItemGroup[];
+  scene: XScene;
+  art: string;
+  box?: Box;
+  class?: string;
+}
+
+const { section, groups, scene, art, box: asked, class: className } = Astro.props;
+
+/* Groups about the body come in from the left; groups about the day from the right. */
+const { sorted, body, day, left, right } = loadSplit(groups);
+const all = groups.flatMap((g) => g.items);
+const target = problemAt(scene);
+const box = asked ?? loadBox(scene, Math.max(left, right));
+const { svg, tails } = loadArrows(box, target, left, right, sorted && right > 0, `${art}-load-head`);
+
+/* The legend, numbered as the arrows: the body groups first, then the day groups. */
+let n = 0;
+const legend = (sorted ? [...body.map((g) => ({ ...g, line: 'solid' })), ...day.map((g) => ({ ...g, line: 'dashed' }))] : [{ items: all, label: undefined, line: 'solid' }]).map(
+  (g) => ({ ...g, rows: g.items.map((text) => ({ text, n: ++n })) }),
+);
+const paragraphs = (text: string) => text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const paras = section.body ? paragraphs(section.body) : [];
+---
+
+<section
+  class:list={['arc', 'arc-load', sorted ? 'arc-load--grouped' : 'arc-load--plain', className]}
+  aria-labelledby={section.id}
+  data-kind="list"
+  data-load={sorted ? 'grouped' : 'plain'}
+>
+  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+  <p class="arc-load__lead">Each line is one item below, pointing at the problem.</p>
+  <SceneCrop art={art} box={box} state="b" overlay={svg} class="arc-load__pic">
+    {
+      tails.map((t) => {
+        const at = pctIn(box, t.at);
+        return (
+          <span class:list={['arc-badge', t.dashed && 'arc-badge--dashed']} style={`--x: ${at.left}; --y: ${at.top}`} aria-hidden="true">
+            {t.n}
+          </span>
+        );
+      })
+    }
+  </SceneCrop>
+  {
+    legend.map((group) => (
+      <Fragment>
+        {group.label && (
+          <h3 class="arc-group arc-load__group" data-line={group.line}>
+            {group.label}
+          </h3>
+        )}
+        <ul class="arc-items arc-load__list" data-line={group.line}>
+          {group.rows.map((row) => (
+            <li>
+              <span class:list={['arc-num', group.line === 'dashed' && 'arc-num--dashed']} aria-hidden="true">
+                {row.n}
+              </span>
+              <span class="arc-load__text">{row.text}</span>
+            </li>
+          ))}
+        </ul>
+      </Fragment>
+    ))
+  }
+  {paras.map((p) => <p>{p}</p>)}
+</section>

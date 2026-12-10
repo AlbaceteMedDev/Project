@@ -1,0 +1,36 @@
+---
+/**
+ * FaqWall. The page's common questions as a wall: each question a card, two columns once the article is
+ * wide enough, every card closed until opened. Each card is a <details>, so it works without scripting,
+ * and a long set of questions stays short on a phone.
+ *
+ * Props
+ *   faqs   The page's questions and answers
+ *   class?
+ */
+import Details from '../ui/Details.astro';
+
+interface Props {
+  faqs: { q: string; a: string }[];
+  class?: string;
+}
+
+const { faqs, class: className } = Astro.props;
+---
+
+{
+  faqs.length > 0 && (
+    <section class:list={['svc-faqs', 'arc-faqs', 'arc-faqs--wall', className]} aria-labelledby="svc-faqs-title" data-faqs="wall">
+      <h2 class="arc-title" id="svc-faqs-title">
+        Common questions
+      </h2>
+      <div class="arc-wall">
+        {faqs.map((faq) => (
+          <Details summary={faq.q} class="arc-wall__card">
+            <p>{faq.a}</p>
+          </Details>
+        ))}
+      </div>
+    </section>
+  )
+}

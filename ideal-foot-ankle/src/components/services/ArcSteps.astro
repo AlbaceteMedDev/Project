@@ -1,0 +1,90 @@
+---
+/**
+ * ArcSteps. The steps section of a service page as a visible progression, in one of the archetype
+ * looks (archetypes.ts). Every look is the same ordered list (ol.svc-steps, a title and the text per
+ * step); the look only changes how the order is drawn:
+ *
+ *   track    stops across the page (before, during, after) on one line
+ *   rail     a vertical line with a numbered ring per step
+ *   grid     numbered cards, two across
+ *   rows     a table: number, step, what happens
+ *
+ * Steps that escalate take the ladder instead (Ladder.astro). On a track or rail, a stop whose title
+ * names one of the scene's two states ("Before", "During ...": stateForStep in teach.ts) carries a small
+ * crop of the page's own diagram in that state, with the short diagram line (fitPlan in archetypes.ts
+ * decides which stops, within the page's crops).
+ *
+ * When a step names another service the page links to (a treatment, a test), its name becomes a chip
+ * that opens that page. The chip's words are the service's own short title.
+ *
+ * Props
+ *   section   Section (archetypes.ts), kind 'steps'
+ *   look      StepsLook (not 'ladder')
+ *   named     Services each step names, by step
+ *   stops?    The stops that carry a crop: the step's index, its state and the crop's box
+ *   art?      The art id passed to sceneArt
+ *   class?
+ */
+import Icon from '../ui/Icon.astro';
+import { servicePath, shortTitle, type Service } from '../../lib/services';
+import type { Box } from '../../explain/render';
+import SceneCrop from './SceneCrop.astro';
+import type { Section, StepsLook } from './archetypes';
+
+interface Props {
+  section: Section;
+  look: Exclude<StepsLook, 'ladder'>;
+  named: Service[][];
+  stops?: { step: number; state: 'a' | 'b'; box: Box }[];
+  art?: string;
+  class?: string;
+}
+
+const { section, look, named, stops = [], art, class: className } = Astro.props;
+const steps = section.steps ?? [];
+const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const body = section.body ? paragraphs(section.body) : [];
+const stopAt = (i: number) => (art ? stops.find((s) => s.step === i) : undefined);
+/* A track runs its steps on one line, up to four across; long steps (one over TRACK_LONG characters)
+   go two across, so each keeps a readable measure, and one under the other when they are odd. */
+const TRACK_LONG = 200;
+const long = steps.some((st) => st.text.length > TRACK_LONG);
+const cols = look === 'track' && long ? (steps.length % 2 === 0 ? 2 : 1) : Math.min(steps.length, 4);
+---
+
+<section
+  class:list={['arc', 'arc-steps-block', `arc-steps-block--${look}`, stops.length > 0 && 'arc-steps-block--stops', className]}
+  aria-labelledby={section.id}
+  data-kind="steps"
+  data-steps={look}
+  data-stops={stops.length || undefined}
+>
+  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+  <ol class:list={['svc-steps', 'arc-steps', `arc-steps--${look}`]} style={`--n: ${steps.length}; --cols: ${cols}`} data-cols={cols}>
+    {
+      steps.map((step, i) => {
+        const stop = stopAt(i);
+        return (
+          <li class:list={['svc-steps__item', 'arc-step', i === steps.length - 1 && 'arc-step--last', stop && 'arc-step--pic']} style={`--i: ${i}`}>
+            <h3 class="svc-steps__title arc-step__title">{step.title}</h3>
+            <p class="arc-step__text">{step.text}</p>
+            {(named[i] ?? []).length > 0 && (
+              <ul class="arc-chips">
+                {(named[i] ?? []).map((s) => (
+                  <li>
+                    <a class="arc-chip" href={servicePath(s)}>
+                      {shortTitle(s)}
+                      <Icon name="arrow-right" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {stop && art && <SceneCrop class="arc-step__pic" art={art} box={stop.box} state={stop.state} note="short" />}
+          </li>
+        );
+      })
+    }
+  </ol>
+  {body.map((p) => <p>{p}</p>)}
+</section>

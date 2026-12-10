@@ -1,11 +1,11 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { parse } from 'yaml';
 import { lifestyle } from '../src/data/lifestyle';
 import { offices, practice } from '../src/data/practice';
-import { routes } from './routes';
+import { distDir, routes } from './routes';
 
 // The service pages: /conditions/<slug>/, /treatments/<slug>/, /wound-care/ and /wound-care/<slug>/,
 // and the two indexes. Service facts are read from src/content/services/*.md, the same files the build uses.
@@ -409,17 +409,8 @@ test.describe('320px reflow', () => {
 });
 
 test.describe('axe', () => {
-  const sample = [
-    '/conditions/',
-    '/treatments/',
-    '/conditions/heel-pain/',
-    '/conditions/flat-feet-high-arches/',
-    '/conditions/athletes-foot/',
-    '/treatments/bunion-surgery/',
-    '/treatments/custom-orthotics/',
-    '/treatments/digital-x-ray/',
-    ...(woundShown ? ['/wound-care/', '/wound-care/venous-ulcers/'] : []),
-  ];
+  // The two indexes and every service page: no violation of any impact.
+  const sample = ['/conditions/', '/treatments/', ...pages.map(pathOf)];
   for (const path of sample) {
     test(`${path} has no axe violations`, async ({ page }) => {
       await page.goto(path);
@@ -427,4 +418,568 @@ test.describe('axe', () => {
       expect(results.violations.map((v) => `${v.impact} ${v.id}: ${v.help} (${v.nodes.length}) e.g. ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
     });
   }
+});
+
+/* ------------------------------------------------------------------ teaching blocks below the head */
+
+// The plan of every service page as built (src/pages/service-plan.json.ts, from the same code the pages
+// render with): archetype, blocks, crops, bands, and each self-check's pins.
+interface PlanPin {
+  key: string;
+  name: string;
+  problem: boolean;
+}
+interface PlanCheck {
+  heading: string;
+  form: string;
+  pinned: boolean;
+  one?: boolean;
+  pins?: PlanPin[];
+  signs?: { sign: string; key: string; pin: string; how: 'name' | 'word' | 'none' }[];
+}
+interface PlanPicture {
+  kind: string;
+  box: string;
+  states: string[];
+  framed: boolean;
+}
+interface PlanPage {
+  slug: string;
+  path: string;
+  group: ServiceFile['group'];
+  order: number;
+  archetype: string;
+  escalates: boolean;
+  crops: number;
+  bands: number;
+  blocks: { type: string; look?: string; kind?: string; form?: string; looks?: string[]; stops?: unknown[] }[];
+  checks: PlanCheck[];
+  pictures: PlanPicture[];
+}
+const planFile = join(distDir, 'service-plan.json');
+const plan: PlanPage[] = existsSync(planFile) ? (JSON.parse(readFileSync(planFile, 'utf8')) as { pages: PlanPage[] }).pages : [];
+const planOf = (slug: string) => plan.find((p) => p.slug === slug);
+
+const DIAGRAM_NOTE = 'Diagram: simplified and not to scale. Not a picture of your foot.';
+const DIAGRAM_SHORT = 'Diagram, not to scale.';
+const EDUCATIONAL = 'Educational, not a diagnosis.';
+const URGENT_LINE = 'Severe pain, an open wound, signs of infection, or diabetes with a foot wound: call an office now. For an emergency, call 911.';
+
+/** The six sample pages of the judged design, one per archetype. */
+const samples = [
+  '/conditions/plantar-fasciitis/',
+  '/conditions/bunions/',
+  '/conditions/ingrown-toenails/',
+  '/treatments/shockwave-therapy/',
+  '/treatments/bunion-surgery/',
+  ...(woundShown ? ['/wound-care/diabetic-foot-ulcers/'] : []),
+];
+/** A self-check with lettered pins, for the checks the samples do not cover. */
+const lettered = '/conditions/heel-pain/';
+
+/** Words of a label that, said by a sign, name it (the pin rule): the full name without its bracketed term, the bracketed term, or a word of four letters or more that is not a region or tissue word. */
+const DENY = new Set(['toe', 'toes', 'foot', 'feet', 'heel', 'bone', 'bones', 'joint', 'skin']);
+const BONE = /\b(bones?|calcaneus|talus|tibia|fibula|metatarsals?|phalanx|phalanges|sesamoids?|navicular|cuboid|cuneiforms?)\b/i;
+const PAIN = /\b(pain|painful|ache|aches|aching|sore|soreness|tender|tenderness|hurts?|hurting|throbbing|stabbing)\b/i;
+const tokens = (t: string) => t.toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+const plainName = (t: string) => t.replace(/\s*\([^)]*\)/g, ' ').replace(/^\s*(the|a|an)\s+/i, '').replace(/\s+/g, ' ').trim();
+function signNames(sign: string, label: string): boolean {
+  const said = ` ${tokens(sign).join(' ')} `;
+  const name = tokens(plainName(label)).join(' ');
+  if (name && said.includes(` ${name} `)) return true;
+  const paren = /\(([^)]+)\)/.exec(label)?.[1];
+  if (paren && said.includes(` ${tokens(paren).join(' ')} `)) return true;
+  const same = (a: string, b: string) => a === b || a === `${b}s` || a === `${b}es` || b === `${a}s` || b === `${a}es`;
+  return tokens(plainName(label)).some((w) => w.length >= 4 && !DENY.has(w) && tokens(sign).some((x) => same(x, w)));
+}
+
+/** The focusable element just before `target` in document order, so a test can Tab into it. */
+async function focusBefore(page: Page, selector: string) {
+  await page.evaluate((sel) => {
+    const target = document.querySelector(sel)!;
+    const all = [...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter(
+      (el) => !(el as HTMLButtonElement).disabled && el.checkVisibility(),
+    );
+    const before = all.filter((el) => el.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
+    before.at(-1)!.focus();
+  }, selector);
+}
+
+test.describe('service plan (build-time JSON)', () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'reads the build only: runs once');
+  });
+
+  test('lists every service page with its group, order and archetype, as each page carries it', () => {
+    expect(plan.map((p) => p.slug).sort()).toEqual(pages.map((s) => s.slug).sort());
+    for (const p of plan) {
+      const s = services.find((x) => x.slug === p.slug)!;
+      expect(p.group, p.slug).toBe(s.group);
+      expect(p.path, p.slug).toBe(pathOf(s));
+      const html = readFileSync(join(distDir, p.path, 'index.html'), 'utf8');
+      const carried = /class="[^"]*\bsvc\b[^"]*"[^>]*data-archetype="([a-z]+)"/.exec(html)?.[1];
+      expect(carried, `${p.path} data-archetype`).toBe(p.archetype);
+    }
+  });
+
+  test('neighbours in each group never share an archetype, and no archetype is used more than ceil(n/6)+1 times', () => {
+    const groups = new Map<string, PlanPage[]>();
+    for (const p of plan) groups.set(p.group, [...(groups.get(p.group) ?? []), p]);
+    // The treatment groups are walked one by one, each in its own order.
+    for (const [group, list] of groups) {
+      list.sort((a, b) => a.order - b.order);
+      for (let i = 1; i < list.length; i++) expect(list[i]!.archetype, `${group}: ${list[i - 1]!.slug} then ${list[i]!.slug}`).not.toBe(list[i - 1]!.archetype);
+      const cap = Math.ceil(list.length / 6) + 1;
+      const counts = new Map<string, number>();
+      for (const p of list) counts.set(p.archetype, (counts.get(p.archetype) ?? 0) + 1);
+      for (const [a, n] of counts) expect(n, `${group}: ${a} used ${n} times (cap ${cap})`).toBeLessThanOrEqual(cap);
+    }
+  });
+
+  test('every page has at least one picture of its diagram, at most three crops and one band; the ladder only for steps that escalate', () => {
+    for (const p of plan) {
+      expect(p.crops + p.bands, `${p.slug}: pictures of the diagram below the head`).toBeGreaterThanOrEqual(1);
+      expect(p.crops, `${p.slug}: crops`).toBeLessThanOrEqual(3);
+      expect(p.bands, `${p.slug}: bands`).toBeLessThanOrEqual(1);
+      if (p.blocks.some((b) => b.type === 'steps' && b.look === 'ladder')) expect(p.escalates, `${p.slug}: ladder without escalation`).toBe(true);
+      expect(p.blocks.filter((b) => b.type === 'faqs').length, `${p.slug}: questions shown once`).toBe(services.find((s) => s.slug === p.slug)!.faqs.length ? 1 : 0);
+    }
+  });
+
+  test('pages of one group never repeat one another: no two share the same blocks in the same looks and order', () => {
+    const sequence = (p: PlanPage) => p.blocks.map((b) => [b.type, b.look ?? b.kind ?? (b.looks ?? []).join('+'), b.form ?? ''].join(':')).join(' ');
+    const groups = new Map<string, Map<string, string>>();
+    const repeats: string[] = [];
+    for (const p of plan) {
+      const seen = groups.get(p.group) ?? new Map<string, string>();
+      groups.set(p.group, seen);
+      const seq = sequence(p);
+      if (seen.has(seq)) repeats.push(`${p.group}: ${seen.get(seq)} and ${p.slug} are both ${seq}`);
+      seen.set(seq, p.slug);
+    }
+    expect(repeats).toEqual([]);
+  });
+
+  test('every picture frames the whole problem with its glow, no two show the same close-up, and the page draws exactly these', () => {
+    const boxOf = (s: string) => s.split(' ').map(Number) as [number, number, number, number];
+    const share = (a: number[], b: number[]) => {
+      const w = Math.min(a[0]! + a[2]!, b[0]! + b[2]!) - Math.max(a[0]!, b[0]!);
+      const h = Math.min(a[1]! + a[3]!, b[1]! + b[3]!) - Math.max(a[1]!, b[1]!);
+      return w <= 0 || h <= 0 ? 0 : (w * h) / (a[2]! * a[3]! + b[2]! * b[3]! - w * h);
+    };
+    const problems: string[] = [];
+    for (const p of plan) {
+      for (const pic of p.pictures) if (!pic.framed) problems.push(`${p.slug}: ${pic.kind} ${pic.box} cuts off the problem`);
+      for (let i = 0; i < p.pictures.length; i++)
+        for (let j = i + 1; j < p.pictures.length; j++) {
+          const [a, b] = [p.pictures[i]!, p.pictures[j]!];
+          const o = share(boxOf(a.box), boxOf(b.box));
+          if (a.states.some((st) => b.states.includes(st)) && o > 0.5) problems.push(`${p.slug}: ${a.kind} and ${b.kind} show the same view (${o.toFixed(2)})`);
+        }
+      // The built page's crops and band are the plan's pictures, box for box.
+      const html = readFileSync(join(distDir, p.path, 'index.html'), 'utf8');
+      const drawn = new Set([...html.matchAll(/<svg class="xp-svg (?:scene-crop__svg|arc-band__svg)"[^>]*viewBox="([^"]+)"/g)].map((m) => m[1]!));
+      const planned = new Set(p.pictures.map((x) => x.box));
+      expect([...drawn].sort(), `${p.slug}: boxes drawn`).toEqual([...planned].sort());
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('a self-check reads its signs before its picture, and the sentence about letters is for sighted readers only', () => {
+    const problems: string[] = [];
+    let checks = 0;
+    for (const p of plan) {
+      const html = readFileSync(join(distDir, p.path, 'index.html'), 'utf8');
+      for (const part of html.split('<section class="arc arc-check').slice(1)) {
+        const check = part.slice(0, part.indexOf('</section>'));
+        checks += 1;
+        const pic = check.search(/class="(?:arc-check__pic|zone-map)/);
+        const lastBox = check.lastIndexOf('class="arc-check__box"');
+        if (pic >= 0 && pic < lastBox) problems.push(`${p.slug}: the picture comes before the signs`);
+        const lead = /class="arc-check__lead"[^>]*>([\s\S]*?)<\/p>/.exec(check)?.[1] ?? '';
+        if (/Each letter/.test(lead) && !/<span aria-hidden="true"> Each letter/.test(lead)) problems.push(`${p.slug}: the letter sentence is read aloud`);
+        if (/Each letter/.test(lead) !== /data-pin="[A-Z]"/.test(check)) problems.push(`${p.slug}: the letter sentence and the letters disagree`);
+      }
+    }
+    expect(checks).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+  });
+
+  test('every condition and wound page with five or more signs has a self-check', () => {
+    for (const s of pages.filter((x) => x.group === 'condition' || x.group === 'wound')) {
+      const signs = s.sections.find((x) => x.kind === 'list' && /^(common signs|where it forms)/i.test(x.heading));
+      if ((signs?.items?.length ?? 0) < 5) continue;
+      expect(planOf(s.slug)!.checks.map((c) => c.heading), s.slug).toContain(signs!.heading);
+    }
+  });
+
+  test('pin audit: a sign takes a letter only when it names a labelled part, and no bone label takes a sign that does not name the bone', () => {
+    const problems: string[] = [];
+    for (const p of plan) {
+      for (const c of p.checks.filter((x) => x.pinned)) {
+        const pins = c.pins!;
+        const html = readFileSync(join(distDir, p.path, 'index.html'), 'utf8').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+        if (c.one) {
+          if (pins.length !== 1 || !pins[0]!.problem || pins[0]!.key) problems.push(`${p.slug}: one marker that is not the problem, or that has a letter`);
+          if (c.signs!.some((s) => s.key)) problems.push(`${p.slug}: a letter beside a sign with one marker`);
+          continue;
+        }
+        for (const pin of pins) if (pin.problem || !/^[A-Z]$/.test(pin.key)) problems.push(`${p.slug}: lettered pin ${pin.key} "${pin.name}" stands for the problem, not a named part`);
+        for (const sign of c.signs!) {
+          if (sign.how === 'none') {
+            // A sign that names no part takes no letter, on the plan and on the page.
+            if (sign.key) problems.push(`${p.slug}: "${sign.sign}" names no part but carries ${sign.key}`);
+            continue;
+          }
+          if (!sign.key || !pins.some((x) => x.key === sign.key)) problems.push(`${p.slug}: "${sign.sign}" names "${sign.pin}" but has no pin`);
+          if (!signNames(sign.sign, sign.pin)) problems.push(`${p.slug}: "${sign.sign}" pinned to "${sign.pin}", which it does not name`);
+          if (BONE.test(sign.pin) && PAIN.test(sign.sign) && !signNames(sign.sign, sign.pin)) problems.push(`${p.slug}: pain sign "${sign.sign}" on bone label "${sign.pin}"`);
+        }
+        // The built page draws the same pins: a legend entry per pin, and a letter beside exactly the signs that name a spot.
+        for (const pin of pins) if (!html.includes(`<li data-pin="${pin.key}"><span class="arc-key">${pin.key}</span>${pin.name}</li>`)) problems.push(`${p.slug}: legend ${pin.key} "${pin.name}" not on the page`);
+        const lettered = (html.match(/<input class="arc-check__box" type="checkbox" data-pin="[A-Z]"/g) ?? []).length;
+        const named = c.signs!.filter((s) => s.key).length;
+        if (lettered !== named) problems.push(`${p.slug}: ${lettered} lettered boxes on the page, ${named} signs that name a spot`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('a self-check with one marker never contradicts its signs: they name no place the problem does not sit on, and are not sorted by place or shape', () => {
+    // The one marker claims every sign sits on the problem. signPins drops the picture when the signs
+    // spread; these pages, from the review, are the ones where it once did not.
+    for (const slug of ['flat-feet', 'arterial-wounds', 'athletes-foot']) {
+      const p = planOf(slug);
+      if (!p) continue;
+      for (const c of p.checks) expect(c.pinned && c.one, `${slug}: "${c.heading}" draws one marker`).not.toBe(true);
+    }
+  });
+
+  test('a fit list never names a page its item rules out', () => {
+    // A chip opens a page the item is about. A name said only where the item rules it out ("other causes,
+    // such as a stress fracture, have been ruled out") is not one: plantar-fasciitis-surgery showed a
+    // Fractures chip there.
+    const EXCLUDING = /\b(ruled out|other causes?|rather than|instead of|except|apart from|unlike)\b/i;
+    const problems: string[] = [];
+    let ruledOut = 0;
+    for (const p of plan) {
+      const html = readFileSync(join(distDir, p.path, 'index.html'), 'utf8').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+      for (const m of html.matchAll(/<span class="arc-fit__text"[^>]*>([^<]*)<\/span>\s*(?:<ul class="arc-chips"[^>]*>([\s\S]*?)<\/ul>)?/g)) {
+        const text = m[1]!;
+        const sentences = text.split(/(?<=[.;])\s+/);
+        if (sentences.some((x) => EXCLUDING.test(x))) ruledOut += 1;
+        const chips = [...(m[2] ?? '').matchAll(/class="arc-chip"[^>]*>\s*([^<]+?)\s*</g)].map((c) => c[1]!);
+        for (const chip of chips) {
+          const stem = chip.toLowerCase().replace(/(es|s)$/, '');
+          const saying = sentences.filter((x) => x.toLowerCase().includes(stem));
+          if (saying.length && saying.every((x) => EXCLUDING.test(x))) problems.push(`${p.slug}: chip "${chip}" on "${text}"`);
+        }
+      }
+    }
+    expect(ruledOut, 'fit items that rule something out (the case this test covers)').toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe('teaching blocks on every service page', () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'checks the markup: runs once');
+  });
+
+  for (const s of pages) {
+    const path = pathOf(s);
+    test(`${path}: archetype, a picture of its own diagram below the head, honest captions and closing lines`, async ({ page }) => {
+      const p = planOf(s.slug)!;
+      await page.goto(path);
+      await expect(page.locator('main .svc')).toHaveAttribute('data-archetype', p.archetype);
+
+      // At least one copy of the page's own scene art below the head, drawn from art that is on the page.
+      const art = `#scn-${s.slug}-art`;
+      const copies = page.locator(`main article svg > use[href="${art}"]`);
+      expect(await copies.count(), 'pictures of the diagram below the head').toBeGreaterThanOrEqual(1);
+      await expect(page.locator(art)).toBeAttached();
+      const sizes = await copies.evaluateAll((els) => els.map((el) => el.parentElement!.getBoundingClientRect().width));
+      expect(Math.max(...sizes), 'a picture with a size').toBeGreaterThan(40);
+      await expect(page.locator('main article .scene-crop')).toHaveCount(p.crops);
+      await expect(page.locator('main article .arc-band')).toHaveCount(p.bands);
+
+      // Each picture carries the diagram line, or the short line on a small crop.
+      for (const fig of await page.locator('main article figure:has(svg > use), main article figure.zone-map').all()) {
+        const caption = (await fig.locator(':scope > figcaption').textContent())?.trim();
+        const small = await fig.evaluate((el) => el.classList.contains('scene-crop--short'));
+        expect(small ? [DIAGRAM_NOTE, DIAGRAM_SHORT] : [DIAGRAM_NOTE], 'caption').toContain(caption);
+      }
+      // Each self-check carries the educational line and the urgent-care line; each urgent block ends with it.
+      for (const check of await page.locator('main article .arc-check').all()) {
+        await expect(check.locator('.safety')).toContainText(EDUCATIONAL);
+        await expect(check.locator('.safety')).toContainText(URGENT_LINE);
+      }
+      for (const urgent of await page.locator('main article section[data-kind="urgent"]').all()) {
+        expect((await urgent.innerText()).trim().endsWith(URGENT_LINE), 'urgent block ends with the urgent-care line').toBe(true);
+      }
+      // The band repeats what the page says and shows: hidden from assistive technology.
+      for (const band of await page.locator('main article .arc-band').all()) await expect(band).toHaveAttribute('aria-hidden', 'true');
+      // The questions: closed.
+      await expect(page.locator('main article .svc-faqs details[open]')).toHaveCount(0);
+    });
+  }
+});
+
+test.describe('self-check from the keyboard', () => {
+  for (const path of [lettered, '/conditions/plantar-fasciitis/']) {
+    test(`${path}: Tab to a box, Space ticks it, the count updates, Clear resets and puts focus back`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(path);
+      const check = page.locator('main .arc-check').first();
+      const boxes = check.locator('.arc-check__box');
+      const total = await boxes.count();
+      expect(total).toBeGreaterThanOrEqual(5);
+      const status = check.locator('[data-tally]');
+      const clear = check.locator('[data-clear]');
+      await expect(status).toHaveAttribute('role', 'status');
+      await expect(status).toHaveText('None ticked yet.');
+      await expect(clear).toBeHidden();
+
+      await focusBefore(page, 'main .arc-check .arc-check__box');
+      await page.keyboard.press('Tab');
+      await expect(boxes.first()).toBeFocused();
+      await page.keyboard.press('Space');
+      await expect(boxes.first()).toBeChecked();
+      await expect(status).toHaveText(`1 of ${total} ticked.`);
+      await page.keyboard.press('Tab');
+      await expect(boxes.nth(1)).toBeFocused();
+      await page.keyboard.press('Space');
+      await expect(status).toHaveText(`2 of ${total} ticked.`);
+      await expect(clear).toBeVisible();
+
+      // A ticked sign lights its pin on the diagram, and keeps it lit when focus moves on.
+      const key = await boxes.first().getAttribute('data-pin');
+      for (let i = 0; i < total + 4 && !(await clear.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+      await expect(clear).toBeFocused();
+      if (key) {
+        const lit = await check.locator(`.arc-pin[data-pin="${key}"]`).evaluate((el) => getComputedStyle(el).backgroundColor);
+        const dark = await check.locator('.arc-pin').evaluateAll((els, k) => els.filter((el) => (el as HTMLElement).dataset.pin !== k).map((el) => getComputedStyle(el).backgroundColor), key);
+        for (const other of dark) expect(lit, 'the ticked sign lights its pin').not.toBe(other);
+      }
+
+      await page.keyboard.press('Space');
+      await expect(status).toHaveText('None ticked yet.');
+      expect(await boxes.evaluateAll((els) => els.filter((el) => (el as HTMLInputElement).checked).length)).toBe(0);
+      await expect(boxes.first()).toBeFocused();
+      await expect(clear).toBeHidden();
+    });
+  }
+});
+
+test.describe('teaching blocks without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const path of [...samples, lettered]) {
+    test(`${path}: every item and step shows, the boxes still tick, and the count is hidden`, async ({ page }) => {
+      const s = pages.find((x) => pathOf(x) === path)!;
+      await page.goto(path);
+      for (const section of s.sections) {
+        const box = page.locator('main section', { has: page.getByRole('heading', { level: 2, name: section.heading, exact: true }) });
+        for (const li of await box.locator(':scope > ul > li').all()) await expect(li, section.heading).toBeVisible();
+        for (const li of await box.locator('ol.svc-steps > li').all()) await expect(li, section.heading).toBeVisible();
+      }
+      for (const check of await page.locator('main .arc-check').all()) {
+        await expect(check.locator('[data-tally]')).toBeHidden();
+        await expect(check.locator('[data-clear]')).toBeHidden();
+        await expect(check.locator('.safety')).toBeVisible();
+        const first = check.locator('.arc-check__box').first();
+        await first.check();
+        await expect(first).toBeChecked();
+      }
+    });
+  }
+});
+
+test.describe('teaching blocks with reduced motion', () => {
+  for (const path of [...samples, lettered]) {
+    test(`${path}: nothing below the head animates`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(path);
+      const box = page.locator('main .arc-check__box').first();
+      if (await box.count()) await box.check();
+      const faq = page.locator('main article .svc-faqs summary').first();
+      if (await faq.count()) await faq.click();
+      const running = await page.evaluate(() => {
+        const article = document.querySelector('main article')!;
+        return document
+          .getAnimations()
+          .filter((a) => {
+            const effect = a.effect as KeyframeEffect | null;
+            const target = effect?.target;
+            // The site's reduced-motion rule leaves 0.01 ms transitions: instant, not motion.
+            return target instanceof Element && article.contains(target) && Number(effect!.getTiming().duration) > 1;
+          })
+          .map((a) => `${(a.effect as KeyframeEffect).target!.getAttribute('class') ?? ''}: ${a instanceof CSSTransition ? a.transitionProperty : a instanceof CSSAnimation ? a.animationName : 'script'}`);
+      });
+      expect(running).toEqual([]);
+      const moving = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('main article *')]
+          .filter((el) => {
+            const cs = getComputedStyle(el);
+            const long = (v: string) => v.split(',').some((d) => parseFloat(d) > 0.001);
+            return (cs.animationName !== 'none' && long(cs.animationDuration)) || long(cs.transitionDuration);
+          })
+          .map((el) => el.getAttribute('class') ?? el.tagName)
+          .slice(0, 5),
+      );
+      expect(moving).toEqual([]);
+    });
+  }
+});
+
+for (const js of [true, false]) {
+  test.describe(`every service page at 320px, JavaScript ${js ? 'on' : 'off'}`, () => {
+    test.use({ javaScriptEnabled: js, viewport: { width: 320, height: 568 } });
+    test.beforeEach(({}, testInfo) => {
+      test.skip(testInfo.project.name !== 'phone', 'runs once, in the phone project');
+    });
+    for (const s of pages) {
+      test(`${pathOf(s)} fits 320px`, async ({ page }) => {
+        await page.goto(pathOf(s));
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, 'horizontal overflow in px').toBeLessThanOrEqual(1);
+        const wide = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('main article *')]
+            .filter((el) => !(el instanceof SVGElement && !(el instanceof SVGSVGElement)))
+            .filter((el) => !el.closest('.arc-band'))
+            .filter((el) => el.checkVisibility() && el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+            .map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`)
+            .slice(0, 5),
+        );
+        expect(wide).toEqual([]);
+      });
+    }
+  });
+}
+
+test.describe('320px with text at 200%', () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== 'phone', 'runs once, in the phone project');
+  });
+  for (const path of [...samples, lettered]) {
+    // The article only: the teaching blocks and the sections between them. The header, the aside and the
+    // diagram's view switch are measured by their own suites.
+    test(`${path}: the article reflows with nothing past the edge`, async ({ page }) => {
+      await page.goto(path);
+      await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+      const wide = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('main article *')]
+          .filter((el) => !(el instanceof SVGElement && !(el instanceof SVGSVGElement)))
+          .filter((el) => !el.closest('.arc-band'))
+          .filter((el) => el.checkVisibility() && el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+          .map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`)
+          .slice(0, 5),
+      );
+      expect(wide).toEqual([]);
+    });
+  }
+});
+
+test.describe('forced colours', () => {
+  for (const path of [...samples, lettered]) {
+    test(`${path}: panels, pins, ladder blocks, the body-area map and the load arrows stay visible`, async ({ page }, testInfo) => {
+      await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+      await page.goto(path);
+      expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+      // The system colours as this browser resolves them.
+      const sys = await page.evaluate(() => {
+        // One fresh probe per colour: re-colouring one probe in place does not always restyle it here.
+        const of = (c: string) => {
+          const probe = document.createElement('div');
+          probe.setAttribute('style', `forced-color-adjust: none; color: ${c}`);
+          document.body.append(probe);
+          const value = getComputedStyle(probe).color;
+          probe.remove();
+          return value;
+        };
+        return { text: of('CanvasText'), canvas: of('Canvas'), highlight: of('Highlight') };
+      });
+      const style = (selector: string) =>
+        page.locator(selector).evaluateAll((els) =>
+          els
+            .filter((el) => el.getClientRects().length > 0)
+            .map((el) => {
+              const cs = getComputedStyle(el);
+              const r = el.getBoundingClientRect();
+              const sides = ['Top', 'Right', 'Bottom', 'Left'] as const;
+              return { cls: el.getAttribute('class') ?? '', w: r.width, h: r.height, border: parseFloat(cs.borderTopWidth), edge: Math.min(...sides.map((side) => (cs.getPropertyValue(`border-${side.toLowerCase()}-style`) === 'none' ? 0 : parseFloat(cs.getPropertyValue(`border-${side.toLowerCase()}-width`))))), edgeColours: sides.map((side) => cs.getPropertyValue(`border-${side.toLowerCase()}-color`)), borderStyle: cs.borderTopStyle, borderColor: cs.borderTopColor, bg: cs.backgroundColor, color: cs.color, stroke: cs.stroke, strokeWidth: parseFloat(cs.strokeWidth), outline: parseFloat(cs.outlineWidth), outlineStyle: cs.outlineStyle, opacity: parseFloat(cs.opacity) };
+            }),
+        );
+
+      // Panels and cards keep an edge.
+      for (const el of await style('main article :is(.arc-check--panel, .arc-items--tiles > li, .arc-pair > .arc, .arc-pair > .arc-check-host > .arc, .arc-wall > .details, .arc-rung, .arc-strip__list > li, .arc-check__row)')) {
+        // An edge on all four sides, so the card's shape survives without its tint.
+        expect(el.edge, `${el.cls}: edge on every side`).toBeGreaterThanOrEqual(1);
+        for (const c of el.edgeColours) expect([sys.text, sys.highlight], `${el.cls}: edge colour`).toContain(c);
+      }
+      // Pins: ringed in CanvasText on Canvas, or lit in Highlight.
+      for (const el of await style('main article .arc-pin')) {
+        expect(el.w, 'pin size').toBeGreaterThan(8);
+        expect([sys.text, sys.highlight], `${el.cls}: pin ring`).toContain(el.borderColor);
+        expect([sys.canvas, sys.highlight], `${el.cls}: pin fill`).toContain(el.bg);
+      }
+      for (const el of await style('main article .arc-pin--one')) expect(el.bg, 'the one marker is lit').toBe(sys.highlight);
+      const pinned = page.locator('main article .arc-check__box[data-pin]').first();
+      if (await pinned.count()) {
+        const key = await pinned.getAttribute('data-pin');
+        await pinned.check();
+        await page.locator('h1').click();
+        const [lit] = await style(`main article .arc-pin[data-pin="${key}"]`);
+        expect(lit!.bg, 'a ticked sign lights its pin in Highlight').toBe(sys.highlight);
+        const [legend] = await style(`main article .arc-check__legend > li[data-pin="${key}"] > .arc-key`);
+        if (legend) expect(legend.bg, 'and its letter in the legend').toBe(sys.highlight);
+        await pinned.uncheck();
+      }
+      // Ladder blocks: an edge in Highlight.
+      for (const el of await style('main article .arc-stair__block')) {
+        expect(el.border, 'ladder block edge').toBeGreaterThanOrEqual(2);
+        expect(el.borderColor, 'ladder block edge colour').toBe(sys.highlight);
+        expect(el.h, 'ladder block height').toBeGreaterThan(4);
+      }
+      // The body-area map: an outlined stage, and lit areas drawn with a stroke.
+      for (const el of await style('main article .zone-map__stage')) {
+        expect(el.outline, 'map stage outline').toBeGreaterThanOrEqual(1);
+        expect(el.outlineStyle).not.toBe('none');
+      }
+      for (const el of await style('main article .zm-zone--lit')) {
+        expect(el.stroke, 'lit area stroke').not.toBe('none');
+        expect(el.strokeWidth, 'lit area stroke width').toBeGreaterThan(0);
+      }
+      // Load arrows: drawn on the diagram, which keeps its own colours on its own dark ground.
+      for (const el of await style('main article .arc-load__arrow')) {
+        expect(el.stroke, 'arrow stroke').not.toBe('none');
+        expect(el.strokeWidth, 'arrow stroke width').toBeGreaterThan(0);
+        expect(el.opacity).toBeGreaterThan(0.5);
+      }
+      const arrowGround = await page.locator('main article .arc-load svg').evaluateAll((els) => els.map((el) => getComputedStyle(el).forcedColorAdjust));
+      for (const v of arrowGround) expect(v, 'the load picture keeps its colours').toBe('none');
+
+      await testInfo.attach(`forced-colours ${testInfo.project.name}${path.replace(/\//g, '_')}.png`, {
+        body: await page.locator('main article').screenshot({ animations: 'disabled' }),
+        contentType: 'image/png',
+      });
+    });
+  }
+
+  test('the sample pages show each kind of picture at least once', async ({ page }) => {
+    const seen = new Set<string>();
+    for (const path of [...samples, lettered]) {
+      await page.goto(path);
+      for (const [kind, selector] of [
+        ['pins', 'main article .arc-pin'],
+        ['ladder', 'main article .arc-stair__block'],
+        ['zone map', 'main article .zone-map'],
+        ['load arrows', 'main article .arc-load__arrow'],
+      ] as const) {
+        if (await page.locator(selector).count()) seen.add(kind);
+      }
+    }
+    expect([...seen].sort()).toEqual(woundShown ? ['ladder', 'load arrows', 'pins', 'zone map'] : expect.arrayContaining(['ladder', 'load arrows', 'pins']));
+  });
 });

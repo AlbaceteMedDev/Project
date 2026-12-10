@@ -353,3 +353,30 @@
     background: var(--c-stage);
   }
 }
+
+/*
+  Copies of a scene's art drawn with <use> (sceneArt in src/explain/render.ts): the crops below a service
+  page's head. Inside a copy, selectors only see the copied group, so a copy takes its state from --xp-k
+  on its own SVG: 0 shows state a, 1 shows state b, as the switch does above. A copy's state is fixed, so
+  nothing in it moves, and the pulses above (which need .xp[data-inview]) never reach it.
+*/
+.xp-def {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+.xp-art .only-a {
+  opacity: calc(1 - var(--xp-k, 1));
+}
+.xp-art .only-b {
+  opacity: var(--xp-k, 1);
+}
+.xp-art .x-move {
+  transform: translate(calc(var(--tx, 0px) * var(--xp-k, 1)), calc(var(--ty, 0px) * var(--xp-k, 1)))
+    rotate(calc(var(--rot, 0deg) * var(--xp-k, 1))) scale(calc(1 + (var(--sc, 1) - 1) * var(--xp-k, 1)));
+}
+/* A copy can leave out the scene's own arrows: --xp-arrows: hidden on its SVG (the load picture does). */
+.xp-art :is(.x-arrow, .x-arrowhead) {
+  visibility: var(--xp-arrows, visible);
+}

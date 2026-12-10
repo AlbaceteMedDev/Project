@@ -1,0 +1,78 @@
+---
+/**
+ * UrgentStrip. "When to be seen promptly" (or "When to call today") as a strip set apart from every
+ * other block, first on map-led pages: a warm rule along the top, each item on its own tile with a warm
+ * edge, the items that already send the reader to emergency care (they name 911, emergency care or an
+ * emergency room) under "Emergency care", and the urgent-care line set larger under them.
+ *
+ * Both tiers are direct children of the <section>, so its items are its `section > ul > li`.
+ *
+ * Props
+ *   section   Section (archetypes.ts), the urgent one
+ *   class?
+ */
+import SafetyNote from '../ui/SafetyNote.astro';
+import { leadOf, stripCols, tiersOf, type Section } from './archetypes';
+
+interface Props {
+  section: Section;
+  class?: string;
+}
+
+const { section, class: className } = Astro.props;
+const { prompt, emergency } = tiersOf(section.items ?? []);
+const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const body = section.body ? paragraphs(section.body) : [];
+const item = (text: string) => leadOf(text);
+---
+
+<section class:list={['svc-urgent', 'arc-strip', 'stage', 'stage--2', className]} aria-labelledby={section.id} data-kind="urgent" data-urgent="strip">
+  <h2 class="arc-strip__title" id={section.id}>{section.heading}</h2>
+  {
+    prompt.length > 0 && (
+      <ul class="arc-strip__list" style={`--cols: ${stripCols(prompt.length).cols}`} data-lone={stripCols(prompt.length).lone ? '' : undefined}>
+        {prompt.map((text) => {
+          const { lead, rest } = item(text);
+          return (
+            <li>
+              {rest ? (
+                <span class="arc-item">
+                  <span class="arc-lead">{lead}</span> <span class="arc-rest">{rest}</span>
+                </span>
+              ) : (
+                <span class="arc-item">{lead}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+  {emergency.length > 0 && <h3 class="arc-strip__tier">Emergency care</h3>}
+  {
+    emergency.length > 0 && (
+      <ul
+        class="arc-strip__list arc-strip__list--emergency"
+        style={`--cols: ${stripCols(emergency.length).cols}`}
+        data-lone={stripCols(emergency.length).lone ? '' : undefined}
+      >
+        {emergency.map((text) => {
+          const { lead, rest } = item(text);
+          return (
+            <li>
+              {rest ? (
+                <span class="arc-item">
+                  <span class="arc-lead">{lead}</span> <span class="arc-rest">{rest}</span>
+                </span>
+              ) : (
+                <span class="arc-item">{lead}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+  {body.map((p) => <p>{p}</p>)}
+  <SafetyNote urgentOnly class="svc-urgent__line arc-strip__line" />
+</section>

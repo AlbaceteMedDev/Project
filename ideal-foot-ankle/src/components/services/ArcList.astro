@@ -1,0 +1,97 @@
+---
+/**
+ * ArcList. One list section of a service page, in one of the archetype looks (archetypes.ts).
+ *
+ *   picture   beside a close crop of the page's own diagram (SceneCrop), framed on the problem
+ *   map       beside the page's body areas lit on the foot (ZoneMap)
+ *   rows      one item per row between hairlines
+ *   tiles     a grid of short cards, each with a tread in the region hue
+ *   pills     short items as chips; lists with long items fall back to two columns of rows (cols)
+ *   index     numbered entries in two columns
+ *
+ * The teaching looks have their own components: selfcheck (SelfCheck), load (LoadPicture), fit
+ * (FitList) and notes (Notes).
+ *
+ * The items keep their words and order within a group. Groups (from groupsOf) only sort items under
+ * labels that name what the items already say. Every group's <ul> is a direct child of the <section>,
+ * so the section's items are its `section > ul > li`.
+ *
+ * Props
+ *   section   Section (archetypes.ts)
+ *   look      ListLook
+ *   groups    ItemGroup[] (from groupsOf)
+ *   crop?     The picture look's crop: the art id (sceneArt), the box and the state (SceneCrop)
+ *   zones     The page's body areas (for the map)
+ *   class?
+ */
+import SceneCrop from './SceneCrop.astro';
+import ZoneMap from './ZoneMap.astro';
+import { leadFor, tileCols, type ItemGroup, type ListLook, type Section } from './archetypes';
+import type { ZoneId } from '../../data/zones';
+import type { Box } from '../../explain/render';
+import type { XState } from '../../explain/types';
+
+interface Props {
+  section: Section;
+  look: Exclude<ListLook, 'selfcheck' | 'load' | 'fit' | 'notes'>;
+  groups: ItemGroup[];
+  crop?: { art: string; box: Box; state: XState };
+  zones: ZoneId[];
+  class?: string;
+}
+
+const { section, look: asked, groups, crop, zones, class: className } = Astro.props;
+const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const body = section.body ? paragraphs(section.body) : [];
+const words = (s: string) => s.split(/\s+/).length;
+const allItems = groups.flatMap((g) => g.items);
+
+/* Chips only suit short items; a list with a long one reads better as two columns of rows. */
+const look = asked === 'pills' && allItems.some((i) => words(i) > 8) ? 'cols' : asked;
+const itemLook = look === 'picture' || look === 'map' ? 'rows' : look;
+const aside = look === 'picture' || look === 'map';
+
+/* Children beside the picture or map, so it can span them all (plus one flexible row). */
+const rows = 1 + groups.reduce((n, g) => n + (g.label ? 2 : 1), 0) + body.length;
+const split = (item: string) => leadFor(section, item);
+---
+
+<section
+  class:list={['arc', 'arc-list', `arc-list--${look}`, className]}
+  aria-labelledby={section.id}
+  data-kind="list"
+  style={aside ? `--rows: ${rows}; --span: ${rows + 1}` : undefined}
+>
+  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+  {look === 'picture' && crop && <SceneCrop class="arc-aside arc-crop" art={crop.art} box={crop.box} state={crop.state} />}
+  {look === 'map' && <ZoneMap class="arc-aside" zones={zones} />}
+  {
+    groups.map((group) => (
+      <Fragment>
+        {group.label && <h3 class="arc-group">{group.label}</h3>}
+        <ul
+          class:list={['arc-items', `arc-items--${itemLook}`]}
+          style={itemLook === 'tiles' ? `--cols: ${tileCols(group.items.length).cols}` : undefined}
+          data-lone={itemLook === 'tiles' && tileCols(group.items.length).lone ? '' : undefined}
+        >
+          {group.items.map((item) => {
+            const { lead, rest } = split(item);
+            const text = rest ? (
+              <span class="arc-item">
+                <span class="arc-lead">{lead}</span> <span class="arc-rest">{rest}</span>
+              </span>
+            ) : (
+              <span class="arc-item arc-item--one">{lead}</span>
+            );
+            return look === 'pills' ? (
+              <li>{item}</li>
+            ) : (
+              <li>{text}</li>
+            );
+          })}
+        </ul>
+      </Fragment>
+    ))
+  }
+  {body.map((p) => <p>{p}</p>)}
+</section>

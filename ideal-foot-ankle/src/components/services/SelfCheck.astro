@@ -1,0 +1,199 @@
+---
+/**
+ * SelfCheck. A signs list ("Common signs", "Where it forms and how it looks") as a self-check: a native
+ * tick box per sign, in the page's own words and groups. Where the form has a picture, a crop of the
+ * page's own diagram carries a lettered pin for each spot the signs name (signPins in teach.ts: a sign
+ * takes a letter only when it says the name of a part the scene labels; a sign that names no part takes
+ * none). The same letter sits beside the sign, and a legend under the picture names each spot with the
+ * scene's own label. When no sign names a part there is one marker on the problem, lit, and no letters;
+ * when the signs spread over places the problem does not sit on, the self-check draws no picture
+ * (fitPlan has already made it tick tiles).
+ *
+ * Ticking a sign, or pointing at it, lights its letter on the picture (CSS :has, no scripting needed).
+ * With scripting, a count of ticked signs is announced (role=status) and a Clear button unticks them all
+ * and puts focus back on the first box. Without it the count and the button are not shown. The
+ * educational line and the urgent-care line close the block.
+ *
+ * Forms (archetypes.ts, CheckForm)
+ *   side    the crop beside the signs, on the side where the problem sits; phones: the crop above
+ *   panel   a bordered panel: the crop beside the title, the signs two across under it
+ *   tiles   tick tiles in groups, no crop
+ *   map     the signs beside the page's body areas lit on the foot (ZoneMap)
+ *   card    one card of a side-by-side pair, no crop
+ *
+ * Every group's <ul> is a direct child of the <section>, so the section's items are its `section > ul > li`.
+ * The picture (or the map) follows the lists in the source, so the boxes come first in reading and Tab
+ * order; on wide screens the grid sets it beside them. The lead's second sentence, about the letters, is
+ * hidden from assistive technology with the letters it describes.
+ *
+ * Props
+ *   section   Section (archetypes.ts)
+ *   groups    ItemGroup[] (groupsOf)
+ *   form      CheckForm
+ *   scene?    XScene (forms with a crop)
+ *   art?      The art id passed to sceneArt
+ *   box?      The crop (picturesOf in page-plan.ts); else checkBox around the pins
+ *   slug      The page (the link to its whole diagram)
+ *   zones     The page's body areas (map form)
+ *   class?
+ */
+import type { ZoneId } from '../../data/zones';
+import type { Box } from '../../explain/render';
+import type { XScene } from '../../explain/types';
+import SafetyNote from '../ui/SafetyNote.astro';
+import SceneCrop from './SceneCrop.astro';
+import ZoneMap from './ZoneMap.astro';
+import { leadOf, tileCols, type CheckForm, type ItemGroup, type Section } from './archetypes';
+import { checkBox, pctIn, problemOnLeft, signPins, spreadPins } from './teach';
+
+interface Props {
+  section: Section;
+  groups: ItemGroup[];
+  form: CheckForm;
+  scene?: XScene;
+  art?: string;
+  box?: Box;
+  slug: string;
+  zones: ZoneId[];
+  class?: string;
+}
+
+const { section, groups, form: asked, scene, art, box: givenBox, slug, zones, class: className } = Astro.props;
+const items = groups.flatMap((g) => g.items);
+const wantsPicture = (asked === 'side' || asked === 'panel') && Boolean(scene && art);
+const pinned = wantsPicture && scene ? signPins(scene, items, groups.map((g) => g.label)) : null;
+/* No picture without a scene, and none when the signs spread over the foot (fitPlan makes these tiles). */
+const form: CheckForm = (asked === 'side' || asked === 'panel') && (!pinned || pinned.spread) ? 'tiles' : asked;
+const pictured = form === 'side' || form === 'panel';
+const pins = pictured && pinned ? pinned : null;
+const one = pins?.one ?? false;
+const box = pins && scene ? (givenBox ?? checkBox(scene, pins.pins.map((p) => p.at))) : null;
+const spots = pins && box ? spreadPins(pins.pins.map((p) => pctIn(box, p.at)), box) : [];
+const flip = pictured && scene ? problemOnLeft(scene) : false;
+/* The pin of each item, by its place in the list as shown (groups in order): only a sign that names a spot. */
+let n = 0;
+const shown = groups.map((g) => ({
+  ...g,
+  rows: g.items.map((text) => {
+    const i = n++;
+    return { text, pin: pins && !one ? pins.pinOf[i] : undefined };
+  }),
+}));
+const lettered = shown.some((g) => g.rows.some((r) => r.pin));
+const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const body = section.body ? paragraphs(section.body) : [];
+/* Children after the title, beside the picture or map (plus one flexible row). */
+const rows = 1 + groups.reduce((k, g) => k + (g.label ? 2 : 1), 0) + 1 + body.length;
+---
+
+<ifa-selfcheck class="arc-check-host">
+  <section
+    class:list={['arc', 'arc-check', `arc-check--${form}`, flip && 'arc-check--flip', one && 'arc-check--one', className]}
+    aria-labelledby={section.id}
+    data-kind="list"
+    data-check={form}
+    data-pins={pins ? (one ? 0 : pins.pins.length) : undefined}
+    style={`--rows: ${rows}; --span: ${rows + 1}`}
+  >
+    <p class="arc-check__eyebrow">Self-check</p>
+    <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+    <p class="arc-check__lead">
+      Tick what you notice.{lettered && <span aria-hidden="true"> Each letter matches a spot on the diagram.</span>}
+    </p>
+    {
+      shown.map((group) => (
+        <Fragment>
+          {group.label && <h3 class="arc-group">{group.label}</h3>}
+          <ul
+            class="arc-items arc-items--check"
+            style={form === 'tiles' ? `--cols: ${tileCols(group.rows.length).cols}` : undefined}
+            data-lone={form === 'tiles' && tileCols(group.rows.length).lone ? '' : undefined}
+          >
+            {group.rows.map((row) => {
+              const { lead: first, rest } = leadOf(row.text);
+              return (
+                <li data-pin={row.pin}>
+                  <label class="arc-check__row">
+                    <input class="arc-check__box" type="checkbox" data-pin={row.pin} />
+                    {rest ? (
+                      <span class="arc-item">
+                        <span class="arc-lead">{first}</span> <span class="arc-rest">{rest}</span>
+                      </span>
+                    ) : (
+                      <span class="arc-item arc-item--one">{first}</span>
+                    )}
+                    {row.pin && (
+                      <span class="arc-key" aria-hidden="true">
+                        {row.pin}
+                      </span>
+                    )}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </Fragment>
+      ))
+    }
+    {
+      pins && box && art && (
+        <div class="arc-check__pic">
+          <SceneCrop art={art} box={box} state="b" class="arc-check__crop">
+            {pins.pins.map((p, i) => (
+              <span class:list={['arc-pin', one && 'arc-pin--one']} data-pin={p.key || undefined} style={`--x: ${spots[i]!.left}; --y: ${spots[i]!.top}`} aria-hidden="true">
+                {p.key}
+              </span>
+            ))}
+          </SceneCrop>
+          <ol class="arc-check__legend" aria-hidden="true">
+            {pins.pins.map((p) => (
+              <li data-pin={p.key || undefined}>
+                <span class:list={['arc-key', one && 'arc-key--one']}>{p.key}</span>
+                {p.name}
+              </li>
+            ))}
+          </ol>
+          <a class="arc-check__more" href={`#xp-${slug}`}>
+            See the whole diagram
+          </a>
+        </div>
+      )
+    }
+    {form === 'map' && <ZoneMap class="arc-check__map" zones={zones} />}
+    <div class="arc-check__after">
+      <div class="arc-check__tally js-only">
+        <p class="arc-check__count" role="status" data-tally>None ticked yet.</p>
+        <button type="button" class="arc-check__clear" data-clear hidden>Clear ticks</button>
+      </div>
+      <SafetyNote class="arc-check__note" />
+    </div>
+    {body.map((p) => <p>{p}</p>)}
+  </section>
+</ifa-selfcheck>
+
+<script>
+  /* The count of ticked signs and the Clear button. The boxes and the lit letters work without this. */
+  class IfaSelfcheck extends HTMLElement {
+    connectedCallback() {
+      const boxes = [...this.querySelectorAll<HTMLInputElement>('.arc-check__box')];
+      const count = this.querySelector<HTMLElement>('[data-tally]');
+      const clear = this.querySelector<HTMLButtonElement>('[data-clear]');
+      if (!count || !clear || this.dataset.ready) return;
+      this.dataset.ready = '';
+      const total = boxes.length;
+      const update = () => {
+        const n = boxes.filter((b) => b.checked).length;
+        count.textContent = n === 0 ? 'None ticked yet.' : `${n} of ${total} ticked.`;
+        clear.hidden = n === 0;
+      };
+      for (const b of boxes) b.addEventListener('change', update);
+      clear.addEventListener('click', () => {
+        for (const b of boxes) b.checked = false;
+        update();
+        boxes[0]?.focus();
+      });
+      update();
+    }
+  }
+  if (!customElements.get('ifa-selfcheck')) customElements.define('ifa-selfcheck', IfaSelfcheck);
+</script>
