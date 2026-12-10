@@ -3,8 +3,8 @@ import type { XScene } from '../types';
 /*
   The tops of the second to fifth toes of a right foot, seen from above, toes up, spread a little so
   the web of skin between the fourth and little toes shows. About 8 units per millimetre: toes about
-  14 to 15 mm wide; from the web to the tip the second toe is about 32 mm, the third 30 mm, the fourth
-  26 mm and the little toe 20 mm (standard adult proportions, simplified).
+  13 to 15 mm wide; from the web on its inner side to the tip the second toe is about 29 mm, the third
+  27.5 mm, the fourth 24 mm and the little toe 19 mm (standard adult proportions, simplified).
   A magnified circle shows the skin of that web in a slice, surface up (not to scale): the dead outer
   layer of flat cells (stratum corneum), the living cells of the outer skin (epidermis), and the deeper
   skin (dermis) with small blood vessels that loop up into its folds. The fungi of athlete's foot
@@ -99,30 +99,84 @@ const creases = TOES.flatMap((o) =>
   }),
 ).join(' ');
 
-// The infected web (state b): a band of skin around the web, broken by cracks, with peeling edges.
-const BAND = 13;
-const edgeT4 = (k: number, inset = 0) => along(T4, k, 1, widthAt(k) - (2 * inset) / T4.w);
-const edgeT5 = (k: number, inset = 0) => along(T5, k, -1, widthAt(k) - (2 * inset) / T5.w);
-const band = (outer: P[], inner: P[]) => `${smooth(outer)} L${r1(inner[0][0])},${r1(inner[0][1])} ${smooth(inner).replace(/^M[^C]*/, '')} Z`;
-const floor = (dx: number, inset = 0): P => [W45[0] + dx, W45[1] + inset - Math.abs(dx) * 0.35];
+/** Points along a smooth line (the same curves as smooth()): segment i at t, for u = i + t. */
+function onSmooth(pts: P[], u: number): P {
+  const i = Math.min(pts.length - 2, Math.floor(u));
+  const t = u - i;
+  const p0 = pts[Math.max(0, i - 1)];
+  const p1 = pts[i];
+  const p2 = pts[i + 1];
+  const p3 = pts[Math.min(pts.length - 1, i + 2)];
+  const c1: P = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+  const c2: P = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+  const m = 1 - t;
+  const f = (a: number, b: number, c: number, d: number) => m * m * m * a + 3 * m * m * t * b + 3 * m * t * t * c + t * t * t * d;
+  return [f(p1[0], c1[0], c2[0], p2[0]), f(p1[1], c1[1], c2[1], p2[1])];
+}
+const W45_I = outline.findIndex((p) => p[0] === W45[0] && p[1] === W45[1]);
+/** The whole outline as a dense polyline, for finding where lines cross it. */
+const OUTLINE_DENSE: P[] = [];
+for (let u = 0; u <= outline.length - 1; u += 0.05) OUTLINE_DENSE.push(onSmooth(outline, u));
+
+// The infected web (state b): one soggy strip of skin hugging the web, from halfway up the fourth toe's
+// outer side to halfway up the little toe's inner side, broken by two narrow cracks, with thin slivers
+// of skin peeling off its edge.
+const BAND = 12;
+const WEB_RUN: { p: P; n: P; s: number }[] = (() => {
+  const pts: P[] = [];
+  for (let u = W45_I - 2.35; u <= W45_I + 2.35; u += 0.02) pts.push(onSmooth(outline, u));
+  let s = 0;
+  return pts.map((p, i) => {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(pts.length - 1, i + 1)];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (i > 0) s += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]);
+    // Into the skin (left of the direction of travel on screen).
+    return { p, n: [-(b[1] - a[1]) / L, (b[0] - a[0]) / L] as P, s };
+  });
+})();
+const RUN_LEN = WEB_RUN[WEB_RUN.length - 1].s;
+/** A point on the strip's skin edge (inset 0) or deep edge (inset BAND), at distance s along it. */
+function runAt(s: number, inset: number): P {
+  const i = WEB_RUN.findIndex((q) => q.s >= s);
+  const q = WEB_RUN[i < 0 ? WEB_RUN.length - 1 : i];
+  const w = inset * (1 + 0.12 * Math.sin(q.s / 9)); // a soft, uneven deep edge
+  return [q.p[0] + q.n[0] * w, q.p[1] + q.n[1] * w];
+}
+// Cracks: narrow wedges, open at the skin edge and closing towards the deep edge.
+const CRACKS = [RUN_LEN * 0.4, RUN_LEN * 0.74];
+const piece = (a0: number, a1: number, b0: number, b1: number) => {
+  const pts: P[] = [];
+  for (let s = a0; s < a1; s += 2) pts.push(runAt(s, 0));
+  pts.push(runAt(a1, 0));
+  for (let s = b1; s > b0; s -= 2) pts.push(runAt(s, BAND));
+  pts.push(runAt(b0, BAND));
+  return `M${pts.map((p) => `${r1(p[0])},${r1(p[1])}`).join(' L')} Z`;
+};
 const webFault = [
-  band(
-    [0.5, 0.36, 0.22, 0.1].map((k) => edgeT4(k)),
-    [0.1, 0.22, 0.36, 0.5].map((k) => edgeT4(k, BAND)),
-  ),
-  band([edgeT4(0.04), floor(-8), floor(0), floor(9)], [floor(14, BAND), floor(0, BAND), floor(-10, BAND), edgeT4(0.03, BAND)]),
-  band(
-    [0.06, 0.2, 0.36, 0.5].map((k) => edgeT5(k)),
-    [0.5, 0.36, 0.2, 0.06].map((k) => edgeT5(k, BAND)),
-  ),
+  piece(0, CRACKS[0] - 6, 0, CRACKS[0] - 1),
+  piece(CRACKS[0] + 6, CRACKS[1] - 6, CRACKS[0] + 1, CRACKS[1] - 1),
+  piece(CRACKS[1] + 6, RUN_LEN, CRACKS[1] + 1, RUN_LEN),
 ];
-const flakeAt = (p: P, dx: number, dy: number) => `M${r1(p[0])},${r1(p[1])} l${dx},${dy} l${r1(-dx / 3)},${Math.abs(dy) + 7} z`;
-const webFlakes = [
-  flakeAt(edgeT4(0.42), 13, -8),
-  flakeAt(edgeT4(0.26), 13, -5),
-  flakeAt(edgeT5(0.4), -13, -8),
-  flakeAt(edgeT5(0.24), -13, -5),
-];
+/** A thin sliver of skin lifting off the strip's edge at s, tilted towards the toe tip (dir). */
+function sliver(s: number, dir: number, len: number, lift: number): string {
+  const i = WEB_RUN.findIndex((q) => q.s >= s);
+  const { p, n } = WEB_RUN[i];
+  const nb = WEB_RUN[Math.min(WEB_RUN.length - 1, i + 1)].p;
+  const pa = WEB_RUN[Math.max(0, i - 1)].p;
+  // Along the edge towards the tip, turned by `lift` degrees out of the skin into the gap.
+  const along0 = Math.atan2((nb[1] - pa[1]) * dir, (nb[0] - pa[0]) * dir);
+  const out = Math.atan2(-n[1], -n[0]);
+  let turn = out - along0;
+  while (turn > Math.PI) turn -= 2 * Math.PI;
+  while (turn < -Math.PI) turn += 2 * Math.PI;
+  const ang = along0 + Math.sign(turn) * (lift * Math.PI) / 180;
+  const deg = r1((ang * 180) / Math.PI);
+  const cx = r1(p[0] + (Math.cos(ang) * len) / 2);
+  const cy = r1(p[1] + (Math.sin(ang) * len) / 2);
+  return `<ellipse class="x-fault" style="stroke-width:1" cx="${cx}" cy="${cy}" rx="${len / 2}" ry="2.6" transform="rotate(${deg} ${cx} ${cy})"/>`;
+}
+const webFlakes = [sliver(RUN_LEN * 0.14, -1, 22, 22), sliver(RUN_LEN * 0.3, -1, 17, 30), sliver(RUN_LEN * 0.9, 1, 20, 24)];
 
 // ---- The magnified circle -------------------------------------------------------------------------
 const RING = { x: W45[0], y: W45[1] - 16, r: 42 };
@@ -143,7 +197,24 @@ function connectors(): string {
     .map((t) => {
       const nx = Math.cos(t);
       const ny = Math.sin(t);
-      return `M${r1(RING.x - RING.r * nx)},${r1(RING.y - RING.r * ny)} L${r1(CX - R * nx)},${r1(CY - R * ny)}`;
+      const p0: P = [RING.x - RING.r * nx, RING.y - RING.r * ny];
+      const p1: P = [CX - R * nx, CY - R * ny];
+      // Start where the line last crosses the outline of the toes, so it never cuts across a toe.
+      let k = 0;
+      for (let i = 0; i < OUTLINE_DENSE.length - 1; i++) {
+        const [q0, q1] = [OUTLINE_DENSE[i], OUTLINE_DENSE[i + 1]];
+        const ex = p1[0] - p0[0];
+        const ey = p1[1] - p0[1];
+        const fx = q1[0] - q0[0];
+        const fy = q1[1] - q0[1];
+        const den = ex * fy - ey * fx;
+        if (Math.abs(den) < 1e-9) continue;
+        const u = ((q0[0] - p0[0]) * fy - (q0[1] - p0[1]) * fx) / den;
+        const v = ((q0[0] - p0[0]) * ey - (q0[1] - p0[1]) * ex) / den;
+        if (u > 0 && u < 1 && v >= 0 && v <= 1) k = Math.max(k, u);
+      }
+      const s0: P = [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k];
+      return `M${r1(s0[0])},${r1(s0[1])} L${r1(p1[0])},${r1(p1[1])}`;
     })
     .join(' ');
 }
@@ -317,7 +388,7 @@ const scene: XScene = {
     { state: 'a', at: [X(-150), SURF + 50], text: 'The surface of the skin is a layer of flat, dead cells (stratum corneum) that are worn away and replaced from below.' },
     { state: 'a', at: [X(-120), LIVE + 90], text: 'Living cells underneath keep making new skin, fed by small blood vessels in the deeper skin.' },
     { state: 'b', at: [X(-30), g(3)], text: 'A fungus grows as fine threads through the dead outer layer and lives on it. Doctors call this infection tinea pedis.' },
-    { state: 'b', at: [X(-44), SURF - 34], text: 'Trapped sweat leaves the skin soft, white and soggy, and the outer layer itches, peels and flakes away.' },
+    { state: 'b', at: [X(-44), SURF - 34], text: 'With the fungus and trapped sweat, the skin between the toes turns soft, white and soggy, and the outer layer itches, peels and flakes away.' },
     { state: 'b', at: [CRACK + 40, LIVE + 30], text: 'Cracks can open down to the living skin. They can be raw and sore, and they can let bacteria in.' },
     { state: 'b', at: [W45[0] - 4, 668], text: 'It often starts between the smallest toes and can spread across the sole, up the sides of the foot and to the toenails.' },
   ],
@@ -334,7 +405,7 @@ ${nails.map((d) => `<path class="x-nail" d="${d}"/>`).join('')}
 <g class="only-b">
   <ellipse class="x-heat" cx="${W45[0]}" cy="${W45[1] - 28}" rx="54" ry="66"/>
   ${webFault.map((d) => `<path class="x-fault" d="${d}"/>`).join('')}
-  ${webFlakes.map((d) => `<path class="x-fault" style="stroke-width:1" d="${d}"/>`).join('')}
+  ${webFlakes.join('')}
 </g>
 <circle class="x-cut" cx="${RING.x}" cy="${RING.y}" r="${RING.r}"/>
 <path class="x-skin-fill" d="${skinFill()}"/>

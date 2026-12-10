@@ -364,7 +364,7 @@ export default {
       label: 'Plan followed',
       kind: 'treatment',
       adherence: 'full',
-      services: ['arterial-wounds', 'wound-care', 'diabetic-foot-care'],
+      services: ['arterial-wounds', 'wound-care'],
       summary:
         'The blood flow is tested at the first visit, you are referred to a vascular specialist without delay, and the wound is protected but not cut while flow is low. Once the specialist has restored blood flow, wound care starts, and checks continue after the wound heals.',
       stages: [

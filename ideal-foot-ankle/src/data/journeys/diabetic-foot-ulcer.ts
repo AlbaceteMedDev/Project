@@ -582,7 +582,7 @@ export default {
       label: 'Plan followed',
       kind: 'treatment',
       adherence: 'full',
-      services: ['wound-care', 'diabetic-foot-ulcers', 'digital-x-ray', 'custom-orthotics', 'diabetic-foot-care'],
+      services: ['wound-care', 'diabetic-foot-ulcers'],
       summary:
         'The same ulcer, with the plan followed. The callus is cleared, the foot stays in a cast that cannot come off, and the wound is checked every week. Once it closes, protective shoes and custom orthotics follow. Healing is not certain: in trials, about 1 to 3 in 10 ulcers like this were still open at 12 weeks.',
       stages: [
@@ -802,7 +802,7 @@ export default {
       label: 'Plan partly followed',
       kind: 'treatment',
       adherence: 'partial',
-      services: ['wound-care', 'diabetic-foot-ulcers', 'digital-x-ray', 'custom-orthotics', 'diabetic-foot-care'],
+      services: ['wound-care', 'diabetic-foot-ulcers'],
       summary:
         'The same ulcer, treated with a walker boot that can be taken off and is worn for some steps but not others. This is common: in two studies, people wore removable boots for, on average, 28% and 59% of their daily steps. Every step without the boot puts pressure back on the ulcer. If the boot is hard to live with, tell your podiatrist; the plan can change.',
       stages: [

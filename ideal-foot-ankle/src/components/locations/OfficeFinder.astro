@@ -154,6 +154,9 @@ const titleId = `${id}-title`;
       const list = this.#list;
       if (!list) return ranked;
       const max = Math.max(...ranked.map((r) => r.miles), 0.5);
+      // Move the existing rows, so a focused "Make this my office" keeps its focus where moveBefore exists.
+      const movable = list as HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
+      const move = (row: HTMLElement) => (movable.moveBefore ? movable.moveBefore(row, null) : list.append(row));
       ranked.forEach(({ office, miles }, index) => {
         const row = list.querySelector<HTMLElement>(`[data-office="${office.id}"]`);
         if (!row) return;
@@ -164,7 +167,7 @@ const titleId = `${id}-title`;
         if (text) text.textContent = formatMiles(miles);
         const tag = row.querySelector<HTMLElement>('[data-nearest-tag]');
         if (tag) tag.hidden = index !== 0;
-        list.append(row);
+        move(row);
       });
       return ranked;
     }

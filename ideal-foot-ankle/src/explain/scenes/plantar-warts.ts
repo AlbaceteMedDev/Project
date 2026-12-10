@@ -50,12 +50,13 @@ function split(f: (x: number) => number, cls: string, cuts: [number, number][]):
   return out;
 }
 
-// Small blood vessels: a loop up into every dermal papilla.
+// Small blood vessels: a loop down into every dermal papilla (the dermis dips towards the surface where
+// junctionY is largest, at x = X0 + 44k); each loop turns inside the dermis, never in the outer skin.
 function capillaries(): string {
   let out = '';
-  for (let x = X0 + 22; x < X1 - 10; x += 44) {
+  for (let x = X0 + 44; x < X1 - 10; x += 44) {
     const hidden = x > EDGE[0] - 2 && x < EDGE[1] + 2;
-    out += `<path class="x-artery${hidden ? ' only-a' : ''}" style="stroke-width:2.2" d="M${x - 4},448 C${x - 4},478 ${x - 5},500 ${x},${r1(junctionY(x) + 2)} C${x + 5},500 ${x + 4},478 ${x + 4},448"/>`;
+    out += `<path class="x-artery${hidden ? ' only-a' : ''}" style="stroke-width:2.2" d="M${x - 4},448 C${x - 4},478 ${x - 5},496 ${x},${r1(junctionY(x) - 4)} C${x + 5},496 ${x + 4},478 ${x + 4},448"/>`;
   }
   return out;
 }
@@ -122,11 +123,39 @@ function wart(): string {
   d += ' L710,541 Q590,503 470,541 Z';
   return d;
 }
+/** The deeper artery across the dermis (the cubic curves drawn in the art), y at x. */
+const ARTERY: [number, number][][] = [
+  [
+    [X0, 366],
+    [430, 360],
+    [570, 372],
+    [710, 364],
+  ],
+  [
+    [710, 364],
+    [790, 360],
+    [846, 366],
+    [X1, 364],
+  ],
+];
+function arteryY(x: number): number {
+  const seg = x < 710 ? ARTERY[0] : ARTERY[1];
+  let lo = 0;
+  let hi = 1;
+  const at = (t: number, i: number) => (1 - t) ** 3 * seg[0][i] + 3 * (1 - t) ** 2 * t * seg[1][i] + 3 * (1 - t) * t * t * seg[2][i] + t ** 3 * seg[3][i];
+  for (let n = 0; n < 30; n++) {
+    const t = (lo + hi) / 2;
+    if (at(t, 0) < x) lo = t;
+    else hi = t;
+  }
+  return at(lo, 1);
+}
+/** Vessels from the deeper artery down between the wart's lobes, ending in clots near the surface. */
 function wartVessels(): string {
   let out = '';
   for (const s of SLITS) {
     const bot = callusTop(s) - 14;
-    const top = wTop(s) - 34;
+    const top = arteryY(s) + 1;
     out += `<path class="x-artery" style="stroke-width:2" d="M${s - 2},${r1(top)} L${s - 2},${r1(bot)} M${s + 2},${r1(top)} L${s + 2},${r1(bot)}"/>`;
     out += `<circle class="x-artery" style="stroke-width:6" cx="${s}" cy="${r1(bot)}" r="3.2"/>`;
   }
@@ -175,17 +204,18 @@ const scene: XScene = {
     { text: 'Sweat gland', at: [822, 306], to: [910, 260] },
     { text: 'Small blood vessels', at: [788, 470], to: [910, 470], state: 'a' },
     { text: 'Floor', at: [862, 601], to: [910, 652] },
+    { text: 'Body weight', at: [CX + 3, 30], to: [640, 40], state: 'b' },
     { text: 'Wart', at: [672, 452], to: [910, 380], state: 'b' },
     { text: 'Clotted vessels', at: [658, 515], to: [910, 470], state: 'b' },
-    { text: 'Callus', at: [700, 578], to: [910, 566], state: 'b' },
+    { text: 'Thick hard skin', at: [700, 578], to: [910, 566], state: 'b' },
     { text: 'Virus (HPV)', at: [383, 578], to: [270, 652], anchor: 'end', state: 'b' },
   ],
   points: [
     { state: 'a', at: [560, 576], text: 'The outer skin of the sole is thick and tough, made to take pressure. Fine skin lines run across its surface.' },
-    { state: 'a', at: [608, 470], text: 'Tiny blood vessels loop down close to the surface to feed the living skin cells.' },
+    { state: 'a', at: [630, 470], text: 'Tiny blood vessels loop down close to the surface to feed the living skin cells.' },
     { state: 'a', at: [596, 208], text: 'Above the skin, a cushion of fat spreads the load of each step.' },
     { state: 'b', at: [494, 512], text: 'A virus (HPV) makes skin cells grow into a wart. On the sole, standing and walking push it inward, so it can feel like a pebble in your shoe.' },
-    { state: 'b', at: [520, 573], text: 'Hard, thick skin builds up over the wart and breaks the fine lines of the skin. Your podiatrist may gently trim it during the exam.' },
+    { state: 'b', at: [520, 573], text: 'Hard skin builds up over the wart, and the wart interrupts the fine lines of the skin. Your podiatrist may gently trim the hard skin.' },
     { state: 'b', at: [607, 540], text: 'Tiny blood vessels inside the wart clot and show as small dark dots, a sign that helps tell a wart from a corn or callus.' },
     { state: 'b', at: [422, 576], text: 'The virus gets in through tiny cuts or cracks, often from damp shared floors, and can spread to nearby skin.' },
   ],
@@ -202,13 +232,13 @@ ${fat()}
 <path class="x-skin-faint" d="M${X0},380 C420,372 520,390 640,380 C740,372 820,388 ${X1},380"/>
 <path class="x-skin-faint" d="M${X0},420 C400,412 540,428 660,418 C760,412 830,424 ${X1},418"/>
 <path class="x-vein" style="stroke-width:5" d="M${X0},352 C440,346 560,358 700,350 C780,346 840,352 ${X1},350"/>
-<path class="x-artery" style="stroke-width:4" d="M${X0},366 C430,360 570,372 710,364 C790,360 846,366 ${X1},364"/>
+<path class="x-artery" style="stroke-width:4" d="M${ARTERY[0][0]} C${ARTERY[0].slice(1).join(' ')} C${ARTERY[1].slice(1).join(' ')}"/>
 <path class="x-artery" style="stroke-width:2.5" d="M${X0},448 L${WART[0]},448 M${WART[1]},448 L${X1},448"/>
 <path class="x-artery only-a" style="stroke-width:2.5" d="M${WART[0]},448 L${WART[1]},448"/>
 <path class="x-artery" style="stroke-width:2.5" d="M420,366 C424,400 428,430 432,448 M760,364 C756,400 752,430 748,448"/>
 ${capillaries()}
 <path class="x-skin-line" style="stroke-width:2.5" d="M808,298 c14,-4 22,8 12,14 c-12,6 -26,-4 -16,-14 c10,-8 26,2 20,12 c-6,8 -22,6 -22,-4"/>
-<path class="x-skin-line" style="stroke-width:2.5" d="M810,314 C808,360 816,410 811,470 C808,486 812,494 813,505 c6,6 -6,10 0,16 c6,6 -6,10 0,16 c6,6 -6,10 0,16 c6,6 -6,10 0,16 c4,4 -2,6 0,10"/>
+<path class="x-skin-line" style="stroke-width:2.5" d="M810,314 C808,360 816,410 811,470 C808,486 812,494 813,505 c6,6 -6,10 0,16 c6,6 -6,10 0,16 c6,6 -6,10 0,16 c6,6 -6,10 0,16 c6,6 -6,10 0,16 c4,4 -2,6 0,${r1(surfaceY(813) - 585)}"/>
 ${split(junctionY, 'x-skin-line', [EDGE])}
 ${cells()}
 ${split(() => CORN, 'x-skin-line', [CRACK, WART])}

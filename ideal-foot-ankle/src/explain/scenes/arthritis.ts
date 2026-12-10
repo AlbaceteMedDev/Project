@@ -11,9 +11,11 @@ import type { XScene } from '../types';
   ligament; ankle about 73 mm across at the ankle bones, skin included.
   Cartilage drawn 1.6 mm thick on each side of the joint, at the top of the measured range for the
   ankle (about 1.0 to 1.6 mm; Shepherd and Seedhom 1999), so the bone ends sit about 3.5 mm apart.
-  Osteoarthritis: the cartilage worn to about 0.5 mm, with a bare patch on the inner part of the dome,
-  the shin bone and fibula 2 mm closer to the ankle bone, and spurs at the inner ankle bone's tip and
-  at the lower edges of the ankle bone's side faces.
+  Osteoarthritis: the cartilage worn to about 0.5 mm on the outer part of the joint, thinning to
+  nothing over a bare patch on the inner part of the dome; the shin bone and fibula settled about 2 mm
+  onto the ankle bone and tilted about 3 degrees, so the inner part of the roof comes down onto the
+  bare patch and the bone ends nearly touch there; spurs at the inner ankle bone's tip and at the
+  lower edges of the ankle bone's side faces.
 */
 
 type P = [number, number];
@@ -78,11 +80,22 @@ function offset(pts: P[], d: number, inside: P): P[] {
 }
 const cart = (pts: P[], w: number, inside: P) =>
   `<path class="x-cart" style="stroke-width:${w}px" d="${smooth(offset(dense(pts, 6), w / 2, inside), false)}"/>`;
+/** Cartilage that thins along the joint: drawn in short pieces, each as thick as w(x) at its middle. */
+function cartThinning(pts: P[], w: (x: number) => number, inside: P): string {
+  const d = dense(pts, 6);
+  let out = '';
+  for (let i = 0; i < d.length - 1; i += 3) {
+    const piece = d.slice(i, Math.min(d.length, i + 4));
+    const wi = r1(w((piece[0][0] + piece[piece.length - 1][0]) / 2));
+    out += `<path class="x-cart" style="stroke-width:${wi}px;stroke-linecap:butt" d="${smooth(offset(piece, wi / 2, inside), false)}"/>`;
+  }
+  return out;
+}
 
 /* Ankle bone (talus): the dome on top, an inner face (right) and an outer face (left). */
 const T_IN: P = [510, 540];
 const talusLat: P[] = [[334, 628], [342, 588], [352, 530], [360, 480], [366, 440]];
-const talusDome: P[] = [[366, 440], [371, 418], [386, 405], [420, 400], [470, 396], [520, 395], [570, 396], [620, 399], [652, 405], [666, 418], [670, 440]];
+const talusDome: P[] = [[366, 440], [371, 418], [386, 405], [420, 400], [470, 396], [520, 395], [570, 396], [590, 397], [620, 399], [652, 405], [666, 418], [670, 440]];
 const talusMed: P[] = [[670, 440], [670, 480], [668, 525], [663, 558]];
 const talus = smooth([
   ...talusLat.slice(0, -1), ...talusDome.slice(0, -1), ...talusMed,
@@ -90,7 +103,7 @@ const talus = smooth([
 ]);
 /* Shin bone (tibia): the roof of the joint (plafond) and the inner ankle bone. */
 const TIB_IN: P = [560, 250];
-const plafond: P[] = [[380, 380], [388, 370], [420, 365], [470, 361], [520, 360], [570, 361], [620, 364], [652, 370], [676, 378], [692, 394], [702, 416], [705, 440]];
+const plafond: P[] = [[380, 380], [388, 370], [420, 365], [470, 361], [520, 360], [570, 361], [590, 362], [620, 364], [652, 370], [676, 378], [692, 394], [702, 416], [705, 440]];
 const malleolusMed: P[] = [[705, 440], [705, 480], [704, 515], [702, 540]];
 const tibia = smooth([
   [452, 40], [436, 140], [414, 230], [398, 300], [390, 345], [383, 366],
@@ -122,54 +135,82 @@ const skin = smooth([
    joint lining that reaches up between them. */
 const syndesmosis = smooth([[340, 236], [412, 232], [400, 290], [392, 330], [342, 334], [341, 290]]);
 const recess = smooth([[342, 336], [392, 332], [386, 356], [380, 378], [362, 396], [346, 392], [341, 370]]);
-/* The capsule closing the joint at the bottom of the inner and outer gutters (drop: how far the
-   shin bone and fibula have settled), and the lining (synovium) inside it. */
-const capsuleMed = (drop: number): P[] => [[703, 548 + drop], [708, 574 + drop / 2], [700, 600], [680, 610], [660, 604], [650, 592]];
-const capsuleLat = (drop: number): P[] => [[300, 626 + drop], [298, 646 + drop / 2], [306, 664], [324, 672], [340, 666]];
+/* In osteoarthritis the shin bone and fibula settle onto the ankle bone by DROP and tilt by TILT
+   degrees about the outer corner of the joint's roof, so the inner part of the roof comes down onto
+   the worn patch. settled() gives where a point on them ends up. */
+const DROP = 19.5;
+const TILT = 3.2;
+const PIVOT: P = [380, 380];
+function settled([x, y]: P): P {
+  const a = (TILT * Math.PI) / 180;
+  const [dx, dy] = [x - PIVOT[0], y - PIVOT[1]];
+  return [r1(PIVOT[0] + dx * Math.cos(a) - dy * Math.sin(a)), r1(PIVOT[1] + dx * Math.sin(a) + dy * Math.cos(a) + DROP)];
+}
+/** The point on the shin bone or fibula that settled() takes to p. */
+function unsettled([x, y]: P): P {
+  const a = (-TILT * Math.PI) / 180;
+  const [dx, dy] = [x - PIVOT[0], y - DROP - PIVOT[1]];
+  return [r1(PIVOT[0] + dx * Math.cos(a) - dy * Math.sin(a)), r1(PIVOT[1] + dx * Math.sin(a) + dy * Math.cos(a))];
+}
+const halfway = (p: P): P => { const q = settled(p); return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; };
+/* The capsule closing the joint at the bottom of the inner and outer gutters, from the inner or
+   outer ankle bone to the ankle bone, and the lining (synovium) inside it. */
+const capsuleMed: P[] = [[703, 548], [708, 574], [700, 600], [680, 610], [660, 604], [650, 592]];
+const capsuleLat: P[] = [[300, 626], [298, 646], [306, 664], [324, 672], [340, 666]];
+/* With spurs at both edges of the inner gutter, the capsule there attaches beyond them. */
+const capsuleMedB: P[] = [[720, 609], [716, 625], [702, 638], [682, 642], [664, 634], [651, 619], [646, 606]];
+const capsuleLatB: P[] = [settled([300, 626]), halfway([298, 646]), [306, 666], [324, 673], [340, 666]];
 const capsule = (pts: P[], inside: P) =>
-  `<path class="x-bed" d="${band(offset(dense(pts, 6), 7, inside), 6)}"/><path class="x-lig" d="${band(pts, 8)}"/>`;
+  `<path class="x-bed" d="${band(offset(dense(pts, 6), -7, inside), 6)}"/><path class="x-lig" d="${band(pts, 8)}"/>`;
 const lining = (d: string) => `<path class="x-bed" d="${d}"/>`;
 
 /* Bone spurs: on the tip of the inner ankle bone, and at the lower edges of the ankle bone's faces. */
-const spurMal = smooth([[703, 538], [698, 560], [688, 584], [680, 604], [698, 596], [716, 580], [732, 570]]);
-const spurTalMed = smooth([[666, 540], [676, 554], [690, 572], [676, 582], [656, 582], [652, 562]]);
+/* The spur on the inner ankle bone moves with it; its outline is given where it ends up in state b. */
+const spurMal = smooth(([[698, 548], [689, 572], [684, 593], [686, 612], [699, 609], [713, 607], [716, 590]] as P[]).map(unsettled));
+const spurTalMed = smooth([[668, 534], [674, 552], [677, 572], [670, 590], [656, 598], [656, 572]]);
 const spurTalLat = smooth([[342, 598], [328, 612], [312, 632], [332, 642], [348, 646], [346, 622]]);
-const DROP = 20; // how far the shin bone and fibula settle onto the ankle bone, in units
-const BARE = 588; // the inner part of the dome, from here inward, is worn bare
+const BARE = 590; // the inner part of the dome, from here inward, is worn bare
+/** How thick the worn cartilage still is: about 0.5 mm on the outer part, thinning toward the bare patch. */
+const worn = (x: number) => (x <= 460 ? 5 : Math.max(1.2, 5 - ((x - 460) * 3.8) / (BARE - 460)));
+/** A point halfway across the joint space at x in state b, and on the worn dome cartilage. */
+const domeY = (x: number) => { const d = dense(talusDome, 20); const i = d.findIndex((p) => p[0] >= x); return d[i][1]; };
+const roofY = (x: number) => { const d = dense(plafond, 20).map(settled); const i = d.findIndex((p) => p[0] >= x); return d[i][1]; };
+const gapB = (x: number): P => [x, r1((domeY(x) + roofY(x)) / 2)];
 
 const scene: XScene = {
   slug: 'arthritis',
   kind: 'inside',
   view: [-150, 130, 1330, 700],
-  tile: [300, 330, 480, 320],
+  tile: [285, 325, 495, 330],
   viewName: 'a slice through the right ankle joint from side to side, seen from the front',
   states: { a: 'Healthy joint', b: 'Osteoarthritis' },
   alt: {
-    a: 'The ankle bone sits in a socket formed by the shin bone above and on the inner side and the fibula on the outer side. A thick, even layer of cartilage covers every bone end, with a thin gap between them, and a capsule with a soft lining closes the joint.',
-    b: 'The cartilage is worn thin and patchy, with a bare patch glowing orange on top of the ankle bone. The bones sit closer together, and orange spurs of extra bone stick out at the tip of the inner ankle bone and at the lower edges of the ankle bone.',
+    a: 'The ankle bone sits in a socket formed by the shin bone above and on the inner side and the thin outer leg bone (fibula) on the outer side. An even layer of cartilage covers every bone end, with a thin gap between them, and a capsule with a soft lining closes the joint.',
+    b: 'The cartilage is worn thin and is gone from the inner part of the ankle bone, where a bare patch glows orange and the bones nearly touch. The bones sit closer together, and orange spurs of extra bone stick out at the tip of the inner ankle bone and at the lower edges of the ankle bone.',
   },
   labels: [
     { text: 'Shin bone (tibia)', at: [700, 230], to: [900, 205], anchor: 'start' },
     { text: 'Cartilage', at: [628, 391], to: [900, 320], anchor: 'start', state: 'a' },
-    { text: 'Worn cartilage', at: [628, 391 + DROP / 2], to: [900, 320], anchor: 'start', state: 'b' },
+    { text: 'Worn cartilage', at: [565, r1(domeY(565) - worn(565) / 2)], to: [900, 320], anchor: 'start', state: 'b' },
     { text: 'Inner ankle bone', at: [790, 470], to: [900, 440], anchor: 'start' },
     { text: 'Joint capsule', at: [706, 586], to: [900, 560], anchor: 'start', state: 'a' },
-    { text: 'Bone spurs', at: [700, 596 + DROP], to: [900, 560], anchor: 'start', state: 'b' },
+    { text: 'Bone spurs', at: settled([700, 592]), to: [900, 560], anchor: 'start', state: 'b' },
     { text: 'Ankle bone (talus)', at: [590, 600], to: [900, 760], anchor: 'start' },
     { text: 'Ligament', at: [372, 280], to: [130, 220], anchor: 'end' },
-    { text: 'Lining (synovium)', at: [362, 360], to: [130, 320], anchor: 'end' },
+    { text: 'Lining (synovium)', at: [362, 360], to: [130, 320], anchor: 'end', state: 'a' },
+    { text: 'Lining (synovium)', at: settled([362, 360]), to: [130, 320], anchor: 'end', state: 'b' },
     { text: 'Joint space', at: [440, 381], to: [130, 420], anchor: 'end', state: 'a' },
-    { text: 'Narrowed space', at: [440, 381 + DROP / 2], to: [130, 420], anchor: 'end', state: 'b' },
+    { text: 'Narrowed space', at: gapB(440), to: [130, 420], anchor: 'end', state: 'b' },
     { text: 'Outer ankle bone', at: [240, 560], to: [130, 540], anchor: 'end' },
     { text: 'Heel bone', at: [420, 780], to: [130, 760], anchor: 'end' },
   ],
   points: [
     { state: 'a', at: [520, 389], text: 'Smooth cartilage covers the bone ends so they glide over each other. In the ankle it is thin, only about 1 to 1.6 mm.' },
     { state: 'a', at: [738, 622], text: 'A tough capsule closes the joint. Its thin lining makes a slippery fluid that keeps the joint moving smoothly.' },
-    { state: 'b', at: [610, 446], text: 'In osteoarthritis, the most common type, the cartilage wears thin. In the ankle this often follows an old injury, such as a fracture or a bad sprain.' },
+    { state: 'b', at: [610, 446], text: 'In osteoarthritis, the most common type, the cartilage wears thin. In the ankle it can follow an old injury, such as a fracture or a bad sprain, sometimes many years before.' },
     { state: 'b', at: [536, 388], text: 'The bones sit closer together. A weight-bearing X-ray shows how much space is left in the joint. Worn cartilage does not grow back.' },
-    { state: 'b', at: [736, 630], text: 'Small ridges of extra bone, called bone spurs, form around the edges of the joint. The joint stiffens, aches and can swell.' },
-    { state: 'b', at: [282, 702], text: 'Other types start elsewhere. In rheumatoid arthritis the immune system inflames this lining, and in gout crystals collect in the joint.' },
+    { state: 'b', at: [736, 630], text: 'Small ridges of extra bone, called bone spurs, can form around the edges of the joint. The joint stiffens, aches and can swell.' },
+    { state: 'b', at: [282, 702], text: 'Other types work differently. In rheumatoid arthritis the immune system inflames the joint lining; in gout, crystals collect in the joint.' },
   ],
   sources: [
     'Shepherd DE, Seedhom BB. Thickness of human articular cartilage in joints of the lower limb. Ann Rheum Dis. 1999;58(1):27-34.',
@@ -180,12 +221,12 @@ const scene: XScene = {
 <path class="x-bone" d="${calcaneus}"/>
 ${subtalar.map((d) => `<path class="x-cart" d="${d}"/>`).join('')}
 <g class="only-a">
-  ${capsule(capsuleMed(0), [690, 560])}
-  ${capsule(capsuleLat(0), [322, 640])}
+  ${capsule(capsuleMed, [690, 560])}
+  ${capsule(capsuleLat, [322, 640])}
 </g>
 <g class="only-b">
-  ${capsule(capsuleMed(DROP), [690, 570])}
-  ${capsule(capsuleLat(DROP), [322, 650])}
+  ${capsule(capsuleMedB, [684, 614])}
+  ${capsule(capsuleLatB, [322, 650])}
 </g>
 <path class="x-bone" d="${talus}"/>
 <g class="only-a">
@@ -193,13 +234,13 @@ ${subtalar.map((d) => `<path class="x-cart" d="${d}"/>`).join('')}
 </g>
 <g class="only-b">
   ${cart(talusLat, 13, T_IN)}
-  ${cart(talusDome.filter((p) => p[0] <= BARE + 4), 5, T_IN)}
+  ${cartThinning(talusDome.filter((p) => p[0] <= BARE), worn, T_IN)}
   ${cart(talusMed, 12, T_IN)}
-  <path class="x-fault-line" d="${smooth(offset(dense(talusDome.filter((p) => p[0] >= BARE - 4 && p[0] < 668), 6), 2.5, T_IN), false)}"/>
+  <path class="x-fault-line" d="${smooth(offset(dense(talusDome.filter((p) => p[0] >= BARE && p[0] < 668), 6), 2.5, T_IN), false)}"/>
   <path class="x-fault" d="${spurTalMed}"/>
   <path class="x-fault" d="${spurTalLat}"/>
 </g>
-<g class="x-move" style="--ty:${DROP}px;transform-origin:520px 380px">
+<g class="x-move" style="--ty:${DROP}px;--rot:${TILT}deg;transform-origin:${PIVOT[0]}px ${PIVOT[1]}px">
   <path class="x-lig" d="${syndesmosis}"/>
   ${lining(recess)}
   <path class="x-bone" d="${tibia}"/>
@@ -209,7 +250,7 @@ ${subtalar.map((d) => `<path class="x-cart" d="${d}"/>`).join('')}
     ${cart(fibFacet, 16, FIB_IN)}
   </g>
   <g class="only-b">
-    ${cart(plafond.filter((p) => p[0] <= BARE), 5, TIB_IN)}
+    ${cartThinning(plafond.filter((p) => p[0] <= BARE), worn, TIB_IN)}
     ${cart(malleolusMed, 12, TIB_IN)}
     ${cart(fibFacet, 13, FIB_IN)}
     <path class="x-fault" d="${spurMal}"/>
