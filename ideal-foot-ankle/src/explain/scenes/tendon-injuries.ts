@@ -86,7 +86,7 @@ const frays = [
 const scene: XScene = {
   slug: 'tendon-injuries',
   kind: 'inside',
-  view: [150, 40, 620, 470],
+  view: [105, 40, 665, 470],
   tile: [276, 196, 300, 200],
   viewName: 'a close-up of the inner side of the right ankle, skin see-through',
   states: { a: 'Healthy tendons', b: 'Worn posterior tibial tendon' },
@@ -100,7 +100,7 @@ const scene: XScene = {
     { text: 'Posterior tibial tendon', at: [452, 330], to: [560, 176], state: 'a' },
     { text: 'Posterior tibial tendon', at: [452, 348], to: [560, 176], state: 'b' },
     { text: 'Midfoot bone (navicular)', at: [522, 326], to: [575, 228] },
-    { text: 'Tendon sheaths', at: [258, 232], to: [340, 500], anchor: 'middle' },
+    { text: 'Tendon sheaths', at: [333, 353], to: [340, 500], anchor: 'middle' },
     { text: 'Long toe flexor tendons', at: [600, 418], to: [620, 500], anchor: 'middle' },
     { text: 'Heel bone', at: [206, 398], to: [196, 500], anchor: 'middle' },
   ],
@@ -109,7 +109,7 @@ const scene: XScene = {
     { state: 'a', at: [478, 338], text: 'The posterior tibial tendon passes behind the inner ankle bone and attaches to the navicular, a bone on the inner side of the midfoot. It helps hold up the arch.' },
     { state: 'a', at: [380, 360], text: 'Just behind it, the long toe flexor tendons take the same path into the sole. Each tendon glides inside a slippery sleeve (tendon sheath).' },
     { state: 'b', at: [334, 286], text: 'With overuse or wear, the tendon can become sore, thickened and frayed, and it can partly tear. Pain runs along the inner ankle and arch.' },
-    { state: 'b', at: [520, 352], text: 'A worn tendon stretches and can no longer hold up the arch, so the arch gradually flattens and the ankle can roll inward more than it used to.' },
+    { state: 'b', at: [520, 352], text: 'A worn tendon can stretch and hold up the arch less well, so the arch may gradually flatten and the ankle may roll inward more than it used to.' },
     { state: 'b', at: [300, 200], text: 'Fluid can collect around a sore tendon inside its sleeve. A diagnostic ultrasound can show thickening, fluid and tears.' },
     { state: 'b', at: [190, 150], text: 'Where it hurts points to the tendon: the Achilles at the back of the heel, or the peroneal tendons behind the outer ankle bone, on the other side.' },
   ],
@@ -152,7 +152,7 @@ const scene: XScene = {
   <ellipse class="x-heat" cx="336" cy="272" rx="54" ry="62"/>
   <path class="x-fault" d="${worn}"/>
   ${frays.map((d) => `<path class="x-fault-line" style="stroke-width:2" d="${d}"/>`).join('')}
-  <path class="x-arrow" d="M522,214 L522,262"/>
+  <path class="x-arrow" d="M522,250 L522,292"/>
 </g>
 `,
 };

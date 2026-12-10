@@ -1,7 +1,7 @@
 import type { XScene } from '../types';
 
 /*
-  A lengthwise slice down the middle of the right big toe, seen from the inner side: toe tip to the
+  A lengthwise slice down the middle of the right big toe, seen from the outer side: toe tip to the
   right, top of the toe up. Scale about 16 units per millimetre. Standard adult proportions: distal
   phalanx of the big toe about 23 mm long and 10 mm tall at its base; nail plate about 1.5 mm thick,
   about 25 mm long, of which the last 6 mm hide under the fold of skin at the base. The nail root
@@ -12,14 +12,15 @@ import type { XScene } from '../types';
 */
 const tipSkin =
   'M770,262 C788,270 806,282 814,306 C822,336 822,380 808,420 C792,462 760,494 716,514 C660,538 580,546 500,544 C440,542 400,536 372,528 C340,520 300,522 260,524 C220,526 190,528 170,528';
-const topSkin = 'M170,206 C240,204 300,200 340,198 C400,196 456,202 484,214 C496,220 500,228 494,234';
+/** The top of the toe and the fold of skin at the base of the nail, running on as the cuticle along the top of the nail. */
+const topSkin = 'M170,206 C240,204 300,200 340,198 C400,196 456,202 484,214 C500,222 514,229 532,232.5';
 
 const scene: XScene = {
   slug: 'fungal-nails',
   kind: 'inside',
   view: [150, 80, 990, 490],
   tile: [540, 150, 330, 220],
-  viewName: 'a lengthwise slice through the tip of the right big toe, seen from the inner side',
+  viewName: 'a lengthwise slice down the middle of the right big toe, seen from the outer side',
   states: { a: 'Healthy', b: 'Fungal nail' },
   alt: {
     a: 'A thin nail lies flat on the pink nail bed over the toe bone. Its root is tucked under a fold of skin at the base, sealed by the cuticle, and the skin under the tip of the nail closes the space beneath it.',
@@ -50,7 +51,6 @@ const scene: XScene = {
   ],
   art: `
 <path class="x-skin-fill" d="${topSkin} L600,240 L720,250 ${tipSkin.replace('M', 'L')} Z"/>
-<path class="x-skin-line" d="${topSkin}"/>
 <path class="x-skin-line" d="${tipSkin}"/>
 <path class="x-cut" d="M170,206 L170,528"/>
 <path class="x-soft" d="M380,470 C440,440 520,404 600,396 C660,392 700,396 730,380 C760,362 780,330 786,300 C806,320 814,370 800,416 C784,458 752,488 708,506 C650,528 570,534 500,532 C450,530 410,522 388,510 C372,500 370,480 380,470 Z"/>
@@ -65,7 +65,6 @@ const scene: XScene = {
 <path class="x-bed" d="M398,250 C412,256 440,260 480,262 C500,263 515,263 525,263 L525,291 C500,290 460,286 432,282 C412,278 402,270 398,260 Z"/>
 <path class="x-marrow" d="M525,264 L525,290"/>
 <path class="x-nail only-a" d="M398,240 C430,236 470,232 500,232 C580,234 680,242 740,250 C768,254 784,258 790,262 C792,268 790,274 782,276 C760,274 730,272 700,270 C620,266 540,262 480,260 C440,258 412,254 398,246 Z"/>
-<path class="x-skin" d="M486,226 C500,228 520,230 536,234 C522,236 506,236 494,236 Z"/>
 <g class="only-b">
   <ellipse class="x-heat" cx="724" cy="240" rx="96" ry="44"/>
   <path class="x-fault" d="M560,260 C600,257 640,251 680,245 C720,240 760,237 786,236 L796,242 L790,250 L800,258 L788,266 L780,278 C760,276 730,274 700,272 C660,270 620,267 590,265 C575,264 565,262 560,260 Z"/>
@@ -76,6 +75,7 @@ const scene: XScene = {
   <circle class="x-fault" cx="806" cy="300" r="3"/>
   <circle class="x-fault" cx="788" cy="298" r="3"/>
 </g>
+<path class="x-skin-line" d="${topSkin}"/>
 `,
 };
 

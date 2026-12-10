@@ -19,6 +19,8 @@ const strip =
   'M412,113 L418,437 L421,504 C404,505 390,502 382,494 C376,486 376,466 378,424 C373,330 369,220 371,150 C372,128 382,118 400,115 Z';
 const groove = 'M371,150 C372,128 382,118 400,115 L412,113 L418,437 C404,438 390,434 378,424 C373,330 369,220 371,150 Z';
 const ingrownEdge = 'M369,146 C365,206 366,272 372,334 L385,330 C381,272 380,206 382,146 Z';
+/** The inner side fold, swollen: it stays swollen during the procedure and settles while the toe heals. */
+const swollenFold = 'M336,150 C324,230 328,330 348,420 C354,432 370,434 384,428 C386,340 392,250 392,160 C384,136 346,130 336,150 Z';
 const matrix =
   'M372,430 C368,462 374,496 392,508 C450,526 562,526 620,508 C638,496 644,462 640,430 C590,466 422,466 372,430 Z';
 
@@ -26,12 +28,12 @@ const scene: XScene = {
   slug: 'ingrown-toenail-removal',
   kind: 'how',
   view: [-40, 10, 1100, 780],
-  tile: [160, 180, 510, 340],
+  tile: [130, 96, 645, 430],
   viewName: 'the right big toe from above, skin at the base of the nail see-through',
   states: { a: 'Before', b: 'During the procedure' },
   alt: {
     a: 'Seen from above, the inner edge of the big toenail digs into the fold of skin beside it. The fold is swollen and glowing orange, with extra tissue growing over the nail edge.',
-    b: 'A syringe numbs the base of the toe and a band circles it. A narrow strip along the inner edge of the nail has been cut free along an azure line and lifted out, and the root of that strip, under the skin at the base, is shaded azure where it is treated.',
+    b: 'A syringe numbs the base of the toe and a band circles it. A narrow strip along the inner edge of the nail has been cut free along an azure line and lifted out, and the root of that strip, under the skin at the base, is shaded azure where it is treated. The side fold is still swollen.',
   },
   labels: [
     { text: 'Nail', at: [566, 250], to: [790, 200] },
@@ -39,7 +41,7 @@ const scene: XScene = {
     { text: 'Nail root (matrix)', at: [600, 494], to: [790, 470] },
     { text: 'Ingrown edge', at: [378, 196], to: [250, 140], anchor: 'end', state: 'a' },
     { text: 'Swollen fold', at: [340, 336], to: [250, 392], anchor: 'end', state: 'a' },
-    { text: 'Removed strip', at: [228, 310], to: [176, 244], anchor: 'end', state: 'b' },
+    { text: 'Removed strip', at: [212, 290], to: [176, 244], anchor: 'end', state: 'b' },
     { text: 'Cut line', at: [412, 150], to: [330, 40], anchor: 'end', state: 'b' },
     { text: 'Treated root', at: [392, 486], to: [250, 560], anchor: 'end', state: 'b' },
     { text: 'Snug band', at: [314, 610], to: [250, 664], anchor: 'end', state: 'b' },
@@ -73,12 +75,12 @@ const scene: XScene = {
   <path class="x-nail" d="${nailNarrow}"/>
 </g>
 <path class="x-skin" d="M636,150 C636,240 634,340 632,428 L650,428 C656,340 660,240 662,150 C656,134 640,134 636,150 Z"/>
-<path class="x-skin only-b" d="M350,150 C352,240 356,340 364,428 L380,426 C377,340 375,240 375,150 C372,136 356,134 350,150 Z"/>
+<path class="x-skin only-b" d="${swollenFold}"/>
 <path class="x-skin-line" d="M364,428 C420,462 592,462 650,428"/>
 <g class="only-a">
   <ellipse class="x-heat" cx="356" cy="270" rx="56" ry="150"/>
   <path class="x-fault" d="${ingrownEdge}"/>
-  <path class="x-skin" d="M336,150 C324,230 328,330 348,420 C354,432 370,434 384,428 C386,340 392,250 392,160 C384,136 346,130 336,150 Z"/>
+  <path class="x-skin" d="${swollenFold}"/>
   <path class="x-fault" d="M382,194 C398,202 404,234 400,264 C396,290 384,300 375,292 C368,262 370,218 382,194 Z"/>
 </g>
 <g class="only-b">

@@ -170,7 +170,8 @@ const cfl = smooth(mixed([[216, 438, 'L'], [230, 444, 'L'], [202, 507, 'F'], [18
 // ---- State b -----------------------------------------------------------------------------------
 const sprain = smooth(mixed([[244, 400, 'L'], [254, 426, 'L'], [272, 432, 'F'], [270, 408, 'F']]));
 const sprainTalus = smooth(mixed([[284, 412, 'F'], [288, 436, 'F'], [304, 440, 'F'], [300, 414, 'F']]));
-const achSore = band(mixed([[110, 230, 'L'], [114, 290, 'L'], [116, 340, 'L'], [118, 395, 'F']]), [9, 12, 12, 9]);
+// About 2 to 6 cm above where the tendon attaches (it ends at y = 490, the attachment's upper edge near 470).
+const achSore = band(mixed([[112, 290, 'L'], [116, 340, 'L'], [118, 400, 'F'], [117, 428, 'F']]), [9, 12, 12, 9]);
 const fasciaSore = band(mixed([[140, 564, 'F'], [190, 570, 'F'], [240, 574, 'F']]), [8, 8, 6]);
 const crack = smooth(mixed([[606, 506, 'F'], [614, 514, 'F'], [608, 520, 'F'], [618, 530, 'F']]), false);
 
@@ -179,7 +180,7 @@ const at = {
   fibTip: pt(222, 418, 'L'),
   atfl: pt(275, 420, 'F'),
   achilles: pt(108, 180, 'L'),
-  achSore: pt(115, 315, 'L'),
+  achSore: pt(116, 355, 'L'),
   calc: pt(240, 510, 'F'),
   fascia: pt(420, 584, 'F'),
   fasciaSore: pt(190, 570, 'F'),
@@ -188,7 +189,9 @@ const at = {
   calf: pt(130, 120, 'L'),
   // Markers beside small structures, so they do not hide them.
   mAtfl: pt(300, 470, 'F'),
-  mFascia: pt(262, 560, 'F'),
+  mAchilles: pt(112, 270, 'L'),
+  mMets: pt(520, 625, 'F'),
+  mFascia: pt(200, 628, 'F'),
   mCrack: pt(640, 500, 'F'),
 };
 
@@ -196,7 +199,7 @@ const scene: XScene = {
   slug: 'sports-injuries',
   kind: 'inside',
   view: [30, -270, 980, 950],
-  tile: [120, 80, 780, 520],
+  tile: [120, 40, 855, 570],
   viewName: 'the outer side of the right foot and lower leg pushing off in a stride, skin see-through',
   states: { a: 'Healthy foot in a stride', b: 'Common sports injuries' },
   alt: {
@@ -206,7 +209,7 @@ const scene: XScene = {
   labels: [
     { text: 'Calf muscles', at: at.calf, to: [236, -120], anchor: 'end' },
     { text: 'Achilles tendon', at: at.achilles, to: [236, 40], anchor: 'end' },
-    { text: 'Heel bone', at: at.calc, to: [236, 330], anchor: 'end' },
+    { text: 'Heel bone', at: at.calc, to: [180, 255], anchor: 'end' },
     { text: 'Shin bone (tibia)', at: at.tibia, to: [660, -120] },
     { text: 'Outer ankle bone', at: at.fibTip, to: [660, 20] },
     { text: 'Outer ankle ligaments', at: at.atfl, to: [660, 140] },
@@ -214,9 +217,9 @@ const scene: XScene = {
     { text: 'Plantar fascia', at: at.fascia, to: [330, 660], anchor: 'middle' },
   ],
   points: [
-    { state: 'a', at: at.achilles, text: 'Every stride, jump and landing sends force through the foot and ankle. At push-off the calf pulls the heel up through the Achilles tendon.' },
+    { state: 'a', at: at.mAchilles, text: 'Every stride, jump and landing sends force through the foot and ankle. At push-off the calf pulls the heel up through the Achilles tendon.' },
     { state: 'a', at: at.mAtfl, text: 'Ligaments on the outer side of the ankle hold it steady as you land, cut and turn.' },
-    { state: 'a', at: at.met5, text: 'The long bones behind the toes (metatarsals) take the load as you push off. A strong band (plantar fascia) runs under the sole from the heel to the toes.' },
+    { state: 'a', at: at.mMets, text: 'The long bones behind the toes (metatarsals) take the load as you push off. A strong band (plantar fascia) runs under the sole from the heel to the toes.' },
     { state: 'b', at: at.mAtfl, text: 'Sudden injury: a twist or awkward landing can stretch or tear the outer ankle ligaments in a moment. This is a sprain.' },
     { state: 'b', at: at.achSore, text: 'Overuse at the back of the heel: the Achilles tendon can become sore and stiff (Achilles tendinitis), often worst in the morning.' },
     { state: 'b', at: at.mFascia, text: 'Overuse under the heel: plantar fasciitis. Overuse injuries build when tissue is loaded faster than it can recover: more miles, a new surface or new shoes.' },

@@ -98,8 +98,10 @@ const across = shaft
   .filter((_, i) => Math.abs((shaft[i][0] - C[0]) * ax[0] + (shaft[i][1] - C[1]) * ax[1]) < 0.5);
 const cutA: P = [C[0] + side[0] * (Math.min(...across) - 4), C[1] + side[1] * (Math.min(...across) - 4)];
 const cutB: P = [C[0] + side[0] * (Math.max(...across) + 4), C[1] + side[1] * (Math.max(...across) + 4)];
-/* The bump: the inner part of the head itself (the medial eminence), more than 14 units in from its centre. */
-const bump = clip(head, [H[0] - side[0] * 14, H[1] - side[1] * 14], [-side[0], -side[1]]);
+/* The bump: the inner part of the head itself (the medial eminence), more than 14 units in from its
+   centre, tapering off into the neck behind the head. */
+const inner: P = [H[0] - side[0] * 14 - ax[0] * 18, H[1] - side[1] * 14 - ax[1] * 18];
+const bump = clip(clip(head, inner, [-side[0], -side[1]]), inner, [-0.883, -0.469]);
 const SHIFT = 26; // about 7 mm
 const T: P = [side[0] * SHIFT * K, side[1] * SHIFT * K];
 const H2: P = [H[0] + side[0] * SHIFT, H[1] + side[1] * SHIFT];
@@ -144,7 +146,7 @@ const scene: XScene = {
   slug: 'bunion-surgery',
   kind: 'how',
   view: [0, 0, 740, 894],
-  tile: [200, 430, 450, 300],
+  tile: [220, 405, 480, 320],
   viewName: 'bones of the big toe and first metatarsal of the right foot, seen from above',
   states: { a: 'Before', b: 'During surgery' },
   alt: {
@@ -161,7 +163,7 @@ const scene: XScene = {
     { text: 'First metatarsal', at: z([300, 552]), to: z([200, 556]), anchor: 'end' },
   ],
   points: [
-    { state: 'a', at: z([256, 420]), text: 'The bump is the end of the first metatarsal, which has drifted toward the other foot. Shaving it off alone is rarely enough.' },
+    { state: 'a', at: z([231, 410]), text: 'The bump is the end of the first metatarsal, which has drifted toward the other foot. Shaving it off alone is rarely enough.' },
     { state: 'a', at: z(tipA), text: 'The big toe angles toward the second toe and can crowd it.' },
     { state: 'a', at: z([330, 470]), text: 'There are many bunion procedures. The right one depends on how far the joint has shifted, whether it is arthritic and how flexible the foot is.' },
     { state: 'b', at: z([240, 500]), text: 'With a minimally invasive approach the surgeon works through a few small incisions, guided by live X-ray.' },

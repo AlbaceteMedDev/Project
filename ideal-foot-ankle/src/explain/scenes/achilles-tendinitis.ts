@@ -64,9 +64,13 @@ const fibula = `${smooth([
 const talus = smooth([
   [455, 630], [500, 624], [546, 630], [552, 664], [545, 698], [500, 706], [456, 698], [449, 664],
 ]);
+// Seen from behind, the heel bone narrows towards its top (the posterior-superior tuberosity) and is
+// broadest at the weight-bearing tuberosity below. The small shelf on the inner side, under the inner
+// ankle bone, is the sustentaculum tali, which carries the talus.
 const calcaneus = smooth([
-  [436, 704], [470, 697], [530, 697], [562, 705], [570, 740], [567, 790], [571, 820], [560, 840],
-  [530, 850], [500, 852], [468, 850], [440, 842], [430, 822], [434, 790], [437, 752], [434, 726],
+  [500, 696], [530, 699], [546, 708], [553, 726], [558, 752], [564, 782], [569, 810], [568, 830],
+  [558, 842], [530, 850], [500, 852], [470, 850], [442, 842], [432, 830], [431, 810], [434, 784],
+  [440, 760], [440, 745], [430, 736], [425, 726], [431, 717], [445, 711], [458, 704], [474, 699],
 ]);
 const fatPad = smooth([
   [440, 842], [468, 851], [500, 853], [532, 851], [560, 841], [558, 856], [536, 869], [500, 872], [464, 869], [442, 856],
@@ -111,7 +115,7 @@ const scene: XScene = {
   slug: 'achilles-tendinitis',
   kind: 'inside',
   view: [100, 0, 800, 900],
-  tile: [290, 566, 420, 280],
+  tile: [282, 588, 435, 290],
   viewName: 'the back of the right lower leg from behind, calf to heel, skin see-through',
   states: { a: 'Healthy tendon', b: 'Achilles tendinitis' },
   alt: {

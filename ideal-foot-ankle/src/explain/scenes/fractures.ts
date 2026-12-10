@@ -31,33 +31,58 @@ const skin = [
   ...skinParts.slice(28),
 ].join('');
 
+/** Smooth open path through points (Catmull-Rom as cubic Beziers); the first and last points only steer. */
+function through(pts: P[]): string {
+  let out = '';
+  for (let i = 1; i < pts.length - 2; i++) {
+    const [p0, p1, p2, p3] = [pts[i - 1], pts[i], pts[i + 1], pts[i + 2]];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6].map(r1);
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6].map(r1);
+    out += `C${c1.join(',')} ${c2.join(',')} ${p2.map(r1).join(',')} `;
+  }
+  return out;
+}
+
+/* The fifth metatarsal as one bone: the shared shaft, with its base flaring out toward the little-toe
+   side and back into the knob (tuberosity), which reaches past the outer corner of the cuboid. */
+const mt5Parts = d.metatarsals[5].split(/(?=[MCLZ])/);
+const fifth = [
+  ...mt5Parts.slice(0, 18),
+  through([
+    [554.8, 489.9], [549.3, 529.6], [549.2, 552], [552.5, 569], [559, 582], [565, 593], [567.5, 602],
+    [565.5, 610], [559.5, 614.5], [551.5, 613.5], [544, 608], [536, 602.5], [527, 600], [519.4, 598.6],
+    [502, 592.2],
+  ]),
+  ...mt5Parts.slice(22),
+].join('');
+
 const bones = [
-  ...[2, 3, 4, 5].map((n) => d.metatarsals[n as 2]),
+  ...[2, 3, 4].map((n) => d.metatarsals[n as 2]),
+  fifth,
   ...[2, 3, 4, 5].flatMap((n) => d.toes[n as 2] as readonly string[]),
   d.midfoot.intcun,
   d.midfoot.latcun,
   d.midfoot.cuboid,
-  d.midfoot.navic,
-  d.midfoot.fifthTuberosity,
 ]
   .map((p) => `<path class="x-bone" d="${zp(p)}"/>`)
   .join('\n');
 
-/* Peroneus brevis: along the outer edge of the cuboid to the outer, back corner of the tuberosity. */
+/* Peroneus brevis: along the outer edge of the cuboid to the outer, back corner of the tuberosity,
+   its end following the outline of the knob so it meets the bone instead of running under it. */
 const tendon = zp(
-  'M553,612 C560,606 568,604 572,612 C579,640 586,690 592,760 L577,760 C572,700 566,652 559,628 C557,622 555,617 553,612 Z',
+  'M553,614 C557,615.5 563,613 565.6,610 C567,608 567.6,605 567.6,603 C570,607 572,611 573,616 C579,642 586,690 592,760 L577,760 C572,700 566,652 559,628 C557,622 554.5,617 553,614 Z',
 );
 
 /* Fracture lines, jagged where the bone has broken through. */
 const stress: P[] = [[424.5, 471], [431, 468.5], [435.5, 471.5], [441, 468.5]];
-const base: P[] = [[531, 607], [538, 600], [543, 603], [550, 594], [556, 597], [564, 588]];
+const base: P[] = [[539.5, 606.5], [545, 600], [549, 602], [553.5, 594.5], [557.5, 596], [562, 587]];
 const toe: P[] = [[557.5, 344], [564, 339], [569, 342.5], [575, 337], [579.5, 339]];
 
 const scene: XScene = {
   slug: 'fractures',
   kind: 'inside',
-  view: [0, 0, 735, 885],
-  tile: [0, 400, 540, 360],
+  view: [0, -25, 735, 910],
+  tile: [10, 420, 435, 290],
   viewName: 'outer half of the front of the right foot, bones seen from above',
   states: { a: 'Healthy', b: 'Common fractures' },
   alt: {
@@ -66,19 +91,20 @@ const scene: XScene = {
   },
   labels: [
     { text: 'Toe bones (phalanges)', at: z([575, 290]), to: z([640, 262]) },
-    { text: 'Metatarsals', at: z([570, 440]), to: z([640, 420]) },
+    { text: 'Metatarsals', at: z([570, 440]), to: z([640, 420]), state: 'a' },
     { text: 'Tendon (peroneus brevis)', at: z([582, 700]), to: z([622, 700]) },
     { text: 'Cuboid', at: z([506, 696]), to: z([512, 738]), anchor: 'middle' },
-    { text: 'Base of fifth metatarsal', at: z([562, 604]), to: z([622, 598]), state: 'a' },
-    { text: 'Broken base', at: z([562, 590]), to: z([622, 598]), state: 'b' },
+    { text: 'Base of fifth metatarsal', at: z([560, 601]), to: z([622, 598]), state: 'a' },
+    { text: 'Broken base', at: z([557.5, 596]), to: z([622, 598]), state: 'b' },
+    { text: 'Stress fracture', at: z([441, 470]), to: z([640, 470]), state: 'b' },
     { text: 'Broken toe', at: z([579.5, 339]), to: z([640, 340]), state: 'b' },
   ],
   points: [
     { state: 'a', at: z([436, 540]), text: 'The long bones behind the toes, the metatarsals, take load with every step, and more with running and jumping.' },
     { state: 'a', at: z([520, 612]), text: 'On the outer edge, the base of the fifth metatarsal has a knob where a tendon from the outer side of the leg attaches.' },
     { state: 'a', at: z([548, 300]), text: 'Each toe is a short row of small bones, out in front where they are easily stubbed.' },
-    { state: 'b', at: z([410, 470]), text: 'A stress fracture is a hairline crack that builds up when a bone is loaded again and again, as with a fast jump in running. It may not show on the first X-ray.' },
-    { state: 'b', at: z([522, 618]), text: 'Rolling the ankle can pull on that tendon hard enough to break the base of the fifth metatarsal.' },
+    { state: 'b', at: z([410, 470]), text: 'A stress fracture is a hairline crack that builds up when a bone is loaded again and again, as with a fast increase in running or walking. It may not show on the first X-ray.' },
+    { state: 'b', at: z([524, 588]), text: 'Rolling the ankle can pull on the tendon attached there hard enough to break the base of the fifth metatarsal.' },
     { state: 'b', at: z([546, 320]), text: 'A hard stub or a heavy object dropped on the foot can break a toe. A broken small toe is often taped to the toe beside it.' },
   ],
   sources: [
