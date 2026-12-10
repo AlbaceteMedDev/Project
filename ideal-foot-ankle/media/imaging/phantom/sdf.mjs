@@ -460,6 +460,52 @@ export class Outline {
     this.bb = [x0, y0, x1, y1];
     this.points = P;
   }
+
+  /**
+   * Chords of the outline along lines of constant coordinate `ax` (0: lines a = const, chords in b;
+   * 1: lines b = const, chords in a), tabulated every `c` mm. Returns a lookup (q, r) -> [r0, r1],
+   * the chord on the line through q that holds r (or the nearest one).
+   */
+  chords(ax, c = 0.25) {
+    const P = this.points, m = P.length;
+    const q0 = this.bb[ax] - c, q1 = this.bb[ax + 2] + c;
+    const n = Math.ceil((q1 - q0) / c) + 1;
+    const rows = new Array(n);
+    const o = 1 - ax;
+    for (let i = 0; i < n; i++) {
+      const q = q0 + i * c + 1e-7;
+      const xs = [];
+      for (let j = 0; j < m; j++) {
+        const A = P[j], B = P[(j + 1) % m];
+        if ((A[ax] > q) !== (B[ax] > q)) xs.push(A[o] + ((q - A[ax]) / (B[ax] - A[ax])) * (B[o] - A[o]));
+      }
+      xs.sort((x, y) => x - y);
+      rows[i] = xs;
+    }
+    const out = [0, 0];
+    const pick = (xs, r) => {
+      let best = -1, bd = Infinity;
+      for (let k = 0; k + 1 < xs.length; k += 2) {
+        const dd = r < xs[k] ? xs[k] - r : r > xs[k + 1] ? r - xs[k + 1] : 0;
+        if (dd < bd) { bd = dd; best = k; }
+      }
+      return best;
+    };
+    return (q, r) => {
+      let f = (q - q0) / c;
+      f = f < 0 ? 0 : f > n - 1.001 ? n - 1.001 : f;
+      const i = f | 0, t = f - i;
+      const A = rows[i], B = rows[i + 1];
+      const ka = pick(A, r);
+      if (ka < 0) { const kb = pick(B, r); if (kb < 0) return null; out[0] = B[kb]; out[1] = B[kb + 1]; return out; }
+      const kb = pick(B, r);
+      if (kb < 0 || A.length !== B.length) { out[0] = A[ka]; out[1] = A[ka + 1]; return out; }
+      out[0] = A[ka] + (B[kb] - A[ka]) * t;
+      out[1] = A[ka + 1] + (B[kb + 1] - A[ka + 1]) * t;
+      return out;
+    };
+  }
+
   d(a, b) {
     const bb = this.bb;
     // far outside: the distance to the box is a good enough (lower) bound with the right sign
@@ -494,12 +540,25 @@ export class Outline {
  * omitted. o is in L units; U, V, W are orthonormal (W need not be U x V).
  */
 export class Hull {
-  constructor({ o, U, V, W, side, top, front, k = 3, mmPerL = 260 }) {
+  constructor({ o, U, V, W, side, top, front, k = 3, round = null, mmPerL = 260 }) {
     this.o = o; this.U = norm(U); this.V = norm(V); this.W = norm(W);
     this.side = side ? new Outline(side) : null;
     this.top = top ? new Outline(top) : null;
     this.front = front ? new Outline(front) : null;
     this.k = k;
+    // round = { axis, p }: give the bone rounded cross-sections. Across the long axis ('u', 'v' or 'w')
+    // the section is a superellipse (exponent p; 2 = ellipse) spanning the chords of the two
+    // outlines that contain that axis, so those two silhouettes stay exact and the section is no
+    // longer the rectangle of a plain visual hull.
+    this.round = round && round.p ? round : null;
+    if (this.round) {
+      const ax = this.round.axis;
+      if (!this.side || !this.top || !this.front) throw new Error('Hull round needs all three outlines');
+      // [outline, coordinate of the axis within it (0 or 1)] for the two outlines containing the axis
+      const pairs = { u: [[this.side, 0], [this.top, 0]], v: [[this.side, 1], [this.front, 1]], w: [[this.top, 1], [this.front, 0]] }[ax];
+      if (!pairs) throw new Error(`Hull round axis ${ax}`);
+      this.ch = pairs.map(([o, i]) => ({ f: o.chords(i), i }));
+    }
     this.s = mmPerL;
     // bounds: the box of the outlines in the local frame
     const lo = [-Infinity, -Infinity, -Infinity], hi = [Infinity, Infinity, Infinity];
@@ -535,6 +594,35 @@ export class Hull {
       d = this.side.d(u, v);
       // well outside one silhouette: that distance is a lower bound of the hull's, good enough
       if (d > 4 * k) return d / s;
+    }
+    if (this.round) {
+      d = smax(smax(d, this.top.d(u, w), k), this.front.d(w, v), k);
+      // local coordinates as (along the axis, across) for each of the two outlines
+      const ax = this.round.axis, p = this.round.p;
+      const L = { u, v, w };
+      const across = ax === 'u' ? ['v', 'w'] : ax === 'v' ? ['u', 'w'] : ['u', 'v'];
+      let S = 0, G = 0;
+      const nn = [0, 0], ll = [0, 0];
+      for (let j = 0; j < 2; j++) {
+        const c = this.ch[j].f(L[ax], L[across[j]]);
+        if (!c) return d / s;
+        const len = c[1] - c[0];
+        if (len <= 1e-6) return d / s;
+        const n = Math.abs(2 * L[across[j]] - c[0] - c[1]) / len;
+        nn[j] = n; ll[j] = len;
+        S += n ** p;
+      }
+      const f = S ** (1 / p);
+      for (let j = 0; j < 2; j++) {
+        const gj = (f / S) * nn[j] ** (p - 1) * (2 / ll[j]);
+        G += gj * gj;
+      }
+      G = Math.sqrt(G);
+      if (G > 1e-9) {
+        const de = (f - 1) / G;
+        if (de > d) d = smax(d, de, k * 0.5);
+      }
+      return d / s;
     }
     if (this.top) { const e = this.top.d(u, w); d = d === -Infinity ? e : smax(d, e, k); }
     if (this.front) { const e = this.front.d(w, v); d = d === -Infinity ? e : smax(d, e, k); }

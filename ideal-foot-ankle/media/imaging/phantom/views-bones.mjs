@@ -82,13 +82,15 @@ const VIEWS = {
   medial: { d: [-1, 0, 0], up: [0, 1, 0], title: 'Medial (from the medial side)' },
   // standard dorsoplantar: the tube angled 15 degrees toward the heel, so the leg projects
   // obliquely over the hindfoot as on a real film (the model's leg ends at 0.57 L: faded out)
-  dp: { d: [0, -Math.cos(TILT), -Math.sin(TILT)], up: [0, 0, 1], title: 'Dorsoplantar, tube 15 deg toward the heel', clipY: 0.565, fadeY: 0.12 },
+  // the leg is faded out above the ankle, as on a standard DP taken with the knee bent (a standing
+  // leg seen 15 degrees from its axis would cover the hindfoot)
+  dp: { d: [0, -Math.cos(TILT), -Math.sin(TILT)], up: [0, 0, 1], title: 'Dorsoplantar, 15 deg toward the heel', clipY: 0.36, fadeY: 0.06 },
   // review view of the sole: the leg above the ankle is left out
   plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below), leg above the ankle left out', clipY: 0.3, fadeY: 0.08 },
   ankleAP: { d: [0, 0, -1], up: [0, 1, 0], title: 'Ankle AP (from the front)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
   ankleMortise: { d: norm([Math.sin((15 * Math.PI) / 180), 0, -Math.cos((15 * Math.PI) / 180)]), up: [0, 1, 0], title: 'Ankle mortise (AP, leg turned 15 deg inward)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
   // medial oblique: the foot turned 45 degrees inward (lateral border raised), vertical beam
-  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45 deg medial oblique', clipY: 0.565, fadeY: 0.12 },
+  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45 deg medial oblique', clipY: 0.36, fadeY: 0.06 },
 };
 
 /** Orthographic ray-march through the label volume with trilinear mu; one pass gives the
@@ -124,8 +126,12 @@ function project(vol, view, scaleUp = 2) {
       const u = u0 + (i + 0.5) * px;
       let bone = 0, soft = 0, r = 0, g = 0, b = 0;
       const bx = right[0] * u + up[0] * v, by = right[1] * u + up[1] * v, bz = right[2] * u + up[2] * v;
+      // a per-pixel offset of the sample positions turns step banding into fine grain
+      let hsh = Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(j + 7, 0x85ebca6b);
+      hsh = Math.imul(hsh ^ (hsh >>> 15), 0x2c1b3c6d);
+      const jit = ((hsh ^ (hsh >>> 12)) >>> 0) / 4294967296;
       for (let k = 0; k < nT; k++) {
-        const t = t0 + (k + 0.5) * step;
+        const t = t0 + (k + jit) * step;
         const fx = (bx + d[0] * t - origin[0]) * ih - 0.5;
         const wy = by + d[1] * t;
         if (wy > clipY) continue;

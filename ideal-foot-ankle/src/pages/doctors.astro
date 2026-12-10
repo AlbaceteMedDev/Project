@@ -1,43 +1,247 @@
 ---
-// STUB: owned by package H
+// Doctors (package H). The practice's podiatrists by name and degree (src/data/practice.ts: no
+// portraits, no bios, no specialties, nothing beyond DPM), what DPM means, and what a first visit with a
+// podiatrist involves in general terms, with the way on to new patients and the request form.
+// Grounds: white (names and the page's one picture), then light grey (the first visit and the next steps).
+// The page's picture is a lifestyle picture no other page uses at its top; the person in it is no one
+// in particular and is never presented as a doctor.
+import { getEntry } from 'astro:content';
+import Button from '../components/ui/Button.astro';
+import CallControl from '../components/ui/CallControl.astro';
+import Lifestyle from '../components/ui/Lifestyle.astro';
 import PageHead from '../components/ui/PageHead.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
 import { doctors } from '../data/practice';
+import { servicePath } from '../lib/services';
 import Base from '../layouts/Base.astro';
 
 const names = doctors.map((doctor) => doctor.name);
 const list = `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+const countWord = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] ?? String(n);
+
+const xray = await getEntry('services', 'digital-x-ray');
+const ultrasound = await getEntry('services', 'diagnostic-ultrasound');
+if (!xray || !ultrasound) throw new Error('doctors: the digital-x-ray or diagnostic-ultrasound entry is missing');
+
+const visit = [
+  {
+    title: 'Your story',
+    text: 'Expect questions about where it hurts, since when, what makes it better or worse, your health and medicines, and the shoes you wear.',
+  },
+  {
+    title: 'A look at both feet',
+    text: 'The podiatrist looks at the skin, nails and joints of both feet, checks how they move, and may watch you stand and walk.',
+  },
+  {
+    title: 'A test, if one helps',
+    text: 'Sometimes a picture of the inside shows what an exam cannot:',
+    links: [
+      { href: servicePath(xray), label: xray.data.title },
+      { href: servicePath(ultrasound), label: ultrasound.data.title },
+    ],
+  },
+  {
+    title: 'A plan you understand',
+    text: 'You hear what was found and what the options are, and when to come back if a follow-up visit is needed. Ask about anything that is unclear.',
+  },
+];
 ---
 
 <Base title="Doctors" description={`The podiatrists of the practice: ${list}, each a Doctor of Podiatric Medicine (DPM).`} breadcrumbs={[{ label: 'Doctors' }]}>
-  <section class="section">
+  <section class="section docs" aria-labelledby="docs-title">
+    <div class="wrap docs__grid">
+      <div class="docs__main">
+        <PageHead title="Doctors" id="docs-title" lead={`${countWord(doctors.length)} podiatrists see patients at the practice.`} />
+        <ul class="docs__names" role="list" aria-label="The practice's podiatrists">
+          {
+            doctors.map((doctor) => (
+              <li class="docs__name">
+                <span class="docs__person">{`${doctor.name},`}</span>{' '}<span class="docs__degree">{doctor.degree}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="docs__dpm">
+          <h2 class="docs__dpm-title">What DPM means</h2>
+          <p>
+            DPM stands for Doctor of Podiatric Medicine: a doctor who diagnoses and treats problems of the foot and ankle, with medicine and with
+            surgery.
+          </p>
+          <p class="docs__ask">The site does not list which podiatrist sees patients at which office. Call the office you want to visit to ask.</p>
+        </div>
+      </div>
+      <div class="docs__picture">
+        <Lifestyle
+          id="runner-lacing"
+          aspect="4:5"
+          radius="tile"
+          loading="eager"
+          fetchpriority="high"
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 90rem) 520px, (min-width: 62rem) 38vw, 92vw"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-soft visit" aria-labelledby="visit-title">
     <div class="wrap">
-      <PageHead title="Doctors" lead="The podiatrists who see patients at the practice." />
-      <ul class="doctors-stub">
+      <SectionHead title="What a first visit with a podiatrist involves." id="visit-title" lead="Every visit is different. In general, a first visit has four parts." />
+      <ul class="visit__grid" role="list">
         {
-          doctors.map((doctor) => (
-            <li>
-              <span class="h3">{doctor.name}</span> <span class="text-muted">{doctor.degree}</span>
+          visit.map((step) => (
+            <li class="visit__step">
+              <h3 class="visit__title">{step.title}</h3>
+              <p class="visit__text">{step.text}</p>
+              {step.links && (
+                <ul class="visit__links" role="list">
+                  {step.links.map((l) => (
+                    <li>
+                      <a href={l.href}>{l.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))
         }
       </ul>
+      <div class="visit__next">
+        <Button href="/new-patients/" variant="primary" iconEnd="arrow-right">Before your first visit</Button>
+        <Button href="/request-appointment/">Prepare a request</Button>
+        <CallControl label="Call an office" />
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .doctors-stub {
+  .docs__grid {
     display: grid;
+    gap: var(--s-8) var(--s-9);
+    align-items: start;
+  }
+
+  .docs__main {
+    display: grid;
+    gap: var(--s-7);
+    min-width: 0;
+  }
+
+  /* The names: large and calm, one to a line, the degree beside each in the quiet tone. */
+  .docs__names {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .doctors-stub li {
+  .docs__name {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--s-1) var(--s-3);
-    padding-block: var(--s-4);
-    border-top: 1px solid var(--line);
+    gap: 0 0.4em;
+    max-width: none;
+    color: var(--heading);
+    font-size: var(--t-h2);
+    font-weight: var(--w-bold);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .docs__degree {
+    color: var(--heading-soft);
+  }
+
+  .docs__dpm {
+    display: grid;
+    gap: var(--s-3);
+    padding-block-start: var(--s-6);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .docs__dpm-title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+  }
+
+  .docs__ask {
+    color: var(--muted);
+  }
+
+  .docs__picture {
+    min-width: 0;
+  }
+
+  @media (width >= 62rem) {
+    .docs__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+
+  .visit__grid {
+    display: grid;
+    gap: var(--gap);
+    margin: var(--s-7) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .visit__step {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    max-width: none;
+    padding: var(--s-6);
+    border-radius: var(--r-tile);
+    background: var(--bg);
+  }
+
+  .visit__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .visit__text {
+    color: var(--text);
+  }
+
+  .visit__links {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .visit__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--link);
+    font-weight: var(--w-semibold);
+  }
+
+  @media (width >= 40rem) {
+    .visit__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 72rem) {
+    .visit__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .visit__next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-block-start: var(--s-7);
   }
 </style>

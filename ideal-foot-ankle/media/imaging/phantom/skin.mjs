@@ -2,7 +2,13 @@
  *
  * A copy of media/scan/foot-sdf.mjs (the scan renderer's foot), owned by the phantom from here on;
  * the scan renderer will switch to this file later. Refinements for anatomy go here and are listed:
- *   (none yet)
+ *   - the leg above the ankle is 15% wider side to side (legSx 0.9 -> 1.04, about 66 mm): the tibia
+ *     and fibula span about 55 mm 4 cm above the joint, under thin subcutaneous cover;
+ *   - the lesser toes are 3 to 4.5 mm longer (2nd to 5th) so the phalanges, at their anatomical
+ *     lengths, keep a pulp in front of the distal tuft;
+ *   - the dorsum over the first metatarsal head and the base of the big toe is 1 to 1.5 mm higher,
+ *     and the base of the big toe 0.8 mm more lateral (cover over the head, the proximal phalanx
+ *     and the extensor hallucis longus tendon).
  *
  * Exports keep the original names (footSDF, footNormal, FOOT, BOUNDS, zoneOf, ZONE_IDS) and add
  * skinSDF as the phantom's name for the same function.
@@ -57,7 +63,7 @@ export const FOOT = {
   fill: { c: [-0.012, 0.065, 0.45], r: [0.135, 0.08, 0.22] },
   // five metatarsal rays: tarsal end, head, radii
   rays: [
-    { a: [0.02, 0.205, 0.39], b: [0.122, 0.07, 0.715], ra: 0.105, rb: 0.07 },
+    { a: [0.02, 0.205, 0.39], b: [0.122, 0.076, 0.715], ra: 0.105, rb: 0.07 },
     { a: [0.01, 0.2, 0.395], b: [0.05, 0.066, 0.745], ra: 0.1, rb: 0.062 },
     { a: [-0.012, 0.18, 0.39], b: [-0.016, 0.06, 0.735], ra: 0.095, rb: 0.057 },
     { a: [-0.04, 0.145, 0.37], b: [-0.078, 0.054, 0.705], ra: 0.09, rb: 0.052 },
@@ -75,11 +81,11 @@ export const FOOT = {
   // toes, hallux first: knuckle, middle joint, tip, three radii. The lesser toes rise a little to
   // the middle joint and come down to a pad that rests on the floor, as in quiet standing.
   toes: [
-    { p: [[0.126, 0.062, 0.765], [0.124, 0.06, 0.86], [0.121, 0.052, 0.944]], r: [0.05, 0.048, 0.05], pad: { c: [0.12, 0.04, 0.938], r: [0.052, 0.045, 0.058] }, nail: { c: [0.121, 0.0965, 0.953], r: [0.034, 0.008, 0.036] } },
-    { p: [[0.046, 0.05, 0.79], [0.046, 0.06, 0.866], [0.046, 0.034, 0.934]], r: [0.035, 0.0335, 0.0345], pad: { c: [0.046, 0.024, 0.928], r: [0.031, 0.027, 0.036] }, nail: { c: [0.046, 0.0645, 0.943], r: [0.02, 0.006, 0.02] } },
-    { p: [[-0.017, 0.048, 0.78], [-0.017, 0.058, 0.846], [-0.017, 0.033, 0.904]], r: [0.034, 0.0325, 0.0335], pad: { c: [-0.017, 0.024, 0.898], r: [0.03, 0.026, 0.035] }, nail: { c: [-0.017, 0.0625, 0.913], r: [0.019, 0.006, 0.019] } },
-    { p: [[-0.078, 0.046, 0.75], [-0.078, 0.055, 0.808], [-0.078, 0.032, 0.86]], r: [0.033, 0.0315, 0.0325], pad: { c: [-0.078, 0.023, 0.854], r: [0.029, 0.025, 0.033] }, nail: { c: [-0.078, 0.0605, 0.869], r: [0.018, 0.006, 0.018] } },
-    { p: [[-0.137, 0.044, 0.7], [-0.137, 0.051, 0.752], [-0.136, 0.03, 0.798]], r: [0.032, 0.0305, 0.0315], pad: { c: [-0.136, 0.022, 0.792], r: [0.027, 0.024, 0.031] }, nail: { c: [-0.136, 0.0575, 0.806], r: [0.017, 0.006, 0.016] } },
+    { p: [[0.123, 0.065, 0.765], [0.124, 0.06, 0.86], [0.121, 0.052, 0.944]], r: [0.05, 0.048, 0.05], pad: { c: [0.12, 0.04, 0.938], r: [0.052, 0.045, 0.058] }, nail: { c: [0.121, 0.0965, 0.953], r: [0.034, 0.008, 0.036] } },
+    { p: [[0.046, 0.05, 0.79], [0.046, 0.06, 0.8737], [0.046, 0.034, 0.9494]], r: [0.035, 0.0335, 0.0345], pad: { c: [0.046, 0.024, 0.9434], r: [0.031, 0.027, 0.036] }, nail: { c: [0.046, 0.0645, 0.9584], r: [0.02, 0.006, 0.02] } },
+    { p: [[-0.017, 0.048, 0.78], [-0.017, 0.058, 0.8518], [-0.017, 0.033, 0.9155]], r: [0.034, 0.0325, 0.0335], pad: { c: [-0.017, 0.024, 0.9095], r: [0.03, 0.026, 0.035] }, nail: { c: [-0.017, 0.0625, 0.9245], r: [0.019, 0.006, 0.019] } },
+    { p: [[-0.078, 0.046, 0.75], [-0.078, 0.055, 0.8167], [-0.078, 0.032, 0.8773]], r: [0.033, 0.0315, 0.0325], pad: { c: [-0.078, 0.023, 0.8713], r: [0.029, 0.025, 0.033] }, nail: { c: [-0.078, 0.0605, 0.8863], r: [0.018, 0.006, 0.018] } },
+    { p: [[-0.137, 0.044, 0.7], [-0.137, 0.051, 0.7597], [-0.136, 0.03, 0.8134]], r: [0.032, 0.0305, 0.0315], pad: { c: [-0.136, 0.022, 0.8074], r: [0.027, 0.024, 0.031] }, nail: { c: [-0.136, 0.0575, 0.8214], r: [0.017, 0.006, 0.016] } },
   ],
   // the webs between the toes on the sole: the skin of the ball runs on under the first half of
   // each toe, so from below the toes part only at the crease where the toe pads begin
@@ -90,7 +96,7 @@ export const FOOT = {
     { a: [0, 0.22, 0.238], b: [0, 0.47, 0.232], ra: 0.132, rb: 0.116 },
     { a: [0, 0.47, 0.232], b: [0, 1.1, 0.196], ra: 0.116, rb: 0.172 },
   ],
-  legSx: 0.9,
+  legSx: 1.04,
   achilles: { a: [-0.004, 0.14, 0.066], b: [0, 1.1, 0.1], ra: 0.04, rb: 0.05 },
   malMed: { c: [0.104, 0.305, 0.262], r: 0.05 },
   malLat: { c: [-0.112, 0.262, 0.222], r: 0.05 },

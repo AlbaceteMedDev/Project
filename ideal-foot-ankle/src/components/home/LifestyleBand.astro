@@ -1,0 +1,47 @@
+---
+/**
+ * LifestyleBand. A full-bleed wide picture with one short practical line at its foot and a link to
+ * the first-visit checklist. The line is advice from the new patients page, not a claim about the
+ * practice; the picture carries no caption and the person in it is no one in particular.
+ *
+ * The words sit on the stage scrim at the foot of the band (Stage scrim "bottom"), which keeps them
+ * above 4.5:1 over any part of the picture.
+ */
+import Button from '../ui/Button.astro';
+import Lifestyle from '../ui/Lifestyle.astro';
+import Stage from '../ui/Stage.astro';
+
+const picture = 'avenue-crossing-wide';
+---
+
+<Stage as="div" scrim="bottom" class="band" data-home-section="band" data-pic={picture} data-pic-kind="lifestyle">
+  <Lifestyle slot="media" id={picture} fill sizes="100vw" widths={[768, 1200, 1600, 2400]} />
+  <div class="band__words">
+    <p class="band__line">Bring the shoes you wear most often to your first visit.</p>
+    <Button href="/new-patients/#checklist" variant="onStageSecondary" iconEnd="arrow-right">What else to bring</Button>
+  </div>
+</Stage>
+
+<style>
+  .band {
+    --stage-min: clamp(26rem, 46vw, 42rem);
+  }
+
+  .band__words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-5) var(--s-7);
+  }
+
+  .band__line {
+    max-width: 18em;
+    color: var(--c-stage-text);
+    font-size: var(--t-h2);
+    font-weight: var(--w-bold);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+</style>

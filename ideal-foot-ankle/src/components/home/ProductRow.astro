@@ -1,0 +1,262 @@
+---
+/**
+ * ProductRow. "Start here.": four large tiles right under the phone strip, one for each way in to
+ * care: the finder, in-office imaging, custom orthotics and surgery. Each tile is one link: a large
+ * picture, the title, a tagline of three to five words and "Learn more". The words sit under the
+ * picture on the page surface, never over it.
+ *
+ * Pictures alternate a lifestyle picture with a diagram crop, so no two diagrams are neighbours at any
+ * width: four across from 64rem, one tile per row (picture beside the words) from 40rem, stacked on
+ * phones. Counts in the taglines come from the services collection.
+ *
+ * Props
+ *   id?   id of the section heading. Default "products-title".
+ */
+import '../../styles/explain.css';
+import { getEntry } from 'astro:content';
+import { getByGroup, servicePath } from '../../lib/services';
+import Icon from '../ui/Icon.astro';
+import Lifestyle from '../ui/Lifestyle.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import { D, L, artOf, picAttrs, type HomePicture } from './pictures';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'products-title' } = Astro.props;
+
+const orthotics = await getEntry('services', 'custom-orthotics');
+if (!orthotics) throw new Error('ProductRow: the custom-orthotics service entry is missing');
+const surgical = await getByGroup('surgical');
+const countWord = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] ?? String(n);
+
+interface Product {
+  title: string;
+  tagline: string;
+  href: string;
+  pic: HomePicture;
+}
+
+const products: Product[] = [
+  { title: 'Where does it hurt?', tagline: 'Tap the spot that hurts.', href: '/where-does-it-hurt/', pic: L('road-race') },
+  { title: 'Digital X-ray and ultrasound', tagline: 'See bone and soft tissue.', href: '/treatments/#group-diagnostic', pic: D('diagnostic-ultrasound') },
+  { title: orthotics.data.title, tagline: 'Inserts made for your feet.', href: servicePath(orthotics), pic: L('orthotics-still-life') },
+  {
+    title: 'Foot and ankle surgery',
+    tagline: `${countWord(surgical.length)} ${surgical.length === 1 ? 'procedure' : 'procedures'}, each explained.`,
+    href: '/treatments/#group-surgical',
+    pic: D('bunion-surgery'),
+  },
+];
+
+const sizes = '(min-width: 90rem) 330px, (min-width: 64rem) 23vw, (min-width: 40rem) 45vw, 100vw';
+---
+
+<section class="section products" aria-labelledby={id} data-home-section="products">
+  <div class="wrap">
+    <SectionHead title="Start here." id={id} />
+    <ul class="products__grid" role="list" data-pic-grid="products">
+      {
+        products.map((p, i) => (
+          <li class="product" {...picAttrs(p.pic)}>
+            <div class="product__media">
+              {p.pic.kind === 'lifestyle' ? (
+                <Lifestyle id={p.pic.id} fill sizes={sizes} widths={[480, 720, 960]} />
+              ) : (
+                <div class="product__art xp" data-state="b" set:html={artOf(p.pic.slug, `home-product-${i}`)} />
+              )}
+            </div>
+            <div class="product__body">
+              <h3 class="product__title">
+                <a class="product__link" href={p.href}>
+                  {p.title}
+                </a>
+              </h3>
+              <p class="product__tag">{p.tagline}</p>
+              <span class="product__more" aria-hidden="true">
+                Learn more
+                <Icon name="arrow-right" />
+              </span>
+              {p.pic.kind === 'diagram' && <p class="fine product__note">Diagram, not to scale.</p>}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .products__grid {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+    margin: var(--s-7) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .product {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+    min-width: 0;
+    border-radius: var(--r-tile);
+  }
+
+  /* The picture: clipped here, so the focus ring on the tile is never painted under it. */
+  .product__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: clip;
+    border-radius: var(--r-tile);
+    background: var(--c-stage);
+  }
+
+  .product__media :global(img),
+  .product__art :global(svg) {
+    transition: scale var(--dur-zoom) var(--ease);
+  }
+
+  .product__art,
+  .product__art :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .product__body {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+  }
+
+  .product__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .product__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* The whole tile is the link. */
+  .product__link::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: var(--r-tile);
+  }
+
+  .product__tag {
+    color: var(--text);
+    font-size: var(--t-body);
+    line-height: 1.45;
+  }
+
+  .product__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+  }
+
+  .product__note {
+    max-width: none;
+    color: var(--muted);
+  }
+
+  /* The reference zoom on hover. */
+  @media (prefers-reduced-motion: no-preference) {
+    .products__grid {
+      --zoom: 1.03;
+    }
+  }
+
+  .product__more :global(.icon) {
+    transition: translate var(--dur) var(--ease);
+  }
+
+  .product:hover .product__title {
+    color: var(--link);
+  }
+
+  /* The arrow moves only for people who have not asked for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .product:hover .product__more :global(.icon) {
+      translate: 0.2em 0;
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .product:hover .product__media :global(img),
+    .product:hover .product__art :global(svg) {
+      scale: var(--zoom);
+    }
+  }
+
+  /* Keyboard focus: one ring round the whole tile, outside its edge. */
+  .product:has(.product__link:focus-visible) {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: var(--s-2);
+  }
+
+  .product__link:focus-visible {
+    outline: none;
+  }
+
+  @supports not selector(:has(a)) {
+    .product__link:focus-visible {
+      outline: var(--focus-w) solid var(--focus);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  /* Tablets: one tile per row, the picture beside the words. */
+  @media (width >= 40rem) {
+    .product {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--gap) var(--s-7);
+    }
+  }
+
+  /* Wide screens: four across, the picture on top. */
+  @media (width >= 64rem) {
+    .products__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .product {
+      grid-template-columns: none;
+      align-items: start;
+      gap: var(--s-4);
+    }
+
+    .product__media {
+      aspect-ratio: 1;
+    }
+  }
+
+  /* Dark scheme: a faint edge keeps the dark pictures from merging into the dark page. */
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-scheme='light'])) .product__media {
+      outline: 1px solid var(--line);
+      outline-offset: -1px;
+    }
+  }
+
+  :global(html[data-scheme='dark']) .product__media {
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+</style>

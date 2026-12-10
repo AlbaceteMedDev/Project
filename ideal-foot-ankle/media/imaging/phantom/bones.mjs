@@ -66,31 +66,38 @@ const WORLD = { o: [0, 0, 0], U: FWD, V: UP, W: MEDIAL }; // side (z, y), top (z
 const ANKLE_C = P(2, 66, 63);
 const R_DOME = mm(22);
 const ANKLE_AXIS = norm([1, 0, 0.09]);
+/** The two side facets of the mortise. The fibular facet faces laterally, a little up and back, so
+ * the trochlea is about 5 mm wider in front than behind. */
+const MORTISE_MED = { p: P(17, 79, 63), n: [1, 0.03, 0] };
+const MORTISE_LAT = { p: P(-18, 69.5, 58), n: norm([-0.955, 0.25, -0.16]) };
 /** Talar head centre; talonavicular mid-surface radii along (U1, dorsal, medial). */
 const TALAR_HEAD = P(12, 62, 89);
-const HEAD_R = [mm(15), mm(13.5), mm(17)];
+const HEAD_R = [mm(14), mm(12), mm(15.5)];
 /** First metatarsal head centre: with the talar head it sets the medial column axis U1 (Meary's
- * line: about 20 degrees of declination, 10 degrees medial to the long axis of the foot). */
-const M1_HEAD = P(29.5, 25.5, 188.5);
+ * line: about 21 degrees of declination, 10 degrees medial to the long axis of the foot). */
+const M1_HEAD = P(29.5, 23.2, 188.5);
 const U1 = norm(sub(M1_HEAD, TALAR_HEAD));
 const FC = perpFrame(U1); // column frame: u along the column, v dorsal, w medial
 const col1 = (s) => along(TALAR_HEAD, U1, mm(s));
+/** Point in the column frame (mm from the talar head centre). */
+const colP = (u, v, w) => add(add(along(TALAR_HEAD, FC.u, mm(u)), scale(FC.v, mm(v))), scale(FC.w, mm(w)));
 /** Naviculocuneiform mid-surface: a sphere 31 mm along the column from the talar head centre. */
 const R_NC = mm(43);
 const C_NC = col1(31 - 43);
 
 /** Metatarsal heads (centre, MTP mid-surface radius) and bases (centre of the articular surface).
- * The tarsometatarsal line is oblique and the second base is recessed between the cuneiforms. */
+ * The heads lie on a parabola (2 farthest forward, then 1, 3, 4, 5); the tarsometatarsal line is
+ * oblique and the second base is recessed between the cuneiforms. */
 const MET = [
   { head: M1_HEAD, rh: mm(11.6), base: col1(59) },
-  { head: P(12.5, 16.5, 195), rh: mm(8.9), base: P(10, 46, 134) },
-  { head: P(-3.5, 16.5, 192), rh: mm(8.5), base: P(-4, 42, 136.5) },
-  { head: P(-18, 16, 186.5), rh: mm(8.4), base: P(-15.5, 34.5, 131.5) },
-  { head: P(-32.5, 15.5, 174.5), rh: mm(8.1), base: P(-25.5, 27, 126) },
+  { head: P(12, 16.5, 193), rh: mm(8.6), base: P(10, 46, 134) },
+  { head: P(-4, 16, 187), rh: mm(8.3), base: P(-4, 42, 136.5) },
+  { head: P(-18.5, 15.5, 181), rh: mm(8.1), base: P(-15.5, 34.5, 131.5) },
+  { head: P(-32, 15, 168.5), rh: mm(7.9), base: P(-25.5, 27, 126) },
 ];
 /** Osseous gaps of the toe joints (MTP, IP). */
 const G_MTP = mm(2.2);
-const G_IP = mm(1.7);
+const G_IP = mm(2.0);
 
 /* ======================================================================================
  * Bone table
@@ -105,6 +112,9 @@ const byId = {};
  * kind: 'long' bones have an axis {a, b}, a diaphysis [d0, d1] (fractions of the axis) and
  * cortex {end, mid}; 'short' bones have cortex {end}. trab: main trabecular directions.
  * sub: subchondral plate thickness (L). scar: optional physeal scar (y level, L).
+ * relief: amplitude (mm) of a gentle low-frequency surface undulation (default 0.35), so no outline
+ * is geometrically perfect. clip: a plane where the model ends (the top of the leg); the bone's
+ * structure continues through it (no cortex on the cut).
  */
 function addBone(def) {
   let box = def.parts[0].box;
@@ -116,6 +126,13 @@ function addBone(def) {
   def.parent = def.parent || null;
   def.seed = 7 + def.index * 101;
   def.sub = def.sub ?? mm(0.9);
+  const amp = mm(def.relief ?? 0.35);
+  if (amp > 0) {
+    const shape = def.raw;
+    const f = 1 / mm(def.reliefWave ?? 9);
+    const s = def.seed + 5;
+    def.raw = (x, y, z) => shape(x, y, z) + amp * vnoise(x * f, y * f, z * f, s);
+  }
   if (def.axis) {
     const ab = sub(def.axis.b, def.axis.a);
     def.axisLen = len(ab);
@@ -136,121 +153,133 @@ function addBone(def) {
   return def;
 }
 
+/** The top of the modelled leg (0.572 L); the field of view of every simulator ends above it. */
+const LEG_CLIP = new Plane(P(0, 148.7, 0), UP);
+
 /* ---------- distal tibia ---------- */
 {
-  // anteroposterior outline (x, y): the shaft flaring into the metaphysis, the lateral (Chaput)
-  // tubercle over the fibula, the plafond (shaped by the joint carve), the medial malleolus
+  // anteroposterior silhouette (x, y): the shaft flaring into the metaphysis, the anterolateral
+  // (Chaput) tubercle that overlaps the fibula, the plafond (shaped by the joint carve) and the
+  // medial malleolus with its two colliculi; the top closes inside the shaft loft
   const front = [
-    [-10.5, 150], [-11.2, 134], [-12.6, 121], [-15, 110], [-17.8, 100.5], [-20, 93.5], [-20.6, 89], [-18.5, 86],
-    [-12, 84], [0, 83.5], [10, 84], [16.5, 84.5], [18.2, 80], [18.8, 76], [20.6, 73], [24.2, 71.8], [28.2, 72.8],
-    [31.4, 76.6], [33, 82.5], [32.4, 90], [29.6, 98.5], [25.4, 108], [20.8, 118.5], [17.4, 131], [15.8, 150],
+    [-3, 124.6], [-9, 121.4], [-12, 116.4], [-14, 110], [-16.2, 103], [-19.2, 96.5], [-21.8, 91.5],
+    [-22.6, 88], [-20.2, 85.6], [-14, 84], [0, 83.4], [12, 83.8], [16.6, 84.2], [18.2, 80.5], [18.6, 76.5],
+    [19.8, 73.4], [22.6, 71.4], [26.2, 71.2], [28.8, 73.2], [30.2, 77.2], [30.2, 82.6], [28.6, 88.6],
+    [25.8, 94.6], [23.4, 100.6], [21.6, 107], [20.2, 112.4], [18.2, 117.4], [14, 121.6], [6, 124.6],
   ];
-  // lateral outline (z, y): posterior malleolus lower than the anterior lip; the malleolus below
+  // lateral silhouette (z, y): posterior malleolus lower than the anterior lip; the medial malleolus
+  // reaches down to 71 mm between them
   const side = [
-    [50, 135], [48.5, 120], [46.5, 108], [44, 97], [43, 89], [44.3, 83], [47.5, 80], [53, 77], [56.5, 74.2],
-    [61, 72.2], [67, 72.3], [71.2, 74.6], [75.5, 77.6], [79.5, 80], [83.5, 82.6], [86.5, 87], [87, 94],
-    [85.2, 104], [81.8, 116], [79.5, 135],
+    [55.6, 124.4], [51.8, 121.6], [50.6, 116.6], [50, 110.6], [48.6, 103], [46.4, 96], [44.2, 90], [43.4, 84.5], [45.4, 79.6], [49, 75.8],
+    [53.4, 72.8], [58.4, 71], [64, 70.2], [69.6, 70.8], [74.6, 73.2], [78.6, 76.6], [82, 80.4], [84.8, 84.6],
+    [84.6, 89], [82.6, 95], [80.4, 102], [78.8, 110], [77.8, 116.4], [76, 121.4], [70.6, 124.4], [63.4, 125]
   ];
-  // axial outline (z, x): the fibular notch between the anterior and posterior tubercles
+  // axial silhouette (z, x): the fibular notch between the anterior and posterior tubercles; the
+  // medial malleolus with the groove for tibialis posterior behind it
   const top = [
-    [43.5, 0], [43.2, 9], [45.2, 18], [49.5, 26], [55.5, 32], [62.5, 34.2], [69.5, 32.8], [76.5, 27.5],
-    [82.5, 20], [86.5, 11], [87.5, 1], [86, -9], [82.5, -17], [77.5, -21.8], [72, -22.6], [67, -19.5],
-    [61, -16.2], [55, -16], [50, -17.4], [46, -14.5], [44, -7],
+    [43, 0], [43.2, 8], [44.6, 15.5], [47.4, 21.5], [51.8, 26.5], [57.5, 29.6], [64, 30.6], [70.5, 29.4],
+    [76.5, 25.6], [81.6, 19.6], [85.2, 12], [87, 3.5], [86.6, -5], [84.2, -12.5], [80.2, -18.6], [75, -22.4],
+    [70, -22.2], [65.6, -18.6], [61.2, -15.4], [56.5, -14.2], [52, -15.2], [48.4, -17.6], [45.4, -16.8],
+    [43.6, -9],
   ];
-  const hull = new Hull({ ...WORLD, front, side, top, k: 6 });
-  // the diaphysis above: rounded triangle, the anterior crest narrower
-  const shaft = new Loft2(P(3, 92, 64.5), P(3, 162, 64.2), FWD, [
-    { t: 0, up: mm(18), dn: mm(17), wp: mm(22), wn: mm(19), n: 2.4, tp: -0.1 },
-    { t: 0.2, up: mm(16.5), dn: mm(15.5), wp: mm(17), wn: mm(15.5), n: 2.3, tp: -0.18 },
-    { t: 0.4, up: mm(15.5), dn: mm(14.5), wp: mm(14.6), wn: mm(13.5), n: 2.2, tp: -0.24 },
-    { t: 0.7, up: mm(15), dn: mm(14.2), wp: mm(13.6), wn: mm(12.4), n: 2.1, tp: -0.28 },
-    { t: 1, up: mm(15), dn: mm(14), wp: mm(13.4), wn: mm(12.2), n: 2.1, tp: -0.28 },
+  const hull = new Hull({ ...WORLD, front, side, top, k: 5, round: { axis: 'v', p: 2.3 } });
+  // the diaphysis: a rounded triangle with the anterior crest, the medial face subcutaneous
+  const shaft = new Loft2(P(3, 96, 64.6), P(3, 166, 64.4), FWD, [
+    { t: 0, up: mm(15.4), dn: mm(15), wp: mm(17), wn: mm(15.6), n: 2.4, tp: -0.1 },
+    { t: 0.24, up: mm(14.4), dn: mm(13.8), wp: mm(15.4), wn: mm(14), n: 2.3, tp: -0.16 },
+    { t: 0.5, up: mm(13.8), dn: mm(13.2), wp: mm(14.2), wn: mm(13), n: 2.2, tp: -0.22 },
+    { t: 1, up: mm(13.6), dn: mm(12.8), wp: mm(13.6), wn: mm(12.4), n: 2.1, tp: -0.28 },
   ], { side: MEDIAL, capA: mm(12) });
   // groove for tibialis posterior behind the medial malleolus
-  const tpGroove = new Tube([P(28, 114, 50.5), P(29.5, 94, 50.5), P(29, 78, 54.5)], [mm(3.4), mm(4), mm(3.4)]);
-  const cut = new Plane(P(0, 148.7, 0), UP); // the model ends at 0.572 L
+  const tpGroove = new Tube([P(26.5, 112, 50), P(28.2, 94, 49.6), P(27.4, 77, 53.6)], [mm(3.4), mm(4), mm(3.4)]);
   addBone({
     id: 'tibia', name: 'Distal tibia', group: 'leg', kind: 'long',
     parts: [hull, shaft],
     raw(x, y, z) {
-      let d = smin(hull.d(x, y, z), shaft.d(x, y, z), mm(9));
-      d = smax(d, -tpGroove.d(x, y, z), mm(1.6));
-      return Math.max(d, cut.d(x, y, z));
+      const d = smin(hull.d(x, y, z), shaft.d(x, y, z), mm(4));
+      return smax(d, -tpGroove.d(x, y, z), mm(1.6));
     },
+    clip: LEG_CLIP,
+    canal: mm(11),
     axis: { a: P(3, 88, 64), b: P(3, 170, 64) },
-    diaphysis: [0.62, 1.5],
+    diaphysis: [0.6, 1.5],
     cortex: { end: mm(0.8), mid: mm(4.2) },
     sub: mm(1.4),
-    scar: { y: mm(112), amp: 0.32 },
+    scar: { y: mm(112), amp: 0.14 },
     trab: [UP, [0.3, 0.6, 1]],
   });
 }
 
 /* ---------- distal fibula ---------- */
 {
+  // the shaft runs down slightly laterally and back, behind the tibia's anterior tubercle
+  const shaft = new Loft2(P(-22, 94, 55.6), P(-20.8, 166, 57.6), FWD, [
+    { t: 0, up: mm(7.8), dn: mm(7.8), wp: mm(6), wn: mm(5.8), n: 2.25 },
+    { t: 0.35, up: mm(7.2), dn: mm(7.2), wp: mm(5.6), wn: mm(5.9), n: 2.2, tp: 0.08 },
+    { t: 1, up: mm(7), dn: mm(7), wp: mm(5.4), wn: mm(5.7), n: 2.2, tp: 0.1 },
+  ], { side: MEDIAL, capA: mm(7) });
+  // lateral malleolus: wider front to back than the shaft, its tip lower and farther back than the
+  // medial malleolus; the articular facet faces the talus (carved by the joint)
   const front = [
-    [-20.5, 140], [-19.6, 115], [-18.6, 100], [-17.8, 90], [-17.2, 82], [-18.2, 75], [-20.5, 68.5],
-    [-24, 63.6], [-28.6, 61.2], [-32.8, 62.8], [-36, 67.5], [-37.8, 75], [-38, 84], [-36.6, 94],
-    [-34.2, 106], [-32.2, 122], [-31.6, 140],
+    [-16.6, 112], [-16.2, 102], [-16, 92], [-16.2, 84], [-17.2, 77.4], [-19, 71], [-21.4, 65.4],
+    [-24.6, 61.4], [-28.2, 59.6], [-31.4, 60.6], [-33.8, 63.8], [-35, 68.8], [-34.8, 74.6], [-32.4, 80.6],
+    [-29.6, 87], [-27.6, 94], [-27, 101], [-26.4, 108], [-24.6, 113.6], [-20.4, 115],
   ];
   const side = [
-    [50.5, 140], [49, 115], [47, 100], [45, 89], [44.2, 80], [45.5, 72], [48.5, 66], [52.6, 62.5],
-    [56.5, 61.4], [60.5, 63.8], [64, 70], [66, 78], [66.2, 88], [64.6, 99], [62.2, 112], [61.5, 140],
+    [49.6, 113], [49, 104], [48.2, 94], [47.4, 85], [46.6, 77], [46.4, 70], [48, 64.6], [51.6, 61.2],
+    [55.4, 59.8], [59.2, 61], [62.6, 64.8], [65, 70.4], [66, 77], [65.6, 85], [64.4, 94], [63.2, 104],
+    [62.4, 113], [56, 116.4],
   ];
   const top = [
-    [44.5, -25.5], [46.5, -32], [51, -36.8], [56.5, -38.5], [62, -37], [65.5, -32.5], [66.5, -26.5],
-    [65, -20.8], [61, -17.8], [56.5, -17.6], [52.5, -19.4], [49.5, -21.4], [46.5, -21.2],
+    [44.6, -25], [46.4, -31], [50.6, -34.6], [56, -35.6], [61.4, -34.2], [65, -30.2], [66.2, -25], [64.8, -20],
+    [61.2, -16.8], [56.6, -16], [52, -17], [48.4, -19], [45.6, -21],
   ];
-  const hull = new Hull({ ...WORLD, front, side, top, k: 4.5 });
-  const shaft = new Loft2(P(-26.2, 98, 55.6), P(-26.4, 165, 56), FWD, [
-    { t: 0, up: mm(7.6), dn: mm(8.2), wp: mm(6.6), wn: mm(7.2), n: 2.2 },
-    { t: 0.4, up: mm(6.8), dn: mm(7.2), wp: mm(5.6), wn: mm(6), n: 2.15, tp: -0.12 },
-    { t: 1, up: mm(6.6), dn: mm(7), wp: mm(5.4), wn: mm(5.8), n: 2.15, tp: -0.15 },
-  ], { side: MEDIAL, capA: mm(8) });
+  const hull = new Hull({ ...WORLD, front, side, top, k: 4, round: { axis: 'v', p: 2.3 } });
   // posterior (peroneal) groove and the malleolar fossa
-  const groove = new Tube([P(-31.5, 108, 47.6), P(-32, 88, 45.4), P(-30.8, 70, 47.6)], [mm(3), mm(3.4), mm(3)]);
-  const fossa = new Ellipsoid(P(-20.5, 70.5, 48.5), [mm(4), mm(6), mm(4.5)]);
-  const cut = new Plane(P(0, 148.7, 0), UP);
+  const groove = new Tube([P(-29.4, 108, 47.4), P(-30.6, 88, 45.2), P(-29.6, 70, 47.6)], [mm(3), mm(3.4), mm(3)]);
+  const fossa = new Ellipsoid(P(-21, 70.5, 48.6), [mm(4), mm(6), mm(4.5)]);
   addBone({
     id: 'fibula', name: 'Distal fibula', group: 'leg', kind: 'long',
     parts: [hull, shaft],
     raw(x, y, z) {
-      let d = smin(hull.d(x, y, z), shaft.d(x, y, z), mm(7));
+      let d = smin(hull.d(x, y, z), shaft.d(x, y, z), mm(3.5));
       d = smax(d, -groove.d(x, y, z), mm(1.2));
-      d = smax(d, -fossa.d(x, y, z), mm(2));
-      return Math.max(d, cut.d(x, y, z));
+      return smax(d, -fossa.d(x, y, z), mm(2));
     },
-    axis: { a: P(-29, 61.5, 56), b: P(-26.4, 170, 56) },
-    diaphysis: [0.42, 1.6],
-    cortex: { end: mm(0.7), mid: mm(2.6) },
-    scar: { y: mm(91), amp: 0.25 },
+    clip: LEG_CLIP,
+    axis: { a: P(-28.4, 59.8, 56), b: P(-20.8, 170, 57.6) },
+    diaphysis: [0.4, 1.6],
+    cortex: { end: mm(0.7), mid: mm(2.4) },
+    scar: { y: mm(91), amp: 0.1 },
     trab: [UP, [0, 0.5, 1]],
   });
 }
 
 /* ---------- talus ---------- */
 {
-  // lateral outline (z, y): trochlear arc, neck, head; posterior process; the undersurface
+  // lateral silhouette (z, y): trochlear arc, neck, head; posterior process; the undersurface
   const side = [
-    [40.5, 66], [42, 72], [44.4, 76.8], [47.8, 81.2], [52.3, 84.6], [57.4, 86.8], [63, 87.5], [68.6, 86.8],
-    [73.8, 84.6], [78.2, 81.2], [81, 77.8], [84.6, 75.6], [88.5, 75], [93, 74.6], [97.5, 72.3], [101.5, 67.5],
-    [103.8, 61.5], [103.4, 55.5], [100.6, 51.2], [96, 48.6], [90, 48.2], [84, 49.6], [78, 52.6], [72, 55.4],
-    [66, 55.8], [61, 54.8], [56, 55.6], [50, 56.3], [45, 58.4], [41.6, 61.5],
+    [40.5, 65], [41.8, 71], [44.2, 76.4], [47.6, 80.8], [52.2, 84.4], [57.4, 86.6], [63, 87.4], [68.6, 86.8],
+    [73.6, 84.8], [77.8, 81.6], [81.2, 77.2], [84.8, 74.6], [88.8, 73.8], [93, 74.2], [97.4, 72.4], [101.2, 67.6],
+    [103.2, 61.8], [102.6, 56], [99.8, 51.8], [95.4, 49.2], [89.6, 48.8], [84, 50], [78.4, 52.8], [72.4, 55.4],
+    [66, 56], [60.6, 55], [55.4, 55.6], [49.8, 56.6], [45, 58.6], [41.8, 61.6],
   ];
-  // dorsoplantar outline (z, x): posterior tubercles with the FHL groove, body, neck turning medially, head
+  // dorsoplantar silhouette (z, x): posterior tubercles either side of the FHL groove, the body,
+  // the neck turning medially, the head
   const top = [
-    [40.5, -6], [42.5, 0], [44.6, 2.6], [43.6, 6], [45.6, 10], [49, 13.5], [55, 15.6], [62, 16.3], [69, 16.8],
-    [75, 17.6], [80, 21], [85, 25.4], [90, 28], [95, 27.5], [100, 23], [103.5, 15], [104.6, 7.5], [102.8, 0],
-    [98.5, -4.6], [92.5, -6.4], [86, -7], [80, -9.8], [74.5, -14.8], [69.5, -19.2], [64, -22], [58, -21],
-    [52, -17.5], [47, -13.5], [43, -9.6],
+    [40.6, -6.4], [42.6, -0.6], [44.4, 2.2], [43.8, 5.6], [45.6, 9.6], [49, 13.2], [55, 15.4], [62, 16.2],
+    [69, 16.6], [75, 17.6], [80, 20.6], [84.6, 24.2], [89.4, 26.2], [94.4, 25.8], [99.2, 22], [102.4, 15.2],
+    [103.4, 7.6], [101.8, 0.4], [97.8, -4.2], [92, -6.2], [86, -7.4], [80.4, -10.6], [75.2, -15.6],
+    [70.2, -20], [64.6, -22.6], [58.4, -21.4], [52.4, -17.8], [47.2, -13.8], [43.2, -10],
   ];
-  // anteroposterior outline (x, y): dome, medial facet, head, lateral facet down to the lateral process
+  // anteroposterior silhouette (x, y): dome, medial facet, the head behind, lateral facet down to the
+  // lateral process
   const front = [
-    [-14, 84.6], [-10, 87.3], [-4, 87.8], [3, 87.9], [10, 87.7], [15, 86.9], [17.3, 84.2], [17.6, 79],
-    [17.5, 74.5], [22, 73.6], [26.5, 70], [28.5, 63], [27, 56], [22, 51], [14, 48.5], [6, 48.6], [-1, 51],
-    [-8, 53.6], [-15, 54.2], [-21, 54.4], [-23.6, 57.6], [-21.6, 64], [-18.2, 72], [-15.6, 79],
+    [-13.6, 84.6], [-9.6, 87.2], [-3.6, 87.8], [3.4, 87.9], [10, 87.7], [14.8, 86.8], [17, 84.2], [17.2, 79],
+    [17.4, 74.4], [20.6, 72.6], [24.4, 69], [26.6, 62.6], [25.4, 56], [21, 51.4], [14, 49], [6, 49], [-1, 51.2],
+    [-8, 53.6], [-15, 54.2], [-21, 54.6], [-23.4, 57.6], [-21.4, 64], [-18, 72], [-15.4, 79],
   ];
-  const hull = new Hull({ ...WORLD, side, top, front, k: 5 });
+  const hull = new Hull({ ...WORLD, side, top, front, k: 4.5, round: { axis: 'u', p: 3 } });
   // groove for flexor hallucis longus between the posterior tubercles; sulcus tali (roof of the canal)
   const fhl = new Tube([P(3.5, 76, 41.5), P(4.5, 63, 44.8), P(6.5, 52, 51.5)], [mm(2.8), mm(3), mm(2.8)]);
   const sulcus = new Tube([P(-27, 57.2, 77), P(-11, 55.6, 72.6), P(4, 54.6, 69.4), P(14, 54.2, 67)], [mm(7.5), mm(5), mm(3.4), mm(2.8)]);
@@ -260,8 +289,7 @@ function addBone(def) {
     raw(x, y, z) {
       let d = hull.d(x, y, z);
       d = smax(d, -fhl.d(x, y, z), mm(1.2));
-      d = smax(d, -sulcus.d(x, y, z), mm(2.5));
-      return d;
+      return smax(d, -sulcus.d(x, y, z), mm(2.5));
     },
     cortex: { end: mm(0.65) },
     sub: mm(1.3),
@@ -271,37 +299,49 @@ function addBone(def) {
 
 /* ---------- calcaneus ---------- */
 {
+  // lateral silhouette (z, y): the posterior surface convex (Achilles insertion), the bursal
+  // projection, the posterior facet the highest point, the angle of Gissane, the anterior process
+  // and the calcaneocuboid surface; the plantar surface rising forward from the tuberosity
   const side = [
-    [24, 14.4], [17, 15.4], [11.5, 19], [8, 24.5], [6.5, 31], [6.5, 38], [8, 43.5], [11, 47.4], [15, 48.8],
-    [20, 48.4], [26, 46.9], [31, 47], [36, 49.5], [41, 53], [46, 55.8], [51, 57.3], [56, 57.7], [61, 56.6],
-    [65, 54], [68.5, 50.8], [72, 49.2], [77, 48.8], [82, 49.8], [86.5, 50.4], [90, 49], [92.6, 45], [93.2, 40.5],
-    [91.2, 36.8], [86, 34.6], [80, 32.8], [72, 30], [62, 26], [52, 21.5], [42, 17.5], [33, 15],
+    [28, 13.4], [21.6, 12.6], [15.6, 13.6], [10.6, 16.8], [7, 21.8], [4.9, 27.8], [4.4, 33.6], [5.4, 39.6], [8.2, 45.4],
+    [12.4, 49.6], [18.4, 50.4], [23.4, 48.6], [28.4, 47.6], [33.4, 49.2], [38.8, 52.2], [44.4, 55.2], [50, 57],
+    [55.6, 57.8], [61, 56.8], [65.4, 54.2], [69, 50.8], [72.6, 49.2], [77.4, 48.8], [82.2, 49.8], [86.6, 50.6],
+    [90, 49.4], [92.6, 45.6], [93.4, 40.5], [92, 36], [88.6, 32.6], [84.6, 30.8], [80, 30.6], [72.4, 29], [62.4, 26.2],
+    [54, 23.4], [47, 20.4], [40, 17.2], [34, 14.8],
   ];
+  // dorsoplantar silhouette (z, x): the tuberosity, the body bulging laterally at the peroneal
+  // tubercle, the sustentaculum projecting medially, the anterior process
   const top = [
-    [6.5, -4], [8, -11], [12, -16.5], [18, -19.5], [27, -21], [38, -21.5], [48, -22.4], [53.5, -24], [58.5, -24.3],
-    [64, -22.6], [72, -22], [80, -23], [87, -24.4], [91.6, -22], [93.6, -15], [93.2, -8], [90, -3.5], [85, -0.5],
-    [80, 2.5], [77, 9], [75, 17], [72, 23.5], [67.5, 26.5], [62.5, 25.5], [59, 20], [56, 13], [48, 11.2],
-    [38, 11.6], [28, 13.6], [20, 14], [13, 12], [8.5, 6],
+    [6.6, -4], [8, -11], [12, -16.4], [18, -19.4], [27, -20.8], [38, -21.4], [47.6, -22.2], [53.4, -23.8],
+    [58.6, -24], [64, -22.4], [72, -21.8], [80, -22.8], [87, -24.2], [91.6, -21.8], [93.6, -15], [93.2, -8],
+    [90, -3.6], [85, -0.6], [80, 3], [74.6, 8.4], [68.4, 11.2], [62, 12], [56, 11.4], [48, 9.8], [40, 9.6],
+    [32, 10.8], [24, 12.6], [16, 12.4], [10.6, 8.6],
   ];
+  // anteroposterior silhouette (x, y): the lateral wall, the sustentaculum shelf with the sulcus
+  // calcanei above and the groove for FHL below it, the plantar tuberosity
   const front = [
-    [-17, 15.5], [-21.5, 19.5], [-23.6, 26], [-24.6, 35], [-25.4, 44], [-24, 51], [-19.5, 55.5], [-11, 58],
-    [-2, 58.6], [6, 57.4], [12, 55.4], [18, 53.8], [24, 52.6], [28, 50.2], [28.4, 45.6], [24.6, 41.8], [17, 40],
-    [11.4, 37.4], [9.6, 33], [11, 26], [14, 20], [12.6, 15.4], [5, 13.4], [-6, 13.8],
+    [-17, 15.4], [-21.4, 19.4], [-23.6, 26], [-24.6, 35], [-25.2, 44], [-23.8, 51], [-19.4, 55.6], [-11, 58],
+    [-2, 58.6], [5.4, 57.2], [10, 55], [12.8, 51.4], [13.4, 46], [12, 40.4], [10.2, 35.4], [9.8, 31], [11, 26],
+    [13.6, 20], [12.4, 15.4], [5, 13.4], [-6, 13.8],
   ];
-  const hull = new Hull({ ...WORLD, side, top, front, k: 4.5 });
-  // sinus tarsi and sulcus calcanei; groove for FHL under the sustentaculum; peroneal tubercle
+  const hull = new Hull({ ...WORLD, side, top, front, k: 4.5, round: { axis: 'u', p: 2.4 } });
+  // sinus tarsi and sulcus calcanei; groove for FHL under the sustentaculum; the peroneal tubercle,
+  // a low ridge between the peroneal tendons
   const sinus = new Tube([P(-31, 57, 78), P(-16, 54.6, 72.6), P(-1, 52.6, 68.4), P(10, 51.6, 65.6)], [mm(10.5), mm(7), mm(4), mm(3)]);
-  const fhl = new Tube([P(21.5, 48, 56), P(24, 41.6, 70), P(22.5, 37.5, 84)], [mm(3.2), mm(3.6), mm(3.2)]);
-  const perTub = new Ellipsoid(P(-25, 38, 57), [mm(2.6), mm(3.4), mm(5)]);
+  const fhl = new Tube([P(17.6, 47, 56), P(19.6, 40.6, 70), P(18.4, 37, 84)], [mm(3), mm(3.4), mm(3)]);
+  const perTub = new Ellipsoid(P(-24.2, 37.6, 58), [mm(5.6), mm(2.4), mm(2)], perpFrame(norm([0, -0.45, 1]), UP, [-1, 0, 0]));
+  // the sustentaculum tali: a shelf from the upper medial body, carrying the middle facet on top
+  // and grooved below by flexor hallucis longus
+  const sust = new Ellipsoid(P(14.8, 47.4, 73.5), [mm(11), mm(4.6), mm(7.6)], perpFrame(norm([0.06, -0.05, 1]), UP, MEDIAL));
   addBone({
     id: 'calcaneus', name: 'Calcaneus', group: 'tarsal', kind: 'short',
-    parts: [hull],
+    parts: [hull, sust],
     raw(x, y, z) {
       let d = hull.d(x, y, z);
-      d = smin(d, perTub.d(x, y, z), mm(3));
+      d = smin(d, sust.d(x, y, z), mm(4));
+      d = smin(d, perTub.d(x, y, z), mm(2.5));
       d = smax(d, -sinus.d(x, y, z), mm(3));
-      d = smax(d, -fhl.d(x, y, z), mm(1.6));
-      return d;
+      return smax(d, -fhl.d(x, y, z), mm(1.6));
     },
     cortex: { end: mm(0.7) },
     sub: mm(1.1),
@@ -312,14 +352,14 @@ function addBone(def) {
 
 /* ---------- navicular ---------- */
 {
-  const H = TALAR_HEAD;
-  // along the column from the talar head centre: (u, v) profile, (u, w) profile, (w, v) face
-  const side = [[7.5, 12.5], [14, 14.2], [22, 14.3], [29.5, 12.8], [32.6, 6], [33.2, 0], [32.6, -7], [30.6, -13.4], [22, -15.2], [12, -14.6], [6.5, -11.4], [6.2, -2], [6.8, 6]];
-  const top = [[7, -23], [16, -25], [26, -24.6], [31.6, -19], [33.2, -8], [33.2, 4], [31, 14], [27, 21.5], [21, 24.8], [14, 23.6], [8.5, 17.5], [6.4, 0]];
-  const front = [[-23, 2], [-21, 7.5], [-14, 11], [-5, 12.8], [4, 12.6], [11, 10.6], [16, 6.6], [19.6, 1], [22.4, -6], [21.6, -11], [17, -13.4], [9, -11.6], [2, -10.6], [-6, -9.6], [-14, -7.6], [-20, -4]];
-  const hull = new Hull({ o: H, U: FC.u, V: FC.v, W: FC.w, side, top, front, k: 4 });
-  // the tuberosity: a blunt process at the medial end, pointing medially, plantarly and back
-  const tub = new Ellipsoid(add(add(along(H, FC.u, mm(19)), scale(FC.v, -mm(7))), scale(FC.w, mm(25))), [mm(7), mm(6.5), mm(6.5)], FC);
+  // in the column frame from the talar head centre: (u, v) profile, (u, w) profile, (w, v) face.
+  // A curved plate between the talar head and the cuneiforms, deepest medially, thin laterally
+  // where it meets the cuboid; the tuberosity points medially, plantarly and back
+  const side = [[6, 11], [12, 13.4], [22, 14], [30, 12.4], [33.6, 6], [34, -2], [33, -9], [30, -13.6], [22, -15.6], [14, -14.6], [7, -11], [5, 0]];
+  const top = [[10.4, -21.8], [15, -23.6], [20.6, -22.8], [26, -18.4], [31, -10], [33.6, -2], [34, 4], [32.4, 9.6], [28, 13.2], [20, 14.4], [12, 13.4], [6.6, 9.6], [4.4, 2], [5.4, -6], [7.6, -14]];
+  const front = [[-23, 3.6], [-20, 8], [-12, 11.4], [-2, 13.4], [6, 12.8], [10.6, 9.6], [13, 3], [13.2, -5], [11.6, -11], [7.6, -14.4], [1, -14.6], [-7, -11], [-14.6, -6], [-20.4, -1.6]];
+  const hull = new Hull({ o: TALAR_HEAD, U: FC.u, V: FC.v, W: FC.w, side, top, front, k: 3.5, round: { axis: 'w', p: 2.4 } });
+  const tub = new Ellipsoid(colP(18.6, -8.6, 10.4), [mm(6.4), mm(6), mm(4.6)], { u: norm(add(add(scale(FC.u, -0.45), scale(FC.v, -0.4)), scale(FC.w, 0.8))), v: FC.v, w: FC.w });
   addBone({
     id: 'navicular', name: 'Navicular', group: 'tarsal', kind: 'short',
     parts: [hull, tub],
@@ -331,11 +371,12 @@ function addBone(def) {
 
 /* ---------- cuneiforms ---------- */
 {
-  // medial: the largest, a wedge with its base plantar, reaching farthest forward
-  const side = [[29.5, 12.5], [37, 14], [46, 14.1], [53, 13.6], [58.8, 12.2], [59.6, 2], [59.6, -8], [59.2, -16.5], [55.5, -19.4], [47, -20], [37, -19], [30.6, -16], [28.6, -8], [28.6, 3]];
-  const top = [[28.6, -10], [40, -10.4], [50, -10.3], [59.6, -10], [59.6, 0], [59.6, 9], [56, 11.6], [46, 12], [35, 11.5], [29, 10], [28.2, 0]];
-  const front = [[-8, 12], [-2, 13.6], [4, 13], [8.5, 8.6], [10.6, 1], [11.5, -7], [10.6, -13.5], [6, -17.5], [-1, -18.6], [-6.5, -16], [-9, -10], [-9.6, -2], [-9.6, 6]];
-  const hull = new Hull({ o: TALAR_HEAD, U: FC.u, V: FC.v, W: FC.w, side, top, front, k: 4 });
+  // medial: the largest, a wedge with its base plantar (kidney-shaped distal face), reaching
+  // farthest forward; its plantar part carries the tibialis anterior tubercle
+  const side = [[29.6, 12], [37, 14.2], [45, 14.8], [53, 14], [60.4, 12], [61, 4], [61, -6], [60.4, -15], [58, -19.6], [52, -21.6], [44, -21.6], [36, -19.6], [31, -15], [29.6, -6], [29.4, 4]];
+  const top = [[29.4, -9], [38, -9.6], [48, -9.6], [60.4, -9.4], [61.4, 0], [60.4, 8.4], [56, 10.6], [47, 11.4], [38, 10.8], [31.4, 9.4], [29, 0]];
+  const front = [[-6.4, 13], [-1, 15], [4.4, 14], [8.4, 9.4], [10.6, 2], [11.4, -6], [11, -14], [8.2, -19.6], [2, -22], [-4.4, -20], [-8.4, -14], [-9.8, -6], [-9.4, 3], [-8.2, 9]];
+  const hull = new Hull({ o: TALAR_HEAD, U: FC.u, V: FC.v, W: FC.w, side, top, front, k: 3.5, round: { axis: 'v', p: 2.8 } });
   addBone({
     id: 'cuneiformMedial', name: 'Medial cuneiform', group: 'tarsal', kind: 'short',
     parts: [hull],
@@ -349,10 +390,10 @@ const metFrame = (k) => perpFrame(sub(MET[k].head, MET[k].base));
 {
   // intermediate: the smallest, a wedge with its base dorsal; its distal face is recessed (keystone)
   const F = metFrame(1);
-  const side = [[-18, 11.5], [-10, 12.6], [-1.2, 12], [-0.6, 3], [-0.6, -6], [-1.2, -12.4], [-8, -13.2], [-16, -12.8], [-19.5, -6], [-19.5, 4]];
-  const top = [[-19.5, -7.6], [-9, -8], [-0.6, -7.8], [-0.6, 0], [-0.6, 7.6], [-9, 8.2], [-19.5, 7.8], [-20, 0]];
-  const front = [[-8, 11], [0, 12.4], [8, 11], [7, 2], [5, -7], [3, -12.4], [-2.6, -12.8], [-5, -7], [-7, 2]];
-  const hull = new Hull({ o: MET[1].base, U: F.u, V: F.v, W: F.w, side, top, front, k: 3.5 });
+  const side = [[-19, 11.4], [-10, 12.8], [-1, 12.4], [-0.4, 4], [-0.4, -5], [-1.2, -11.4], [-8, -12.4], [-15.6, -11.6], [-19.6, -5], [-19.8, 4]];
+  const top = [[-19.8, -7.8], [-10, -8.2], [-0.4, -7.8], [-0.2, 0], [-0.4, 7.6], [-10, 8.2], [-19.8, 7.8], [-20.4, 0]];
+  const front = [[-8, 11.4], [0, 12.8], [8, 11.4], [7.6, 3], [5.4, -6], [3.2, -11.6], [-3.2, -11.6], [-5.4, -6], [-7.6, 3]];
+  const hull = new Hull({ o: MET[1].base, U: F.u, V: F.v, W: F.w, side, top, front, k: 3, round: { axis: 'v', p: 2.8 } });
   addBone({
     id: 'cuneiformIntermediate', name: 'Intermediate cuneiform', group: 'tarsal', kind: 'short',
     parts: [hull],
@@ -364,10 +405,10 @@ const metFrame = (k) => perpFrame(sub(MET[k].head, MET[k].base));
 {
   // lateral: a wedge with its base dorsal, between the intermediate cuneiform and the cuboid
   const F = metFrame(2);
-  const side = [[-23, 11.5], [-12, 12.8], [-1.2, 12], [-0.6, 3], [-0.6, -6], [-1.2, -12.6], [-10, -13.4], [-20, -12.6], [-24, -6], [-24, 4]];
-  const top = [[-24, -8.4], [-12, -8.6], [-0.6, -8.4], [-0.6, 0], [-0.6, 8], [-12, 8.4], [-24, 8], [-24.6, 0]];
+  const side = [[-23, 11.4], [-12, 12.8], [-1, 12.4], [-0.4, 3], [-0.4, -6], [-1.2, -12.4], [-10, -13.4], [-20, -12.6], [-24, -6], [-24.2, 4]];
+  const top = [[-24.2, -8.4], [-12, -8.8], [-0.4, -8.4], [-0.2, 0], [-0.4, 8], [-12, 8.4], [-24.2, 8], [-24.8, 0]];
   const front = [[-8.4, 11.4], [0, 12.6], [8, 11.4], [7, 1], [5, -8], [3.2, -12.8], [-3.4, -12.8], [-5.8, -8], [-7.4, 1]];
-  const hull = new Hull({ o: MET[2].base, U: F.u, V: F.v, W: F.w, side, top, front, k: 3.5 });
+  const hull = new Hull({ o: MET[2].base, U: F.u, V: F.v, W: F.w, side, top, front, k: 3, round: { axis: 'v', p: 2.8 } });
   addBone({
     id: 'cuneiformLateral', name: 'Lateral cuneiform', group: 'tarsal', kind: 'short',
     parts: [hull],
@@ -379,12 +420,14 @@ const metFrame = (k) => perpFrame(sub(MET[k].head, MET[k].base));
 
 /* ---------- cuboid ---------- */
 {
-  const side = [[91.5, 45.5], [100, 46.5], [109, 45], [117, 42], [124, 37.5], [129.5, 32.5], [131.2, 27.5], [128.5, 24], [122, 22.4], [116, 22], [110.5, 18.5], [104, 18.2], [97.5, 21.5], [93, 27.5], [91, 36]];
-  const top = [[92, -9.5], [92.5, -20], [94, -29], [98, -34], [105, -35.5], [111, -34.6], [116.5, -31.6], [121.5, -26.6], [126, -20.6], [129.6, -14.6], [131.2, -10], [128.5, -6.5], [120, -6], [110, -6.5], [101, -7], [95, -7.5]];
-  const front = [[-9.5, 45.5], [-17.5, 47], [-26, 44.5], [-32.5, 39.5], [-36, 32.5], [-35.5, 25], [-30.5, 19.5], [-22, 17.5], [-14, 18.5], [-8.5, 23.5], [-6.5, 32], [-7, 40]];
-  const hull = new Hull({ ...WORLD, side, top, front, k: 5.5 });
+  // lateral (z, y): its dorsal surface lower than the navicular, the plantar tuberosity with the
+  // peroneal groove in front of it; a wedge, long medially and short laterally
+  const side = [[91.6, 46], [99, 47], [107, 45.8], [115, 42.6], [122, 38.4], [128, 33.6], [131.4, 28.6], [130.6, 24.2], [126, 22], [119, 21.6], [113, 18.6], [106.4, 17.6], [100, 19.6], [95, 25], [92, 33], [91, 40]];
+  const top = [[91.6, -9], [92.2, -18], [93.4, -26.4], [96.8, -32], [102.6, -34.2], [109, -33.8], [115, -31], [120.6, -26.4], [125.4, -21], [129.2, -15.6], [131.6, -11], [129.8, -7.6], [122, -7], [113, -7.2], [104, -7.6], [96.4, -8.2]];
+  const front = [[-9, 46], [-17, 47.4], [-25.4, 45.2], [-31.4, 40.4], [-34.6, 33.4], [-34.2, 26], [-29.8, 20], [-22, 17.4], [-14, 18.6], [-8.6, 24], [-6.8, 32.6], [-7.2, 40.6]];
+  const hull = new Hull({ ...WORLD, side, top, front, k: 4.5, round: { axis: 'u', p: 2.6 } });
   // groove for peroneus longus across the plantar surface, in front of the tuberosity
-  const groove = new Tube([P(-38, 22.5, 112), P(-24, 21.6, 119.5), P(-9, 23.5, 127.5)], [mm(3.2), mm(3.4), mm(3)]);
+  const groove = new Tube([P(-38, 22.6, 112), P(-24, 21.8, 119.6), P(-9, 23.6, 127.6)], [mm(3), mm(3.2), mm(2.8)]);
   addBone({
     id: 'cuboid', name: 'Cuboid', group: 'tarsal', kind: 'short',
     parts: [hull],
@@ -399,52 +442,53 @@ const metFrame = (k) => perpFrame(sub(MET[k].head, MET[k].base));
 /* ---------- metatarsals ---------- */
 /* Stations from the base (t = 0, centre of the articular base) to the head centre (t = 1), in mm:
  * up (dorsal), dn (plantar), wp (medial), wn (lateral) half-extents, dorsal bow cv, exponent n and
- * taper tp (> 0: the section widens dorsally, the wedge of the cuneiform bases). */
+ * taper tp (> 0: the section widens dorsally, the wedge of the cuneiform bases). head: half-extents
+ * of the head (along the shaft, dorsoplantar, mediolateral). */
 const MET_SPEC = [
-  { name: 'First metatarsal', cortex: 2.6, head: [11, 11.2, 10.8, 9.8], st: [
-    { t: 0, up: 12.5, dn: 17, wp: 9.6, wn: 9, n: 2.6, tp: -0.05 },
-    { t: 0.07, up: 12, dn: 15.5, wp: 9.2, wn: 8.6, n: 2.5 },
-    { t: 0.2, up: 9.5, dn: 11, wp: 8, wn: 7.8, n: 2.2 },
-    { t: 0.42, up: 7.6, dn: 7.6, wp: 7.2, wn: 7.2, n: 2.1 },
-    { t: 0.62, up: 7.6, dn: 7.6, wp: 7.5, wn: 7.3, n: 2.1 },
-    { t: 0.8, up: 9.2, dn: 9.5, wp: 9.3, wn: 8.5, n: 2.05 },
-    { t: 1, up: 10.8, dn: 10.8, wp: 10.6, wn: 9.6, n: 2 },
+  { name: 'First metatarsal', cortex: 2.6, head: [10.4, 10.6, 10], st: [
+    { t: 0, up: 12.2, dn: 16.6, wp: 9.4, wn: 8.6, n: 2.6, tp: -0.05 },
+    { t: 0.07, up: 11.8, dn: 15.2, wp: 9, wn: 8.4, n: 2.5 },
+    { t: 0.2, up: 9.4, dn: 10.8, wp: 7.9, wn: 7.6, n: 2.2 },
+    { t: 0.42, up: 7.5, dn: 7.5, wp: 7.1, wn: 7.1, n: 2.1 },
+    { t: 0.62, up: 7.5, dn: 7.5, wp: 7.3, wn: 7.1, n: 2.1 },
+    { t: 0.8, up: 8.8, dn: 9, wp: 8.8, wn: 8.2, n: 2.05 },
+    { t: 1, up: 10.2, dn: 10.2, wp: 9.8, wn: 9.2, n: 2 },
   ] },
-  { name: 'Second metatarsal', cortex: 2.1, head: [7.4, 8.3, 6.2, 6.2], st: [
-    { t: 0, up: 12, dn: 11, wp: 7, wn: 7, n: 3, tp: 0.4 },
-    { t: 0.08, up: 10.5, dn: 9.5, wp: 6.5, wn: 6.5, n: 2.8, tp: 0.35 },
-    { t: 0.22, up: 6.5, dn: 6, wp: 4.8, wn: 4.8, n: 2.3, tp: 0.12 },
-    { t: 0.45, up: 4.7, dn: 4.5, wp: 4.1, wn: 4.1, n: 2.1, cv: 0.7 },
-    { t: 0.72, up: 4.8, dn: 4.6, wp: 4.2, wn: 4.2, n: 2.1, cv: 0.6 },
-    { t: 0.88, up: 6.4, dn: 6.9, wp: 5.2, wn: 5.2, n: 2.1 },
-    { t: 1, up: 7.6, dn: 8.2, wp: 6.2, wn: 6.2, n: 2.1 },
+  { name: 'Second metatarsal', cortex: 2.1, head: [7.6, 8, 5.2], st: [
+    { t: 0, up: 11.6, dn: 10.6, wp: 6.6, wn: 6.6, n: 2.8, tp: 0.3 },
+    { t: 0.08, up: 10.2, dn: 9.2, wp: 6.2, wn: 6.2, n: 2.6, tp: 0.26 },
+    { t: 0.22, up: 6.4, dn: 6, wp: 4.6, wn: 4.6, n: 2.3, tp: 0.1 },
+    { t: 0.45, up: 4.6, dn: 4.4, wp: 4, wn: 4, n: 2.1, cv: 0.7 },
+    { t: 0.72, up: 4.7, dn: 4.5, wp: 4, wn: 4, n: 2.1, cv: 0.6 },
+    { t: 0.88, up: 6, dn: 6.4, wp: 4.5, wn: 4.5, n: 2.1 },
+    { t: 1, up: 7.4, dn: 7.8, wp: 5.1, wn: 5.1, n: 2.2 },
   ] },
-  { name: 'Third metatarsal', cortex: 2, head: [7.1, 8, 6, 6], st: [
-    { t: 0, up: 11.5, dn: 10.5, wp: 6.8, wn: 6.8, n: 3, tp: 0.38 },
-    { t: 0.08, up: 10, dn: 9, wp: 6.2, wn: 6.2, n: 2.8, tp: 0.32 },
-    { t: 0.22, up: 6.2, dn: 5.8, wp: 4.6, wn: 4.6, n: 2.3, tp: 0.1 },
-    { t: 0.45, up: 4.5, dn: 4.3, wp: 4, wn: 4, n: 2.1, cv: 0.7 },
-    { t: 0.72, up: 4.6, dn: 4.4, wp: 4.1, wn: 4.1, n: 2.1, cv: 0.6 },
-    { t: 0.88, up: 6.1, dn: 6.6, wp: 5, wn: 5, n: 2.1 },
-    { t: 1, up: 7.3, dn: 7.9, wp: 6, wn: 6, n: 2.1 },
+  { name: 'Third metatarsal', cortex: 2, head: [7.3, 7.8, 5], st: [
+    { t: 0, up: 11, dn: 10, wp: 6.4, wn: 6.4, n: 2.8, tp: 0.28 },
+    { t: 0.08, up: 9.6, dn: 8.6, wp: 6, wn: 6, n: 2.6, tp: 0.24 },
+    { t: 0.22, up: 6.1, dn: 5.7, wp: 4.5, wn: 4.5, n: 2.3, tp: 0.08 },
+    { t: 0.45, up: 4.4, dn: 4.3, wp: 3.9, wn: 3.9, n: 2.1, cv: 0.7 },
+    { t: 0.72, up: 4.5, dn: 4.4, wp: 3.9, wn: 3.9, n: 2.1, cv: 0.6 },
+    { t: 0.88, up: 5.8, dn: 6.2, wp: 4.4, wn: 4.4, n: 2.1 },
+    { t: 1, up: 7.1, dn: 7.6, wp: 5, wn: 5, n: 2.2 },
   ] },
-  { name: 'Fourth metatarsal', cortex: 1.9, head: [7, 7.8, 5.9, 5.9], st: [
-    { t: 0, up: 9.5, dn: 9, wp: 7, wn: 6.8, n: 3.2, tp: 0.15 },
-    { t: 0.08, up: 8.6, dn: 8, wp: 6.4, wn: 6.2, n: 3, tp: 0.12 },
-    { t: 0.22, up: 5.8, dn: 5.4, wp: 4.6, wn: 4.6, n: 2.3 },
-    { t: 0.45, up: 4.3, dn: 4.2, wp: 3.9, wn: 3.9, n: 2.1, cv: 0.6 },
-    { t: 0.72, up: 4.4, dn: 4.3, wp: 4, wn: 4, n: 2.1, cv: 0.5 },
-    { t: 0.88, up: 5.9, dn: 6.4, wp: 4.9, wn: 4.9, n: 2.1 },
-    { t: 1, up: 7.1, dn: 7.7, wp: 5.9, wn: 5.9, n: 2.1 },
+  { name: 'Fourth metatarsal', cortex: 1.9, head: [7.1, 7.6, 4.9], st: [
+    { t: 0, up: 9.4, dn: 8.8, wp: 6.6, wn: 6.6, n: 3, tp: 0.12 },
+    { t: 0.08, up: 8.4, dn: 7.8, wp: 6, wn: 6, n: 2.8, tp: 0.1 },
+    { t: 0.22, up: 5.7, dn: 5.3, wp: 4.5, wn: 4.5, n: 2.3 },
+    { t: 0.45, up: 4.2, dn: 4.1, wp: 3.8, wn: 3.8, n: 2.1, cv: 0.6 },
+    { t: 0.72, up: 4.3, dn: 4.2, wp: 3.8, wn: 3.8, n: 2.1, cv: 0.5 },
+    { t: 0.88, up: 5.7, dn: 6.1, wp: 4.3, wn: 4.3, n: 2.1 },
+    { t: 1, up: 6.9, dn: 7.4, wp: 4.9, wn: 4.9, n: 2.2 },
   ] },
-  { name: 'Fifth metatarsal', cortex: 1.9, head: [6.8, 7.4, 5.8, 5.8], st: [
-    { t: 0, up: 8.5, dn: 8.5, wp: 7, wn: 7.5, n: 2.8 },
-    { t: 0.08, up: 7.6, dn: 7.4, wp: 6.2, wn: 6.8, n: 2.6 },
-    { t: 0.22, up: 5, dn: 4.8, wp: 4.8, wn: 5, n: 2.3 },
-    { t: 0.45, up: 3.9, dn: 3.9, wp: 4.3, wn: 4.4, n: 2.1, cv: 0.5 },
-    { t: 0.72, up: 4, dn: 4, wp: 4.3, wn: 4.4, n: 2.1, cv: 0.4 },
-    { t: 0.88, up: 5.6, dn: 6, wp: 4.9, wn: 4.9, n: 2.1 },
-    { t: 1, up: 6.8, dn: 7.3, wp: 5.8, wn: 5.8, n: 2.1 },
+  { name: 'Fifth metatarsal', cortex: 1.9, head: [6.8, 7.2, 4.9], st: [
+    { t: 0, up: 8.2, dn: 8.2, wp: 6.6, wn: 7, n: 2.7 },
+    { t: 0.08, up: 7.4, dn: 7.2, wp: 6, wn: 6.4, n: 2.5 },
+    { t: 0.22, up: 5, dn: 4.8, wp: 4.6, wn: 4.8, n: 2.3 },
+    { t: 0.45, up: 3.9, dn: 3.9, wp: 4.1, wn: 4.2, n: 2.1, cv: 0.5 },
+    { t: 0.72, up: 4, dn: 4, wp: 4.1, wn: 4.2, n: 2.1, cv: 0.4 },
+    { t: 0.88, up: 5.4, dn: 5.8, wp: 4.4, wn: 4.4, n: 2.1 },
+    { t: 1, up: 6.6, dn: 7.1, wp: 4.9, wn: 4.9, n: 2.2 },
   ] },
 ];
 const MET_FRAMES = [];
@@ -458,22 +502,21 @@ for (let k = 0; k < 5; k++) {
   const st = S.st.map((s) => ({ t: s.t, up: mm(s.up), dn: mm(s.dn), wp: mm(s.wp), wn: mm(s.wn), cv: mm(s.cv || 0), n: s.n, tp: s.tp || 0 }));
   const rb = (M.rh - G_MTP / 2) / MM; // bone radius of the head (mm)
   const shaft = new Loft2(at(-1.2), M.head, UP, st, { side: MEDIAL, capA: mm(2), capB: mm(rb) });
-  // the head: rounded, a little taller than wide, its plantar condyles reaching lower
-  const [hu, hv, hwM, hwL] = S.head;
-  const head = new Ellipsoid(add(M.head, scale(F.v, mm(-0.4))), [mm(hu), mm(hv), mm((hwM + hwL) / 2)], { u: F.u, v: F.v, w: F.w });
+  // the head: rounded, taller than wide, its plantar condyles reaching lower and back
+  const [hu, hv, hw] = S.head;
+  const Fh = { u: F.u, v: F.v, w: F.w };
+  const head = new Ellipsoid(add(M.head, scale(F.v, mm(-0.3))), [mm(hu), mm(hv), mm(hw)], Fh);
+  const condyles = [-1, 1].map((sd) => new Ellipsoid(at(Lh - hu * 0.35, -hv * 0.42, sd * hw * 0.45), [mm(hu * 0.6), mm(hv * 0.55), mm(hw * 0.42)], Fh));
   const parts = [shaft, head];
   const extras = [];
   if (k === 0) {
     // plantar-lateral tubercle of the base (peroneus longus) and the medial tubercle (tibialis anterior)
-    extras.push({ p: new Ellipsoid(at(6, -14.5, -6.5), [mm(6.5), mm(4.5), mm(4.5)], { u: F.u, v: F.v, w: F.w }), k: mm(3.5) });
-    extras.push({ p: new Ellipsoid(at(4.5, -10, 8.2), [mm(5), mm(4), mm(3)], { u: F.u, v: F.v, w: F.w }), k: mm(2.5) });
+    extras.push({ p: new Ellipsoid(at(7, -12.6, -4.6), [mm(7.4), mm(4.2), mm(4)], Fh), k: mm(4) });
+    extras.push({ p: new Ellipsoid(at(5.4, -9.6, 7.4), [mm(5.4), mm(4), mm(2.8)], Fh), k: mm(3) });
   } else if (k === 4) {
-    // tuberosity (styloid process) projecting proximally and laterally behind the cuboid's edge
-    const Fs = perpFrame(norm([-0.62, -0.18, -0.76]));
-    extras.push({ p: new Ellipsoid(at(-4.5, -3.2, -9.4), [mm(9.2), mm(7), mm(7.2)], Fs), k: mm(4) });
-  } else if (k === 3) {
-    // the squared base: a lateral facet for the fifth metatarsal
-    extras.push({ p: new Ellipsoid(at(3, -1, -5.5), [mm(5), mm(6), mm(3)], { u: F.u, v: F.v, w: F.w }), k: mm(2) });
+    // the tuberosity (styloid process): a blunt beak projecting back and laterally from the base,
+    // lateral to the cuboid
+    extras.push({ p: new RoundCone(at(1.5, -1, -2.4), add(at(0, 0, 0), [mm(-9.4), mm(-3.4), mm(-8.2)]), mm(7.2), mm(5)), k: mm(3.5) });
   }
   for (const e of extras) parts.push(e.p);
   addBone({
@@ -481,6 +524,7 @@ for (let k = 0; k < 5; k++) {
     parts,
     raw(x, y, z) {
       let d = smin(shaft.d(x, y, z), head.d(x, y, z), mm(2.5));
+      for (const c of condyles) d = smin(d, c.d(x, y, z), mm(1.5));
       for (const e of extras) d = smin(d, e.p.d(x, y, z), e.k);
       return d;
     },
@@ -495,88 +539,96 @@ for (let k = 0; k < 5; k++) {
 }
 
 /* ---------- phalanges ---------- */
-/* Per phalanx (mm, degrees): yaw and pitch of its axis in the standing rest posture, length, and the
- * full heights and widths of base, shaft and head (distal: tuft). The joint between two phalanges is
- * a grooved trochlea about the mediolateral axis of the proximal head. */
+/* Per phalanx (mm, degrees): yaw and pitch of its axis in the standing rest posture (the proximal
+ * phalanges of the lesser toes slightly up, the middle and distal ones down, so the pulp rests on
+ * the floor), length, and the full heights and widths of base, shaft and head (distal: tuft). The
+ * joint between two phalanges is a grooved trochlea about the mediolateral axis of the proximal head. */
 const TOES = [
   {
     name: 'hallux',
     ph: [
-      { yaw: 1, pitch: -12, len: 29, baseH: 14, baseW: 17, shaftH: 9, shaftW: 11.5, headH: 11, headW: 14.5 },
-      { yaw: 1, pitch: -10, len: 21, baseH: 12, baseW: 15.5, shaftH: 6.6, shaftW: 9, tuftH: 5.4, tuftW: 13, tuftL: 6 },
+      { yaw: 1, pitch: -13, len: 29.5, baseH: 14, baseW: 17.4, shaftH: 9, shaftW: 11.4, headH: 11, headW: 14.6 },
+      { yaw: 1.5, pitch: -9, len: 21.5, baseH: 12, baseW: 15.6, shaftH: 6.6, shaftW: 9, tuftH: 5.4, tuftW: 13, tuftL: 6 },
     ],
   },
   {
     name: 'second toe',
     ph: [
-      { yaw: 0, pitch: 0, len: 25, baseH: 10.5, baseW: 11, shaftH: 6, shaftW: 6.6, headH: 7.2, headW: 8.6 },
-      { yaw: 0, pitch: -22, len: 11.5, baseH: 7.8, baseW: 8.6, shaftH: 5.2, shaftW: 6, headH: 6, headW: 7 },
-      { yaw: 0, pitch: -30, len: 9.5, baseH: 6.4, baseW: 7.2, shaftH: 3.8, shaftW: 4.2, tuftH: 3.4, tuftW: 6.2, tuftL: 3.4 },
+      { yaw: 0, pitch: -1, len: 25.5, baseH: 10.4, baseW: 10.8, shaftH: 6, shaftW: 6.4, headH: 7.2, headW: 8.4 },
+      { yaw: 0, pitch: -26, len: 11, baseH: 7.3, baseW: 8.6, shaftH: 5.2, shaftW: 6, headH: 6, headW: 7 },
+      { yaw: 0, pitch: -12, len: 9.4, baseH: 6.4, baseW: 7.2, shaftH: 3.8, shaftW: 4.2, tuftH: 3.4, tuftW: 6.2, tuftL: 3.4 },
     ],
   },
   {
     name: 'third toe',
     ph: [
-      { yaw: -0.5, pitch: 0, len: 23.5, baseH: 10.2, baseW: 10.6, shaftH: 5.8, shaftW: 6.3, headH: 7, headW: 8.3 },
-      { yaw: -0.5, pitch: -22, len: 10, baseH: 7.5, baseW: 8.3, shaftH: 5, shaftW: 5.8, headH: 5.8, headW: 6.8 },
-      { yaw: -0.5, pitch: -30, len: 9, baseH: 6.2, baseW: 7, shaftH: 3.7, shaftW: 4.1, tuftH: 3.3, tuftW: 6, tuftL: 3.3 },
+      { yaw: -1, pitch: -1, len: 24, baseH: 10, baseW: 10.4, shaftH: 5.8, shaftW: 6.2, headH: 7, headW: 8.2 },
+      { yaw: -1, pitch: -24, len: 9.8, baseH: 7, baseW: 8.3, shaftH: 5, shaftW: 5.8, headH: 5.8, headW: 6.8 },
+      { yaw: -1, pitch: -12, len: 8.8, baseH: 6.2, baseW: 7, shaftH: 3.7, shaftW: 4.1, tuftH: 3.3, tuftW: 6, tuftL: 3.3 },
     ],
   },
   {
     name: 'fourth toe',
     ph: [
-      { yaw: -1.5, pitch: 0, len: 22, baseH: 9.8, baseW: 10.2, shaftH: 5.6, shaftW: 6.1, headH: 6.8, headW: 8 },
-      { yaw: -1.5, pitch: -22, len: 8.5, baseH: 7.2, baseW: 8, shaftH: 4.9, shaftW: 5.6, headH: 5.6, headW: 6.5 },
-      { yaw: -1.5, pitch: -30, len: 8.5, baseH: 6, baseW: 6.8, shaftH: 3.6, shaftW: 4, tuftH: 3.2, tuftW: 5.8, tuftL: 3.2 },
+      { yaw: -3, pitch: -2, len: 22.5, baseH: 9.6, baseW: 10, shaftH: 5.6, shaftW: 6, headH: 6.8, headW: 8 },
+      { yaw: -3, pitch: -26, len: 8.8, baseH: 7.2, baseW: 8, shaftH: 4.9, shaftW: 5.6, headH: 5.6, headW: 6.5 },
+      { yaw: -3, pitch: -12, len: 8.3, baseH: 6, baseW: 6.8, shaftH: 3.6, shaftW: 4, tuftH: 3.2, tuftW: 5.8, tuftL: 3.2 },
     ],
   },
   {
     name: 'fifth toe',
     ph: [
-      { yaw: -3, pitch: 0, len: 20, baseH: 9.4, baseW: 10, shaftH: 5.4, shaftW: 6, headH: 6.6, headW: 7.8 },
-      { yaw: -3, pitch: -20, len: 7, baseH: 7, baseW: 7.8, shaftH: 5, shaftW: 5.6, headH: 5.4, headW: 6.4 },
-      { yaw: -3, pitch: -28, len: 7.5, baseH: 5.8, baseW: 6.6, shaftH: 3.6, shaftW: 4, tuftH: 3.1, tuftW: 5.6, tuftL: 3.1 },
+      { yaw: -6, pitch: -2, len: 20.5, baseH: 9.2, baseW: 9.8, shaftH: 5.4, shaftW: 5.9, headH: 6.6, headW: 7.8 },
+      { yaw: -6, pitch: -28, len: 7.2, baseH: 7, baseW: 7.8, shaftH: 5, shaftW: 5.6, headH: 5.4, headW: 6.4 },
+      { yaw: -6, pitch: -16, len: 7.4, baseH: 5.8, baseW: 6.6, shaftH: 3.6, shaftW: 4, tuftH: 3.1, tuftW: 5.6, tuftL: 3.1 },
     ],
   },
 ];
 const PH_NAMES = [['proximal', 'Proximal'], ['middle', 'Middle'], ['distal', 'Distal']];
 const TOE_JOINTS = []; // per toe: [{ name, centre, radius, kind, gap, frame (of the distal bone), proximal, distal, prevFrame, headW }]
 
-/** One phalanx (mm in P). base: centre of its articular base; gNext: the gap of the joint at its head. */
-function phalanx(id, name, base, P, distal, parent, toeIdx, gNext) {
+/** One phalanx (mm in P). base: centre of its articular base; gNext: the gap (mm) of the joint at its head. */
+function phalanx(id, name, base, P, distal, parent, toeIdx, gNext, prevR = 0, prevSphere = false) {
   const F = perpFrame(dirYP(P.yaw, P.pitch));
   const at = (s, v = 0, w = 0) => add(add(along(base, F.u, mm(s)), scale(F.v, mm(v))), scale(F.w, mm(w)));
-  const back = 1.0; // the base reaches back past the joint surface; the joint carve hollows it
+  // the base reaches back past the joint surface by the depth of the cup it forms around the head
+  // in front of it (a ball for the metatarsal head, a pulley for a phalangeal head); the joint
+  // carve hollows it, so the rim wraps the head
+  const hw = (prevSphere ? Math.max(P.baseH, P.baseW) : P.baseH) / 2;
+  const back = prevR > 0 ? Math.max(1.2, prevR - Math.sqrt(Math.max(0, prevR * prevR - hw * hw * 0.85)) + 0.6) : 1.2;
   let loft, headC = null, rHead = 0;
   const parts = [];
   const extras = [];
   if (!distal) {
-    rHead = mm(P.headH / 2 + gNext / 2); // trochlea mid-surface radius (gNext in mm)
+    rHead = mm(P.headH / 2 + gNext / 2); // trochlea mid-surface radius
     const rb = P.headH / 2; // bone radius of the head (mm)
     const sH = P.len - rb; // head centre along the axis
     const T = (s) => (s + back) / (sH + back);
     headC = at(sH);
     loft = new Loft2(at(-back), headC, UP, [
-      { t: 0, up: mm(P.baseH * 0.48), dn: mm(P.baseH * 0.52), wp: mm(P.baseW / 2), wn: mm(P.baseW / 2), n: 2.4 },
-      { t: T(0.1 * P.len), up: mm(P.baseH * 0.44), dn: mm(P.baseH * 0.47), wp: mm(P.baseW * 0.46), wn: mm(P.baseW * 0.46), n: 2.3 },
-      { t: T(0.3 * P.len), up: mm(P.shaftH * 0.56), dn: mm(P.shaftH * 0.5), wp: mm(P.shaftW * 0.56), wn: mm(P.shaftW * 0.56), n: 2.1 },
-      { t: T(0.55 * P.len), up: mm(P.shaftH * 0.5), dn: mm(P.shaftH * 0.46), wp: mm(P.shaftW / 2), wn: mm(P.shaftW / 2), n: 2.1, cv: mm(0.2) },
-      { t: T(sH - rb * 1.1), up: mm((P.shaftH / 2 + rb) / 2), dn: mm((P.shaftH / 2 + rb) / 2), wp: mm((P.shaftW + P.headW) / 4), wn: mm((P.shaftW + P.headW) / 4), n: 2.1 },
-      { t: 1, up: mm(rb * 0.92), dn: mm(rb), wp: mm(P.headW / 2), wn: mm(P.headW / 2), n: 2.4 },
+      { t: 0, up: mm(P.baseH * 0.46), dn: mm(P.baseH * 0.54), wp: mm(P.baseW / 2), wn: mm(P.baseW / 2), n: 2.5 },
+      { t: T(0.12 * P.len), up: mm(P.baseH * 0.42), dn: mm(P.baseH * 0.46), wp: mm(P.baseW * 0.45), wn: mm(P.baseW * 0.45), n: 2.4 },
+      { t: T(0.32 * P.len), up: mm(P.shaftH * 0.56), dn: mm(P.shaftH * 0.46), wp: mm(P.shaftW * 0.55), wn: mm(P.shaftW * 0.55), n: 2.2 },
+      { t: T(0.56 * P.len), up: mm(P.shaftH * 0.52), dn: mm(P.shaftH * 0.42), wp: mm(P.shaftW / 2), wn: mm(P.shaftW / 2), n: 2.2, cv: mm(0.2) },
+      { t: T(sH - rb * 1.1), up: mm((P.shaftH / 2 + rb) / 2), dn: mm((P.shaftH / 2 + rb) / 2), wp: mm((P.shaftW + P.headW) / 4), wn: mm((P.shaftW + P.headW) / 4), n: 2.2 },
+      { t: 1, up: mm(rb * 0.9), dn: mm(rb), wp: mm(P.headW / 2), wn: mm(P.headW / 2), n: 2.4 },
     ], { side: MEDIAL, capA: mm(1.5), capB: mm(rb) });
     // the two condyles of the head, side by side and a little plantar
-    for (const s of [-1, 1]) extras.push(new Ellipsoid(at(sH + rb * 0.1, -rb * 0.12, s * P.headW * 0.24), [mm(rb * 0.95), mm(rb * 0.95), mm(P.headW * 0.27)], F));
+    for (const s of [-1, 1]) extras.push(new Ellipsoid(at(sH + rb * 0.08, -rb * 0.1, s * P.headW * 0.22), [mm(rb * 0.96), mm(rb * 0.96), mm(P.headW * 0.29)], F));
+    // plantar tubercles of the base (collateral ligaments, plantar plate)
+    for (const s of [-1, 1]) extras.push(new Ellipsoid(at(1.6, -P.baseH * 0.22, s * P.baseW * 0.3), [mm(2.6), mm(P.baseH * 0.28), mm(P.baseW * 0.2)], F));
   } else {
     const sT = P.len - P.tuftL / 2;
     const T = (s) => (s + back) / (sT + back);
     loft = new Loft2(at(-back), at(sT), UP, [
-      { t: 0, up: mm(P.baseH * 0.48), dn: mm(P.baseH * 0.52), wp: mm(P.baseW / 2), wn: mm(P.baseW / 2), n: 2.4 },
-      { t: T(0.16 * P.len), up: mm(P.baseH * 0.38), dn: mm(P.baseH * 0.4), wp: mm(P.baseW * 0.4), wn: mm(P.baseW * 0.4), n: 2.2 },
-      { t: T(0.5 * P.len), up: mm(P.shaftH / 2), dn: mm(P.shaftH * 0.45), wp: mm(P.shaftW / 2), wn: mm(P.shaftW / 2), n: 2.1 },
+      { t: 0, up: mm(P.baseH * 0.46), dn: mm(P.baseH * 0.54), wp: mm(P.baseW / 2), wn: mm(P.baseW / 2), n: 2.5 },
+      { t: T(0.18 * P.len), up: mm(P.baseH * 0.36), dn: mm(P.baseH * 0.38), wp: mm(P.baseW * 0.38), wn: mm(P.baseW * 0.38), n: 2.2 },
+      { t: T(0.52 * P.len), up: mm(P.shaftH / 2), dn: mm(P.shaftH * 0.44), wp: mm(P.shaftW / 2), wn: mm(P.shaftW / 2), n: 2.1 },
       { t: 1, up: mm(P.tuftH * 0.45), dn: mm(P.tuftH * 0.55), wp: mm(P.tuftW / 2), wn: mm(P.tuftW / 2), n: 2.3 },
     ], { side: MEDIAL, capA: mm(1.5), capB: mm(P.tuftL / 2) });
-    // the tuft (ungual tuberosity): a flattened spade wider than the shaft
+    // the tuft (ungual tuberosity): a flattened spade wider than the shaft, slightly bilobed
     extras.push(new Ellipsoid(at(sT, -P.tuftH * 0.08), [mm(P.tuftL * 0.62), mm(P.tuftH * 0.5), mm(P.tuftW * 0.5)], F));
+    for (const s of [-1, 1]) extras.push(new Ellipsoid(at(sT - P.tuftL * 0.2, -P.tuftH * 0.12, s * P.tuftW * 0.3), [mm(P.tuftL * 0.5), mm(P.tuftH * 0.42), mm(P.tuftW * 0.26)], F));
   }
   parts.push(loft, ...extras);
   const b = addBone({
@@ -586,6 +638,8 @@ function phalanx(id, name, base, P, distal, parent, toeIdx, gNext) {
       for (const e of extras) d = smin(d, e.d(x, y, z), mm(1.2));
       return d;
     },
+    relief: 0.15,
+    reliefWave: 5,
     axis: { a: base, b: at(P.len) },
     diaphysis: distal ? [0.4, 0.58] : [0.3, 0.68],
     cortex: { end: mm(0.45), mid: mm(distal ? 0.8 : P.len > 26 ? 1.6 : 1.1) },
@@ -617,7 +671,7 @@ for (let t = 0; t < 5; t++) {
     const G = i === 0 ? G_MTP : G_IP;
     const dir = dirYP(Ph.yaw, Ph.pitch);
     const base = along(jointCentre, dir, jointR + G / 2);
-    const ph = phalanx(id, name, base, Ph, distal, parent, t, G_IP / MM);
+    const ph = phalanx(id, name, base, Ph, distal, parent, t, G_IP / MM, (jointR + G / 2) / MM, jointKind === 'sphere');
     const jname = i === 0 ? 'mtp' : t === 0 ? 'ip' : i === 1 ? 'pip' : 'dip';
     joints.push({ name: jname, centre: jointCentre, radius: jointR, kind: jointKind, gap: G, frame: ph.F, proximal: parent, distal: id, prevFrame, headW: prevHeadW });
     parent = id;
@@ -639,21 +693,22 @@ const SES = [];
   const lat = norm(cross(dp, UP)); // lateral (-x) for the right foot
   const mk = (id, name, side, r) => {
     // under the head, in the grooves either side of the crista, a little proximal to the head centre
-    const off = M.rh + mm(0.8) + r[1];
-    const c = add(add(add(M.head, [0, -off * 0.94, 0]), scale(lat, side)), scale(dp, -mm(2.5)));
+    const c = add(add(add(M.head, [0, -mm(13), 0]), scale(lat, side)), scale(dp, -mm(2.5)));
     const e = new Ellipsoid(c, [r[2], r[1], r[0]], { u: dp, v: UP, w: lat });
     SES.push({ id, centre: c, r });
     addBone({
       id, name, group: 'sesamoid', kind: 'short', parts: [e],
       raw: (x, y, z) => e.d(x, y, z),
+      relief: 0.12,
+      reliefWave: 4,
       cortex: { end: mm(0.6) },
       sub: mm(0.6),
       trab: [UP, dp],
     });
   };
   // radii [mediolateral, dorsoplantar, longitudinal]
-  mk('sesamoidMedial', 'Medial (tibial) sesamoid', -mm(6), [mm(5.2), mm(3.6), mm(6.6)]);
-  mk('sesamoidLateral', 'Lateral (fibular) sesamoid', mm(6.5), [mm(4.4), mm(3.4), mm(5.6)]);
+  mk('sesamoidMedial', 'Medial (tibial) sesamoid', -mm(6.4), [mm(5), mm(3.1), mm(6.4)]);
+  mk('sesamoidLateral', 'Lateral (fibular) sesamoid', mm(6.6), [mm(4.2), mm(2.9), mm(5.4)]);
 }
 
 /* ======================================================================================
@@ -769,10 +824,10 @@ function surfaceFns(s) {
       const px = x - cx, py = y - cy, pz = z - cz;
       const t = px * a[0] + py * a[1] + pz * a[2];
       const qx = px - a[0] * t, qy = py - a[1] * t, qz = pz - a[2] * t;
+      // nearly cylindrical across the condyles, rounding off at the sides, with a shallow central groove
       const q = t / hw;
-      const q4 = q * q * q * q;
-      const g = t / (0.3 * hw);
-      const r = R * Math.max(0.25, 1 - 0.3 * q4) - gr * Math.exp(-g * g);
+      const g = t / (0.32 * hw);
+      const r = R * Math.max(0.55, 1 - 0.2 * q * q) - gr * Math.exp(-g * g);
       return Math.sqrt(qx * qx + qy * qy + qz * qz) - r;
     };
     return { S, SB: S, centre: s.c };
@@ -797,16 +852,17 @@ function joint(name, A, B, surface, region, G, g = mm(0.3), opts = {}) {
 
 /* --- ankle: one mortise surface (dome cylinder and the medial facet, smoothly joined), the lateral
  * facet with the fibula, the syndesmosis --- */
-const MORTISE_MED = { p: P(17, 79, 63), n: [1, 0.03, 0] };
-const MORTISE_LAT = { p: P(-18, 69.5, 58), n: [-0.967, 0.253, 0] };
-joint('ankle', 'talus', 'tibia', { type: 'mortise', c: ANKLE_C, axis: ANKLE_AXIS, r: R_DOME, med: MORTISE_MED, lat: MORTISE_LAT, k: mm(3.5) },
+joint('ankle', 'talus', 'tibia', { type: 'mortise', c: ANKLE_C, axis: ANKLE_AXIS, r: R_DOME, med: MORTISE_MED, lat: MORTISE_LAT, k: mm(4.5) },
   { c: P(2, 82, 63), r: mm(34), planes: [[P(0, 67, 0), [0, -1, 0]]] }, mm(3), mm(0.3),
-  { regionA: { c: P(1, 78, 62), r: mm(28), planes: [[P(0, 63, 0), [0, -1, 0]], [P(0, 0, 81), [0, 0, 1]], [P(0, 0, 44), [0, 0, -1]]] }, centre: ANKLE_C });
-joint('ankleLateral', 'talus', 'fibula', { type: 'plane', p: P(-18, 69.5, 58), n: [-0.967, 0.253, 0] },
+  { regionA: { c: P(1, 78, 62), r: mm(28), planes: [[P(0, 68.5, 0), [0, -1, 0]], [P(0, 0, 81), [0, 0, 1]], [P(0, 0, 44), [0, 0, -1]]] }, centre: ANKLE_C });
+joint('ankleLateral', 'talus', 'fibula', { type: 'plane', p: MORTISE_LAT.p, n: MORTISE_LAT.n },
   { c: P(-18.5, 74, 58), r: mm(15), planes: [[P(-11, 0, 0), [1, 0, 0]]] }, mm(3), mm(0.3),
   { regionA: { c: P(-18.5, 75, 58), r: mm(13.5), planes: [[P(-11, 0, 0), [1, 0, 0]], [P(0, 61.5, 0), [0, -1, 0]]] } });
-joint('tibiofibular', 'fibula', 'tibia', { type: 'plane', p: P(-17.8, 100, 58), n: [0.94, 0, 0.34] },
-  { c: P(-18, 105, 59), r: mm(24), planes: [[P(0, 86, 0), [0, -1, 0]]] }, mm(3.6), mm(3.6), { centre: P(-17.8, 98, 58) });
+// syndesmosis: the fibula sits in the tibia's fibular notch; the notch is a groove around the fibular
+// shaft with a narrow, even clear space (no cartilage: g = G)
+joint('tibiofibular', 'fibula', 'tibia', { type: 'cyl', c: P(-22.4, 94, 55.6), axis: [0.022, 1, 0.028], r: mm(8.2), h: mm(60) },
+  { c: P(-18, 104, 56), r: mm(26), planes: [[P(0, 84, 0), [0, -1, 0]], [P(-23, 0, 0), [-1, 0, 0]]] }, mm(2.4), mm(2.4),
+  { regionA: { c: P(-18, 100, 56), r: mm(18), planes: [[P(0, 86, 0), [0, -1, 0]], [P(-19, 0, 0), [-1, 0, 0]]] }, centre: P(-17.8, 98, 58) });
 
 /* --- subtalar and talocalcaneonavicular --- */
 joint('subtalarPosterior', 'calcaneus', 'talus', { type: 'sphere', c: P(-4, 31, 56), r: mm(27) },
@@ -827,14 +883,14 @@ joint('naviculocuneiform', 'navicular', ['cuneiformMedial', 'cuneiformIntermedia
 joint('cuboideonavicular', 'navicular', 'cuboid', { type: 'plane', p: P(-9.6, 42, 106), n: [-1, -0.2, 0.1] },
   { c: P(-9.6, 42, 106), r: mm(9) }, mm(2.2), mm(2.2));
 const PL = (p, n) => ({ type: 'plane', p, n });
-joint('intercuneiform12', 'cuneiformMedial', ['cuneiformIntermediate', 'metatarsal2'], PL(P(16.4, 47, 128), [-1, 0.1, 0.05]),
+joint('intercuneiform12', 'cuneiformMedial', ['cuneiformIntermediate', 'metatarsal2'], PL(P(16.4, 47, 128), [-1, 0.38, 0.05]),
   { c: P(16.4, 46, 130), r: mm(18), planes: [[P(0, 0, 144), [0, 0, 1]]] }, mm(1.8), mm(0.3), { centre: P(16.4, 48, 127) });
-joint('intercuneiform23', ['cuneiformIntermediate', 'metatarsal2'], ['cuneiformLateral', 'metatarsal3'], PL(P(3, 46, 128), [-1, 0.12, 0.08]),
+joint('intercuneiform23', ['cuneiformIntermediate', 'metatarsal2'], ['cuneiformLateral', 'metatarsal3'], PL(P(3, 46, 128), [-1, -0.22, 0.08]),
   { c: P(3, 46, 130), r: mm(17), planes: [[P(0, 0, 143), [0, 0, 1]]] }, mm(1.8), mm(0.3), { centre: P(3, 47, 127) });
-joint('cuneocuboid', ['cuneiformLateral', 'metatarsal3'], ['cuboid', 'metatarsal4'], PL(P(-11.6, 40, 122), [-1, 0.22, 0.1]),
+joint('cuneocuboid', ['cuneiformLateral', 'metatarsal3'], ['cuboid', 'metatarsal4'], PL(P(-11.6, 40, 122), [-1, -0.26, 0.1]),
   { c: P(-11.6, 39, 125), r: mm(16), planes: [[P(0, 0, 141), [0, 0, 1]]] }, mm(1.9), mm(0.3), { centre: P(-11.6, 40, 120) });
 joint('intermetatarsal12', 'metatarsal1', 'metatarsal2', PL(P(15.6, 40, 140), [-1, 0.1, 0.15]),
-  { c: P(15.6, 40, 141), r: mm(10), planes: [[P(0, 0, 148), [0, 0, 1]]] }, mm(2.4), mm(2.4));
+  { c: P(15.6, 40, 143), r: mm(14), planes: [[P(0, 0, 154), [0, 0, 1]]] }, mm(1.4), mm(1.4));
 joint('intermetatarsal34', 'metatarsal3', 'metatarsal4', PL(P(-9.8, 36, 138.5), [-1, 0.15, 0.08]),
   { c: P(-9.8, 36, 139), r: mm(9), planes: [[P(0, 0, 146), [0, 0, 1]]] }, mm(1.8), mm(0.3));
 joint('intermetatarsal45', 'metatarsal4', 'metatarsal5', PL(P(-21.2, 29, 133), [-1, -0.3, -0.1]),
@@ -862,7 +918,7 @@ for (let t = 0; t < 5; t++) {
         { c: along(J.centre, F.u, J.radius * 0.7), r: J.radius * 1.35 }, J.gap, mm(0.3),
         { regionA: { c: along(J.centre, F.u, J.radius * 0.6), r: J.radius * 1.25, planes: [[along(J.centre, MET_FRAMES[t].u, -J.radius * 0.15), scale(MET_FRAMES[t].u, -1)]] } });
     } else {
-      joint(`${J.name}${t + 1}`, J.proximal, J.distal, { type: 'trochlea', c: J.centre, axis: J.prevFrame.w, r: J.radius, hw: J.headW / 2, groove: J.radius * 0.12 },
+      joint(`${J.name}${t + 1}`, J.proximal, J.distal, { type: 'trochlea', c: J.centre, axis: J.prevFrame.w, r: J.radius, hw: J.headW / 2, groove: J.radius * 0.08 },
         { c: along(J.centre, F.u, J.radius * 0.8), r: J.radius * 1.7 }, J.gap, mm(0.3),
         { regionA: { c: along(J.centre, J.prevFrame.u, J.radius * 0.5), r: J.radius * 1.5, planes: [[along(J.centre, J.prevFrame.u, -J.radius * 0.2), scale(J.prevFrame.u, -1)]] } });
     }
@@ -894,7 +950,7 @@ const NEIGHBOURS = [];
  * ==================================================================================== */
 
 /** Scratch shared by the evaluators (no allocation in the hot path). */
-const SCR = { dO: 0, art: -1, dRaw: 0 };
+const SCR = { dO: 0, art: -1, dRaw: 0, dNoClip: 0 };
 
 /** Osseous signed distance at a rest-frame point; also sets SCR.dO (articular, with cartilage) and
  * SCR.art (the binding carve value, for the subchondral plate). */
@@ -917,6 +973,13 @@ function evalRest(b, x, y, z) {
     if (cB > dB) dB = cB;
     if (cO > dO) dO = cO;
     if (cB > art) art = cB;
+  }
+  SCR.dNoClip = dB;
+  if (b.clip) {
+    // the model ends at the clip plane; the bone's own surface (and cortex) ignores it
+    const c = b.clip.d(x, y, z);
+    if (c > dB) dB = c;
+    if (c > dO) dO = c;
   }
   SCR.dO = dO;
   SCR.art = art;
@@ -982,10 +1045,20 @@ function insideTissue(b, x, y, z, dB, art, out) {
   }
   const tex = trabecular(b, x, y, z, out.h || 0);
   let dens = tex;
-  if (b.kind === 'long' && wdia > 0.02) {
+  let wm = wdia;
+  if (b.kind === 'long') {
+    // the medullary canal ends in a funnel: deep inside, the canal reaches further toward the joint
+    // than next to the cortex, and its end is irregular (no flat boundary across the bone)
+    const s = axialS(b, x, y, z);
+    const [d0, d1] = b.diaphysis;
+    const rel = Math.min(1, depth / (b.canal ?? mm(6)));
+    const sM = s + 0.26 * (rel - 0.45) + 0.03 * vnoise(x * 55, y * 55, z * 55, b.seed + 9);
+    wm = smoothstep(d0 - 0.14, d0 + 0.06, sM) * (1 - smoothstep(d1 - 0.06, d1 + 0.14, sM));
+  }
+  if (b.kind === 'long' && wm > 0.02) {
     // trabeculae thin out towards the medullary canal of the diaphysis, which holds fatty marrow only
-    const f = (1 - wdia) * (1 - wdia);
-    if (wdia > 0.55 || f * (0.6 + 0.4 * tex) < 0.12) {
+    const f = (1 - wm) * (1 - wm);
+    if (wm > 0.55 || f * (0.6 + 0.4 * tex) < 0.12) {
       out.tex = 0;
       return TISSUES.marrow;
     }
@@ -1090,10 +1163,10 @@ function buildLandmarks() {
   lm('lateralMalleolusTip', 'fibula', extremePoint('fibula', [-42, 56, 44, -14, 72, 70], [0, -1, 0]));
   lm('lateralMalleolusAnterior', 'fibula', surfacePoint('fibula', [-28, 74, 56], [0, 0, 1])); // ATFL origin
   lm('lateralMalleolusPosterior', 'fibula', surfacePoint('fibula', [-25, 72, 56], [0.5, 0, -1])); // PTFL origin, malleolar fossa
-  lm('fibulaRetromalleolarGroove', 'fibula', surfacePoint('fibula', [-31, 85, 56], [0, 0, -1]));
+  lm('fibulaRetromalleolarGroove', 'fibula', surfacePoint('fibula', [-27.5, 85, 56], [0, 0, -1]));
   lm('medialMalleolusAnterior', 'tibia', surfacePoint('tibia', [26, 80, 62], [0, 0, 1]));
   lm('medialMalleolusPosterior', 'tibia', surfacePoint('tibia', [26, 80, 62], [0, 0, -1]));
-  lm('tibiaRetromalleolarGroove', 'tibia', surfacePoint('tibia', [28.5, 92, 62], [0, 0, -1])); // tibialis posterior
+  lm('tibiaRetromalleolarGroove', 'tibia', surfacePoint('tibia', [23.5, 90, 60], [0, 0, -1])); // tibialis posterior
   lm('tibiaAnteriorTubercle', 'tibia', surfacePoint('tibia', [-12, 96, 70], [-0.7, 0, 0.7])); // AITFL tibial attachment (Chaput)
   lm('fibulaAnteriorTubercle', 'fibula', surfacePoint('fibula', [-26, 92, 56], [0, 0, 1])); // AITFL fibular attachment (Wagstaffe)
   // talus
@@ -1198,10 +1271,11 @@ function anatomicalRotation(F, a) {
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
     return o;
   };
-  // with w medial: a right-hand turn about +w takes u (forward) toward -v (plantar) = plantarflexion;
-  // about +v takes u toward -w (lateral); about +u takes v toward +w (dorsum medial)
-  if (a.rot) R = mul(axisAngle(F.u, a.rot), R);
-  if (a.lat) R = mul(axisAngle(F.v, a.lat), R);
+  // (u, v, w) with w medial is a left-handed frame on the right foot. A right-hand turn about +w takes
+  // u (forward) toward -v (plantar) = plantarflexion; about +v it takes u toward +w (medial), so lat
+  // uses the opposite sign; about +u it takes v toward -w (dorsum lateral), so rot does too.
+  if (a.rot) R = mul(axisAngle(F.u, -a.rot), R);
+  if (a.lat) R = mul(axisAngle(F.v, -a.lat), R);
   if (a.flex) R = mul(axisAngle(F.w, a.flex), R);
   return R;
 }
@@ -1374,7 +1448,7 @@ export function makeSkeleton(state = {}) {
         qz = I.r6 * x + I.r7 * y + I.r8 * z + I.t2;
       }
       let dB = evalRest(b, qx, qy, qz);
-      const dRaw = dB;
+      const dRaw = SCR.dNoClip;
       let dO = SCR.dO;
       const art = SCR.art;
       const k = Pb.frags[f].cut;

@@ -1,0 +1,295 @@
+---
+/**
+ * SeeInside. "See inside the foot.": the home page's second dark stage after the hero. One large
+ * imaging still, the two in-office tests with what each one shows, and the line that says what the
+ * still is.
+ *
+ * The still is an atlas X-ray (or MRI) from src/data/imaging/atlas.json once that manifest exists and
+ * names a file that is in public/; until then it is the side view from the digital X-ray explainer
+ * (src/explain/scenes/digital-x-ray.ts), drawn large with its labels. It is never one of the shared
+ * scan or relief renders, which stay in the hero and the "where it hurts" stage.
+ *
+ * Links to /see-inside/ (and its #explore part) appear only when that page is in the build, so the
+ * home page never links to a page that does not exist. The wound care line appears only while wound
+ * care pages are shown (woundCareShown); while the offer is planned it says so.
+ *
+ * Words come from the services collection (each test's first "at a glance" line, verbatim) and from
+ * the scene's own labels; nothing here adds a clinical claim.
+ *
+ * Props
+ *   id?   id of the section heading. Default "inside-title".
+ */
+import '../../styles/explain.css';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { getEntry } from 'astro:content';
+import { illustrationNote } from '../../data/media';
+import { practice } from '../../data/practice';
+import { sceneFor } from '../../explain';
+import { DIAGRAM_NOTE, sceneSvg } from '../../explain/render';
+import { groupMeta, servicePath, woundCareShown } from '../../lib/services';
+import { WOUND_CARE_NOTE } from '../services/service-helpers';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import Stage from '../ui/Stage.astro';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'inside-title' } = Astro.props;
+
+const xray = await getEntry('services', 'digital-x-ray');
+const ultrasound = await getEntry('services', 'diagnostic-ultrasound');
+if (!xray || !ultrasound) throw new Error('SeeInside: the digital-x-ray or diagnostic-ultrasound entry is missing');
+const glance = (lines: string[], n: number) => lines.slice(0, n).map((l) => (/[.!?]$/.test(l) ? l : `${l}.`)).join(' ');
+const tests = [
+  { title: xray.data.title, href: servicePath(xray), text: glance(xray.data.atAGlance, 1) },
+  { title: ultrasound.data.title, href: servicePath(ultrasound), text: glance(ultrasound.data.atAGlance, 2) },
+];
+
+/* ---------- The still: an atlas image once the imaging manifest exists ---------- */
+
+interface Still {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+
+const root = process.cwd();
+const manifests = import.meta.glob<unknown>('../../data/imaging/atlas.json', { eager: true, import: 'default' });
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
+function atlasStill(): Still | null {
+  const atlas = Object.values(manifests)[0];
+  if (!isRecord(atlas) || !Array.isArray(atlas.series)) return null;
+  for (const modality of ['xray', 'mri']) {
+    for (const series of atlas.series) {
+      if (!isRecord(series) || series.modality !== modality || !isRecord(series.stages)) continue;
+      for (const stage of Object.values(series.stages)) {
+        if (!isRecord(stage) || typeof stage.src !== 'string' || typeof stage.alt !== 'string' || !stage.alt.trim()) continue;
+        if (!stage.src.startsWith('/') || !existsSync(join(root, 'public', stage.src))) continue;
+        return {
+          src: stage.src,
+          alt: stage.alt,
+          width: typeof series.width === 'number' ? series.width : undefined,
+          height: typeof series.height === 'number' ? series.height : undefined,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+const still = atlasStill();
+const scene = sceneFor('digital-x-ray');
+if (!still && !scene) throw new Error('SeeInside: no atlas still and no digital-x-ray diagram');
+const diagram = still || !scene ? null : sceneSvg(scene, { uid: 'home-inside', variant: 'feature', state: 'b' });
+const parts = scene ? scene.labels.filter((l) => l.state !== 'a').map((l) => l.text) : [];
+
+/* ---------- Links to the imaging page, only when it is in the build ---------- */
+
+const pagesDir = join(root, 'src/pages');
+const seeInsideFile = ['see-inside.astro', 'see-inside/index.astro'].map((f) => join(pagesDir, f)).find((f) => existsSync(f));
+const anatomyDir = join(root, 'src/components/anatomy');
+const sourcesForExplore = [seeInsideFile, ...(existsSync(anatomyDir) ? readdirSync(anatomyDir).map((f) => join(anatomyDir, f)) : [])].filter(
+  (f): f is string => Boolean(f) && existsSync(f!) && f!.endsWith('.astro'),
+);
+const hasExplore = Boolean(seeInsideFile) && sourcesForExplore.some((f) => /id=["'`{]+explore["'`}]/.test(readFileSync(f, 'utf8')));
+const woundLine = woundCareShown ? (practice.offers.woundCare === 'yes' ? groupMeta.wound.blurb : `${groupMeta.wound.blurb} ${WOUND_CARE_NOTE}`) : null;
+---
+
+<Stage aria-labelledby={id} class="inside" data-home-section="see-inside">
+  <div class="inside__grid">
+    <div class="inside__words">
+      <h2 class="h2 inside__title" id={id}>See inside the foot.</h2>
+      <p class="lead inside__lead">An X-ray and an ultrasound show different parts of the foot. Here is what each one shows.</p>
+      <ul class="inside__tests" role="list">
+        {
+          tests.map((t) => (
+            <li class="inside__test">
+              <a class="inside__test-link" href={t.href}>
+                {t.title}
+                <Icon name="arrow-right" />
+              </a>
+              <p class="inside__test-text">{t.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        seeInsideFile && (
+          <div class="inside__more">
+            <Button href="/see-inside/" variant="primary" iconEnd="arrow-right">
+              See inside the foot
+            </Button>
+            {hasExplore && (
+              <Button href="/see-inside/#explore" iconEnd="arrow-right">
+                Explore the anatomy
+              </Button>
+            )}
+          </div>
+        )
+      }
+      {
+        woundLine && (
+          <p class="inside__wound">
+            <a href="/wound-care/">{groupMeta.wound.label}</a>: {woundLine}
+          </p>
+        )
+      }
+    </div>
+    <figure class="inside__figure">
+      {
+        still ? (
+          <img class="inside__still" src={still.src} alt={still.alt} width={still.width} height={still.height} loading="lazy" decoding="async" />
+        ) : (
+          <Fragment>
+            <div class="inside__art xp" data-state="b" set:html={diagram} />
+            {parts.length > 0 && <p class="inside__parts">{parts.join(' · ')}</p>}
+          </Fragment>
+        )
+      }
+      <figcaption class="inside__note" id={`${id}-note`}>
+        {still ? illustrationNote : DIAGRAM_NOTE}
+      </figcaption>
+    </figure>
+  </div>
+</Stage>
+
+<style>
+  .inside__grid {
+    display: grid;
+    gap: var(--s-8) var(--s-9);
+    align-items: center;
+  }
+
+  .inside__words {
+    display: grid;
+    align-content: start;
+    gap: var(--s-5);
+    min-width: 0;
+  }
+
+  .inside__title {
+    text-wrap: balance;
+  }
+
+  .inside__tests {
+    display: grid;
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .inside__test {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .inside__test:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .inside__test-link {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.4em;
+    min-height: var(--target);
+    color: var(--heading);
+    font-size: var(--t-h4, var(--t-lead));
+    font-weight: var(--w-bold);
+    text-decoration: none;
+  }
+
+  .inside__test-link:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  .inside__test-link :global(.icon) {
+    transition: translate var(--dur) var(--ease);
+  }
+
+  /* The arrow moves only for people who have not asked for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .inside__test-link:hover :global(.icon) {
+      translate: 0.2em 0;
+    }
+  }
+
+  .inside__test-text {
+    color: var(--text);
+  }
+
+  .inside__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  .inside__wound {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .inside__wound a {
+    color: var(--link);
+    font-weight: var(--w-semibold);
+  }
+
+  .inside__figure {
+    container: inside-art / inline-size;
+    display: grid;
+    gap: var(--s-3);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .inside__still {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-tile);
+    background: var(--c-stage-2);
+  }
+
+  /* The numbered markers belong to the service page's notes; here the labels name the parts. */
+  .inside__art :global(.x-marks) {
+    display: none;
+  }
+
+  .inside__parts {
+    display: none;
+    max-width: none;
+    color: var(--c-stage-soft);
+    font-size: var(--t-small);
+  }
+
+  /* Under 40rem the drawn labels would fall below 13px: the parts are listed under the drawing instead. */
+  @container inside-art (width < 40rem) {
+    .inside__art :global(.x-labels) {
+      display: none;
+    }
+
+    .inside__parts {
+      display: block;
+    }
+  }
+
+  .inside__note {
+    max-width: none;
+    color: var(--c-stage-soft);
+    font-size: var(--t-small);
+  }
+
+  @media (width >= 62rem) {
+    .inside__grid {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+  }
+</style>
