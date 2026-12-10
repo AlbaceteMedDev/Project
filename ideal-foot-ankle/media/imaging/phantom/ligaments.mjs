@@ -17,6 +17,8 @@
  * deep transverse metatarsal ligaments; the common plantar digital nerves pass plantar to these.
  */
 
+import { TISSUES } from './tissues.mjs';
+
 const lm = (name, off) => (off ? [name, off] : name);
 const P = (at, r, up) => ({ at, r, up });
 const probe = (bone, from, dir, out) => ({ probe: bone, from, dir, out });
@@ -65,13 +67,24 @@ export function buildLigaments(A, ctx) {
     ],
   });
   // the interosseous ligament fills the 2-4 mm interval between the fibula and the shallow
-  // incisura of the tibia above the joint (no fat ring around the fibula there)
+  // incisura of the tibia above the joint (no fat ring around the fibula there): short oblique
+  // fascicles running down and out from the tibia to the fibula with thin fat between them, so it
+  // reads striated (dark fibres, bright fat streaks) and tapers at both ends, not as a uniform bar;
+  // it is thickest about 1 cm above the plafond and thins up into the interosseous membrane
+  const TF = TISSUES;
+  const fasc = (x, y, z) => {
+    // stripes across an oblique fibre direction (down and lateral 45 degrees, a little forward)
+    const u = (x * 0.62 + y * 0.74 + z * 0.26) / (2.6 / 260);
+    return (u - Math.floor(u)) < 0.68 ? TF.ligament : TF.fat;
+  };
   L('interosseous-tibiofibular-ligament', 'Interosseous tibiofibular ligament', {
-    r: [1.6, 5.5], up: [0.85, 0, 0.5],
+    r: [1.5, 5], up: [0.85, 0, 0.5], sub: fasc,
     path: [
-      P(lm('joint.tibiofibular', [3.2, -10, -2.4])),
-      P(lm('joint.tibiofibular', [3.4, 4, -2.2])),
-      P(lm('joint.tibiofibular', [3.6, 20, -2.0]), [1.4, 5]),
+      P(lm('joint.tibiofibular', [3.2, -9, -1.2]), [0.7, 2.6]),
+      P(lm('joint.tibiofibular', [3.3, -3, -1.8]), [1.5, 4.6]),
+      P(lm('joint.tibiofibular', [3.4, 6, -2.2]), [1.5, 5]),
+      P(lm('joint.tibiofibular', [3.6, 16, -2.6]), [0.8, 3.6]),
+      P(lm('joint.tibiofibular', [3.7, 22, -2.8]), [0.4, 2.2]),
     ],
   });
   L('posterior-inferior-tibiofibular-ligament', 'Posterior inferior tibiofibular ligament', {
@@ -174,7 +187,7 @@ export function buildLigaments(A, ctx) {
   });
 
   /* ---------- plantar plates, collaterals, deep transverse metatarsal ligaments ---------- */
-  const plateC = (n) => (n === 1 ? { mix: ['sesamoidMedial', 'sesamoidLateral', 0.5], off: [0, 1.5, 3] } : lm(`metatarsalHeadPlantar${n}`, [0, -1.15, 1]));
+  const plateC = (n) => (n === 1 ? { mix: ['sesamoidMedial', 'sesamoidLateral', 0.5], off: [0, 1.3, 3] } : lm(`metatarsalHeadPlantar${n}`, [0, -1.15, 1]));
   for (let n = 1; n <= 5; n++) {
     const hw = n === 1 ? 7.5 : n === 5 ? 3.6 : 4.2;
     const ht = n === 1 ? 1.0 : 1.15;

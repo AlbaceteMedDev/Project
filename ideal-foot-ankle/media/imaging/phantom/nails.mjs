@@ -142,7 +142,9 @@ export function buildNails(A, skel, landmarks) {
     plate: (U, c) => Math.max(slab(c.e, U.bedT, U.bedT + U.plateT), Math.abs(c.w) - plateW(U, c.u), slab(c.u, 0, U.uFree)),
     // the matrix ends distally in a crescent (the lunula), furthest forward in the midline; the
     // bed fills the rest of the space between the bone and the plate
-    bed: (U, c) => Math.max(slab(c.e, -1.2, U.bedT + 0.05), Math.abs(c.w) - U.W, slab(c.u, -0.6, U.uBedEnd), -matrixD(U, c)),
+    // (toward each side the bed thins upward into a wedge under the edge of the plate, which runs
+    // into the lateral groove: no square end)
+    bed: (U, c) => Math.max(slab(c.e, -1.2 + (U.bedT + 0.7) * Math.pow(smoothstep(U.W - 2.6, U.W, Math.abs(c.w)), 1.3), U.bedT + 0.05), Math.abs(c.w) - U.W, slab(c.u, -0.6, U.uBedEnd), -matrixD(U, c)),
     matrix: (U, c) => matrixD(U, c),
     hypo: (U, c) => Math.max(slab(c.e, -1.2, U.bedT + 0.05), Math.abs(c.w) - U.W * 0.9, slab(c.u, U.uBedEnd, U.uBedEnd + 1.6)),
     pfold: (U, c) => {
@@ -158,7 +160,9 @@ export function buildNails(A, skel, landmarks) {
     lfold: (U, c) => {
       const top = U.bedT + U.plateT;
       const ru = U.big ? 1.7 : 1.0, rv = U.big ? 1.35 : 0.8;
-      const cw = U.W - U.tuck + ru * 0.85, ce = top + 0.15;
+      // (its crest no higher than the trimmed outer surface over the fold, so the lip is not
+      // clipped flat into a notch)
+      const cw = U.W - U.tuck + ru * 0.85, ce = top + U.foldH - rv - 0.05;
       const qa = (Math.abs(c.w) - cw) / ru, qb = (c.e - ce) / rv;
       const ell = (Math.hypot(qa, qb) - 1) * Math.min(ru, rv);
       return Math.max(ell, slab(c.u, 0.5, U.uFree - 0.8) - 0.6, -R.plate(U, c) + 0.05);

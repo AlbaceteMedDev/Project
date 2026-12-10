@@ -52,14 +52,19 @@ export const VIEWS = {
   'foot-dp': {
     label: 'Foot, dorsoplantar (AP), weight-bearing, 15° cranial tube angle',
     region: 'foot', fieldMm: [150, 290], pixelMm: 0.25,
-    // rays angled 15° towards the heel cross the leg over a long path: the leg fades out gradually
-    // between about 2 and 6 cm above the plafond (as if collimated to the foot), so its shadow over
+    // rays angled 15° towards the heel cross the leg over a long path: the leg fades out over the
+    // 14 mm just above the plafond (as if collimated to the foot), so its shadow over
     // the hindfoot has no edge and nothing of it ends behind the heel; the hindfoot overlap keeps
     // most of its local contrast (strong large-scale compression), so the talar head, the
     // calcaneocuboid joint and the outlines of the talus and calcaneus read through it; the range
     // compression works on a 12 mm scale, so the talus-calcaneus overlap (about 25 mm across) is
     // held below the shoulder of the curve as a grey with its internal outlines, not a white plateau
-    leg: { top: 0.42, fadeMm: 45 }, look: { bandComp: 0.8, levelMax: 3.4, levelTau: 3.0, detail: 1.0, unsharp: 0.24, rangeMm: 12, compA: 2.6 },
+    // (the fade is low and short: rays reaching the detector behind the heel climb forward through
+    // the back of the ankle, so a leg kept higher would lay a box of heel-cord and Kager shadow
+    // behind the heel; collimated to the foot, only the malleoli tips overlap the talus); the field
+    // is collimated a few millimetres behind the heel skin (detector z), as in practice, so the heel
+    // cord and the back of the ankle, which the tilted rays carry behind the heel, stay out of it
+    leg: { top: 0.315, fadeMm: 14 }, collimate: { n: [0, 0, 1], min: -0.06, edgeMm: 2 }, look: { bandComp: 0.8, levelMax: 3.4, levelTau: 3.0, detail: 1.0, unsharp: 0.18, rangeMm: 12, compA: 2.6 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'phalanxDistal5.tip', 'metatarsalHead5', 'metatarsalHead1', 'fifthMetatarsalStyloid', 'medialMalleolusTip'],
     geometry(P) {
       const target = landmark(P, ['metatarsalBase2', 'joint.tmt2', 'metatarsal-2-base'], [0.03, 0.15, 0.47]);
@@ -70,7 +75,7 @@ export const VIEWS = {
   },
   'foot-lat': {
     label: 'Foot, lateral, weight-bearing (mediolateral)',
-    region: 'foot', fieldMm: [330, 210], pixelMm: 0.275, leg: { top: 0.95, fadeMm: 40 }, look: { softDetail: 1.6, softClamp: 0.11, unsharp: 0.24 },
+    region: 'foot', fieldMm: [330, 210], pixelMm: 0.275, leg: { top: 0.95, fadeMm: 40 }, look: { softDetail: 1.6, softClamp: 0.11, unsharp: 0.2 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'medialCalcanealTubercle'],
     fitAxes: 'u',
     geometry(P) {
@@ -85,8 +90,9 @@ export const VIEWS = {
     label: 'Foot, medial oblique 35°',
     // taken seated with the knee bent, so the leg rises behind the heel rather than across the
     // beam: the standing phantom's leg is faded out from just above the plafond (no tibial shaft
-    // projected sideways over the hindfoot)
-    region: 'foot', fieldMm: [140, 290], pixelMm: 0.25, leg: { top: 0.44, fadeMm: 45 }, look: { bandComp: 0.8, levelMax: 3.4, levelTau: 3.0, detail: 1.15, unsharp: 0.24 },
+    // projected sideways over the hindfoot); as on the DP, the range compression on a 12 mm scale
+    // keeps the talus-calcaneus overlap a grey with its outlines, not a white oval
+    region: 'foot', fieldMm: [140, 290], pixelMm: 0.25, leg: { top: 0.4, fadeMm: 30 }, look: { bandComp: 0.8, levelMax: 3.4, levelTau: 3.0, detail: 1.0, unsharp: 0.18, rangeMm: 12, compA: 2.6 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'phalanxDistal5.tip', 'metatarsalHead1', 'metatarsalHead5', 'fifthMetatarsalStyloid', 'medialCalcanealTubercle'],
     geometry(P) {
       const target = landmark(P, ['joint.cuneocuboid', 'cuboidTuberosity'], [-0.02, 0.12, 0.45]);
@@ -131,7 +137,7 @@ export const VIEWS = {
   },
   'ankle-lat': {
     label: 'Ankle, lateral (mediolateral)',
-    region: 'ankle', fieldMm: [200, 200], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: { levelMax: 3.4, levelTau: 2.9, softDetail: 1.6, softClamp: 0.11, unsharp: 0.24 },
+    region: 'ankle', fieldMm: [200, 200], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: { levelMax: 3.4, levelTau: 2.9, softDetail: 2.5, softClamp: 0.13, unsharp: 0.24 },
     fit: ['calcanealTuberosityPosterior', 'talarHead', 'joint.calcaneocuboid', 'navicularTuberosity'],
     fitAxes: 'u',
     geometry(P) {
@@ -147,20 +153,26 @@ export const VIEWS = {
     fit: ['metatarsalHead1', 'metatarsalHead5', 'sesamoidMedial', 'metatarsalHeadPlantar1', 'metatarsalHeadPlantar5'],
     geometry(P) {
       const head1 = landmark(P, ['metatarsalHead1', 'metatarsal-1-head'], [0.115, 0.05, 0.71]);
-      // the toes are dorsiflexed and the beam runs from the toes towards the heel, rising 15°: within
-      // about 6° of the first metatarsal (which declines about 21°) and 5-10° of the lesser ones, so
-      // the heads are seen end-on with the sesamoids in their grooves, tangential to the plantar
-      // surface of the sesamoids and the heads
-      const rise = 15 * DEG;
+      // the toes are dorsiflexed and the beam runs from the toes towards the heel almost along the
+      // floor (rising 2°): about 19° to the first metatarsal (which declines about 21°), tangential
+      // to the plantar surface of the heads and the sesamoid facets, so the sesamoids show in their
+      // grooves either side of the crista with the joint line between them and the head, and the
+      // shafts climb away behind the heads instead of being seen end-on through them
+      const rise = 2 * DEG;
       const dir = v3.norm([0, Math.sin(rise), -Math.cos(rise)]);
-      const target = [0.0, 10 * MM, head1[2]];
+      const target = [0.0, 14 * MM, head1[2]];
       // seen from the toes (the tube side): image up = dorsal, medial on the viewer's right
       const g = obliqueDetector(target, dir, [1, 0, 0], v3.norm(v3.cross(dir, [1, 0, 0])), 0.3, null);
       // the toes are dorsiflexed out of the beam and the heel is lifted in the real projection:
-      // integrate a slab from 40 mm behind the heads (the distal half of the shafts, so neither the
-      // bases nor the tarsus overlap the heads) to the metatarsophalangeal joints, each end ramped
-      // over 12 mm so no bone is cut off with a sharp edge
-      g.slab = { n: [0, 0, 1], min: head1[2] - 40 * MM, max: head1[2] + 9 * MM, ramp: 12 * MM };
+      // integrate a slab from 70 mm behind the first head (ramped over 30 mm, so the shafts fade out
+      // with no cut edge and neither the bases nor the tarsus overlap) to just short of each
+      // metatarsophalangeal joint (a distal limit that follows the metatarsal parabola, ramped over
+      // 3 mm, so no phalanx lies over the heads)
+      const heads = [1, 2, 3, 4, 5].map((k) => landmark(P, [`metatarsalHead${k}`], null)).filter(Boolean);
+      const RB = [10.4, 7.6, 7.3, 7.1, 6.8];
+      const maxPts = heads.map((h, k) => [h[0], h[2] + (RB[k] - 1.5) * MM]).sort((a, b) => a[0] - b[0]);
+      const zMax = maxPts.length ? Math.max(...maxPts.map((q) => q[1])) : head1[2] + 9 * MM;
+      g.slab = { n: [0, 0, 1], min: head1[2] - 70 * MM, max: zMax, ramp: 30 * MM, rampMax: 3 * MM, maxPts };
       return g;
     },
   },
@@ -337,7 +349,7 @@ export function muVolume(vol, tissues, phantom) {
 /* ---------- ray integration (parallel) ---------- */
 
 function integrateRows(job) {
-  const { mu, dims, origin, h, w, rows, src, det, U, V, pm, slab, bbMin, bbMax, jTop, legEnd, legFade } = job;
+  const { mu, dims, origin, h, w, rows, src, det, U, V, pm, slab, bbMin, bbMax, jTop, legEnd, legFade, col } = job;
   const [nx, ny, nz] = dims;
   const sxy = nx * ny;
   const out = new Float32Array(w * (rows[1] - rows[0]));
@@ -367,13 +379,17 @@ function integrateRows(job) {
       }
       let s0 = 0, ds = 0;
       const ramp = slab && slab.ramp ? slab.ramp : 0;
+      // the far end may have its own (shorter) ramp, and its limit may vary with x (maxPts: [x, max]
+      // pairs in model units, linearly interpolated, sorted by x)
+      const rampMax = slab && slab.rampMax ? slab.rampMax : ramp;
+      const maxPts = slab && slab.maxPts && slab.maxPts.length ? slab.maxPts : null;
       if (ok && slab) {
         // slab along a model-space normal: s = (p - 0) . n in model units, optionally with soft ends
         const sn = slab.n;
         s0 = (origin[0] + ox * h) * sn[0] + (origin[1] + oy * h) * sn[1] + (origin[2] + oz * h) * sn[2];
         ds = (dx * sn[0] + dy * sn[1] + dz * sn[2]) * h;
         if (Math.abs(ds) > 1e-12) {
-          let ta = (slab.min - ramp - s0) / ds, tb = (slab.max + ramp - s0) / ds;
+          let ta = (slab.min - ramp - s0) / ds, tb = (slab.max + rampMax - s0) / ds;
           if (ta > tb) { const t = ta; ta = tb; tb = t; }
           if (ta > t0) t0 = ta;
           if (tb < t1) t1 = tb;
@@ -396,7 +412,15 @@ function integrateRows(job) {
           if (fy > legEnd - legFade) wt = fy >= legEnd ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * (fy - legEnd + legFade) / legFade);
           if (ramp > 0) {
             const s = s0 + ds * t;
-            const e = Math.min(s - slab.min + ramp, slab.max + ramp - s) / (2 * ramp);
+            let mx = slab.max;
+            if (maxPts) {
+              const xm = origin[0] + fx * h;
+              if (xm <= maxPts[0][0]) mx = maxPts[0][1];
+              else if (xm >= maxPts[maxPts.length - 1][0]) mx = maxPts[maxPts.length - 1][1];
+              else for (let q = 1; q < maxPts.length; q++) if (xm <= maxPts[q][0]) { const f = (xm - maxPts[q - 1][0]) / (maxPts[q][0] - maxPts[q - 1][0]); mx = maxPts[q - 1][1] + f * (maxPts[q][1] - maxPts[q - 1][1]); break; }
+            }
+            const e0 = (s - slab.min + ramp) / (2 * ramp), e1 = (mx + rampMax - s) / (2 * rampMax);
+            const e = Math.min(e0, e1);
             if (e < 1) wt *= e <= 0 ? 0 : e * e * (3 - 2 * e);
           }
           if (fy > jTop) fy = jTop;
@@ -412,7 +436,14 @@ function integrateRows(job) {
           sum += wt * (c0 + (c1 - c0) * az);
         }
       }
-      out[(py - rows[0]) * w + px] = sum * step * cmPerVoxel;
+      let cw = 1;
+      if (col) {
+        // collimation: beyond the field edge on the detector (a model-space half-plane) no primary
+        // beam arrives; the edge has a narrow penumbra
+        const q = Math.min(1, Math.max(0, ((D[0] * col.n[0] + D[1] * col.n[1] + D[2] * col.n[2]) - col.min) / col.edge + 0.5));
+        cw = q * q * (3 - 2 * q);
+      }
+      out[(py - rows[0]) * w + px] = sum * step * cmPerVoxel * cw;
     }
   }
   return out;
@@ -440,9 +471,10 @@ export async function lineIntegrals(vol, mu, proj, { threads = 3 } = {}) {
   const legEnd = (leg.top - vol.origin[1]) / vol.h;
   const legFade = Math.max(1, leg.fadeMm * MM / vol.h);
   bbMax[1] = Math.max(bbMax[1], legEnd);
+  const col = proj.collimate ? { n: proj.collimate.n, min: proj.collimate.min, edge: proj.collimate.edgeMm * MM } : null;
   const base = {
     muSab: mu.buffer, dims: vol.dims, origin: vol.origin, h: vol.h, w, h2: h / 2,
-    src: proj.source, det: proj.pixelPos(w / 2 - 0.5, h / 2 - 0.5), U: proj.U, V: proj.V, pm, slab: proj.slab, bbMin, bbMax, jTop, legEnd, legFade,
+    src: proj.source, det: proj.pixelPos(w / 2 - 0.5, h / 2 - 0.5), U: proj.U, V: proj.V, pm, slab: proj.slab, bbMin, bbMax, jTop, legEnd, legFade, col,
   };
   const n = Math.max(1, Math.min(4, threads));
   const chunk = Math.ceil(h / n);
@@ -571,6 +603,7 @@ export function viewProjector(phantom, viewId, { draft = false } = {}) {
   const px = draft ? view.pixelMm * 1.6 : view.pixelMm;
   const pr = projector(fitField(phantom, view.geometry(phantom), view, px), view.fieldMm, px);
   pr.leg = view.leg || { top: 0.75, fadeMm: 40 };
+  pr.collimate = view.collimate || null;
   return pr;
 }
 

@@ -411,6 +411,10 @@ export function compileSoft(defs, opts) {
   const prec = new Float64Array(nS);
   const tis = new Int32Array(nS);
   const fillR = new Float64Array(nS);
+  // fillTaper [y0, y1] mm: the fill radius grows from nothing at height y0 to `fill` at y1, so the
+  // lower end of a leg belly tapers to its own shape (no fill envelope ending level with its
+  // neighbours')
+  const fillT0 = new Float64Array(nS), fillT1 = new Float64Array(nS);
   const overSkin = new Uint8Array(nS);
   const structs = defs.map((d, i) => {
     const t = typeof d.tissue === 'string' ? TISSUES[d.tissue] : d.tissue;
@@ -418,6 +422,7 @@ export function compileSoft(defs, opts) {
     tis[i] = t;
     prec[i] = TISSUE_PRECEDENCE[t] + (d.precBias || 0);
     fillR[i] = (d.fill || 0) * MM;
+    if (d.fillTaper) { fillT0[i] = d.fillTaper[0] * MM; fillT1[i] = d.fillTaper[1] * MM; }
     overSkin[i] = d.overSkin ? 1 : 0;
     let box = null;
     for (const p of d.pieces) box = box ? boxUnion(box, p.box) : [...p.box];
@@ -488,7 +493,7 @@ export function compileSoft(defs, opts) {
       const d = pfn[pi].d(x, y, z);
       if (d < 0) {
         if ((prec[s] > bestP || (prec[s] === bestP && s > best)) && !(cutFn[s] && inCut(s, x, y, z))) { best = s; bestP = prec[s]; }
-      } else if (fillR[s] > 0 && d < fillR[s]) {
+      } else if (fillR[s] > 0 && d < fillR[s] && (fillT1[s] <= fillT0[s] || d < fillR[s] * smoothstep(fillT0[s], fillT1[s], y))) {
         if (stamp[s] !== qid) { stamp[s] = qid; minD[s] = d; touched.push(s); }
         else if (d < minD[s]) minD[s] = d;
       }

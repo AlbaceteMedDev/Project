@@ -42,14 +42,21 @@ export const atlas = {
       id: 'ct-sag', modality: 'ct', plane: 'sagittal', windows: ['bone', 'soft'], fovMm: 280, spacingMm: 3,
       geometry: (P, S) => {
         const xs = boneSpan(S, 0);
-        return { centre: [0, 0.24, 0.47], range: [-(xs[0] - 3 * MM), -(xs[1] + 3 * MM)], key: [0.03, 0.2, 0.3] };
+        // key slice: through the middle of the calcaneus (and the talus above it), not grazing the
+        // medial wall of the calcaneus under the sustentaculum
+        const calc = Object.values(S || {}).find((s) => s.id === 'calcaneus');
+        const kx = calc ? calc.centroid[0] - 1 * MM : -0.022;
+        return { centre: [0, 0.24, 0.47], range: [-(xs[0] - 3 * MM), -(xs[1] + 3 * MM)], key: [kx, 0.2, 0.3] };
       },
     },
     {
       // axial (ankle) slices from above the plafond to the sole: a 160 mm field centred on the
       // hindfoot and midfoot, as for an ankle and hindfoot protocol
+      // (the stack's phase puts one slice on the ankle joint line and its neighbours 4 mm above and
+      // below, clear of the plafond and dome plates: a 1 mm slice that grazes a plate tangentially
+      // shows it as a bright sheet)
       id: 'ct-ax', modality: 'ct', plane: 'axial', windows: ['bone', 'soft'], fovMm: 160, spacingMm: 4,
-      geometry: (P, S) => ({ centre: [-0.01, 0.2, 0.31], range: [0.53, 0.012], key: lm(P, ['joint.talocalcaneonavicular', 'navicularTuberosity'], [0, 0.17, 0.39]) }),
+      geometry: (P, S) => ({ centre: [-0.01, 0.2, 0.31], range: [0.53 + 2.5 * MM, 0.012 + 2.5 * MM], key: lm(P, ['joint.talocalcaneonavicular', 'navicularTuberosity'], [0, 0.17, 0.39]) }),
     },
     {
       id: 'ct-cor', modality: 'ct', plane: 'coronal', windows: ['bone', 'soft'], fovMm: 160, spacingMm: 3,
@@ -77,14 +84,17 @@ export const atlas = {
         // talofibular ligaments run
         const lmA = lm(P, ['lateralMalleolusAnterior'], null), lmP = lm(P, ['lateralMalleolusPosterior'], null);
         const ky = lmA && lmP ? (lmA[1] + lmP[1]) / 2 - 4 * MM : c[1] - 14 * MM;
-        return { centre: [c[0] - 0.01, 0.2, 0.27], range: [c[1] + 75 * MM, 0.02], key: [0, ky, 0] };
+        // (as for CT, one slice on the joint line, its neighbours clear of the plafond and dome plates)
+        return { centre: [c[0] - 0.01, 0.2, 0.27], range: [c[1] + 77 * MM, 0.02 + 2 * MM], key: [0, ky, 0] };
       },
     },
     {
       id: 'mri-cor', modality: 'mri', plane: 'coronal', sequences: ['t1', 'pdfs'], fovMm: 160, spacingMm: 3.4,
       geometry: (P, S) => {
         const c = ankleCentre(P, S);
-        return { centre: [c[0] - 0.01, topOf(S) - 80 * MM, 0.25], range: [-0.03, -0.46], key: [0, 0, c[2]] };
+        // (the stack is placed so that no slice lies just inside the nearly vertical skin of the
+        // front of the shin, 90-93 mm forward: a slice there grazes skin and fat over the whole leg)
+        return { centre: [c[0] - 0.01, topOf(S) - 80 * MM, 0.25], range: [-0.0365, -0.4665], key: [0, 0, c[2]] };
       },
     },
     {

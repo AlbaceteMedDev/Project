@@ -245,6 +245,19 @@ async function buildXray(S, vol, ctx, survey, out, opt) {
   };
 }
 
+/** Labels for every slice of a stack, from the key slice outwards: a structure already named on
+ * several slices of the stack gives way a little to one not yet named (the key slice is ranked as
+ * if alone), so scrolling the stack names more of the anatomy. */
+function stackLabels(ctx, survey, planes, key, opts) {
+  const seen = new Map(), labels = new Array(planes.length);
+  const order = planes.map((_, i) => i).sort((a, b) => Math.abs(a - key) - Math.abs(b - key) || a - b);
+  for (const i of order) {
+    labels[i] = sliceLabels(ctx, survey, planes[i], { ...opts, seen, repeatPenalty: 2, repeatCap: 6 });
+    for (const l of labels[i]) seen.set(l.id, (seen.get(l.id) || 0) + 1);
+  }
+  return planes.map((p, i) => ({ index: i, positionMm: Math.round(p.positionMm * 10) / 10, labels: labels[i] }));
+}
+
 function keyIndex(planes, key) {
   if (!key) return Math.floor(planes.length / 2);
   let best = 0, bd = 1e9;
@@ -261,13 +274,11 @@ async function buildCt(S, vol, ctx, survey, out, opt) {
   for (const win of S.windows) {
     const id = `${S.id}-${win}`;
     const dir = seriesDir(out, id);
-    const sl = [];
     for (let i = 0; i < planes.length; i++) {
       const p = planes[i];
       await writeGray(join(dir, pad3(i) + '.png'), applyWindow(hu[i], p.w, p.h, WINDOWS[win], p.pixelMm, win), p.w, p.h);
-      const labels = sliceLabels(ctx, survey, p, { visible: VISIBLE[`ct-${win}`], max: win === 'bone' ? 10 : 12 });
-      sl.push({ index: i, positionMm: Math.round(p.positionMm * 10) / 10, labels });
     }
+    const sl = stackLabels(ctx, survey, planes, key, { visible: VISIBLE[`ct-${win}`], max: win === 'bone' ? 10 : 12 });
     res.push({
       id, modality: 'ct', view: null, plane: S.plane, sequence: null, window: { name: win, ...WINDOWS[win] },
       width: 448, height: 448, pixelSpacingMm: planes[0].pixelMm, sliceThicknessMm: 1, sliceSpacingMm: S.spacingMm, slices: planes.length, keySlice: key,
@@ -284,7 +295,7 @@ async function buildMri(S, vol, ctx, survey, out, opt) {
   const imgs = renderMriStack(vol, ctx, planes, S.sequences, { draft: opt.draft, seedSalt: S.id });
   const key = keyIndex(planes, g.key);
   const res = [];
-  const sl = planes.map((p, i) => ({ index: i, positionMm: Math.round(p.positionMm * 10) / 10, labels: sliceLabels(ctx, survey, p, { visible: VISIBLE.mri, max: 14 }) }));
+  const sl = stackLabels(ctx, survey, planes, key, { visible: VISIBLE.mri, max: 14 });
   for (const seq of S.sequences) {
     const id = `${S.id}-${seq}`;
     const dir = seriesDir(out, id);

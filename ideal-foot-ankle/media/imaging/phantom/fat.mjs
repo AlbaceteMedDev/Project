@@ -107,7 +107,7 @@ export function buildFat(A, ctx) {
     // the heel pad), not straight polygon walls; and a septum seen in one plane is often
     // incomplete, so about a sixth of the wall area is left open
     let X = x * s, Y = (y * s) / stretchY, Z = z * s;
-    const q = 1.05, f = 0.36, q2 = 0.22, f2 = 1.15;
+    const q = 1.05, f = 0.36, q2 = 0.36, f2 = 1.15;
     const wx = q * vnoise(X * f, Y * f, Z * f, seed + 101) + q2 * vnoise(X * f2, Y * f2, Z * f2, seed + 201);
     const wy = q * vnoise(X * f + 3.7, Y * f, Z * f, seed + 102) + q2 * vnoise(X * f2 + 3.7, Y * f2, Z * f2, seed + 202);
     const wz = q * vnoise(X * f, Y * f + 5.1, Z * f, seed + 103) + q2 * vnoise(X * f2, Y * f2 + 5.1, Z * f2, seed + 203);

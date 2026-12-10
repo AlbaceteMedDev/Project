@@ -239,8 +239,10 @@ function crossSection(f, plane, s, stepPx) {
   return { n, area, anchor: best, depthMm: -bd * L_MM };
 }
 
-/** Labels for a slice: structures cut by the plane, anchored at their deepest in-plane point. */
-export function sliceLabels(ctx, survey, plane, { visible = VISIBLE.mri, max = 14, minAreaMm2 = 6, minDist = null, exclude = [], prefer = [], drop = [] } = {}) {
+/** Labels for a slice: structures cut by the plane, anchored at their deepest in-plane point.
+ * `seen` (id -> number of slices of the same stack that already name it) lowers the rank of a
+ * structure named on many slices a little, so a stack names more of the anatomy as it is scrolled. */
+export function sliceLabels(ctx, survey, plane, { visible = VISIBLE.mri, max = 14, minAreaMm2 = 6, minDist = null, exclude = [], prefer = [], drop = [], seen = null, repeatPenalty = 0, repeatCap = 0 } = {}) {
   const sdf = ctx.phantom.sdf || {};
   const stepPx = Math.max(2, Math.round(1.0 / plane.pixelMm));
   const cands = [];
@@ -256,7 +258,8 @@ export function sliceLabels(ctx, survey, plane, { visible = VISIBLE.mri, max = 1
     const m = 6;
     if (!(x > m && y > m && x < plane.w - m && y < plane.h - m)) continue;
     const bonus = prefer.reduce((b, [re, v]) => (re.test(s.id) ? Math.max(b, v) : b), 0);
-    cands.push({ id: s.id, text: tidyName(s.name), x, y, score: (GROUP_PRIORITY[s.group] || 1) * 10 + Math.min(30, Math.sqrt(cs.area)) + bonus });
+    const repeat = seen ? Math.min(repeatCap, repeatPenalty * (seen.get(s.id) || 0)) : 0;
+    cands.push({ id: s.id, text: tidyName(s.name), x, y, score: (GROUP_PRIORITY[s.group] || 1) * 10 + Math.min(30, Math.sqrt(cs.area)) + bonus - repeat });
   }
   return declutter(cands, minDist ?? plane.w * 0.06, max);
 }

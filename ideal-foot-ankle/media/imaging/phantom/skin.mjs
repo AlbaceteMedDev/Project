@@ -80,8 +80,11 @@ export const FOOT = {
   ],
   // toes, hallux first: knuckle, middle joint, tip, three radii. The lesser toes rise a little to
   // the middle joint and come down to a pad that rests on the floor, as in quiet standing.
+  // (phantom: the hallux tip capsule and pulp pad end about 5 mm beyond the tuft of the distal
+  // phalanx, in a rounded pulp that is highest in front of the bone, so the trimmed dorsum and the
+  // plantar pulp meet in one rounded tip; the scan model's longer pad left a plantar fin there)
   toes: [
-    { p: [[0.123, 0.065, 0.765], [0.124, 0.06, 0.86], [0.121, 0.052, 0.944]], r: [0.05, 0.048, 0.05], pad: { c: [0.12, 0.04, 0.938], r: [0.052, 0.045, 0.058] }, nail: { c: [0.121, 0.0965, 0.953], r: [0.034, 0.008, 0.036] } },
+    { p: [[0.123, 0.065, 0.765], [0.124, 0.06, 0.86], [0.121, 0.05, 0.928]], r: [0.05, 0.048, 0.043], pad: { c: [0.12, 0.034, 0.926], r: [0.052, 0.04, 0.042] }, nail: { c: [0.121, 0.0965, 0.95], r: [0.034, 0.008, 0.033] } },
     { p: [[0.046, 0.05, 0.79], [0.046, 0.06, 0.8737], [0.046, 0.034, 0.9494]], r: [0.035, 0.0335, 0.0345], pad: { c: [0.046, 0.024, 0.9434], r: [0.031, 0.027, 0.036] }, nail: { c: [0.046, 0.0645, 0.9584], r: [0.02, 0.006, 0.02] } },
     { p: [[-0.017, 0.048, 0.78], [-0.017, 0.058, 0.8518], [-0.017, 0.033, 0.9155]], r: [0.034, 0.0325, 0.0335], pad: { c: [-0.017, 0.024, 0.9095], r: [0.03, 0.026, 0.035] }, nail: { c: [-0.017, 0.0625, 0.9245], r: [0.019, 0.006, 0.019] } },
     { p: [[-0.078, 0.046, 0.75], [-0.078, 0.055, 0.8167], [-0.078, 0.032, 0.8773]], r: [0.033, 0.0315, 0.0325], pad: { c: [-0.078, 0.023, 0.8713], r: [0.029, 0.025, 0.033] }, nail: { c: [-0.078, 0.0605, 0.8863], r: [0.018, 0.006, 0.018] } },

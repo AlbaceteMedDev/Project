@@ -95,9 +95,10 @@ export const SECTIONS = {
     primaryBone: 'phalanxDistal1',
     plane(P) {
       const { mid } = halluxNail(P, 0.45);
-      // framed from 2.5 mm beyond the tip back over the interphalangeal joint, high enough for the
-      // folds over the nail and the whole pulp under the phalanx
-      return fitPlane(P, mid, ORIENT.sagittal, 1200, 800, { margin: 2.5, reachMm: 24 });
+      // the toe from its tip back over the interphalangeal joint, drawn as a specimen cut across
+      // 32 mm from the tip, with 2.5 mm of air all round (the folds over the nail and the whole
+      // pulp under the phalanx inside the frame)
+      return fitPlane(P, mid, ORIENT.sagittal, 1200, 800, { margin: 2.5, reachMm: 32 });
     },
   },
   'skin-layers': {
@@ -163,12 +164,15 @@ function fitPlane(P, mid, o, w, h, { margin = 2.5, reachMm = null, isolate = fal
   let wm = (x1 - x0) * step + 2 * margin, hm = (y1 - y0) * step + 2 * margin;
   const aspect = w / h;
   if (wm / hm < aspect) wm = hm * aspect; else hm = wm / aspect;
-  // centre: the middle of the fitted extent (horizontally from the tip when the reach cuts it)
-  const cx = reachMm ? x0 * step - margin + wm / 2 : ((x0 + x1) / 2) * step;
+  // centre: the middle of the fitted extent
+  const cx = ((x0 + x1) / 2) * step;
   const cy = ((y0 + y1) / 2) * step;
   const c = probe.pixelToModel(cx / step, cy / step);
   const plane = makePlane({ center: c, u: o.u, v: o.v, widthMm: wm, heightMm: hm, w, h });
   if (side) plane.side = side;
+  // with `reachMm` the part is drawn as a specimen cut across at the reach (beyond it: air), so
+  // the margin of air runs all round it and no tissue touches the frame
+  if (reachMm) plane.cutPx = ((x1 * step - (cx - wm / 2)) / wm) * w;
   return plane;
 }
 
@@ -202,7 +206,13 @@ function shade(cls, X, Y, Z, depthMm, skinThick, surfN) {
       // lobules between thin septa: a soft edge, about half of the walls interrupted, the septa
       // at 0.6 of full contrast
       const s = cls === 'fatpad' ? 2.2 : 1.6;
-      const [d1, d2] = worley3(X / s, Y / (s * 0.8), Z / s, 21);
+      // the cell coordinates are warped by a smooth noise of about half a lobule, so the septa
+      // curve and the lobules are rounded, not straight-walled polygons
+      const wq = 0.38 * s, wf = 1 / (1.2 * s);
+      const Xw = X + wq * vnoise3(X * wf, Y * wf, Z * wf, 23);
+      const Yw = Y + wq * vnoise3(X * wf + 3.1, Y * wf, Z * wf, 24);
+      const Zw = Z + wq * vnoise3(X * wf, Y * wf + 5.3, Z * wf, 25);
+      const [d1, d2] = worley3(Xw / s, Yw / (s * 0.8), Zw / s, 21);
       const wall = (1 - smoothstep(0.0, 0.14, d2 - d1)) * smoothstep(-0.12, 0.12, vnoise3(X / 1.1, Y / 1.1 + 4.2, Z / 1.1, 22));
       const lob = 0.5 + 0.5 * vnoise3(X / 0.8, Y / 0.8, Z / 0.8, 3);
       return mix(mix(P[cls], P.septum, 0.12 * lob), P.septum, 0.6 * wall);
@@ -259,7 +269,7 @@ export function renderSection(ctx, sectionId, opts = {}) {
   if (plane.find) plane = skinPlane(phantom, plane);
   const draftScale = opts.draft ? 2 : 1;
   const w = Math.round(plane.w / draftScale), h = Math.round(plane.h / draftScale);
-  if (draftScale !== 1) plane = Object.assign(makePlane({ center: plane.center, u: plane.u, v: plane.v, widthMm: plane.widthMm, heightMm: plane.heightMm, w, h }), plane.side ? { side: plane.side } : {});
+  if (draftScale !== 1) plane = Object.assign(makePlane({ center: plane.center, u: plane.u, v: plane.v, widthMm: plane.widthMm, heightMm: plane.heightMm, w, h }), plane.side ? { side: plane.side } : {}, plane.cutPx != null ? { cutPx: plane.cutPx / draftScale } : {});
   const ss = opts.draft ? 2 : 3;
   const sdf = skinSdf(phantom);
   const cls = tissues.cls;
@@ -290,8 +300,9 @@ export function renderSection(ctx, sectionId, opts = {}) {
       let r = 0, g = 0, b = 0;
       const counts = new Map();
       for (let sy = 0; sy < ss; sy++) for (let sx = 0; sx < ss; sx++) {
-        const p = plane.pixelToModel(px + (sx + 0.5) / ss - 0.5, py + (sy + 0.5) / ss - 0.5);
-        let t = phantom.tissueAt(p[0], p[1], p[2]);
+        const fxp = px + (sx + 0.5) / ss - 0.5;
+        const p = plane.pixelToModel(fxp, py + (sy + 0.5) / ss - 0.5);
+        let t = plane.cutPx != null && fxp > plane.cutPx ? 0 : phantom.tissueAt(p[0], p[1], p[2]);
         let c = cls[t] || 'muscle';
         const X = p[0] * L_MM, Y = p[1] * L_MM, Z = p[2] * L_MM;
         let depth = 0, n = [0, 1, 0], thick = 1.6;

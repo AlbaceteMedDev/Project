@@ -57,10 +57,17 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
   texture. The sesamoid view integrates only a slab around the metatarsal heads; its rays run
   nearly along the metatarsal shafts, so its line integrals get a 0.38 mm blur across the shafts
   (`look.aaMm`) that removes the voxel staircase of the cortex, which would show as fine stripes.
+  Its beam rises 2° from the floor (about 20° to the first metatarsal), and the slab's far limit
+  follows the heads (`slab.maxPts`: per-head limit just past each head's end, a 3 mm ramp
+  `rampMax`; a 30 mm ramp at the near end), so the toes are left out without cutting a head into
+  a ring.
+- `collimate` (DP): a half-plane on the detector beyond which no primary beam arrives (2 mm
+  penumbra); the DP field ends a few millimetres behind the heel skin, as collimated in practice,
+  so the heel cord carried behind the heel by the 15° tilt is not drawn.
 - The leg continues above the baked top as its top cross-section extruded upwards, fading out at
   a height set per view (`leg` in VIEWS): past the upper field edge on the ankle views, just above
-  the plafond on the seated medial oblique, so the tibia and fibula run out of the field as they
-  do on a real film.
+  the plafond on the seated medial oblique and the DP (14 mm fade above the plafond), so the tibia
+  and fibula run out of the field as they do on a real film.
 - Detector: scatter halo (10 %, 12 mm), quantum noise in the log domain (σ = 1/√(N·E)),
   logarithmic compression of thick overlaps, range compression (the 20 mm background is replaced
   by a saturating level and the local detail is boosted 1.3×), unsharp masking at 1.2 mm and a
@@ -84,6 +91,8 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
   (beam-hardening-like) error, ramp filtered and back projected to give streaks and dark bands,
   added to the slice.
 - Series: sagittal (3 mm), axial (4 mm, 160 mm field), coronal (3 mm), each with both windows.
+  The axial stacks (CT and MRI) are phased so one slice lies on the ankle joint line and its
+  neighbours clear the plafond and dome plates, which a 1 mm slice would otherwise graze.
 
 ### MRI (`modalities/mri.mjs`)
 
@@ -110,8 +119,9 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
   the focus, growing away from it), specular echoes at impedance steps weighted by how flat the
   interface is to the beam (normals from an impedance field smoothed over 0.35 mm; tendon and
   ligament surfaces twice as strong), round-trip attenuation, TGC, focal gain, mild compounding,
-  a speckled noise floor 45 dB below the top of the range, 58 dB log compression. Tendon and
-  ligament: fascicles 0.3-0.4 mm across, correlated over about 20 mm along the fibres. Fat:
+  a speckled noise floor 38 dB below the top of the range (shadows and fluid near black but not
+  empty), 58 dB log compression. Tendon and ligament: closely packed fascicle lines about 0.2 mm
+  across over a weaker 0.5 mm modulation, correlated over about 20 mm along the fibres. Fat:
   lobules flattened along the skin, about half of the septa interrupted. Air beyond the far side
   of a thin part stops the beam.
 - 640 × 480 canvas, image centred, depth ticks every 5 mm on the right (the only marks in the
@@ -123,8 +133,12 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
 
 - RGB illustration in the site's palette (deep stage, cool whites, azures, greys; no red or
   green), 3×3 supersampled from the analytic tissue map, skin split by depth into stratum
-  corneum, epidermis (with rete ridges) and dermis, fat lobules with septa, trabecular bone,
-  boundary outlines. Label anchors for layers come with the image.
+  corneum, epidermis (with rete ridges) and dermis, fat lobules with septa (a cell pattern whose
+  coordinates are warped by smooth noise, so the lobules are rounded and the septa curve),
+  trabecular bone, boundary outlines. Label anchors for layers come with the image. Each section is
+  framed with a margin of air round the skin. A section given a reach (the nail sagittal: 32 mm
+  from the tip) is drawn as a specimen cut at that distance, with air beyond the cut, so the frame
+  holds the whole specimen with its margin on every side.
 - Sections: nail unit transverse and sagittal (placed from the distal phalanx of the hallux),
   plantar heel skin layers.
 
@@ -136,7 +150,10 @@ posed phantom geometry, never from image processing:
 - Labels: structure survey (bounding box, interior points, centroid, principal axis, deepest
   point) cached in `.cache/survey-<key>.json`. Radiographs project a deep interior point;
   slices use the in-plane cross-section's deepest point (labels only where the cross-section is
-  big enough). The review drawing places each label text in the first free spot around its
+  big enough). A CT or MRI stack is labelled from its key slice outwards, and a structure
+  already named on several slices of the stack gives way a little to one not yet named, so
+  scrolling the stack names more of the anatomy (the key slice is ranked as if alone). The
+  review drawing places each label text in the first free spot around its
   anchor (with a leader line when moved) and drops what does not fit; measurement values go in
   a numbered legend.
 - Pain and treated areas: a region description (sphere or capsule around a centre or landmark,

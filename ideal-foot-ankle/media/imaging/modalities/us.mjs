@@ -100,12 +100,14 @@ export const PROBES = {
     labels: {
       prefer: [[/^common-plantar-digital-nerve-3$/, 60], [/^deep-transverse-metatarsal-ligament-3-4$/, 45], [/^intermetatarsal-bursa-3$/, 40], [/^lumbrical-3$/, 30]],
       drop: [/collateral/],
-      // (the nerve and the ligament just dorsal to it are 2-3 mm apart: both keep their labels)
-      minDist: 0.05,
+      // (the nerve and the ligament just dorsal to it are about 1.5-3 mm apart: both keep their
+      // labels)
+      minDist: 0.03,
     },
     // the deep transverse metatarsal ligament runs across the forefoot, in the image plane; the
-    // flexor tendons and the nerve run along the metatarsals, through it
-    fibreByClass: { ligament: [1, 0, 0] },
+    // flexor tendons, the nerve and the collateral ligaments of the joints run along the
+    // metatarsals, through it (cut across: fine dotted ovals, not bright streaks)
+    fibreByStructure: { 'deep-transverse-metatarsal-ligament-3-4': [1, 0, 0] },
     pose(P, lm) {
       const h3 = lm(['metatarsalHead3', 'metatarsal-3-head'], [-0.015, 0.045, 0.715]);
       const h4 = lm(['metatarsalHead4', 'metatarsal-4-head'], [-0.075, 0.042, 0.69]);
@@ -217,9 +219,11 @@ function texture(kind, X, Y, Z, f, seed, b = [0, 1, 0]) {
       return 0.75 + 2.6 * wall * (0.35 + 0.65 * keep);
     }
     case 'nerve': {
+      // a few dark fascicles (about 0.6 mm) in a bright perineurial mesh: a honeycomb cut across,
+      // darker inside than a tendon, which is bright and finely stippled throughout
       const a = X * f[0] + Y * f[1] + Z * f[2];
-      const [d1, d2] = worley3((X - f[0] * a) / 0.45, (Y - f[1] * a) / 0.45, (Z - f[2] * a) / 0.45 + a / 6, seed + 13);
-      return 0.35 + 2.2 * (1 - smoothstep(0, 0.15, d2 - d1));
+      const [d1, d2] = worley3((X - f[0] * a) / 0.6, (Y - f[1] * a) / 0.6, (Z - f[2] * a) / 0.6 + a / 6, seed + 13);
+      return 0.16 + 2.6 * (1 - smoothstep(0, 0.12, d2 - d1));
     }
     case 'skin': return 1.0;
     default: return 1.0;
@@ -250,8 +254,8 @@ export function renderUS(ctx, probeId, opts = {}) {
   const seed = hashSeed('us:' + probeId + (opts.seedSalt || ''));
   const cls = tissues.cls;
   const fibre = v3.norm(pose.fibre || pose.lateral);
-  const fibreOf = {};
-  for (const [k, f] of Object.entries(spec.fibreByClass || {})) fibreOf[k] = v3.norm(f);
+  // structures whose fibres run another way than the probe's own fibre direction
+  const fibreOf = Object.entries(spec.fibreByStructure || {}).map(([id, f]) => ({ sdf: phantom.sdf[id], f: v3.norm(f) })).filter((q) => q.sdf);
   // tissue map
   const tis = new Uint8Array(nA * nL);
   const amp = new Float32Array(nA * nL);
@@ -283,7 +287,8 @@ export function renderUS(ctx, probeId, opts = {}) {
         amp[i] = 0; att[i] = far ? 10 : 0.02; imp[i] = far ? imp[i - nL] : 1.5;
         continue;
       }
-      const fb = fibreOf[k] || fibre;
+      let fb = fibre;
+      if (prop[3] === 'fibrillar') for (const q of fibreOf) if (q.sdf(p[0], p[1], p[2]) < 0) { fb = q.f; break; }
       const tex = texture(prop[3], X, Y, Z, fb, seed, frame.beam);
       amp[i] = prop[0] * tex;
       if (prop[3] === 'fibrillar') {
@@ -291,9 +296,12 @@ export function renderUS(ctx, probeId, opts = {}) {
         // bright oval of fine dots, not of streaks)
         const f = fb, aa = X * f[0] + Y * f[1] + Z * f[2];
         const inPlane = 1 - v3.dot(f, frame.normal) ** 2;
-        const n = vnoise3((X - f[0] * aa) / 0.42 + 1.7, (Y - f[1] * aa) / 0.42, (Z - f[2] * aa) / 0.42 + aa / 24, seed + 29);
+        // (fine, closely packed lines: fascicles of about 0.2-0.4 mm, with a weaker coarser
+        // modulation, so the band reads as many thin parallel echoes, not a few thick stripes)
+        const qx = X - f[0] * aa, qy = Y - f[1] * aa, qz = Z - f[2] * aa;
+        const n = 0.7 * vnoise3(qx / 0.2 + 1.7, qy / 0.2, qz / 0.2 + aa / 18, seed + 29) + 0.3 * vnoise3(qx / 0.55, qy / 0.55 + 2.3, qz / 0.55 + aa / 30, seed + 31);
         const w = inPlane * inPlane;
-        fibl[i] = smoothstep(0.05, 0.45, n) * w;
+        fibl[i] = smoothstep(-0.05, 0.4, n) * w * 0.8;
         // (seen along its length the band's echo is mostly these coherent lines; the diffuse
         // speckle between them is weaker, so its nulls do not crack the band into cells)
         amp[i] *= 1 - 0.6 * w;
@@ -420,7 +428,7 @@ export function renderUS(ctx, probeId, opts = {}) {
   // fluid and shadow are near black but not empty
   {
     const ng = gaussian(mulberry32(seed + 91));
-    const floor = ref * Math.pow(10, -42 / 20);
+    const floor = ref * Math.pow(10, -38 / 20);
     for (let i = 0; i < env.length; i++) env[i] += floor * Math.abs(ng());
   }
   const DR = 58;

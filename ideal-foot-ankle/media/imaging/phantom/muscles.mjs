@@ -33,26 +33,29 @@ export function buildMuscles(A) {
   /* ---------- distal leg ---------- */
   // peroneus brevis behind the fibula, `dy` mm above the retromalleolar groove, `out` mm off the bone
   const pbAt = (dy, out) => probe('fibula', lm('fibulaRetromalleolarGroove', [dy > 25 ? 6 : 5, dy, dy > 25 ? 7 : 6]), [-0.4, 0, -1], out);
+  // (each belly's fill tapers off over its lowest 2-3 cm (fillTaper), so the bellies end at
+  // staggered levels in tapered, rounded tips: soleus about 9 cm above the floor, the deep flexors
+  // lower, flexor hallucis longus lowest)
   M('soleus-distal', 'Soleus (distal belly)', {
-    up: [0, 0, 1], fill: 4, layer: 3,
+    up: [0, 0, 1], fill: 4, layer: 3, fillTaper: [88, 112],
     // its fibres reach to 5-6 cm above the insertion of the Achilles, thinning in front of it
     path: [P({ within: lm(tA, [-3, 12, -36]), minDepth: 9 }, [6.5, 16]), P({ within: lm(tA, [-3, -14, -38]), minDepth: 8 }, [4.5, 12]), P(lm(tD, [-3, -3, -41]), [3.0, 9.5]), P(lm(tD, [-3, -21, -42.5]), [1.1, 4.5])],
   });
   M('flexor-hallucis-longus-muscle', 'Flexor hallucis longus (belly)', {
-    up: [0, 0, 1], fill: 4, layer: 4,
+    up: [0, 0, 1], fill: 4, layer: 4, fillTaper: [78, 106],
     path: [P(lm(tA, [-17, 12, -22]), [7, 11]), P(lm(tA, [-13, -14, -22]), [7.5, 11]), P(lm(tD, [-7, 6, -22]), [5.5, 9]), P(lm('flexorHallucisLongusGrooveTalus', [-2, 26, -8]), [3.8, 6.5]), P(lm('flexorHallucisLongusGrooveTalus', [-1, 17, -6.5]), [2.6, 4]), P(lm('flexorHallucisLongusGrooveTalus', [-0.5, 10, -5]), [1.2, 1.8])],
   });
   M('flexor-digitorum-longus-muscle', 'Flexor digitorum longus (belly)', {
-    up: [0, 0, 1], fill: 3.5, layer: 4,
+    up: [0, 0, 1], fill: 3.5, layer: 4, fillTaper: [100, 122],
     path: [P(lm(tA, [10, 12, -17.5]), [4.5, 6.5]), P(lm(tA, [10, -10, -18]), [4.0, 5.5]), P(lm(tD, [7.5, 6, -18]), [2.6, 3.6]), P(lm(tD, [8, -3, -16.5]), [1.4, 2])],
   });
   M('tibialis-posterior-muscle', 'Tibialis posterior (belly, distal end)', {
-    up: [0, 0, 1], fill: 3, layer: 5,
+    up: [0, 0, 1], fill: 3, layer: 5, fillTaper: [116, 136],
     path: [P(lm(tA, [-3, 12, -13]), [4.0, 8]), P(lm(tA, [0, -8, -12]), [2.6, 5]), P(lm(tA, [4, -20, -12]), [1.2, 2])],
   });
   M('fibularis-brevis-muscle', 'Peroneus (fibularis) brevis (belly)', {
     // behind the fibula (posterolateral), deep to the peroneus longus tendon
-    up: [-0.4, 0, -1], fill: 3.5, layer: 4,
+    up: [-0.4, 0, -1], fill: 3.5, layer: 4, fillTaper: [74, 98],
     path: [
       P({ mix: [pbAt(50, 5.0), pbAt(50, 5.0), 0], off: [0, 12, 0] }, [4.5, 6.5]),
       P({ within: pbAt(50, 5.0), minDepth: 7 }, [4.3, 6.5]),
@@ -64,11 +67,11 @@ export function buildMuscles(A) {
     ],
   });
   M('extensor-hallucis-longus-muscle', 'Extensor hallucis longus (belly)', {
-    up: [0, 0, 1], fill: 5, layer: 4,
+    up: [0, 0, 1], fill: 5, layer: 4, fillTaper: [88, 112],
     path: [P(lm(tA, [-16, 12, 2]), [5.5, 4.6]), P(lm(tA, [-15, -8, 3]), [5.2, 4.4]), P(lm('tibiaAnteriorTubercle', [3, 22, 0]), [3.6, 3.4]), P(lm('tibiaAnteriorTubercle', [9, 6, 5]), [2.0, 2.2]), P(lm('tibiaAnteriorTubercle', [11, 0, 8]), [0.9, 1.2])],
   });
   M('extensor-digitorum-longus-muscle', 'Extensor digitorum longus (belly)', {
-    up: [0, 0, 1], fill: 5, layer: 4,
+    up: [0, 0, 1], fill: 5, layer: 4, fillTaper: [92, 116],
     path: [P(lm(tA, [-25, 12, 8]), [6.5, 6]), P(lm(tA, [-25, -8, 8]), [6.0, 5.6]), P(lm('tibiaAnteriorTubercle', [-7, 20, 1]), [3.8, 4.2]), P(lm('tibiaAnteriorTubercle', [-4.5, 8, 3]), [1.6, 2])],
   });
   M('fibularis-tertius-muscle', 'Peroneus (fibularis) tertius (belly)', {
