@@ -97,6 +97,9 @@ test.describe('office order', () => {
       for (const [index, { miles }] of ranked.entries()) await expect(rows.nth(index).locator('[data-miles-text]')).toHaveText(formatMiles(miles));
       await expect(page.getByText('Straight-line distance, rounded.').first()).toBeVisible();
       expect(await cardOrder(page)).toEqual(ranked.map((r) => r.office.id));
+      // The head's pill shows the number alone; its name still says which office it calls.
+      const near = ranked[0].office;
+      await expect(page.locator('.atop').getByRole('link', { name: `Call ${near.name} ${near.phone}`, exact: true })).toHaveAttribute('href', telHref(near.phone));
     });
   }
 });
@@ -229,6 +232,7 @@ test.describe('nearest-office finder', () => {
       const calls = page.locator('ifa-office-finder [data-call-for]:visible a[href^="tel:"]');
       await expect(calls).toHaveCount(1);
       await expect(calls).toHaveAttribute('href', telHref(ranked[0].office.phone));
+      await expect(calls).toHaveAccessibleName(`Call ${ranked[0].office.name} ${ranked[0].office.phone}`);
       await expect(page.locator('ifa-office-finder [data-dist] a[href^="tel:"]')).toHaveCount(0);
     }
   });

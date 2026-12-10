@@ -76,8 +76,8 @@ const titleId = `${id}-title`;
       {
         offices.map((office) => (
           <div class="finder__call" data-call-for={office.id} hidden>
-            <Button href={telHref(office.phone)} variant="primary" icon="phone" data-office={office.id}>
-              Call {office.name}<span class="finder__num">{office.phone}</span>
+            <Button href={telHref(office.phone)} variant="primary" icon="phone" data-office={office.id} class="finder__num">
+              <span class="visually-hidden">Call {office.name} </span>{office.phone}
             </Button>
           </div>
         ))
@@ -303,10 +303,11 @@ const titleId = `${id}-title`;
     display: none;
   }
 
-  .finder__num {
-    margin-inline-start: 0.5em;
+  /* The office's name is in the status line just above, so the pill shows the number alone. */
+  .finder__call :global(.finder__num) {
+    font-size: var(--t-lead);
     font-variant-numeric: tabular-nums;
-    font-weight: var(--w-regular);
+    white-space: nowrap;
   }
 
   .finder__more a {

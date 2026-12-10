@@ -48,8 +48,8 @@ const widths = top.layout === 'band' ? [768, 1200, 1600, 2400] : [480, 720, 960,
       <div class="atop__copy">
         <PageHead category={area.region} title={`Podiatry near ${area.name}`} id="area-title" lead={lead} />
         <div class="atop__call">
-          <Button href={telHref(nearest.office.phone)} variant="primary" icon="phone" data-office={nearest.office.id}>
-            Call {nearest.office.name}<span class="atop__num">{nearest.office.phone}</span>
+          <Button href={telHref(nearest.office.phone)} variant="primary" icon="phone" data-office={nearest.office.id} class="atop__num">
+            <span class="visually-hidden">Call {nearest.office.name} </span>{nearest.office.phone}
           </Button>
           <a class="atop__jump" href="#offices-near">All three offices, nearest first</a>
         </div>
@@ -145,10 +145,11 @@ const widths = top.layout === 'band' ? [768, 1200, 1600, 2400] : [480, 720, 960,
     gap: var(--s-2) var(--s-5);
   }
 
-  .atop__num {
-    margin-inline-start: 0.5em;
+  /* The lead just above names the office, so the pill shows its number alone. */
+  .atop__call :global(.atop__num) {
+    font-size: var(--t-lead);
     font-variant-numeric: tabular-nums;
-    font-weight: var(--w-regular);
+    white-space: nowrap;
   }
 
   .atop__jump {
