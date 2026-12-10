@@ -30,8 +30,10 @@ export function buildLigaments(A, ctx) {
     r: [1.1, 4.2], up: [-0.72, 0, 0.69],
     path: [
       P(probe('fibula', lm('lateralMalleolusAnterior', [3, -6, -4]), [-0.2, 0, 1], -0.5)),
-      P(probe('talus', lm('talarNeckLateral', [3, -3, -9]), [-1, 0, 0.35], 0.9)),
-      P(probe('talus', lm('talarNeckLateral', [4, -3, -4]), [-1, 0, 0.25], 0.2)),
+      // across the convex lateral face of the talar body it lies on the bone, not in it
+      P(probe('talus', lm('talarNeckLateral', [1, -2.8, -13]), [-1, 0, 0.3], 1.3)),
+      P(probe('talus', lm('talarNeckLateral', [3, -3, -9]), [-1, 0, 0.35], 1.3)),
+      P(probe('talus', lm('talarNeckLateral', [4, -3, -4]), [-1, 0, 0.25], 0.5)),
     ],
   });
   C('calcaneofibular-ligament', 'Calcaneofibular ligament', {
@@ -60,6 +62,16 @@ export function buildLigaments(A, ctx) {
       P(probe('tibia', lm('tibiaAnteriorTubercle', [-2, 1, -3]), [-0.6, 0, 0.8], 0.6)),
       P(lm('fibulaAnteriorTubercle', [-2, 1, 7.5])),
       P(probe('fibula', lm('fibulaAnteriorTubercle', [2, -4, -3]), [-0.5, 0, 1], 0.4)),
+    ],
+  });
+  // the interosseous ligament fills the 2-4 mm interval between the fibula and the shallow
+  // incisura of the tibia above the joint (no fat ring around the fibula there)
+  L('interosseous-tibiofibular-ligament', 'Interosseous tibiofibular ligament', {
+    r: [1.6, 5.5], up: [0.85, 0, 0.5],
+    path: [
+      P(lm('joint.tibiofibular', [3.2, -10, -2.4])),
+      P(lm('joint.tibiofibular', [3.4, 4, -2.2])),
+      P(lm('joint.tibiofibular', [3.6, 20, -2.0]), [1.4, 5]),
     ],
   });
   L('posterior-inferior-tibiofibular-ligament', 'Posterior inferior tibiofibular ligament', {
@@ -111,12 +123,14 @@ export function buildLigaments(A, ctx) {
     r: [1.6, 3.2], up: [0, 1, 0],
     path: [P(probe('calcaneus', lm('sustentaculumTaliUnderside', [-8, 3, 12]), [0, -1, 0.2], -0.5)), P(probe('navicular', lm('navicularPlantar', [0, 3, -2]), [0, -1, -0.5], 0.4))],
   });
-  C('interosseous-talocalcaneal-ligament', 'Interosseous talocalcaneal ligament', {
-    r: [3.0, 2.0], up: [0, 0, 1],
+  // a flat band across the tarsal canal (its width along the canal, which runs from posteromedial
+  // to anterolateral), not a round cord: on sagittal images an oblique dark band
+  L('interosseous-talocalcaneal-ligament', 'Interosseous talocalcaneal ligament', {
+    r: [1.6, 6.0], up: [0.8, 0, 0.6],
     path: [P(probe('calcaneus', lm('joint.subtalarMiddle', [-11, -2, 6]), [0, 1, 0], -0.8)), P(probe('talus', lm('joint.subtalarMiddle', [-11, 3, 6]), [0, -1, 0], -0.8))],
   });
-  C('cervical-ligament', 'Cervical ligament', {
-    r: [2.4, 2.4], up: [0, 0, 1],
+  L('cervical-ligament', 'Cervical ligament', {
+    r: [1.8, 4.5], up: [0, 0, 1],
     path: [P(probe('calcaneus', lm('calcaneusAnteriorProcess', [3, 2, -13]), [0, 1, 0], -0.6)), P(probe('talus', lm('talarNeckLateral', [3, 2, -5]), [0, -1, 0], -0.8))],
   });
 
@@ -197,7 +211,10 @@ export function buildLigaments(A, ctx) {
   F('plantar-aponeurosis-central-part', 'Plantar aponeurosis (plantar fascia), central part', {
     r: [1.6, 8], up: [0, 1, 0],
     path: [
-      P(probe('calcaneus', lm('medialCalcanealTubercle', [-4, 5, -1]), [0, -1, 0], 1.6), [1.6, 8], [0, 1, -0.25]),
+      // the proximal end runs 2-3 mm into the medial process, tapering, so the band leaves the bone
+      // without a fat gap
+      P(probe('calcaneus', lm('medialCalcanealTubercle', [-4, 5, -2]), [0, -1, 0], -0.9), [1.2, 6.5], [0, 1, -0.25]),
+      P(probe('calcaneus', lm('medialCalcanealTubercle', [-4, 5, 4]), [0, -1, 0], 1.3), [1.4, 8], [0, 1, -0.25]),
       P(lm('medialCalcanealTubercle', [-4, -3.6, 18]), [1.35, 9.5]),
       P({ within: lm('medialCalcanealTubercle', [-4, -6.6, 50]), minDepth: 5 }, [1.0, 11]),
       P({ within: { mix: [lm('medialCalcanealTubercle', [-4, -6.6, 50]), lm('cuboidTuberosity', [25, -12.6, 30]), 0.5] }, minDepth: 5.5 }, [0.9, 10], [-0.1, 1, 0]),

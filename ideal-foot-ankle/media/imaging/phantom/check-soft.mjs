@@ -7,8 +7,8 @@
  * fraction of it inside bone, the minimum depth under the skin. Tendons: distance from the tendon
  * end to its insertion landmark and from its course to each pulley landmark. Measurements at
  * reference points: Achilles AP thickness 4 cm above its insertion, plantar fascia thickness at the
- * calcaneal attachment, heel pad and forefoot pad thickness, skin thickness, minimum skin cover of
- * every bone. Each lesion kind is built once and checked where it should appear.
+ * calcaneal attachment, heel pad and forefoot pad thickness, skin thickness, soft tissue over the
+ * dorsum of the midfoot, minimum skin cover of every bone. Each lesion kind is built once and checked where it should appear.
  * Writes report.json and coverage.json; exits non-zero on failure.
  */
 
@@ -181,6 +181,22 @@ meas.underMetatarsalHeads = [1, 2, 3, 4, 5].map((n) => {
   if (!ok) fail(`soft tissue under head ${n}: ${r1(th)} mm`);
   return { ray: n, thicknessMm: r1(th), thicknessL: Math.round((th / 260) * 1000) / 1000, targetL: '0.03-0.05', ok };
 });
+// dorsum of the midfoot: soft tissue from the skin down to the navicular, cuneiforms and bases of
+// the metatarsals (skin, a thin fat layer, the extensor tendons): median 6-10 mm (target 6-9)
+{
+  const covers = [];
+  for (const xm of [-5, 0, 5, 10, 15, 20]) for (const zm of [105, 115, 125, 135]) {
+    let ys = null;
+    for (let y = 140 * MM; y > 0; y -= 0.1 * MM) if (ph.soft.skinMemo(xm * MM, y, zm * MM) < 0) { ys = y; break; }
+    if (ys === null) continue;
+    const yb = firstBoneBelow(xm * MM, ys, zm * MM, ys - 30 * MM);
+    if (yb !== null) covers.push(mm(ys - yb));
+  }
+  covers.sort((a, b) => a - b);
+  const med = covers.length ? covers[Math.floor(covers.length / 2)] : NaN;
+  meas.dorsalMidfootCover = { medianMm: r1(med), minMm: r1(covers[0]), maxMm: r1(covers[covers.length - 1]), n: covers.length, targetMm: '6-9 (median 6-10 passes)', ok: med >= 6 && med <= 10 };
+  if (!meas.dorsalMidfootCover.ok) fail(`dorsal midfoot cover ${r1(med)} mm`);
+}
 meas.skinThicknessMm = Object.fromEntries([['heel', [0, 0.5, 20]], ['ball', [10, 0.5, 190]], ['dorsum', [5, 40, 130]], ['leg', [30, 120, 64]], ['toePulp', [30, 3, 240]]].map(([k, p]) => [k, r1(mm(ph.soft.dermisAt(...p.map((v) => v * MM))))]));
 
 /* ---------- bone cover ---------- */
@@ -233,7 +249,7 @@ const LESIONS = [
   { name: 'tendinosis', state: { kind: 'tendinosis', structure: 'calcaneal-tendon', from: 0.62, to: 0.8, factor: 1.8 }, tissue: 'tendinosis', c: 'calcaneal-tendon@0.71', half: 8,
     extra: (phx) => { const s = phx.soft.structs.find((x) => x.id === 'calcaneal-tendon'); const qq = s.path.reduce((b, x) => (Math.abs(x.t - 0.71) < Math.abs(b.t - 0.71) ? x : b)); return { apMm: r1(extentAlong(phx.sdf['calcaneal-tendon'], qq.p, [0, 0, 1])) }; } },
   { name: 'neuroma', state: { kind: 'neuroma', structure: 'common-plantar-digital-nerve-3', at: 0.86, lengthMm: 10, diameterMm: 5 }, tissue: 'neuroma', c: 'common-plantar-digital-nerve-3@0.86', half: 7 },
-  { name: 'bursal fluid', state: { kind: 'bursitis', structure: 'retrocalcaneal-bursa', radiiMm: [7, 6, 2.6] }, tissue: 'bursalFluid', c: ['calcanealTuberosityUpper', [3, 0.5, -0.5]], half: 8 },
+  { name: 'bursal fluid', state: { kind: 'bursitis', structure: 'retrocalcaneal-bursa', radiiMm: [7, 6, 2.6] }, tissue: 'bursalFluid', c: ['calcanealTuberosityUpper', [3, -3, -1.0]], half: 8 },
   { name: 'osteophyte', state: { kind: 'osteophyte', at: { probe: 'talus', from: ['talarNeckLateral', [8, 0, 4]], dir: [0, 1, 0.3], out: 0.5 }, rMm: [3, 2, 3] }, tissue: 'osteophyte', c: { probe: 'talus', from: ['talarNeckLateral', [8, 0, 4]], dir: [0, 1, 0.3], out: 0.5 }, half: 5 },
   { name: 'fracture line', state: { kind: 'fracture', at: ['fifthMetatarsalStyloid', [5, 1, 8]], normal: [0.3, 0, 1], extentMm: 30, widthMm: 0.8 }, tissue: 'fractureLine', c: ['fifthMetatarsalStyloid', [5, 1, 8]], half: 6 },
   { name: 'callus', state: { kind: 'callus', at: 'metatarsal5.axisDistal', rMm: [7, 6, 9] }, tissue: 'callusImmature', c: 'metatarsal5.axisDistal', half: 9 },

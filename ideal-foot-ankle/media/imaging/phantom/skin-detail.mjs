@@ -36,16 +36,18 @@ export function dermisAt(x, y, z) {
 }
 
 /**
- * @param {object} o { skel, drapes: [{ sdf, box, cover (mm), k (blend, mm) }], nails: { trim } }
+ * @param {object} o { skel, drapes: [{ sdf, box, cover (mm), k (blend, mm) }], nails: { trim },
+ *   holds: [{ sdf, box, cover (mm), k (mm), max (mm, optional), w: (x,y,z)=>0..1 }] (the skin stays
+ *   within cover of sdf, moving in by at most max) }
  * @returns {{ skin: (x,y,z)=>number, memo: (x,y,z)=>number }}
  */
 export function makeSkin(o) {
-  const { skel, drapes = [], nails } = o;
+  const { skel, drapes = [], nails, holds = [] } = o;
   const bi = (id) => skel.bones.find((b) => b.id === id).index;
   const lm = skel.landmarks;
   // malleolar regions: around each malleolus tip, below the joint line
   const mal = [
-    { i: bi('fibula'), c: lm.lateralMalleolusTip, r: 22 * MM, cover: 3.4 * MM, k: 3.2 * MM },
+    { i: bi('fibula'), c: lm.lateralMalleolusTip, r: 30 * MM, cover: 3.4 * MM, k: 3.2 * MM },
     { i: bi('tibia'), c: lm.medialMalleolusTip, r: 22 * MM, cover: 3.8 * MM, k: 3.2 * MM },
   ];
   const K = 2.6 * MM;
@@ -70,11 +72,60 @@ export function makeSkin(o) {
     const d2 = smax(d, skel.boneSDF(tib, x, y, z) - TCOVER, TK);
     return d + w * (d2 - d);
   }
+  /* Envelopes: where skin.mjs leaves too much soft tissue over a bone, the skin is held within a
+   * set cover of the bone (a smooth max with the offset bone, weighted to a region; tendons that run
+   * there keep their own cover through the drapes):
+   *   - anterolateral ankle, in front of the fibula: 6.5 mm over the talus (skin to the anterior
+   *     talofibular ligament 4-6 mm), the malleolus keeps its own cover and stays the widest point;
+   *   - dorsum of the midfoot, over the navicular, cuneiforms and bases of the metatarsals: 7 mm
+   *     centrally and medially, 10 mm dorsolaterally over the extensor digitorum brevis;
+   *   - dorsum of the big toe over the phalanges: 4.5 mm.
+   * Each moves the skin in by at most 11, 7 and 3.5 mm. */
+  const ids = (re) => skel.bones.filter((b) => re.test(b.id)).map((b) => ({ i: b.index, box: b.box }));
+  const sdfOf = (list, x, y, z) => {
+    let d = 1;
+    const m = 12 * MM;
+    for (const B of list) {
+      const b = B.box;
+      if (x < b[0] - m || y < b[1] - m || z < b[2] - m || x > b[3] + m || y > b[4] + m || z > b[5] + m) continue;
+      d = Math.min(d, skel.boneSDF(B.i, x, y, z));
+    }
+    return d;
+  };
+  const ENVELOPES = [
+    {
+      bones: ids(/^talus$/), k: 5 * MM, max: 11 * MM,
+      cover: () => 6.5 * MM,
+      w: (xm, ym, zm) => smoothstep(-8, -16, xm) * smoothstep(60, 67, zm) * smoothstep(90, 80, zm) * smoothstep(50, 57, ym) * smoothstep(84, 76, ym),
+    },
+    {
+      bones: ids(/^(navicular|cuneiform|cuboid|metatarsal)/), k: 6 * MM, max: 7 * MM,
+      cover: (xm) => (7 + 3 * smoothstep(-2, -14, xm)) * MM,
+      w: (xm, ym, zm) => smoothstep(94, 102, zm) * smoothstep(162, 150, zm) * smoothstep(-30, -22, xm) * smoothstep(40, 32, xm) * smoothstep(42, 52, ym) * smoothstep(92, 84, ym),
+    },
+    {
+      bones: ids(/^phalanx(Proximal|Distal)1$/), k: 2.5 * MM, max: 3.5 * MM,
+      cover: () => 4.5 * MM,
+      w: (xm, ym, zm) => smoothstep(194, 202, zm) * smoothstep(18, 23, xm) * smoothstep(44, 36, xm) * smoothstep(17, 22, ym),
+    },
+  ];
+  function envelopes(x, y, z, d) {
+    const xm = x / MM, ym = y / MM, zm = z / MM;
+    for (const E of ENVELOPES) {
+      const w = E.w(xm, ym, zm);
+      if (w <= 0) continue;
+      const d2 = smax(d, sdfOf(E.bones, x, y, z) - E.cover(xm), E.k);
+      // at most `max` in: the envelope shapes the contour, it does not carve a notch
+      if (d2 > d) d += w * E.max * Math.tanh((d2 - d) / E.max);
+    }
+    return d;
+  }
   /** The skin refined from the skeleton alone (anchors that snap under the skin use this). */
   function boneSkin(x, y, z) {
     let d = skinSDF(x, y, z);
     if (d > 0.03) return d;
     d = tibialTrim(x, y, z, d);
+    d = envelopes(x, y, z, d);
     for (const M of mal) {
       const dx = x - M.c[0], dy = y - M.c[1], dz = z - M.c[2];
       if (dx * dx + dy * dy + dz * dz > M.r * M.r) continue;
@@ -100,6 +151,14 @@ export function makeSkin(o) {
       const b = D.box, m = D.cover * MM + k;
       if (x < b[0] - m || y < b[1] - m || z < b[2] - m || x > b[3] + m || y > b[4] + m || z > b[5] + m) continue;
       d = smin(d, D.sdf(x, y, z) - D.cover * MM, k);
+    }
+    for (const H of holds) {
+      const b = H.box, m = H.cover * MM + H.k * MM;
+      if (x < b[0] - m || y < b[1] - m || z < b[2] - m || x > b[3] + m || y > b[4] + m || z > b[5] + m) continue;
+      const w = H.w(x, y, z);
+      if (w <= 0) continue;
+      const d2 = smax(d, H.sdf(x, y, z) - H.cover * MM, H.k * MM);
+      if (d2 > d) d += H.max ? w * H.max * MM * Math.tanh((d2 - d) / (H.max * MM)) : w * (d2 - d);
     }
     if (nails) d = nails.trim(x, y, z, d);
     return d;

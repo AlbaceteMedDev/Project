@@ -30,7 +30,7 @@ export const PALETTE = {
   plate: hex('#b4bac5'),
   cortical: hex('#eef1f5'),
   cancellous: hex('#8a93a2'),
-  marrow: hex('#3a4250'),
+  marrow: hex('#6b7687'),
   cartilage: hex('#b9deff'),
   fluid: hex('#0e1d30'),
   nerve: hex('#7cc4ff'),
@@ -82,9 +82,10 @@ export const SECTIONS = {
     label: 'Nail unit, transverse section through the hallux tip',
     plane(P) {
       const { mid, dorsal } = halluxNail(P, 0.62);
-      // centred a little dorsal of the distal phalanx so the nail, the bone and the pulp all show
-      const c = [mid[0], mid[1] + dorsal * 0.35, mid[2]];
-      return makePlane({ center: c, u: ORIENT.coronal.u, v: ORIENT.coronal.v, widthMm: 32, heightMm: 24, w: 1200, h: 900 });
+      // centred a little dorsal of the distal phalanx so the nail with both lateral folds, the bone
+      // and the pulp all show with a margin of air around the toe
+      const c = [mid[0], mid[1] + dorsal * 0.2, mid[2]];
+      return makePlane({ center: c, u: ORIENT.coronal.u, v: ORIENT.coronal.v, widthMm: 34, heightMm: 25.5, w: 1200, h: 900 });
     },
   },
   'nail-sagittal': {
@@ -146,15 +147,17 @@ function shade(cls, X, Y, Z, depthMm, skinThick, surfN) {
     }
     case 'fat':
     case 'fatpad': {
+      // lobules between thin septa: a soft edge, about half of the walls interrupted, the septa
+      // at 0.6 of full contrast
       const s = cls === 'fatpad' ? 2.2 : 1.6;
       const [d1, d2] = worley3(X / s, Y / (s * 0.8), Z / s, 21);
-      const wall = 1 - smoothstep(0.02, 0.07, d2 - d1);
+      const wall = (1 - smoothstep(0.0, 0.14, d2 - d1)) * smoothstep(-0.12, 0.12, vnoise3(X / 1.1, Y / 1.1 + 4.2, Z / 1.1, 22));
       const lob = 0.5 + 0.5 * vnoise3(X / 0.8, Y / 0.8, Z / 0.8, 3);
-      return mix(mix(P[cls], P.septum, 0.12 * lob), P.septum, wall);
+      return mix(mix(P[cls], P.septum, 0.12 * lob), P.septum, 0.6 * wall);
     }
     case 'cancellous': {
       const t = trabecular(X / L_MM, Y / L_MM, Z / L_MM);
-      return mix(hex('#2f3846'), P.cancellous, clamp(t * 1.2, 0, 1));
+      return mix(hex('#4a5566'), P.cancellous, clamp(t * 1.2, 0, 1));
     }
     case 'muscle': {
       const f = 0.5 + 0.5 * vnoise3(X / 0.1, Y / 0.1, Z / 1.5, 4);

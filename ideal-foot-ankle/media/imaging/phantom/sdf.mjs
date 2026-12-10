@@ -279,6 +279,22 @@ function hash3(i, j, k, seed) {
   return ((h & 0xffff) / 32767.5) - 1;
 }
 
+/** Cellular (Worley) noise: the gap F2 - F1 between the two nearest feature points, in cell units
+ * (0 on a wall between two cells, about 0.5 in a cell's middle). Deterministic for a given seed. */
+export function worleyGap(x, y, z, seed = 0) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  let d1 = 9, d2 = 9;
+  for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const cx = xi + i, cy = yi + j, cz = zi + k;
+    const dx = cx + 0.5 + 0.45 * hash3(cx, cy, cz, seed) - x;
+    const dy = cy + 0.5 + 0.45 * hash3(cx, cy, cz, seed + 1) - y;
+    const dz = cz + 0.5 + 0.45 * hash3(cx, cy, cz, seed + 2) - z;
+    const d = dx * dx + dy * dy + dz * dz;
+    if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+  }
+  return Math.sqrt(d2) - Math.sqrt(d1);
+}
+
 /** Trilinear value noise in [-1, 1], deterministic for a given integer seed. */
 export function vnoise(x, y, z, seed = 0) {
   const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);

@@ -222,6 +222,8 @@ class Polyline {
  * flexor bellies) that keeps the posterior contour convex where the cord is wider than the narrow
  * back of the copied skin. Used as a skin drape (cover 0, blend 10 mm).
  */
+const v3mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+
 function posteriorFill(ach) {
   if (!ach || !ach.path) return null;
   const pts = ach.path.filter((q) => q.p[1] > 72 * MM);
@@ -313,7 +315,51 @@ export function makePhantom(state = {}) {
   // primitive lesions (the original { tissue, primitive, params } form, or an anchored kind)
   const prims = allLesions.map((L) => (L.kind ? anchoredLesion(L, anchors) : L)).filter(Boolean);
   const bumps = prims.filter((L) => L.skinBump).map((L) => ({ c: L.params.c, r: L.params.rMm[0] * MM, h: L.skinBump * MM }));
-  const SKb = makeSkin({ skel, drapes, nails });
+  // behind the free part of the Achilles tendon the skin is held within 3.8 mm of the tendon (skin,
+  // a thin fat layer and the paratenon; the drape alone leaves 6-7 mm under its wide blend)
+  const holds = [];
+  const achS = soft.structs.find((s) => s.id === 'calcaneal-tendon');
+  if (achS && achS.path && achS.box) {
+    const cl = achS.path.map((q) => q.p).sort((a, b) => a[1] - b[1]);
+    const centre = (y) => {
+      let i = 0;
+      while (i + 1 < cl.length && cl[i + 1][1] < y) i++;
+      const a = cl[i], b = cl[Math.min(cl.length - 1, i + 1)];
+      const t = b[1] > a[1] ? Math.min(1, Math.max(0, (y - a[1]) / (b[1] - a[1]))) : 0;
+      return [a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t];
+    };
+    holds.push({
+      sdf: soft.structureSDF(achS.index, 10 * MM), box: achS.box, cover: 3.8, k: 2,
+      w: (x, y, z) => {
+        const ym = y / MM;
+        if (ym < 34 || ym > 160) return 0;
+        const [cx, cz] = centre(y);
+        return smoothstep(34, 46, ym) * smoothstep(160, 140, ym) * smoothstep(-1 * MM, -4 * MM, z - cz) * (1 - smoothstep(5 * MM, 10 * MM, Math.abs(x - cx)));
+      },
+    });
+  }
+  // over the anterior talofibular ligament the skin is held within 5.5 mm of it (skin, a thin fat
+  // layer): the ligament lies 4-6 mm under the anterolateral skin
+  const atflS = soft.structs.find((s) => s.id === 'anterior-talofibular-ligament');
+  if (atflS && atflS.path && atflS.box) {
+    const a = atflS.path[0].p, b = atflS.path[atflS.path.length - 1].p;
+    const c = v3mid(a, b);
+    const ax = norm(sub(b, a)), half = len(sub(b, a)) / 2;
+    const out = norm(sub([-0.71, 0, 0.7], scale(ax, dot([-0.71, 0, 0.7], ax))));
+    const fibI = skel.bones.find((bn) => bn.id === 'fibula').index;
+    holds.push({
+      sdf: soft.structureSDF(atflS.index, 10 * MM), box: atflS.box.map((v, i) => v + (i < 3 ? -12 : 12) * MM), cover: 5.5, k: 3, max: 6,
+      w: (x, y, z) => {
+        const r = [x - c[0], y - c[1], z - c[2]];
+        const u = dot(r, ax), o = dot(r, out);
+        // from the fibula to just past the middle of the ligament (towards the talar neck the
+        // extensor tendons and the extensor digitorum brevis lie over it)
+        // (and never closer than 6 mm to the fibula: the malleolus keeps its cover)
+        return smoothstep(6 * MM, 10 * MM, skel.boneSDF(fibI, x, y, z)) * smoothstep(-1 * MM, 2 * MM, o) * smoothstep(-half - 4 * MM, -half + 2 * MM, u) * (1 - smoothstep(0.2 * half, 0.2 * half + 6 * MM, u)) * (1 - smoothstep(7 * MM, 12 * MM, Math.abs(r[1])));
+      },
+    });
+  }
+  const SKb = makeSkin({ skel, drapes, nails, holds });
   SK = bumps.length
     ? (() => {
       const base = SKb.skin;

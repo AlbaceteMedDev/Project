@@ -45,13 +45,17 @@ export function landmark(phantom, names, fallback) {
 /** The radiographic views (spec 3.3). Each returns a projection geometry for the phantom.
  * `fit` lists landmarks whose projected bounding box is centred in the field (the collimated
  * field is moved, the central ray is not), `fitAxes` limits the centring to u and/or v. */
+/** Detector look of the ankle views (and the Harris axial, whose rays also cross the leg). */
+const ANKLE_LOOK = { bandComp: 0.6, d0: 3.1, width: 1.8, levelMax: 3.6, levelTau: 3.0, compA: 2.2 };
+
 export const VIEWS = {
   'foot-dp': {
     label: 'Foot, dorsoplantar (AP), weight-bearing, 15° cranial tube angle',
     region: 'foot', fieldMm: [150, 290], pixelMm: 0.25,
-    // rays angled 15° towards the heel cross the leg over a long path: the leg is kept to 0.6 L
-    // (with a soft end) so the hindfoot reads as dense overlap rather than a burnt-out column
-    leg: { top: 0.6, fadeMm: 50 }, look: { bandComp: 0.8 },
+    // rays angled 15° towards the heel cross the leg over a long path: the leg ends about 15 mm
+    // above the plafond (as if collimated to the foot), and the hindfoot is shown at a level that
+    // keeps the talar head and the calcaneocuboid joint readable through the overlap
+    leg: { top: 0.4, fadeMm: 18 }, look: { bandComp: 0.5, levelMax: 3.6, levelTau: 3.2 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'phalanxDistal5.tip', 'metatarsalHead5', 'metatarsalHead1', 'fifthMetatarsalStyloid', 'medialMalleolusTip'],
     geometry(P) {
       const target = landmark(P, ['metatarsalBase2', 'joint.tmt2', 'metatarsal-2-base'], [0.03, 0.15, 0.47]);
@@ -78,7 +82,7 @@ export const VIEWS = {
     // taken seated with the knee bent, so the leg rises behind the heel rather than across the
     // beam: the standing phantom's leg is faded out from just above the plafond (no tibial shaft
     // projected sideways over the hindfoot)
-    region: 'foot', fieldMm: [140, 290], pixelMm: 0.25, leg: { top: 0.37, fadeMm: 25 }, look: { bandComp: 0.8 },
+    region: 'foot', fieldMm: [140, 290], pixelMm: 0.25, leg: { top: 0.362, fadeMm: 8 }, look: { bandComp: 0.6, levelMax: 3.5, levelTau: 3.1 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'phalanxDistal5.tip', 'metatarsalHead1', 'metatarsalHead5', 'fifthMetatarsalStyloid', 'medialCalcanealTubercle'],
     geometry(P) {
       const target = landmark(P, ['joint.cuneocuboid', 'cuboidTuberosity'], [-0.02, 0.12, 0.45]);
@@ -93,7 +97,9 @@ export const VIEWS = {
   },
   'ankle-ap': {
     label: 'Ankle, AP, weight-bearing',
-    region: 'ankle', fieldMm: [160, 190], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: { bandComp: 0.8 },
+    // the ankle views are shown at a lower level than the foot views (the distal tibia and the
+    // overlap of the fibula would otherwise burn out): toe of the curve moved up, a wider curve
+    region: 'ankle', fieldMm: [160, 190], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: ANKLE_LOOK,
     geometry(P) {
       const target = ankleCentre(P);
       const g = wallDetector(target, [0, 0, -1], { u: [1, 0, 0], v: [0, -1, 0], plane: -0.06, centerUV: null });
@@ -103,7 +109,7 @@ export const VIEWS = {
   },
   'ankle-mortise': {
     label: 'Ankle, mortise (internal rotation until the intermalleolar line is parallel to the detector)',
-    region: 'ankle', fieldMm: [160, 190], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: { bandComp: 0.8 },
+    region: 'ankle', fieldMm: [160, 190], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: ANKLE_LOOK,
     geometry(P) {
       const target = ankleCentre(P);
       const ang = VIEWS['ankle-mortise'].angle(P);
@@ -121,7 +127,7 @@ export const VIEWS = {
   },
   'ankle-lat': {
     label: 'Ankle, lateral (mediolateral)',
-    region: 'ankle', fieldMm: [200, 200], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 },
+    region: 'ankle', fieldMm: [200, 200], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: { levelMax: 3.4, levelTau: 2.9 },
     fit: ['calcanealTuberosityPosterior', 'talarHead', 'joint.calcaneocuboid', 'navicularTuberosity'],
     fitAxes: 'u',
     geometry(P) {
@@ -137,21 +143,24 @@ export const VIEWS = {
     fit: ['metatarsalHead1', 'metatarsalHead5', 'sesamoidMedial', 'metatarsalHeadPlantar1', 'metatarsalHeadPlantar5'],
     geometry(P) {
       const head1 = landmark(P, ['metatarsalHead1', 'metatarsal-1-head'], [0.115, 0.05, 0.71]);
-      const dec = 12 * DEG;
-      // beam runs from the toes towards the heel, tangential to the plantar surface of the heads
-      const dir = v3.norm([0, -Math.sin(dec), -Math.cos(dec)]);
-      const target = [0.0, head1[1] - 0.005, head1[2]];
+      // the toes are dorsiflexed and the beam runs from the toes towards the heel, rising 6° (about
+      // 15° to the first metatarsal, which declines about 21°), tangential to the plantar surface of
+      // the sesamoids and the heads
+      const rise = 6 * DEG;
+      const dir = v3.norm([0, Math.sin(rise), -Math.cos(rise)]);
+      const target = [0.0, 10 * MM, head1[2]];
       // seen from the toes (the tube side): image up = dorsal, medial on the viewer's right
       const g = obliqueDetector(target, dir, [1, 0, 0], v3.norm(v3.cross(dir, [1, 0, 0])), 0.3, null);
       // the toes are dorsiflexed out of the beam and the heel is lifted in the real projection:
-      // integrate only a slab from 40 mm behind the heads to the metatarsophalangeal joints
-      g.slab = { n: [0, 0, 1], min: head1[2] - 40 * MM, max: head1[2] + 9 * MM };
+      // integrate a slab from 75 mm behind the heads to the metatarsophalangeal joints, each end
+      // ramped over 12 mm so no bone is cut off with a sharp edge
+      g.slab = { n: [0, 0, 1], min: head1[2] - 75 * MM, max: head1[2] + 9 * MM, ramp: 12 * MM };
       return g;
     },
   },
   'calcaneal-axial': {
     label: 'Hindfoot, calcaneal axial (Harris), weight-bearing, 45°',
-    region: 'hindfoot', fieldMm: [110, 160], pixelMm: 0.15, leg: { top: 0.5, fadeMm: 40 }, look: { bandComp: 0.8 },
+    region: 'hindfoot', fieldMm: [110, 160], pixelMm: 0.15, leg: { top: 0.42, fadeMm: 30 }, look: { ...ANKLE_LOOK, bandComp: 0.6 },
     fit: ['calcanealTuberosityLower', 'calcanealTuberosityPosterior', 'sustentaculumTali', 'peronealTubercle', 'joint.subtalarPosterior', 'medialCalcanealTubercle'],
     geometry(P) {
       const a = landmark(P, ['calcanealTuberosityMiddle'], [-0.005, 0.05, 0.03]);
@@ -305,8 +314,10 @@ export function muVolume(vol, tissues, phantom) {
     const l2 = labels2[i];
     let a = table[l1], b = table[l2];
     if (isC[l1] || isC[l2]) {
-      // bone volume fraction 0.12..0.42 following the texture
-      const bv = 0.1 + 0.34 * (trab[i] / 255);
+      // bone volume fraction about 0.15..0.30 following the texture, going continuously to zero
+      // (marrow) where the phantom thins the trabeculae out toward a medullary canal
+      const tx = trab[i] / 255;
+      const bv = 0.12 * Math.min(1, tx / 0.12) + 0.18 * tx;
       const mc = muMarrow * (1 - bv) + muTrab * bv;
       if (isC[l1]) a = mc;
       if (isC[l2]) b = mc;
@@ -348,13 +359,15 @@ function integrateRows(job) {
         if (tb < t1) t1 = tb;
         if (t0 >= t1) ok = false;
       }
+      let s0 = 0, ds = 0;
+      const ramp = slab && slab.ramp ? slab.ramp : 0;
       if (ok && slab) {
-        // slab along a model-space normal: s = (p - 0) . n in model units
+        // slab along a model-space normal: s = (p - 0) . n in model units, optionally with soft ends
         const sn = slab.n;
-        const s0 = (origin[0] + ox * h) * sn[0] + (origin[1] + oy * h) * sn[1] + (origin[2] + oz * h) * sn[2];
-        const ds = (dx * sn[0] + dy * sn[1] + dz * sn[2]) * h;
+        s0 = (origin[0] + ox * h) * sn[0] + (origin[1] + oy * h) * sn[1] + (origin[2] + oz * h) * sn[2];
+        ds = (dx * sn[0] + dy * sn[1] + dz * sn[2]) * h;
         if (Math.abs(ds) > 1e-12) {
-          let ta = (slab.min - s0) / ds, tb = (slab.max - s0) / ds;
+          let ta = (slab.min - ramp - s0) / ds, tb = (slab.max + ramp - s0) / ds;
           if (ta > tb) { const t = ta; ta = tb; tb = t; }
           if (ta > t0) t0 = ta;
           if (tb < t1) t1 = tb;
@@ -375,6 +388,11 @@ function integrateRows(job) {
           // patient position would carry the leg out of the beam); above the baked top the top
           // cross-section is extruded
           if (fy > legEnd - legFade) wt = fy >= legEnd ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * (fy - legEnd + legFade) / legFade);
+          if (ramp > 0) {
+            const s = s0 + ds * t;
+            const e = Math.min(s - slab.min + ramp, slab.max + ramp - s) / (2 * ramp);
+            if (e < 1) wt *= e <= 0 ? 0 : e * e * (3 - 2 * e);
+          }
           if (fy > jTop) fy = jTop;
           const i = fx | 0, j = fy | 0, k = fz | 0;
           if (i < 0 || j < 0 || k < 0 || i >= nx - 1 || j >= ny - 1 || k >= nz - 1) continue;
@@ -478,22 +496,29 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
     big = blur(D, w, h, (look.rangeMm ?? 20) / pixelMm);
   }
   const small = blur(D, w, h, 1.2 / pixelMm);
-  const us = look.unsharp ?? 0.7;
+  // unsharp mask: a broad (2.5 mm) and gentle edge enhancement
+  const usBlur = blur(D, w, h, (look.unsharpMm ?? 2.5) / pixelMm);
+  const us = look.unsharp ?? 0.3;
   const Lmax = look.levelMax ?? 3.1, tau = look.levelTau ?? 2.6;
   const out = new Float32Array(N);
-  const D0 = look.d0 ?? 2.7, W = look.width ?? 1.5, detail = look.detail ?? 1.3;
+  const D0 = look.d0 ?? 2.7, W = look.width ?? 1.5, detail = look.detail ?? 1.05;
   const toe = 1 / (1 + Math.exp((D0 / W) * 2.2));
   // any tissue in the beam is lifted off the air level (screen blend, saturating at about 1 cm of
   // soft tissue), so thin soft tissue next to bone stays a grey silhouette after the large-scale
   // level is taken out
-  const lift = look.softLift ?? 0.24;
+  const lift = look.softLift ?? 0.3;
   for (let i = 0; i < N; i++) {
     // the large-scale level saturates (thin parts lifted, thick overlaps held below white) and the
     // local deviation from it is amplified, as in multi-scale radiograph processing
     const bb = big[i];
     const level = Lmax * (1 - Math.exp(-bb / tau));
     let d = level + detail * (D[i] - bb);
-    d += us * (D[i] - small[i]);
+    // the edge enhancement acts inside the body only and is limited, so the skin line gets no
+    // dark halo in the air and no bright overshoot
+    const m = Math.min(D[i], usBlur[i]);
+    const inBody = m <= 0.08 ? 0 : m >= 0.5 ? 1 : ((m - 0.08) / 0.42) ** 2 * (3 - 2 * (m - 0.08) / 0.42);
+    const e = D[i] - usBlur[i];
+    d += us * inBody * (e < -0.3 ? -0.3 : e > 0.3 ? 0.3 : e);
     // film-like characteristic curve: toe, linear part, shoulder
     const x = (d - D0) / W;
     let v = 1 / (1 + Math.exp(-x * 2.2));

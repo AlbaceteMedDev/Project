@@ -15,8 +15,8 @@
  *
  * Distal leg (to 15 cm above the floor): soleus in front of the Achilles; the deep posterior
  * compartment (flexor hallucis longus, the lowest belly, reaching the ankle joint; flexor digitorum
- * longus; tibialis posterior high); peroneus brevis behind the fibula to just above the malleolar
- * groove; anterior compartment extensor hallucis longus and extensor digitorum longus with peroneus
+ * longus; tibialis posterior high); soleus to 5-6 cm above the Achilles insertion; peroneus brevis
+ * behind the fibula into the retromalleolar groove; the bellies end at staggered levels; anterior compartment extensor hallucis longus and extensor digitorum longus with peroneus
  * tertius (bellies to just above the ankle), tibialis anterior tendinous at this level.
  */
 
@@ -35,11 +35,12 @@ export function buildMuscles(A) {
   const pbAt = (dy, out) => probe('fibula', lm('fibulaRetromalleolarGroove', [dy > 25 ? 6 : 5, dy, dy > 25 ? 7 : 6]), [-0.4, 0, -1], out);
   M('soleus-distal', 'Soleus (distal belly)', {
     up: [0, 0, 1], fill: 4, layer: 3,
-    path: [P({ within: lm(tA, [-3, 12, -36]), minDepth: 9 }, [6.5, 16]), P({ within: lm(tA, [-3, -14, -38]), minDepth: 8 }, [4.5, 12]), P(lm(tD, [-3, 13, -40.5]), [2.0, 8])],
+    // its fibres reach to 5-6 cm above the insertion of the Achilles, thinning in front of it
+    path: [P({ within: lm(tA, [-3, 12, -36]), minDepth: 9 }, [6.5, 16]), P({ within: lm(tA, [-3, -14, -38]), minDepth: 8 }, [4.5, 12]), P(lm(tD, [-3, -3, -41]), [3.0, 9.5]), P(lm(tD, [-3, -21, -42.5]), [1.1, 4.5])],
   });
   M('flexor-hallucis-longus-muscle', 'Flexor hallucis longus (belly)', {
     up: [0, 0, 1], fill: 4, layer: 4,
-    path: [P(lm(tA, [-17, 12, -22]), [7, 11]), P(lm(tA, [-13, -14, -22]), [7.5, 11]), P(lm(tD, [-7, 6, -22]), [5.5, 9]), P(lm('flexorHallucisLongusGrooveTalus', [-2, 26, -8]), [3.8, 6.5]), P(lm('flexorHallucisLongusGrooveTalus', [-1, 16, -6]), [2.0, 3])],
+    path: [P(lm(tA, [-17, 12, -22]), [7, 11]), P(lm(tA, [-13, -14, -22]), [7.5, 11]), P(lm(tD, [-7, 6, -22]), [5.5, 9]), P(lm('flexorHallucisLongusGrooveTalus', [-2, 26, -8]), [3.8, 6.5]), P(lm('flexorHallucisLongusGrooveTalus', [-1, 17, -6.5]), [2.6, 4]), P(lm('flexorHallucisLongusGrooveTalus', [-0.5, 10, -5]), [1.2, 1.8])],
   });
   M('flexor-digitorum-longus-muscle', 'Flexor digitorum longus (belly)', {
     up: [0, 0, 1], fill: 3.5, layer: 4,
@@ -57,7 +58,9 @@ export function buildMuscles(A) {
       P({ within: pbAt(50, 5.0), minDepth: 7 }, [4.3, 6.5]),
       P({ within: pbAt(36, 4.6), minDepth: 6.5 }, [4.0, 6.0]),
       P(pbAt(19, 3.6), [2.8, 4.5]),
-      P(probe('fibula', lm('fibulaRetromalleolarGroove', [0.5, 4, 1]), [-0.4, 0, -1], 3.0), [1.3, 2]),
+      // the lowest fibres reach the groove behind the malleolus, a little above its tip
+      P(probe('fibula', lm('fibulaRetromalleolarGroove', [0.5, 4, 1]), [-0.4, 0, -1], 3.0), [2.0, 3]),
+      P(probe('fibula', lm('fibulaRetromalleolarGroove', [0.5, -9, 1]), [-0.4, 0, -1], 2.6), [0.8, 1.2]),
     ],
   });
   M('extensor-hallucis-longus-muscle', 'Extensor hallucis longus (belly)', {

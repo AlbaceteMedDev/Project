@@ -83,17 +83,20 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
 - Metal: the metal mask is forward projected to a small sinogram, given a nonlinear
   (beam-hardening-like) error, ramp filtered and back projected to give streaks and dark bands,
   added to the slice.
-- Series: sagittal (3 mm), axial (4 mm), coronal (7 mm), each with both windows.
+- Series: sagittal (3 mm), axial (4 mm, 160 mm field), coronal (3 mm), each with both windows.
 
 ### MRI (`modalities/mri.mjs`)
 
 - Per tissue: water proton density, T1, T2 and fat fraction (`MR` table, 1.5 T values); fat uses
   T1 290 ms / T2 120 ms. Signal = water·(1 - e^(-TR/T1))·e^(-TE/T2) + fat term, STIR uses the
-  inversion recovery magnitude; fat saturation removes 95 % of the fat term.
+  inversion recovery magnitude; fat saturation removes 87 % (PD) and 92 % (T2) of the fat term
+  (clinical fat suppression is incomplete). Cancellous bone: marrow fat in proportion to the
+  trabecular texture, so T1 marrow is 85-95 % of subcutaneous fat.
 - Sequences: T1 (TR 550 / TE 12), PD fat-sat (TR 3000 / TE 35), T2 fat-sat (TR 4000 / TE 75),
   STIR (TI 190). Atlas series use T1 and PD fat-sat.
-- 3 mm slice thickness, k-space style blur and mild ringing, surface-coil falloff with depth from
-  the skin (chamfer distance), Rician noise, metal void with a bright pile-up rim, feathery fat
+- 3 mm slice thickness, k-space style blur (0.4 mm) and mild ringing, surface-coil falloff with
+  depth from the skin (0.88 + 0.12·e^(-d/45 mm)), a smooth ±6 % bias field over about 60 mm,
+  Rician noise (T1 σ 0.03, PD fat-sat 0.025), nothing above the top of the phantom, metal void with a bright pile-up rim, feathery fat
   streaks in muscle. Each sequence is scaled to its reference tissue (fat for T1, fluid for the
   fluid-sensitive sequences).
 
@@ -103,9 +106,14 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
   phantom's analytic `tissueAt` (no voxels), so fascia and tendon edges stay sharp.
 - Per tissue: scatter strength, attenuation, acoustic impedance and a texture (fibrillar tendon,
   lobulated fat with septa, fat pad, pennate muscle, fascicular nerve).
-- Complex Gaussian scatterers convolved with a Gaussian PSF (lateral width grows away from the
-  focus), specular echoes at impedance steps weighted by how flat the interface is to the beam,
-  round-trip attenuation, TGC, focal gain, mild compounding, 58 dB log compression.
+- Complex Gaussian scatterers convolved with a Gaussian PSF (axial σ 0.1 mm, lateral σ 0.25 mm at
+  the focus, growing away from it), specular echoes at impedance steps weighted by how flat the
+  interface is to the beam (normals from an impedance field smoothed over 0.35 mm; tendon and
+  ligament surfaces twice as strong), round-trip attenuation, TGC, focal gain, mild compounding,
+  a speckled noise floor 45 dB below the top of the range, 58 dB log compression. Tendon and
+  ligament: fascicles 0.3-0.4 mm across, correlated over about 20 mm along the fibres. Fat:
+  lobules flattened along the skin, about half of the septa interrupted. Air beyond the far side
+  of a thin part stops the beam.
 - 640 × 480 canvas, image centred, depth ticks every 5 mm on the right (the only marks in the
   pixels). Gain is set from the median echo of the soft tissue in view, so every probe position
   has the same overall brightness. Probes: plantar fascia long axis, Achilles long axis, ATFL long axis, third interspace

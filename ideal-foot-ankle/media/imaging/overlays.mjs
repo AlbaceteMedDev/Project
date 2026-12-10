@@ -145,36 +145,71 @@ function tidyName(name) {
 }
 
 /** Greedy placement: keep anchors at least minDist apart, by priority. */
-function declutter(cands, minDist, max) {
+function declutter(cands, minDist, max, reject = null) {
   cands.sort((a, b) => b.score - a.score);
   const out = [];
   for (const c of cands) {
     if (out.length >= max) break;
-    if (out.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < minDist)) continue;
-    out.push(c);
+    // the first anchor that is clear of the labels already placed (and not rejected) wins
+    const opts = [[c.x, c.y], ...(c.alts || [])];
+    const at = opts.find(([x, y]) => !(reject && reject(x, y)) && !out.some((o) => Math.hypot(o.x - x, o.y - y) < minDist));
+    if (!at) continue;
+    out.push({ ...c, x: at[0], y: at[1] });
   }
   return out.map(({ id, text, x, y }) => ({ id, text, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }));
 }
 
+/** Image test for label anchors: true where the radiograph is burnt out or blank around (x, y). */
+function blownOrBlank(image) {
+  if (!image || !image.img) return null;
+  const { img, w, h } = image;
+  const full = img instanceof Uint16Array ? 65535 : img instanceof Float32Array || img instanceof Float64Array ? 1 : 255;
+  return (x, y) => {
+    let sum = 0, n = 0;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+      const px = Math.round(x) + dx, py = Math.round(y) + dy;
+      if (px < 0 || py < 0 || px >= w || py >= h) continue;
+      sum += img[py * w + px] / full; n++;
+    }
+    const m = n ? sum / n : 0;
+    return m > 0.95 || m < 0.04;
+  };
+}
+
 /** Labels for a projection image (radiograph): structure centroids projected, inside the image. */
-export function projectionLabels(ctx, survey, geom, { visible = VISIBLE.xray, max = 30, minDist = null, exclude = [] } = {}) {
+export function projectionLabels(ctx, survey, geom, { visible = VISIBLE.xray, max = 30, minDist = null, exclude = [], image = null } = {}) {
   const sdf = ctx.phantom.sdf || {};
   const cands = [];
+  const m = 12;
+  const inside = ([x, y]) => x > m && y > m && x < geom.w - m && y < geom.h - m;
   for (const s of Object.values(survey)) {
     if (!visible.has(s.group) || exclude.includes(s.id)) continue;
-    // anchor: the deepest interior point (inside even for curved bones)
-    const p = s.deepest || s.centroid;
-    const [x, y] = geom.project(p);
-    const m = 12;
-    if (!(x > m && y > m && x < geom.w - m && y < geom.h - m)) continue;
+    if (!sdf[s.id]) continue;
+    const f = sdf[s.id];
+    // anchors: the deepest interior point (inside even for curved bones), then points inside the
+    // structure along its axis, for a bone overlapped by a neighbour in this projection
+    const pts = [s.deepest || s.centroid, s.centroid];
+    for (const t of [0.5, -0.5, 0.25, -0.25, 0.7, -0.7]) {
+      const q = v3.add(s.centroid, v3.mul(s.axis, (t > 0 ? s.along[1] : -s.along[0]) * t));
+      if (f(q[0], q[1], q[2]) < 0) pts.push(q);
+    }
+    // a radiograph integrated over a slab (sesamoid axial) shows only what lies in the slab: the
+    // anchor must be in the slab by 1 mm and 1 mm deep in the structure
+    const inSlab = (p) => {
+      if (!geom.slab) return true;
+      const sv = v3.dot(p, geom.slab.n);
+      return sv >= geom.slab.min + 1 * MM && sv <= geom.slab.max - 1 * MM && f(p[0], p[1], p[2]) < -1 * MM;
+    };
+    const proj = pts.filter(inSlab).map((p) => geom.project(p)).filter(inside);
+    if (!proj.length) continue;
     // projected size for priority
     const a = geom.project(v3.add(s.centroid, v3.mul(s.axis, s.along[1])));
     const bq = geom.project(v3.add(s.centroid, v3.mul(s.axis, s.along[0])));
     const len = Math.hypot(a[0] - bq[0], a[1] - bq[1]);
-    if (!sdf[s.id]) continue;
-    cands.push({ id: s.id, text: tidyName(s.name), x, y, score: (GROUP_PRIORITY[s.group] || 1) * 10 + Math.min(40, len / 8) });
+    cands.push({ id: s.id, text: tidyName(s.name), x: proj[0][0], y: proj[0][1], alts: proj.slice(1), score: (GROUP_PRIORITY[s.group] || 1) * 10 + Math.min(40, len / 8) });
   }
-  return declutter(cands, minDist ?? Math.hypot(geom.w, geom.h) * 0.025, max);
+  // no label on a part of the film that is burnt out or blank (a structure not seen there)
+  return declutter(cands, minDist ?? Math.hypot(geom.w, geom.h) * 0.025, max, blownOrBlank(image));
 }
 
 /** Cross-section samples of a structure in a plane: returns { n, area mm2, anchor [px,py], depth }. */
@@ -205,12 +240,12 @@ function crossSection(f, plane, s, stepPx) {
 }
 
 /** Labels for a slice: structures cut by the plane, anchored at their deepest in-plane point. */
-export function sliceLabels(ctx, survey, plane, { visible = VISIBLE.mri, max = 14, minAreaMm2 = 6, minDist = null, exclude = [] } = {}) {
+export function sliceLabels(ctx, survey, plane, { visible = VISIBLE.mri, max = 14, minAreaMm2 = 6, minDist = null, exclude = [], prefer = [], drop = [] } = {}) {
   const sdf = ctx.phantom.sdf || {};
   const stepPx = Math.max(2, Math.round(1.0 / plane.pixelMm));
   const cands = [];
   for (const s of Object.values(survey)) {
-    if (!visible.has(s.group) || exclude.includes(s.id)) continue;
+    if (!visible.has(s.group) || exclude.includes(s.id) || drop.some((re) => re.test(s.id))) continue;
     const f = sdf[s.id];
     if (!f) continue;
     const cs = crossSection(f, plane, s, stepPx);
@@ -220,13 +255,14 @@ export function sliceLabels(ctx, survey, plane, { visible = VISIBLE.mri, max = 1
     const [x, y] = cs.anchor;
     const m = 6;
     if (!(x > m && y > m && x < plane.w - m && y < plane.h - m)) continue;
-    cands.push({ id: s.id, text: tidyName(s.name), x, y, score: (GROUP_PRIORITY[s.group] || 1) * 10 + Math.min(30, Math.sqrt(cs.area)) });
+    const bonus = prefer.reduce((b, [re, v]) => (re.test(s.id) ? Math.max(b, v) : b), 0);
+    cands.push({ id: s.id, text: tidyName(s.name), x, y, score: (GROUP_PRIORITY[s.group] || 1) * 10 + Math.min(30, Math.sqrt(cs.area)) + bonus });
   }
   return declutter(cands, minDist ?? plane.w * 0.06, max);
 }
 
 /** Labels for an ultrasound image: structures cut by the image plane inside the B-mode area. */
-export function usLabels(ctx, survey, us, { visible = VISIBLE.us, max = 8, minAreaMm2 = 3 } = {}) {
+export function usLabels(ctx, survey, us, { visible = VISIBLE.us, max = 8, minAreaMm2 = 3, prefer = [], drop = [], depthMm = {} } = {}) {
   const L = us.layout;
   const plane = {
     w: Math.round(L.iw), h: Math.round(L.ih), pixelMm: 1 / L.scale,
@@ -234,7 +270,7 @@ export function usLabels(ctx, survey, us, { visible = VISIBLE.us, max = 8, minAr
     pixelToModel: (px, py) => us.frame.at((px + 0.5) / L.scale - L.widthMm / 2, (py + 0.5) / L.scale),
     modelToPixel: (p) => { const [a, d, o] = us.frame.toPlane(p); return [(a + L.widthMm / 2) * L.scale - 0.5, d * L.scale - 0.5, o]; },
   };
-  const labels = sliceLabels(ctx, survey, plane, { visible, max: max * 2, minAreaMm2, minDist: plane.w * 0.1 });
+  const labels = sliceLabels(ctx, survey, plane, { visible, max: max * 2, minAreaMm2, minDist: plane.w * 0.1, prefer, drop });
   // soft tissue in the acoustic shadow of a bone is not seen: no label there (bones keep theirs)
   const G = us.grid, cls = ctx.tissues && ctx.tissues.cls;
   const BONY = new Set(['cortical', 'cancellous', 'marrow']);
@@ -246,6 +282,15 @@ export function usLabels(ctx, survey, us, { visible = VISIBLE.us, max = 8, minAr
     for (let k = 0; k < r - 1; k++) if (cls[G.tis[k * G.nL + c]] === 'cortical') return true;
     return false;
   };
+  // a layer named at a set depth under the skin (the heel fat pad at 7 mm), where it is there
+  for (const l of labels) {
+    const dm = depthMm[l.id];
+    const f = (ctx.phantom.sdf || {})[l.id];
+    if (!dm || !f) continue;
+    const y = dm * L.scale - 0.5 + (us.frame.gap ? us.frame.gap((l.x + 0.5) / L.scale - L.widthMm / 2) * L.scale : 0);
+    const p = plane.pixelToModel(l.x, y);
+    if (f(p[0], p[1], p[2]) < 0) l.y = y;
+  }
   return labels.filter((l) => !shadowed(l.x, l.y)).slice(0, max)
     .map((l) => ({ ...l, x: Math.round((l.x + L.x0) * 10) / 10, y: Math.round((l.y + L.y0) * 10) / 10 }));
 }

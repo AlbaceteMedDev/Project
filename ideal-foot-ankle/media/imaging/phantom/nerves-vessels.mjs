@@ -63,8 +63,9 @@ export function buildNervesVessels(A) {
   const cpdnStart = [null, lm('metatarsalBase1PlantarLateral', [2, -8, 6]), lm('metatarsalBase1PlantarLateral', [-1, -8.5, 7]), lm('metatarsalBase1PlantarLateral', [-4, -9, 8]), lm('metatarsalBase4', [-2, -18.5, 6])];
   for (let n = 1; n <= 4; n++) {
     N(`common-plantar-digital-nerve-${n}`, `Common plantar digital nerve ${n}`, {
-      r: [1.0, 1.1], up: [0, 1, 0],
-      path: [P(cpdnStart[n], 1.1), P({ within: space(n, -5.5, -24), minDepth: 7 }), P({ within: space(n, -4.2, -9), minDepth: 5.5 }), P({ within: space(n, -3.9, 0), minDepth: 4.8 }), P({ within: space(n, -3.6, 9), minDepth: 4.5 }, [0.95, 1.05])],
+      // 2.4-3 mm across at the level of the heads (sonographic normal about 2-3 mm)
+      r: [1.2, 1.4], up: [0, 1, 0],
+      path: [P(cpdnStart[n], 1.1), P({ within: space(n, -5.5, -24), minDepth: 7 }), P({ within: space(n, -4.2, -9), minDepth: 5.5 }), P({ within: space(n, -3.9, 0), minDepth: 4.8 }, [1.25, 1.45]), P({ within: space(n, -3.6, 9), minDepth: 4.5 }, [1.1, 1.25])],
     });
     for (const [toe, s, side] of [[n, -1, 'lateral'], [n + 1, 1, 'medial']]) {
       N(`proper-plantar-digital-nerve-${toe}-${side}`, `Proper plantar digital nerve, ${side} side of toe ${toe}`, {

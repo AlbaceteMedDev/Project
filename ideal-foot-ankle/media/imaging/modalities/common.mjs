@@ -146,7 +146,7 @@ export function lut(table, tissues, fallback = 0) {
 
 /** Linear attenuation at an effective ~35 keV (foot technique, 55-60 kVp), per cm. */
 export const XRAY_MU = {
-  air: 0, skin: 0.36, fat: 0.27, fatpad: 0.28, septum: 0.34, muscle: 0.34, tendon: 0.37, ligament: 0.37, fascia: 0.37, plate: 0.37,
+  air: 0, skin: 0.36, fat: 0.21, fatpad: 0.24, septum: 0.34, muscle: 0.34, tendon: 0.37, ligament: 0.37, fascia: 0.37, plate: 0.37,
   cortical: 2.2, cancellous: 0.62, marrow: 0.29, cartilage: 0.37, fluid: 0.33, nerve: 0.34, artery: 0.35, vein: 0.35,
   nailplate: 0.5, nailbed: 0.36, nailmatrix: 0.36, nailfold: 0.36, marrowedema: 0.62, edema: 0.33,
   tendinosis: 0.36, neuroma: 0.35, bursa: 0.33, osteophyte: 2.0, fracture: 0.45, callusimm: 0.55,
@@ -179,11 +179,11 @@ export const MR = {
   fascia: [0.15, 600, 2, 0],
   plate: [0.22, 700, 4, 0],
   cortical: [0.05, 1000, 0.6, 0],
-  cancellous: [0.9, 1000, 40, 0.9],
+  cancellous: [0.97, 1000, 40, 0.9],
   marrow: [0.95, 1000, 40, 0.93],
   cartilage: [0.78, 1050, 42, 0],
   fluid: [1.0, 3200, 1600, 0],
-  nerve: [0.75, 1050, 70, 0.2],
+  nerve: [0.75, 1050, 50, 0.2],
   artery: [0.02, 1500, 50, 0], // fast flow: a flow void on spin echo
   vein: [0.85, 1400, 250, 0],
   nailplate: [0.05, 800, 1, 0],

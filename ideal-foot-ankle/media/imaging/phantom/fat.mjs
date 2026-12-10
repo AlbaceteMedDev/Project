@@ -11,7 +11,7 @@
  *   the deep transverse metatarsal ligaments in spaces 1-4.
  */
 
-import { MM, Ellipsoid, frame, smoothstep, add } from './sdf.mjs';
+import { MM, Ellipsoid, frame, smoothstep, add, vnoise } from './sdf.mjs';
 import { TISSUES } from './tissues.mjs';
 
 const lm = (name, off) => (off ? [name, off] : name);
@@ -102,7 +102,14 @@ export function buildFat(A, ctx) {
       if (depth < superficialMm) c = smallCellMm;
     }
     const s = 1 / (c * MM);
-    const e = cellEdge(x * s, (y * s) / stretchY, z * s, seed + (c === cellMm ? 0 : 17));
+    // the cell coordinates are warped by a smooth noise of about the cell size, so the septa
+    // curve (the U-shaped and whorled compartments of the heel pad), not straight polygon walls
+    let X = x * s, Y = (y * s) / stretchY, Z = z * s;
+    const q = 0.55;
+    X += q * vnoise(X * 0.45, Y * 0.45, Z * 0.45, seed + 101);
+    Y += q * vnoise(X * 0.45 + 3.7, Y * 0.45, Z * 0.45, seed + 102);
+    Z += q * vnoise(X * 0.45, Y * 0.45 + 5.1, Z * 0.45, seed + 103);
+    const e = cellEdge(X, Y, Z, seed + (c === cellMm ? 0 : 17));
     return e * c < wallMm ? SEPTUM : PAD;
   };
   const pad = (id, name, o) => A.custom(id, { name, tissue: 'fatPad', group: 'fat', system: 'fat', layer: 2, ...o });
@@ -129,7 +136,9 @@ export function buildFat(A, ctx) {
   kag('kagers-fat-pad-bursal-wedge', "Kager's fat pad, retrocalcaneal (bursal) wedge", lm('calcanealPosterosuperior', [3.5, 8, 4.5]), [6.5, 7.5, 2.6]);
   A.sac('retrocalcaneal-bursa', {
     name: 'Retrocalcaneal bursa', tissue: 'bursa', group: 'bursa', system: 'bursa', layer: 3,
-    at: lm('calcanealTuberosityUpper', [3, 0.5, -0.45]), rMm: [5.5, 4.5, 0.55], u: [1, 0, 0], up: [0, 1, 0],
+    // on the upper third of the posterior tuberosity (y 34-44 mm), about 1 mm thick, 12 wide, along
+    // the sloping bone surface
+    at: lm('calcanealTuberosityUpper', [3, -3, -1.0]), rMm: [6, 4.8, 0.5], u: [1, 0, 0], up: [0, 0.984, 0.177],
   });
   for (let n = 1; n <= 4; n++) {
     A.sac(`intermetatarsal-bursa-${n}`, {

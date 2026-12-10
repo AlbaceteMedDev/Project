@@ -229,8 +229,8 @@ async function buildXray(S, vol, ctx, survey, out, opt) {
   const r = await renderXray(vol, ctx, S.view, { draft: opt.draft, threads: opt.threads });
   const dir = seriesDir(out, S.id);
   await writeGray(join(dir, '000.png'), r.img, r.w, r.h);
-  const geom = { kind: 'projection', w: r.w, h: r.h, project: r.proj.project, pixelMm: r.proj.pixelMm, magnification: r.proj.magnification };
-  const labels = projectionLabels(ctx, survey, geom, { visible: VISIBLE.xray, exclude: S.labelExclude || [] });
+  const geom = { kind: 'projection', w: r.w, h: r.h, project: r.proj.project, pixelMm: r.proj.pixelMm, magnification: r.proj.magnification, slab: r.proj.slab };
+  const labels = projectionLabels(ctx, survey, geom, { visible: VISIBLE.xray, exclude: S.labelExclude || [], image: { img: r.img, w: r.w, h: r.h } });
   const measures = [];
   for (const m of S.measures || []) {
     const fn = { hva: hvAngle, ima: imAngle, meary: mearyAngle, 'calcaneal-pitch': calcanealPitch, 'tn-coverage': tnCoverage, 'fracture-gap': fractureGap }[m];
@@ -254,7 +254,7 @@ function keyIndex(planes, key) {
 
 async function buildCt(S, vol, ctx, survey, out, opt) {
   const g = S.geometry(ctx.phantom, survey);
-  let planes = seriesPlanes({ plane: S.plane, fovMm: S.fovMm, centre: g.centre, range: g.range, spacingMm: S.spacingMm, size: 448 });
+  let planes = seriesPlanes({ plane: S.plane, fovMm: S.fovMm, centre: g.centre, range: g.range, spacingMm: S.spacingMm, size: 448, u: g.u, v: g.v });
   const hu = renderCtStack(vol, ctx, planes, { draft: opt.draft, seedSalt: S.id });
   const key = keyIndex(planes, g.key);
   const res = [];
@@ -280,7 +280,7 @@ async function buildCt(S, vol, ctx, survey, out, opt) {
 
 async function buildMri(S, vol, ctx, survey, out, opt) {
   const g = S.geometry(ctx.phantom, survey);
-  const planes = seriesPlanes({ plane: S.plane, fovMm: S.fovMm, centre: g.centre, range: g.range, spacingMm: S.spacingMm, size: 448 });
+  const planes = seriesPlanes({ plane: S.plane, fovMm: S.fovMm, centre: g.centre, range: g.range, spacingMm: S.spacingMm, size: 448, u: g.u, v: g.v });
   const imgs = renderMriStack(vol, ctx, planes, S.sequences, { draft: opt.draft, seedSalt: S.id });
   const key = keyIndex(planes, g.key);
   const res = [];
@@ -306,7 +306,7 @@ async function buildUs(S, ctx, survey, out, opt) {
   const dir = seriesDir(out, S.id);
   await writeGray(join(dir, '000.png'), r.img, r.w, r.h);
   const geom = { kind: 'us', w: r.w, h: r.h, project: r.project, unproject: r.unproject, layout: r.layout };
-  const labels = usLabels(ctx, survey, r, {});
+  const labels = usLabels(ctx, survey, r, PROBES[S.probe].labels || {});
   const measures = [];
   for (const m of S.measures || []) {
     const v = usMeasure(m, ctx, survey, geom, r);
@@ -386,7 +386,11 @@ async function buildSection(S, ctx, survey, out, opt) {
   const structs = sliceLabels(ctx, survey, r.plane, { visible: VISIBLE.section, max: 6, minAreaMm2: 1 });
   // structure labels only where no layer label already names the tissue (the bone is a layer)
   const boneLayer = r.layers.some((l) => l.id === 'cortical');
-  const labels = [...r.layers.map((l) => ({ id: 'layer-' + l.id, text: l.text, x: l.x, y: l.y })), ...structs.filter((s) => !/nail|skin/i.test(s.id) && !(boneLayer && /phalanx|metatarsal|sesamoid/i.test(s.text)))];
+  // the bone layers carry the name of the bone they belong to
+  const bone = structs.find((s) => /phalanx|metatarsal|sesamoid|calcaneus/i.test(s.text));
+  const BONE_LAYERS = new Set(['cortical', 'cancellous', 'marrow']);
+  const layerText = (l) => (bone && BONE_LAYERS.has(l.id) ? `${bone.text}: ${l.text.charAt(0).toLowerCase()}${l.text.slice(1)}` : l.text);
+  const labels = [...r.layers.map((l) => ({ id: 'layer-' + l.id, text: layerText(l), x: l.x, y: l.y })), ...structs.filter((s) => !/nail|skin/i.test(s.id) && !(boneLayer && /phalanx|metatarsal|sesamoid/i.test(s.text)))];
   return {
     id: S.id, modality: 'section', view: SECTIONS[S.section].label, plane: null, sequence: null, window: null,
     width: r.w, height: r.h, pixelSpacingMm: r.plane.pixelMm, sliceSpacingMm: null, slices: 1, keySlice: 0,

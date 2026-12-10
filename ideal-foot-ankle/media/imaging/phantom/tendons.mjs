@@ -51,19 +51,26 @@ export function buildTendons(A) {
 
   /* ---------- Achilles ---------- */
   const ach = T('calcaneal-tendon', 'Calcaneal tendon (Achilles)', {
-    up: [0, 0, 1],
+    // the course is set by its points (clear of the calcaneus above the insertion): the repulsion
+    // from bone would push the wide flat end sideways off the rounded tuberosity
+    up: [0, 0, 1], noRepel: true,
     path: [
       P(lm('tibia.axisProximal', [-3, 10, -48.1]), [2.5, 9.2]),
       P(lm('tibia.axisDistal', [-3, 13, -49.4]), [2.7, 7.8]),
       P(lm('calcanealTuberosityUpper', [3, 48, 6.3]), [2.75, 6.8]),
       P(lm('calcanealTuberosityUpper', [3, 28, 4.7]), [2.75, 7.0]),
       P(lm('calcanealTuberosityUpper', [3, 13, 2.3]), [2.65, 8.0]),
-      P(lm('calcanealPosterosuperior', [3.4, -0.5, -3.7]), [2.45, 9.5]),
-      P(lm('calcanealTuberosityUpper', [2, -2, -2.9]), [2.3, 11]),
-      P(lm('calcanealTuberosityMiddle', [1.5, 1, -1.5]), [2.1, 12.5]),
-      P(lm('calcanealTuberosityMiddle', [1, -5, -1.1]), [1.8, 12]),
+      // past the posterosuperior corner the tendon stands 1-2 mm off the upper third of the
+      // tuberosity (the retrocalcaneal bursa lies in between) and inserts on its middle third, the
+      // deepest fibres reaching the lower third
+      P(lm('calcanealPosterosuperior', [3.4, -0.5, -4.8]), [2.45, 9.5]),
+      P(lm('calcanealTuberosityUpper', [2, -4, -4]), [2.3, 11]),
+      P(lm('calcanealTuberosityMiddle', [1.5, -5, -0.8]), [2.1, 12.5]),
+      P(lm('calcanealTuberosityMiddle', [1, -12, 0.7]), [1.8, 12]),
     ],
-    insertion: 'calcanealTuberosityMiddle',
+    // the footprint covers the middle third of the tuberosity and its deepest fibres reach the
+    // lower third: the end of the course lies up to 13 mm below the middle facet landmark
+    insertion: 'calcanealTuberosityMiddle', insertionMaxMm: 13,
     pulleys: [],
   });
   T('plantaris-tendon', 'Plantaris tendon', {

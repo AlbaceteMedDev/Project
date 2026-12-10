@@ -46,11 +46,13 @@ export const atlas = {
       },
     },
     {
-      id: 'ct-ax', modality: 'ct', plane: 'axial', windows: ['bone', 'soft'], fovMm: 280, spacingMm: 4,
-      geometry: (P, S) => ({ centre: [-0.01, 0.2, 0.47], range: [0.53, 0.012], key: lm(P, ['joint.talocalcaneonavicular', 'navicularTuberosity'], [0, 0.17, 0.39]) }),
+      // axial (ankle) slices from above the plafond to the sole: a 160 mm field centred on the
+      // hindfoot and midfoot, as for an ankle and hindfoot protocol
+      id: 'ct-ax', modality: 'ct', plane: 'axial', windows: ['bone', 'soft'], fovMm: 160, spacingMm: 4,
+      geometry: (P, S) => ({ centre: [-0.01, 0.2, 0.31], range: [0.53, 0.012], key: lm(P, ['joint.talocalcaneonavicular', 'navicularTuberosity'], [0, 0.17, 0.39]) }),
     },
     {
-      id: 'ct-cor', modality: 'ct', plane: 'coronal', windows: ['bone', 'soft'], fovMm: 160, spacingMm: 7,
+      id: 'ct-cor', modality: 'ct', plane: 'coronal', windows: ['bone', 'soft'], fovMm: 160, spacingMm: 3,
       // the first slice lies about 9 mm into the heel: a slice tangent to the back of the heel would
       // only show a staircase of skin cut at a grazing angle
       geometry: (P, S) => ({ centre: [-0.005, 0.26, 0.4], range: [-0.032, -0.97], key: ankleCentre(P, S) }),
@@ -59,30 +61,56 @@ export const atlas = {
     {
       id: 'mri-sag', modality: 'mri', plane: 'sagittal', sequences: ['t1', 'pdfs'], fovMm: 180, spacingMm: 3.4,
       geometry: (P, S) => {
-        const c = ankleCentre(P, S);
         const xs = boneSpan(S, 0, (s) => s.centroid[2] < 0.5);
-        return { centre: [0, 0.28, 0.31], range: [-(xs[0] - 4 * MM), -(xs[1] + 4 * MM)], key: [c[0], 0, 0] };
+        // key slice: through the Achilles tendon's midline (its insertion), which also cuts the
+        // talar dome and the calcaneus
+        const ach = lm(P, ['calcanealTuberosityUpper', 'calcanealTuberosityPosterior'], [0, 0.12, 0.02]);
+        // the field's upper edge at the top of the phantom (no extruded leg on MRI)
+        return { centre: [0, topOf(S) - 90 * MM, 0.31], range: [-(xs[0] - 4 * MM), -(xs[1] + 4 * MM)], key: [ach[0], 0, 0] };
       },
     },
     {
       id: 'mri-ax', modality: 'mri', plane: 'axial', sequences: ['t1', 'pdfs'], fovMm: 160, spacingMm: 3.4,
       geometry: (P, S) => {
         const c = ankleCentre(P, S);
-        return { centre: [c[0] - 0.01, 0.2, 0.27], range: [c[1] + 75 * MM, 0.02], key: [0, c[1] - 6 * MM, 0] };
+        // key slice: through the malleolar fossa of the fibula, where the anterior and posterior
+        // talofibular ligaments run
+        const lmA = lm(P, ['lateralMalleolusAnterior'], null), lmP = lm(P, ['lateralMalleolusPosterior'], null);
+        const ky = lmA && lmP ? (lmA[1] + lmP[1]) / 2 - 4 * MM : c[1] - 14 * MM;
+        return { centre: [c[0] - 0.01, 0.2, 0.27], range: [c[1] + 75 * MM, 0.02], key: [0, ky, 0] };
       },
     },
     {
       id: 'mri-cor', modality: 'mri', plane: 'coronal', sequences: ['t1', 'pdfs'], fovMm: 160, spacingMm: 3.4,
       geometry: (P, S) => {
         const c = ankleCentre(P, S);
-        return { centre: [c[0] - 0.01, c[1] - 0.02, 0.25], range: [-0.03, -0.46], key: [0, 0, c[2]] };
+        return { centre: [c[0] - 0.01, topOf(S) - 80 * MM, 0.25], range: [-0.03, -0.46], key: [0, 0, c[2]] };
       },
     },
     {
-      id: 'mri-fore', modality: 'mri', plane: 'coronal', sequences: ['t1', 'pdfs'], fovMm: 140, spacingMm: 3.4, label: 'forefoot short axis',
+      // short axis of the forefoot: slices perpendicular to the mean axis of the second to fourth
+      // metatarsals (tilted about 20 degrees from the coronal plane), from the tarsometatarsal
+      // joints to the toes
+      id: 'mri-fore', modality: 'mri', plane: 'coronal', sequences: ['t1', 'pdfs'], fovMm: 140, spacingMm: 3.4, label: 'forefoot short axis (coronal oblique)',
       geometry: (P, S) => {
+        let ay = 0, az = 0;
+        for (const k of [2, 3, 4]) {
+          const hd = lm(P, [`metatarsalHead${k}`], null), bs = lm(P, [`metatarsalBase${k}`], null);
+          if (!hd || !bs) continue;
+          const d = v3.norm(v3.sub(hd, bs));
+          ay += d[1]; az += d[2];
+        }
+        if (!az) { ay = -0.34; az = 0.94; }
+        const n = v3.norm([0, -ay, -az]);
+        const u = [1, 0, 0];
+        const v = v3.cross(n, u);
+        // key slice: through the hallucal sesamoids
+        const ses = Object.values(S || {}).filter((s) => /sesamoid/i.test(s.id));
         const h3 = lm(P, ['metatarsalHead3', 'metatarsal-3-head'], [-0.015, 0.045, 0.715]);
-        return { centre: [-0.005, 0.075, 0.7], range: [-0.46, -0.84], key: [0, 0, h3[2]] };
+        const key = ses.length ? v3.mul(ses.reduce((a, s) => v3.add(a, s.centroid), [0, 0, 0]), 1 / ses.length) : h3;
+        const centre = [-0.005, 0.075, 0.7];
+        const s0 = v3.dot([0, 0.075, 0.46], n), s1 = v3.dot([0, 0.075, 0.845], n);
+        return { centre, u, v, range: [s0, s1], key };
       },
     },
     // ultrasound
@@ -96,6 +124,13 @@ export const atlas = {
     { id: 'section-skin-layers', modality: 'section', section: 'skin-layers' },
   ],
 };
+
+/** Top of the modelled leg (model units): the highest point of any surveyed structure. */
+function topOf(S) {
+  let hi = -1;
+  for (const s of Object.values(S || {})) if (s.bbox && s.bbox.max[1] > hi) hi = s.bbox.max[1];
+  return hi > 0 ? hi : 0.572;
+}
 
 /** Span of bone structures along an axis (model units), optionally filtered. */
 function boneSpan(S, axis, filter = () => true) {

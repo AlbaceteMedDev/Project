@@ -3,23 +3,26 @@
  * Each tissue has a water proton density, water T1/T2 and a fat fraction; fat uses its own T1/T2.
  *   T1 (TR 550, TE 12): fat and fatty marrow bright, fluid dark, muscle intermediate, tendon,
  *       ligament, fascia, cortex and air black.
- *   PD fat-sat (TR 3000, TE 35, 95 % fat suppression) and T2 fat-sat (TR 4000, TE 75): fat dark,
- *       fluid and edema bright, normal marrow dark, cartilage intermediate to bright, muscle
- *       intermediate to low, tendons black.
+ *   PD fat-sat (TR 3000, TE 35, 87 % fat suppression) and T2 fat-sat (TR 4000, TE 75, 92 %): fat
+ *       dark, fluid and edema bright, normal marrow dark (about half the muscle signal on PD
+ *       fat-sat), cartilage intermediate to bright, muscle intermediate to low, tendons black.
  *   STIR (TR 4500, TI 190, TE 40): inversion nulls fat; lower SNR.
  * Acquisition: 3 mm slices with a 0.4 mm gap (the series spacing), the signal averaged across the
- * slice thickness, in-plane resolution blur with mild ringing, a smooth coil-sensitivity falloff
- * with depth, Rician noise (magnitude of complex Gaussian noise), and a susceptibility void with a
- * bright pile-up rim around metal.
+ * slice thickness, in-plane resolution blur with mild ringing, a gentle coil-sensitivity falloff
+ * with depth and a smooth +-6 % bias field, Rician noise (magnitude of complex Gaussian noise), and a
+ * susceptibility void with a bright pile-up rim around metal. The field of view ends at the top of
+ * the phantom (no extruded leg on MRI).
  */
 import { MR, FAT_T1, FAT_T2, lut, blur, clamp, mulberry32, gaussian, hashSeed, MM, L_MM, vnoise3 } from './common.mjs';
 import { trabecularVolume } from './xray.mjs';
-import { extrusionTop, foldY } from './slices.mjs';
+import { extrusionTop } from './slices.mjs';
 
 export const SEQUENCES = {
-  t1: { label: 'T1', TR: 550, TE: 12, fatSat: 0, sigma: 0.016, ref: 'fat', refScale: 1.28, gamma: 0.95 },
-  pdfs: { label: 'PD fat-sat', TR: 3000, TE: 35, fatSat: 0.95, sigma: 0.012, ref: 'fluid', refScale: 1.0, gamma: 1.05 },
-  t2fs: { label: 'T2 fat-sat', TR: 4000, TE: 75, fatSat: 0.95, sigma: 0.011, ref: 'fluid', refScale: 0.9, gamma: 0.9 },
+  // (fat suppression is incomplete, as on clinical frequency-selective fat saturation: on PD fat-sat
+  // marrow reads about half the muscle signal)
+  t1: { label: 'T1', TR: 550, TE: 12, fatSat: 0, sigma: 0.03, ref: 'fat', refScale: 1.28, gamma: 0.95 },
+  pdfs: { label: 'PD fat-sat', TR: 3000, TE: 35, fatSat: 0.87, sigma: 0.025, ref: 'fluid', refScale: 1.0, gamma: 1.05 },
+  t2fs: { label: 'T2 fat-sat', TR: 4000, TE: 75, fatSat: 0.92, sigma: 0.022, ref: 'fluid', refScale: 0.9, gamma: 0.9 },
   stir: { label: 'STIR', TR: 4500, TE: 40, TI: 190, stir: true, sigma: 0.016, ref: 'fluid', refScale: 0.85, gamma: 0.9 },
 };
 
@@ -89,7 +92,7 @@ function sampleSignals(vol, ctx, plane, tables, { thickMm, nThick, draft }) {
       let a = T[s][l1], b = T[s][l2];
       if (isC[l1] || isC[l2]) {
         // marrow signal scales with the marrow space (1 - bone volume fraction)
-        const m = (1 - (0.06 + 0.16 * (trab[o] / 255))) / 0.86;
+        const m = (1 - (0.03 + 0.07 * (trab[o] / 255))) / 0.93;
         if (isC[l1]) a *= m;
         if (isC[l2]) b *= m;
       }
@@ -106,7 +109,9 @@ function sampleSignals(vol, ctx, plane, tables, { thickMm, nThick, draft }) {
       acc.fill(0);
       for (const off of offs) {
         const p = plane.pixelToModel(px, py, off);
-        const y = p[1] < yTop ? p[1] : foldY(p[1], yTop);
+        // no extrusion above the top of the phantom on MRI: the field of view stops there
+        if (p[1] > yTop) continue;
+        const y = p[1];
         const fx = (p[0] - origin[0]) / vh, fy = (y - origin[1]) / vh, fz = (p[2] - origin[2]) / vh;
         if (fx < 0 || fy < 0 || fz < 0 || fx >= nx - 1 || fy >= ny - 1 || fz >= nz - 1) continue;
         const i = fx | 0, j = fy | 0, k = fz | 0;
@@ -178,8 +183,8 @@ function acquire(raw, plane, tbl, seqId, seed, { draft, metalMask = null } = {})
   const seq = SEQUENCES[seqId];
   const { w, h } = plane;
   const pmm = plane.pixelMm;
-  // in-plane resolution (~0.45 x 0.55 mm acquired) and mild truncation ringing
-  let img = blur(raw, w, h, 0.22 / pmm);
+  // in-plane resolution (~0.5 x 0.6 mm acquired, reconstructed finer) and mild truncation ringing
+  let img = blur(raw, w, h, 0.4 / pmm);
   const wide = blur(img, w, h, 0.7 / pmm);
   for (let i = 0; i < img.length; i++) img[i] = img[i] + 0.22 * (img[i] - wide[i]);
   // coil sensitivity: brighter near the surface coil, smooth falloff with depth
@@ -193,7 +198,11 @@ function acquire(raw, plane, tbl, seqId, seed, { draft, metalMask = null } = {})
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x;
     const dmm = dist[i] * pmm;
-    const coil = 0.82 + 0.3 * Math.exp(-dmm / 28) + tilt * ((x / w) - 0.5);
+    // coil sensitivity falling off gently with depth, plus a smooth bias field (about +-6 % over
+    // some 60 mm) in model space, so neighbouring slices agree
+    const pm = plane.pixelToModel(x, y, 0);
+    const bias = 1 + 0.065 * vnoise3(pm[0] * L_MM / 60, pm[1] * L_MM / 60, pm[2] * L_MM / 60, 4242);
+    const coil = (0.88 + 0.12 * Math.exp(-dmm / 45) + tilt * ((x / w) - 0.5)) * bias;
     let s = img[i] * coil;
     if (metalMask && metalMask[i] > 0) s = metalMask[i] > 1.5 ? s * 0.05 : s + tbl[seq.ref] * 0.6 * (metalMask[i]);
     // Rician magnitude

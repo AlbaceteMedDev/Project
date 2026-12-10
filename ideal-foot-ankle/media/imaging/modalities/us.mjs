@@ -28,6 +28,7 @@ export const PROBES = {
   'plantar-fascia-long': {
     label: 'Plantar fascia, long axis at the calcaneal insertion',
     widthMm: 40, depthMm: 25, focusMm: 10,
+    labels: { depthMm: { 'heel-fat-pad': 7 } },
     pose(P, lm) {
       const t = lm(['plantar-fascia-origin', 'medial-calcaneal-tubercle', 'calcaneus-tuberosity-plantar'], [0.02, 0.035, 0.09]);
       // the central band arises from the medial process 4 mm lateral of its most plantar point
@@ -40,15 +41,32 @@ export const PROBES = {
     widthMm: 45, depthMm: 25, focusMm: 8,
     pose(P, lm) {
       const ins = lm(['achilles-insertion', 'calcanealTuberosityMiddle'], [0.0, 0.075, 0.03]);
+      // over the tendon's own midline, 4.5 cm above the insertion, beam straight forward
+      const S = P.soft && P.soft.structs && P.soft.structs.find((s) => s.id === 'calcaneal-tendon');
+      if (S && S.path) {
+        const q = S.path.reduce((m, r) => (Math.abs(r.p[1] - ins[1] - 45 * MM) < Math.abs(m.p[1] - ins[1] - 45 * MM) ? r : m));
+        return { target: q.p, beam: [0, 0, 1], lateral: [0, -1, 0], fibre: [0, 1, 0.05] };
+      }
       return { target: [ins[0], ins[1] + 45 * MM, ins[2] + 8 * MM], beam: [0, 0, 1], lateral: [0, -1, 0], fibre: [0, 1, 0.05] };
     },
   },
   'atfl-long': {
     label: 'Anterior talofibular ligament, long axis',
-    widthMm: 38, depthMm: 20, focusMm: 7,
+    widthMm: 38, depthMm: 15, focusMm: 5.5,
     pose(P, lm, { isBone }) {
-      // the ligament's bony ends: the anterior border of the lateral malleolus and the lateral
-      // surface of the talar neck, each found by walking out of the bone
+      // the ligament's own centreline in the phantom: the probe lies along it, its beam in the
+      // axial plane at right angles to it (medially and backwards, about (0.71, 0, -0.68)), so the
+      // ligament is a thin band 4-6 mm under the skin from the fibula to the talar neck
+      const S = P.soft && P.soft.structs && P.soft.structs.find((s) => s.id === 'anterior-talofibular-ligament');
+      if (S && S.path && S.path.length > 2) {
+        const a = S.path[0].p, b = S.path[S.path.length - 1].p;
+        const mid = S.path.reduce((m, q) => (Math.abs(q.t - 0.45) < Math.abs(m.t - 0.45) ? q : m)).p;
+        const lat = v3.norm([b[0] - a[0], 0, b[2] - a[2]]);
+        const b0 = [0.71, 0, -0.68];
+        const beam = v3.norm(v3.sub(b0, v3.mul(lat, v3.dot(b0, lat))));
+        return { target: mid, beam, lateral: lat, fibre: v3.norm(v3.sub(b, a)) };
+      }
+      // without soft tissue: the ligament's bony ends, each found by walking out of the bone
       const exit = (p0, dir) => {
         let p = p0.slice();
         for (let i = 0; i < 400 && isBone(p); i++) p = v3.add(p, v3.mul(dir, 0.1 * MM));
@@ -58,31 +76,26 @@ export const PROBES = {
       const tn = lm(['talarNeckLateral'], [-0.019, 0.262, 0.323]);
       const f = exit(v3.add(la, [3 * MM, -6 * MM, -4 * MM]), v3.norm([-0.2, 0, 1]));
       const t = exit(v3.add(tn, [3 * MM, -3 * MM, -6 * MM]), v3.norm([-1, 0, 0.3]));
-      const lat = v3.norm(v3.sub(t, f));
-      // probe on the anterolateral ankle over the ligament where the skin is nearest, beam
-      // perpendicular to the ligament towards the bones
-      const mid = v3.lerp(f, t, 0.5);
-      let u = v3.norm(v3.sub([-0.72, 0, 0.69], v3.mul(lat, v3.dot([-0.72, 0, 0.69], lat))));
-      const w = v3.cross(lat, u);
-      let best = null;
-      for (let deg = -50; deg <= 50; deg += 5) {
-        const th = deg * Math.PI / 180;
-        const dir = v3.add(v3.mul(u, Math.cos(th)), v3.mul(w, Math.sin(th)));
-        let d = 0;
-        while (d < 40 && P.tissueAt(...v3.add(mid, v3.mul(dir, d * MM))) !== 0) d += 0.25;
-        if (!best || d < best.d - 0.5) best = { d, dir };
-      }
-      return { target: mid, beam: v3.mul(best.dir, -1), lateral: lat, fibre: lat };
+      const lat = v3.norm([t[0] - f[0], 0, t[2] - f[2]]);
+      const b0 = [0.71, 0, -0.68];
+      return { target: v3.lerp(f, t, 0.5), beam: v3.norm(v3.sub(b0, v3.mul(lat, v3.dot(b0, lat)))), lateral: lat, fibre: v3.norm(v3.sub(t, f)) };
     },
   },
   'interspace3-short': {
     label: 'Third intermetatarsal space, short axis (plantar approach)',
     widthMm: 40, depthMm: 30, focusMm: 14,
+    // the structures a reader looks for in this view first; the small collateral ligaments of the
+    // metatarsophalangeal joints are left unlabelled
+    labels: {
+      prefer: [[/^common-plantar-digital-nerve-3$/, 60], [/^deep-transverse-metatarsal-ligament-3-4$/, 45], [/^intermetatarsal-bursa-3$/, 40], [/^lumbrical-3$/, 30]],
+      drop: [/collateral/],
+    },
     pose(P, lm) {
       const h3 = lm(['metatarsalHead3', 'metatarsal-3-head'], [-0.015, 0.045, 0.715]);
       const h4 = lm(['metatarsalHead4', 'metatarsal-4-head'], [-0.075, 0.042, 0.69]);
       const c = v3.lerp(h3, h4, 0.5);
-      return { target: [c[0], c[1], c[2] - 4 * MM], beam: [0, 1, 0], lateral: [1, 0, 0], fibre: [0, -0.1, 1] };
+      // through the heads, 1.5 mm distal of their mean centre: the nerve and the bursa between them
+      return { target: [c[0], c[1], c[2] + 1.5 * MM], beam: [0, 1, 0], lateral: [1, 0, 0], fibre: [0, -0.1, 1] };
     },
   },
 };
@@ -139,15 +152,16 @@ function skinFn(phantom) {
   return (x, y, z) => (phantom.tissueAt(x, y, z) === 0 ? 1 : -1);
 }
 
-/** Echogenicity texture per kind at a 3D point (mm coordinates), fibre axis f. */
-function texture(kind, X, Y, Z, f, seed) {
+/** Echogenicity texture per kind at a 3D point (mm coordinates), fibre axis f, beam b. */
+function texture(kind, X, Y, Z, f, seed, b = [0, 1, 0]) {
   switch (kind) {
     case 'fibrillar': {
-      // coordinates in a frame aligned with the fibres: long correlation along f
+      // coordinates in a frame aligned with the fibres: fascicle bundles 0.3-0.4 mm across,
+      // correlated over about 20 mm along f (the parallel echogenic lines of a tendon)
       const a = X * f[0] + Y * f[1] + Z * f[2];
-      const n = vnoise3((X - f[0] * a) / 0.13, (Y - f[1] * a) / 0.13 + 3.1, (Z - f[2] * a) / 0.13 + a / 4.5, seed);
-      const fib = Math.max(0, n + 0.15);
-      return 0.25 + 1.6 * fib * fib;
+      const n = vnoise3((X - f[0] * a) / 0.35, (Y - f[1] * a) / 0.35 + 3.1, (Z - f[2] * a) / 0.35 + a / 20, seed);
+      const fib = clamp(0.55 + 0.75 * n, 0, 1);
+      return 0.15 + 2.5 * fib * fib * fib;
     }
     case 'tendinosis': {
       const a = X * f[0] + Y * f[1] + Z * f[2];
@@ -160,9 +174,15 @@ function texture(kind, X, Y, Z, f, seed) {
       return 0.55 + 4.5 * Math.max(0, n - 0.42);
     }
     case 'fat': {
-      const [d1, d2] = worley3(X / 2.6, Y / 1.4, Z / 2.6, seed + 7);
-      const wall = 1 - smoothstep(0.0, 0.1, d2 - d1);
-      return 0.55 + 6.5 * wall;
+      // subcutaneous fat: hypoechoic lobules about 6 mm long and 1.2 mm deep, flattened along the
+      // skin (squeezed along the beam), between thin echogenic septa of which about half are
+      // interrupted
+      const dd = X * b[0] + Y * b[1] + Z * b[2];
+      const k = 1 / 1.2 - 1 / 6;
+      const [d1, d2] = worley3(X / 6 + b[0] * dd * k, Y / 6 + b[1] * dd * k, Z / 6 + b[2] * dd * k, seed + 7);
+      const wall = 1 - smoothstep(0.0, 0.22, d2 - d1);
+      const keep = smoothstep(-0.12, 0.12, vnoise3(X / 2.2, Y / 2.2 + 5.3, Z / 2.2, seed + 11));
+      return 0.55 + 3.9 * wall * keep;
     }
     case 'fatpad': {
       const [d1, d2] = worley3(X / 3.2, Y / 2.6, Z / 3.2, seed + 9);
@@ -222,8 +242,14 @@ export function renderUS(ctx, probeId, opts = {}) {
       const X = p[0] * L_MM, Y = p[1] * L_MM, Z = p[2] * L_MM;
       // gel above the skin is anechoic; air beyond the skin would be a total reflector, but the
       // probe sits on gel so above-skin points are gel
-      if (t === 0) { amp[i] = 0; att[i] = 0.02; imp[i] = 1.5; continue; }
-      const tex = texture(prop[3], X, Y, Z, fibre, seed);
+      // past the far side of the body (a thin part seen through) the beam meets air: no echoes and
+      // no transmission beyond, not low-attenuation gel that the time-gain would brighten
+      if (t === 0) {
+        const far = r > 0 && (tis[i - nL] > 0 || imp[i - nL] < 0.01);
+        amp[i] = 0; att[i] = far ? 10 : 0.02; imp[i] = far ? 0.0004 : 1.5;
+        continue;
+      }
+      const tex = texture(prop[3], X, Y, Z, fibre, seed, frame.beam);
       amp[i] = prop[0] * tex;
       att[i] = prop[1];
       imp[i] = prop[2];
@@ -237,9 +263,12 @@ export function renderUS(ctx, probeId, opts = {}) {
   // strength follows the intensity reflection coefficient R^2, so bone and tendon-fat boundaries
   // stand out and soft-soft boundaries stay faint, and falls with the angle between the interface
   // normal and the beam (cos^4, normal from a smoothed impedance field)
-  const impS = axialBlur(imp, nL, nA, 0.12 / da);
-  for (let r = 0; r < nA; r++) lateralBlurRow(impS, r, nL, 0.12 / dl);
+  // (the interface normal comes from an impedance field smoothed over 0.35 mm, so a bone surface
+  // sampled on the grid reflects as a smooth curve, not in steps)
+  const impS = axialBlur(imp, nL, nA, 0.35 / da);
+  for (let r = 0; r < nA; r++) lateralBlurRow(impS, r, nL, 0.35 / dl);
   const spec2 = new Float32Array(nA * nL);
+  const FIB = new Set(['tendon', 'ligament', 'fascia', 'plate']);
   for (let r = 1; r < nA - 1; r++) for (let c = 1; c < nL - 1; c++) {
     const i = r * nL + c;
     const z1 = imp[i - nL], z2 = imp[i];
@@ -248,17 +277,19 @@ export function renderUS(ctx, probeId, opts = {}) {
     const gx = (impS[i + 1] - impS[i - 1]) / (2 * dl), gz = (impS[i + nL] - impS[i - nL]) / (2 * da);
     const cos = Math.abs(gz) / (Math.hypot(gx, gz) + 1e-9);
     const flat = cos * cos * cos * cos;
-    spec2[i] = R * R * flat * (spec.specularGain ?? 140);
+    // the sheath and fascicle surfaces of a tendon or ligament reflect twice as strongly
+    const fib = FIB.has(cls[tis[i]]) || FIB.has(cls[tis[i - nL]]) ? 2 : 1;
+    spec2[i] = R * R * flat * fib * (spec.specularGain ?? 140);
   }
-  // PSF: axial sigma ~0.07 mm; lateral sigma narrowest at the focus
-  const sa = 0.07 / da;
+  // PSF: axial sigma 0.1 mm; lateral sigma 0.25 mm at the focus, widening away from it
+  const sa = 0.1 / da;
   re = axialBlur(re, nL, nA, sa);
   im = axialBlur(im, nL, nA, sa);
   const sp = axialBlur(spec2, nL, nA, sa * 1.2);
   const focus = spec.focusMm ?? D * 0.45;
   for (let r = 0; r < nA; r++) {
     const d = (r + 0.5) * da;
-    const sl = (0.16 * Math.sqrt(1 + ((d - focus) / 6) ** 2)) / dl;
+    const sl = (0.25 * Math.sqrt(1 + ((d - focus) / 6) ** 2)) / dl;
     lateralBlurRow(re, r, nL, sl);
     lateralBlurRow(im, r, nL, sl);
     lateralBlurRow(sp, r, nL, sl * 0.8);
@@ -293,6 +324,13 @@ export function renderUS(ctx, probeId, opts = {}) {
   const tissueEnv = [];
   for (let i = 0; i < env.length; i += 7) if (tis[i] > 0 && imp[i] < 2.5) tissueEnv.push(env[i]);
   const ref = (tissueEnv.length ? percentileOf(Float32Array.from(tissueEnv), 0.5) : percentileOf(env, 0.5)) * Math.pow(10, (spec.gainDb ?? 37) / 20);
+  // electronic noise and clutter: a speckled floor 45 dB below the top of the display range, so
+  // fluid and shadow are near black but not empty
+  {
+    const ng = gaussian(mulberry32(seed + 91));
+    const floor = ref * Math.pow(10, -45 / 20);
+    for (let i = 0; i < env.length; i++) env[i] += floor * Math.abs(ng());
+  }
   const DR = 58;
   const bm = new Float32Array(nA * nL);
   for (let i = 0; i < bm.length; i++) {

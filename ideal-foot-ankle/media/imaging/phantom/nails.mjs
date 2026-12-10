@@ -89,12 +89,12 @@ export function buildNails(A, skel, landmarks) {
       n, big, O, uAx, vAx, wAx, hb, W, lenMm, toeBones,
       bedT: big ? 2.3 : 2.65, plateT: big ? 0.9 : 0.5,
       uFree: tipU + (big ? 1.2 : 0.8), uBedEnd: tipU - (big ? 1.0 : 0.6),
-      Lm: big ? 6 : 3, uFold: big ? 5 : 2.5, tuck: big ? 1.5 : 0.8, foldH: big ? 1.2 : 0.7,
+      Lm: big ? 6 : 3, uFold: big ? 5 : 2.5, tuck: big ? 1.0 : 0.6, foldH: big ? 1.2 : 0.7,
       Rt: (big ? 1.6 : 1.15) * W,
     };
     // bounding box of the unit's region of influence
     const corners = [];
-    for (const uu of [-9, U.uFree + 10]) for (const vv of [-6, 14]) for (const ww of [-(W + 7), W + 7]) corners.push(add(O, add(scale(uAx, uu * MM), add(scale(vAx, vv * MM), scale(wAx, ww * MM)))));
+    for (const uu of [-15, U.uFree + 10]) for (const vv of [-6, 14]) for (const ww of [-(W + 7), W + 7]) corners.push(add(O, add(scale(uAx, uu * MM), add(scale(vAx, vv * MM), scale(wAx, ww * MM)))));
     U.box = [0, 1, 2].map((k) => Math.min(...corners.map((c) => c[k]))).concat([0, 1, 2].map((k) => Math.max(...corners.map((c) => c[k]))));
     units.push(U);
   }
@@ -116,16 +116,25 @@ export function buildNails(A, skel, landmarks) {
   }
   const inBox = (U, x, y, z) => x >= U.box[0] && y >= U.box[1] && z >= U.box[2] && x <= U.box[3] && y <= U.box[4] && z <= U.box[5];
   const slab = (val, lo, hi) => Math.max(lo - val, val - hi);
+  // a box from three slab distances with its edges rounded over r (mm)
+  const rbox = (a, b, cc, r) => {
+    const qa = a + r, qb = b + r, qc = cc + r;
+    return Math.hypot(Math.max(qa, 0), Math.max(qb, 0), Math.max(qc, 0)) + Math.min(Math.max(qa, qb, qc), 0) - r;
+  };
   const plateW = (U, u) => U.W * (0.9 + 0.1 * smoothstep(0, 3, u));
+  const lunula = (U, c) => U.Lm * (1 - 0.4 * Math.min(1, (c.w / U.W) ** 2));
 
   /** Region functions in mm (negative inside). */
   const R = {
     plate: (U, c) => Math.max(slab(c.e, U.bedT, U.bedT + U.plateT), Math.abs(c.w) - plateW(U, c.u), slab(c.u, 0, U.uFree)),
-    bed: (U, c) => Math.max(slab(c.e, -1.2, U.bedT + 0.05), Math.abs(c.w) - U.W, slab(c.u, U.Lm, U.uBedEnd)),
-    matrix: (U, c) => Math.max(slab(c.e, -0.8, U.bedT + U.plateT + 0.7), Math.abs(c.w) - U.W * 0.96, slab(c.u, -1.2, U.Lm)),
+    // the matrix ends distally in a crescent (the lunula), furthest forward in the midline
+    bed: (U, c) => Math.max(slab(c.e, -1.2, U.bedT + 0.05), Math.abs(c.w) - U.W, slab(c.u, lunula(U, c), U.uBedEnd)),
+    matrix: (U, c) => Math.max(slab(c.e, -0.8, U.bedT + U.plateT + 0.7), Math.abs(c.w) - U.W * 0.96, slab(c.u, -1.2, lunula(U, c))),
     hypo: (U, c) => Math.max(slab(c.e, -1.2, U.bedT + 0.05), Math.abs(c.w) - U.W * 0.9, slab(c.u, U.uBedEnd, U.uBedEnd + 1.6)),
     pfold: (U, c) => Math.max(slab(c.e, U.bedT + U.plateT - 0.05, U.bedT + U.plateT + U.foldH + 2.2), Math.abs(c.w) - (U.W + 1.2), slab(c.u, -9, U.uFold), -2.2 - c.u - 0.9 * (c.e - U.bedT - U.plateT)),
-    lfold: (U, c) => Math.max(slab(c.e, U.bedT - 1.5, U.bedT + U.plateT + U.foldH + 1.5), slab(Math.abs(c.w), U.W - U.tuck, U.W + 2.2), slab(c.u, 0, U.uFree - 0.5)),
+    // the lateral folds: a rounded roll (edges rounded over 0.8 mm) over the edge of the plate,
+    // which keeps its own volume where they meet (the plate wins), with a 0.5-1 mm lateral groove
+    lfold: (U, c) => Math.max(rbox(slab(c.e, U.bedT - 1.5, U.bedT + U.plateT + U.foldH + 1.5), slab(Math.abs(c.w), U.W - U.tuck, U.W + 2.2), slab(c.u, 0, U.uFree - 0.5), 0.8), -R.plate(U, c) + 0.05),
   };
   const KINDS = [
     ['nail-plate', 'Nail plate', 'nailPlate', 'plate'],
@@ -165,7 +174,9 @@ export function buildNails(A, skel, landmarks) {
       C += 1.2 * Math.max(0, aw - U.W - 0.6) ** 2;
     }
     C += U.foldH * smoothstep(U.uFold + 0.8, U.uFold - 0.4, c.u) * (1 - smoothstep(U.W, U.W + 2, aw));
-    C += 0.45 * Math.max(0, U.uFold - 1.0 - c.u) ** 1.3;
+    // behind the fold the ceiling rises gently, so the trimmed surface blends into the dorsal skin
+    // of the toe over 10-12 mm (no step behind the eponychium)
+    C += 0.12 * Math.max(0, U.uFold - 1.0 - c.u) ** 1.5;
     // beyond the free edge the tip of the toe rounds off below the level of the plate
     if (c.u > U.uFree) C -= 0.3 * (c.u - U.uFree) ** 2;
     return C;
@@ -192,7 +203,7 @@ export function buildNails(A, skel, landmarks) {
         const U = units[i];
         if (!inBox(U, x, y, z)) continue;
         const c = local(i, x, y, z);
-        if (c.u < -9 || c.u > U.uFree + 12 || (c.e < -2 && c.u < U.uFree - 0.5)) continue;
+        if (c.u < -14 || c.u > U.uFree + 12 || (c.e < -2 && c.u < U.uFree - 0.5)) continue;
         const own = Math.abs(c.w) > U.W + 0.8 ? nearestToe(x, y, z) === i : true;
         const t = (c.e - ceiling(U, c, own)) * MM;
         // smooth intersection: keep below the ceiling

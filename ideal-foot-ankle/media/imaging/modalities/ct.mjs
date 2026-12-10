@@ -21,7 +21,9 @@ export function huValue(vol, tissues, phantom) {
   for (let i = 0; i < 256; i++) isC[i] = tissues.cls[i] === 'cancellous' ? 1 : tissues.cls[i] === 'marrowedema' ? 2 : 0;
   const { labels, labels2, frac } = vol;
   const canc = (o, kind) => {
-    const bv = 0.07 + 0.3 * (trab[o] / 255);
+    // bone volume fraction about 0.15..0.32, continuous to marrow (texture 0) toward a canal
+    const tx = trab[o] / 255;
+    const bv = 0.12 * Math.min(1, tx / 0.12) + 0.2 * tx;
     const marrow = kind === 2 ? 30 : -70;
     return marrow * (1 - bv) + 1650 * bv;
   };
