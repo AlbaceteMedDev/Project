@@ -847,13 +847,15 @@ export const cardBox = (scene: XScene, state: XState): Box =>
  * The scales a crop can take, as its least width in shares of the view's width: from a wide view of the
  * foot with the problem small in it, to as close as the problem allows (page-plan.ts, picturesOf).
  */
-export const SCALES = [0.85, 0.72, 0.6, 0.5, 0.42, 0.35, 0.29, 0.24, 0.2, 0.16];
+export const SCALES = [0.85, 0.72, 0.6, 0.5, 0.42, 0.35, 0.29, 0.24, 0.2, 0.16, 0.13];
 
 /**
  * Where a state of the scene draws its art, as a grid of cells over the view (COVER_CELLS across): a
  * cell is drawn when it lies inside the drawing's outline along its row and along its column (between
- * the first and last shape the row crosses, and the same down the column). The faint hairlines and tint
- * washes are left out, as they read as empty stage at a crop's size (extent.ts).
+ * the first and last shape the row crosses, and the same down the column). Only drawn structure counts:
+ * the faint hairlines and tint washes read as empty stage at a crop's size, and dashed guide outlines,
+ * ground lines and the corners of an image field place the drawing without being part of it (extent.ts
+ * ArtParts.structure).
  */
 const COVER_CELLS = 96;
 const coverCache = new WeakMap<XScene, Record<XState, { cell: number; cols: number; rows: number; on: Uint8Array }>>();
@@ -868,7 +870,7 @@ function coverGrid(scene: XScene, state: XState) {
     const rows = Math.max(1, Math.ceil(vh / cell));
     const grid = (s: XState) => {
       const ink = new Uint8Array(cols * rows);
-      for (const [x, y] of [...parts.body[s], ...parts.tool[s]]) {
+      for (const [x, y] of [...parts.structure[s], ...parts.tool[s]]) {
         const c = Math.floor((x - vx) / cell);
         const r = Math.floor((y - vy) / cell);
         if (c >= 0 && c < cols && r >= 0 && r < rows) ink[r * cols + c] = 1;
@@ -932,20 +934,46 @@ export function heldIn(inner: Box, outer: Box): number {
   return w <= 0 || h <= 0 ? 0 : (w * h) / (inner[2] * inner[3]);
 }
 
+/** The state's drawn structure and instruments as points sorted by x (emptyBand). */
+const clouds = new WeakMap<XScene, Record<XState, { xs: Float64Array; ys: Float64Array }>>();
+function drawnCloud(scene: XScene, state: XState) {
+  let known = clouds.get(scene);
+  if (!known) {
+    const parts = artParts(scene);
+    const make = (s: XState) => {
+      const pts = [...parts.structure[s], ...parts.tool[s]].sort((p, q) => p[0] - q[0]);
+      return { xs: Float64Array.from(pts, (p) => p[0]), ys: Float64Array.from(pts, (p) => p[1]) };
+    };
+    known = { a: make('a'), b: make('b') };
+    clouds.set(scene, known);
+  }
+  return known[state];
+}
+
 /**
- * The largest band of a box, across or down, that no line of the state's art crosses, as a share of the
+ * The largest band of a box, across or down, that no line of the state's drawn structure crosses (guide
+ * outlines, ground lines and image-field corners do not count: ArtParts.structure), as a share of the
  * box's height or width (the larger of the two). A crop with a wide band of bare stage at one side reads
  * as empty, however much of the drawing's outline it holds elsewhere.
  */
 export function emptyBand(scene: XScene, state: XState, box: Box, n = 48): number {
-  const parts = artParts(scene);
+  const { xs, ys } = drawnCloud(scene, state);
   const rows = new Uint8Array(n);
   const cols = new Uint8Array(n);
   const [x, y, w, h] = box;
-  for (const [px, py] of [...parts.body[state], ...parts.tool[state]]) {
-    if (px < x || px > x + w || py < y || py > y + h) continue;
+  // The points sorted by x: only those across the box are looked at.
+  let lo = 0;
+  let hi = xs.length;
+  while (lo < hi) {
+    const m = (lo + hi) >> 1;
+    if (xs[m]! < x) lo = m + 1;
+    else hi = m;
+  }
+  for (let i = lo; i < xs.length && xs[i]! <= x + w; i++) {
+    const py = ys[i]!;
+    if (py < y || py > y + h) continue;
     rows[Math.min(n - 1, Math.floor(((py - y) / h) * n))] = 1;
-    cols[Math.min(n - 1, Math.floor(((px - x) / w) * n))] = 1;
+    cols[Math.min(n - 1, Math.floor(((xs[i]! - x) / w) * n))] = 1;
   }
   const run = (a: Uint8Array) => {
     let best = 0;
@@ -956,17 +984,22 @@ export function emptyBand(scene: XScene, state: XState, box: Box, n = 48): numbe
   return Math.max(run(rows), run(cols));
 }
 
-/** The widest band of bare stage a crop may show (emptyBand). */
-export const MAX_EMPTY = 0.34;
+/** The widest band of bare stage a crop may show (emptyBand), across or down. */
+export const MAX_EMPTY = 0.35;
 
 /**
  * True when a box cuts through a picture within the scene's picture (XScene.panels): it meets the frame
  * but neither holds the whole frame nor stays inside the picture it frames. Such a crop shows a stub of
- * the frame and part of the picture.
+ * the frame and part of the picture. A box inside the picture also cuts it when it slices one of the
+ * parts the panel keeps whole (`whole`: a hair, a gland), holding some of it but not all.
  */
 export function cutsPanel(scene: XScene, box: Box): boolean {
   const inside = (a: Box, b: Box) => a[0] >= b[0] - 0.5 && a[1] >= b[1] - 0.5 && a[0] + a[2] <= b[0] + b[2] + 0.5 && a[1] + a[3] <= b[1] + b[3] + 0.5;
-  return (scene.panels ?? []).some(({ frame, picture }) => heldIn(box, frame) > 0 && !inside(frame, box) && !inside(box, picture));
+  return (scene.panels ?? []).some(({ frame, picture, whole }) => {
+    if (heldIn(box, frame) <= 0 || inside(frame, box)) return false;
+    if (!inside(box, picture)) return true;
+    return (whole ?? []).some((part) => heldIn(part, box) > 0 && !inside(part, box));
+  });
 }
 
 /** The share of a box that the state's art fills (0: empty stage, 1: drawn throughout); beyond the view is empty. */
@@ -997,37 +1030,55 @@ export interface Framing {
   cover: number;
 }
 
-/** The least share of a crop the art must fill: a crop that is mostly empty stage shows too little. */
-export const MIN_COVER = 0.3;
+/** The least share of a crop the drawn structure must fill: a crop that is mostly empty stage shows too little. */
+export const MIN_COVER = 0.4;
+
+/**
+ * Where the problem sits in a crop: the middle of the problem as each state it shows draws it lies in the
+ * centre third of the box, across and down, give or take CENTRE_REACH of the box (near the centre third).
+ * A crop with the problem at its edge reads as a crop of something else.
+ */
+export const CENTRE_REACH = 0.05;
+export function centred(box: Box, focus: Box[]): boolean {
+  const lo = 1 / 3 - CENTRE_REACH;
+  const hi = 2 / 3 + CENTRE_REACH;
+  return focus.every((f) => {
+    const u = (f[0] + f[2] / 2 - box[0]) / box[2];
+    const v = (f[1] + f[3] / 2 - box[1]) / box[3];
+    return u >= lo && u <= hi && v >= lo && v <= hi;
+  });
+}
 
 /**
  * The framings of a crop at one aspect, around `focus` (and `pts`, when the crop must hold them, with
  * `room` of the box to spare), more varied than `framings`: at each scale, the box with the focus in the
  * middle, then the boxes with the focus toward each side and corner (`across` and `down`: where along
  * the room FRAME_PAD and the view leave, 0 to 1), so two crops of one page can show the problem from
- * different sides as well as at different sizes. Boxes that come out nearly the same are listed once,
- * and a box the art of every state it shows fills less than MIN_COVER is left out, as is one with an
- * empty band (emptyBand) wider than MAX_EMPTY in any state it shows (the art pushed to one edge), and
- * one that cuts through a picture within the picture (cutsPanel).
+ * different sides as well as at different sizes. Boxes that come out nearly the same are listed once.
+ * A box is left out when the drawn structure of a state it shows fills less than MIN_COVER of it, leaves
+ * an empty band (emptyBand) wider than MAX_EMPTY, or the problem as a state draws it (`centres`, by
+ * default problemBox) sits away from its centre third (centred); and when it cuts through a picture
+ * within the picture (cutsPanel). With `inside`, every box stays within that box (a panel's picture).
  */
 export function framingsAround(
   scene: XScene,
   states: XState[],
   aspect: number,
   focus: Box,
-  o: { pts?: Pt[]; room?: number; pad?: number; least?: number; across?: number[]; down?: number[] } = {},
+  o: { pts?: Pt[]; room?: number; pad?: number; least?: number; across?: number[]; down?: number[]; centres?: Box[]; inside?: Box } = {},
 ): Framing[] {
   const out: Framing[] = [];
-  const [vx, vy, vw, vh] = scene.view;
   const pts = o.pts ?? [];
   const room = o.room ?? 0.04;
+  const centres = o.centres ?? states.map((st) => problemBox(scene, st));
+  const holds = (a: Box, b: Box) => b[0] >= a[0] - 0.5 && b[1] >= a[1] - 0.5 && b[0] + b[2] <= a[0] + a[2] + 0.5 && b[1] + b[3] <= a[1] + a[3] + 0.5;
   const add = (box: Box, scale: number, at: [number, number]) => {
     const b = box.map(round) as Box;
     if (!framesBox(b, focus) || pts.some((p) => !frames(b, p, room))) return;
+    if (o.inside && !holds(o.inside, b)) return;
     if (out.some((f) => overlapShare(f.box, b) > 0.85)) return;
-    const cover = Math.min(...states.map((st) => artCover(scene, st, b)));
-    if (cover < MIN_COVER || Math.max(...states.map((st) => emptyBand(scene, st, b))) > MAX_EMPTY || cutsPanel(scene, b)) return;
-    out.push({ box: b, scale, at, cover });
+    if (!fills(scene, states, b, centres)) return;
+    out.push({ box: b, scale, at, cover: Math.min(...states.map((st) => artCover(scene, st, b))) });
   };
   // Where a box of this size may start along one axis: the focus framed with FRAME_PAD and the points
   // inside with `room`; within the view where the box fits there.
@@ -1042,8 +1093,7 @@ export function framingsAround(
   };
   // Where the boxes are kept: within the view, and within any picture within the picture that holds the
   // focus (XScene.panels), so a crop can stay inside it rather than cut through its frame.
-  const holds = (a: Box, b: Box) => b[0] >= a[0] && b[1] >= a[1] && b[0] + b[2] <= a[0] + a[2] && b[1] + b[3] <= a[1] + a[3];
-  const within: Box[] = [scene.view, ...(scene.panels ?? []).map((p) => p.picture).filter((p) => holds(p, focus))];
+  const within: Box[] = o.inside ? [o.inside] : [scene.view, ...(scene.panels ?? []).map((p) => p.picture).filter((p) => holds(p, focus))];
   for (const min of SCALES.filter((m) => m >= (o.least ?? 0))) {
     const base = cropAround(scene, pts, { aspect, min, pad: o.pad ?? 0.03 }, focus);
     add(base, min, [0.5, 0.5]);
@@ -1052,15 +1102,134 @@ export function framingsAround(
       const rx = range(w, focus[0], focus[0] + focus[2], pts.map((p) => p[0]), bx, bw);
       const ry = range(h, focus[1], focus[1] + focus[3], pts.map((p) => p[1]), by, bh);
       if (!rx || !ry) continue;
-      for (const ax of o.across ?? [0, 0.5, 1])
-        for (const ay of o.down ?? [0, 0.5, 1]) {
-          if (ax === 0.5 && ay === 0.5) continue;
+      for (const ax of o.across ?? [0, 0.35, 0.5, 0.65, 1])
+        for (const ay of o.down ?? [0, 0.35, 0.5, 0.65, 1]) {
+          if (ax === 0.5 && ay === 0.5 && !o.inside) continue;
           // ax 0 starts the box as far right as it may go, so the focus sits toward its left side.
           add([rx[1] - ax * (rx[1] - rx[0]), ry[1] - ay * (ry[1] - ry[0]), w, h], min, [ax, ay]);
         }
     }
   }
   return out;
+}
+
+/**
+ * A part of the problem (one fault shape or haze, glow included) smaller than SMALL_PART of a crop across
+ * and down is in the crop or out of it: the crop holds at least PART_IN of its box or at most PART_OUT. A
+ * glow sliced at the crop's edge reads as a stray stain, not as a part of the problem.
+ */
+export const SMALL_PART = 0.5;
+export const PART_IN = 0.9;
+export const PART_OUT = 0.1;
+
+/**
+ * A picture shown under its states' names (the pair band's two tiles) shows, for each state that draws
+ * anything of its own (ArtParts.own), at least OWN_HELD of that drawing's points, or half of them when it
+ * draws fewer. Else a caption names a step the tile does not show: 'Preparing the PRP' under a tile that
+ * holds only the tendon.
+ */
+export const OWN_HELD = 12;
+export function showsStates(scene: XScene, states: XState[], box: Box): boolean {
+  const own = artParts(scene).own;
+  return states.every((s) => {
+    const pts = own[s];
+    return !pts.length || pts.filter((p) => frames(box, p, 0)).length >= Math.min(OWN_HELD, pts.length / 2);
+  });
+}
+
+/** True when a crop slices a small part of the problem in a state it shows (SMALL_PART). */
+export function cutsFault(scene: XScene, states: XState[], box: Box): boolean {
+  return faultsOf(scene).some((f) => {
+    if (!states.some((st) => f.states.includes(st))) return false;
+    if (f.box[2] >= SMALL_PART * box[2] || f.box[3] >= SMALL_PART * box[3]) return false;
+    const held = heldIn(f.box, box);
+    return held > PART_OUT && held < PART_IN;
+  });
+}
+
+/**
+ * True when a crop is well filled and composed in every state it shows: the drawn structure covers at
+ * least MIN_COVER of it, no empty band is wider than MAX_EMPTY, the problem (`centres`, one box per state)
+ * sits near its centre third, it slices no small part of the problem (cutsFault), and it cuts through no
+ * picture within the picture nor a part of one (cutsPanel).
+ */
+export function fills(scene: XScene, states: XState[], box: Box, centres: Box[] = states.map((st) => problemBox(scene, st))): boolean {
+  if (!centred(box, centres) || cutsPanel(scene, box) || cutsFault(scene, states, box)) return false;
+  return states.every((st) => artCover(scene, st, box) >= MIN_COVER) && states.every((st) => emptyBand(scene, st, box) <= MAX_EMPTY);
+}
+
+/** A picture within the picture (XScene.panels). */
+export type Panel = NonNullable<XScene['panels']>[number];
+
+/**
+ * The problem as a picture within the picture draws it (XScene.panels): of the fault shapes whose middle
+ * lies in the panel's picture (the state's, else any state's, as problemBox takes them; fault shapes
+ * before haze), one close group. Among the small shapes (none longer than half the picture's shorter
+ * side), the one with the most others whose middles lie within a sixth of that side, with those others;
+ * a panel that draws only large shapes, the largest with the shapes beside it. One part of the problem
+ * the panel shows, as one box kept inside the picture; null when the panel draws none. A crop inside the
+ * panel frames this, so it shows that part larger than the explainer does.
+ */
+export function panelFocus(scene: XScene, panel: Panel, state: XState): Box | null {
+  const [px, py, pw, ph] = panel.picture;
+  const inPanel = (f: Fault) => {
+    const [cx, cy] = centre(f.box);
+    return cx >= px && cx <= px + pw && cy >= py && cy <= py + ph;
+  };
+  const all = faultsOf(scene).filter(inPanel);
+  const side = Math.min(pw, ph);
+  const reach = side / 6;
+  const clip = (u: Box): Box => {
+    const x0 = Math.max(u[0], px);
+    const y0 = Math.max(u[1], py);
+    return [round(x0), round(y0), round(Math.min(u[0] + u[2], px + pw) - x0), round(Math.min(u[1] + u[3], py + ph) - y0)];
+  };
+  for (const pick of [(f: Fault) => f.states.includes(state), () => true]) {
+    for (const kind of ['fault', 'heat'] as const) {
+      const here = all.filter((f) => f.kind === kind && pick(f));
+      if (!here.length) continue;
+      const small = here.filter((f) => Math.max(f.box[2], f.box[3]) <= side / 2);
+      if (small.length) {
+        const near = (f: Fault) => small.filter((g) => Math.hypot(centre(f.box)[0] - centre(g.box)[0], centre(f.box)[1] - centre(g.box)[1]) <= reach);
+        const best = small.reduce((a, b) => (near(b).length > near(a).length ? b : a));
+        return clip(unionBox(near(best).map((f) => f.box))!);
+      }
+      const big = [...here].sort((a, b) => area(b.box) - area(a.box))[0]!;
+      return clip(unionBox(here.filter((g) => gap(big.box, g.box) <= reach).map((f) => f.box))!);
+    }
+  }
+  return null;
+}
+
+/**
+ * Detail crops inside the pictures within the picture (XScene.panels) that draw the problem: around the
+ * problem as the panel draws it, kept within the panel's picture. A page whose whole drawing is the
+ * problem can still show a part of it the explainer draws small.
+ */
+export function panelFramings(scene: XScene, states: XState[], aspect: number, o: Parameters<typeof framingsAround>[4] = {}): Framing[] {
+  return (scene.panels ?? []).flatMap((panel) => {
+    const per = states.map((st) => panelFocus(scene, panel, st));
+    if (per.some((f) => !f)) return [];
+    const focus = unionBox(per as Box[])!;
+    return framingsAround(scene, states, aspect, focus, { ...o, centres: per as Box[], inside: panel.picture });
+  });
+}
+
+/**
+ * The problem a crop frames: as the states it shows draw it (problemBox, both states' for a pair), or,
+ * for a crop inside a picture within the picture, as that panel draws it (panelFocus). Null when it
+ * frames neither.
+ */
+export function framedFocus(scene: XScene, box: Box, states: XState[]): Box[] | null {
+  const main = states.length > 1 ? problemBoth(scene) : problemBox(scene, states[0]!);
+  if (framesBox(box, main)) return states.map((st) => problemBox(scene, st));
+  const inside = (a: Box, b: Box) => b[0] >= a[0] - 0.5 && b[1] >= a[1] - 0.5 && b[0] + b[2] <= a[0] + a[2] + 0.5 && b[1] + b[3] <= a[1] + a[3] + 0.5;
+  for (const panel of scene.panels ?? []) {
+    if (!inside(panel.picture, box)) continue;
+    const per = states.map((st) => panelFocus(scene, panel, st));
+    if (per.every((f): f is Box => Boolean(f)) && framesBox(box, unionBox(per)!)) return per;
+  }
+  return null;
 }
 
 /** A stop's small crop: around the points of the state its title names, and the problem as that state draws it. */

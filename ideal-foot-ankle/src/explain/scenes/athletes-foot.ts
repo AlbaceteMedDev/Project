@@ -363,6 +363,8 @@ const scene: XScene = {
   kind: 'inside',
   view: [150, 190, 1460, 620],
   tile: [490, 330, 540, 360],
+  // The magnified skin in its round lens: a crop holds the whole lens, stays inside the square within it, or leaves it out.
+  panels: [{ frame: [CX - R - 4, CY - R - 4, 2 * R + 8, 2 * R + 8], picture: [r1(CX - R / Math.SQRT2), r1(CY - R / Math.SQRT2), r1(R * Math.SQRT2), r1(R * Math.SQRT2)] }],
   viewName: 'the tops of the toes of the right foot, with the skin between the fourth and little toes magnified',
   states: { a: 'Healthy skin', b: "Athlete's foot" },
   alt: {

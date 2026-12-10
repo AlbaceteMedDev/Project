@@ -96,6 +96,8 @@ const scene: XScene = {
   kind: 'inside',
   view: [-10, 30, 1350, 620],
   tile: [165, 55, 510, 340],
+  // The magnified artery in its rounded box.
+  panels: [{ frame: [lens.x0 - 4, lens.y0 - 4, lens.x1 - lens.x0 + 8, lens.y1 - lens.y0 + 8], picture: [lens.x0, lens.y0, lens.x1 - lens.x0, lens.y1 - lens.y0] }],
   viewName: 'the right leg from the inner side, lying on the back, skin see-through',
   states: { a: 'Healthy', b: 'Narrowed artery' },
   alt: {

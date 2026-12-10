@@ -206,6 +206,13 @@ const TOOL = / x-(?:tool|wave|arrow|arrowhead) /;
  */
 const FAINT = / x-(?:skin-faint|marrow|soft|skin-fill) /;
 
+/**
+ * Guide strokes: dashed cut-away and guide outlines, ground lines and the corners of an image field
+ * (x-cut, x-ground, x-frame). They place the drawing but are not part of it: a crop that holds only these
+ * shows empty stage.
+ */
+const GUIDE = / x-(?:cut|ground|frame) /;
+
 export interface ArtParts {
   /** The body: anatomy, the problem and everything else that is not an instrument, wave or arrow. */
   body: Record<XState, Pt[]>;
@@ -213,6 +220,13 @@ export interface ArtParts {
   tool: Record<XState, Pt[]>;
   /** Faint hairlines and tint fills (FAINT), which a crop may cut or leave as an empty-looking band. */
   faint: Record<XState, Pt[]>;
+  /** The body without its guide strokes (GUIDE): the drawn structure a crop's fill is measured on. */
+  structure: Record<XState, Pt[]>;
+  /**
+   * What each state alone draws (only-a, only-b), faint lines and guides left out: a picture captioned with
+   * a state's name shows some of it, or the caption names something the picture does not show.
+   */
+  own: Record<XState, Pt[]>;
 }
 
 const cache = new WeakMap<XScene, ArtParts>();
@@ -227,7 +241,7 @@ export function artPoints(scene: XScene): Record<XState, Pt[]> {
 export function artParts(scene: XScene): ArtParts {
   const hit = cache.get(scene);
   if (hit) return hit;
-  const out: ArtParts = { body: { a: [], b: [] }, tool: { a: [], b: [] }, faint: { a: [], b: [] } };
+  const out: ArtParts = { body: { a: [], b: [] }, tool: { a: [], b: [] }, faint: { a: [], b: [] }, structure: { a: [], b: [] }, own: { a: [], b: [] } };
   const stack: Frame[] = [{ m: { a: ID, b: ID } }];
   for (const [, close, tag, rest, self] of scene.art.matchAll(/<(\/?)([a-zA-Z]+)\b([^>]*?)(\/?)>/g)) {
     if (close) {
@@ -262,8 +276,90 @@ export function artParts(scene: XScene): ArtParts {
       for (let k = 1; k < corners.length; k++) along(corners[k - 1], corners[k], pts);
     }
     const into = tool ? out.tool : FAINT.test(cls) ? out.faint : out.body;
-    for (const s of ['a', 'b'] as XState[]) if (!only || only === s) for (const p of pts) into[s].push(apply(m[s], p));
+    const drawn = into === out.body && !GUIDE.test(cls);
+    const mine = Boolean(only) && into !== out.faint && !GUIDE.test(cls);
+    for (const s of ['a', 'b'] as XState[])
+      if (!only || only === s)
+        for (const p of pts) {
+          const q = apply(m[s], p);
+          into[s].push(q);
+          if (drawn) out.structure[s].push(q);
+          if (mine) out.own[s].push(q);
+        }
   }
   cache.set(scene, out);
+  return out;
+}
+
+export type Box = [number, number, number, number];
+
+const toolCache = new WeakMap<XScene, Record<XState, Box[]>>();
+
+/**
+ * The instruments a scene draws in each state (x-tool shapes: a probe, a needle, a tape strip, a screen),
+ * each as the box of its outline after its transforms. Shapes that touch or nearly touch (within TOUCH)
+ * are one instrument: a probe and its cable, a syringe and its needle, a row of drops from one needle.
+ */
+const TOUCH = 30;
+
+export function toolsOf(scene: XScene): Record<XState, Box[]> {
+  const hit = toolCache.get(scene);
+  if (hit) return hit;
+  const out: Record<XState, Box[]> = { a: [], b: [] };
+  const stack: Frame[] = [{ m: { a: ID, b: ID } }];
+  for (const [, close, tag, rest, self] of scene.art.matchAll(/<(\/?)([a-zA-Z]+)\b([^>]*?)(\/?)>/g)) {
+    if (close) {
+      if (tag === 'g' && stack.length > 1) stack.pop();
+      continue;
+    }
+    const top = stack[stack.length - 1];
+    const cls = ` ${attr(rest, 'class') ?? ''} `;
+    const style = attr(rest, 'style') ?? '';
+    const only: XState | undefined = cls.includes(' only-a ') ? 'a' : cls.includes(' only-b ') ? 'b' : top.only;
+    const own = attrMatrix(attr(rest, 'transform') ?? '');
+    const m: Record<XState, Mx> = { a: mul(top.m.a, own), b: mul(top.m.b, cls.includes(' x-move ') ? moveMatrix(style) : own) };
+    const tool = top.tool || / x-tool /.test(cls);
+    if (tag === 'g') {
+      if (!self) stack.push({ m, only, tool });
+      continue;
+    }
+    if (!tool || / x-(?:wave|arrow|arrowhead) /.test(cls)) continue;
+    if (/(?:^|;)\s*opacity\s*:\s*0(?:\.0*)?\s*(?:;|$)/.test(style)) continue;
+    const num = (k: string) => Number(attr(rest, k) ?? 0);
+    let pts: Pt[] = [];
+    if (tag === 'path') pts = pathPoints(attr(rest, 'd') ?? '');
+    else if (tag === 'circle') pts = ellipsePoints(num('cx'), num('cy'), num('r'), num('r'));
+    else if (tag === 'ellipse') pts = ellipsePoints(num('cx'), num('cy'), num('rx'), num('ry'));
+    else if (tag === 'rect') pts = [[num('x'), num('y')], [num('x') + num('width'), num('y') + num('height')]];
+    if (!pts.length) continue;
+    for (const s of ['a', 'b'] as XState[]) {
+      if (only && only !== s) continue;
+      const q = pts.map((p) => apply(m[s], p));
+      const xs = q.map((p) => p[0]);
+      const ys = q.map((p) => p[1]);
+      out[s].push([Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]);
+    }
+  }
+  const touch = (a: Box, b: Box) => a[0] <= b[0] + b[2] + TOUCH && b[0] <= a[0] + a[2] + TOUCH && a[1] <= b[1] + b[3] + TOUCH && b[1] <= a[1] + a[3] + TOUCH;
+  const join = (a: Box, b: Box): Box => {
+    const [x0, y0] = [Math.min(a[0], b[0]), Math.min(a[1], b[1])];
+    return [x0, y0, Math.max(a[0] + a[2], b[0] + b[2]) - x0, Math.max(a[1] + a[3], b[1] + b[3]) - y0];
+  };
+  const round = (b: Box) => b.map((v) => Math.round(v * 10) / 10) as Box;
+  for (const s of ['a', 'b'] as XState[]) {
+    const boxes = out[s];
+    for (let merged = true; merged; ) {
+      merged = false;
+      for (let i = 0; i < boxes.length && !merged; i++)
+        for (let j = i + 1; j < boxes.length && !merged; j++)
+          if (touch(boxes[i], boxes[j])) {
+            boxes[i] = join(boxes[i], boxes[j]);
+            boxes.splice(j, 1);
+            merged = true;
+          }
+    }
+    out[s] = boxes.map(round);
+  }
+  toolCache.set(scene, out);
   return out;
 }

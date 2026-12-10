@@ -63,9 +63,10 @@ export interface XScene {
   /**
    * Pictures within the picture, such as a screen showing a scan: the box of its frame, and of the picture
    * inside the frame. A crop below the explainer holds the whole frame, stays inside the picture, or
-   * leaves it out; it never cuts through the frame (teach.ts cutsPanel).
+   * leaves it out; it never cuts through the frame (teach.ts cutsPanel). `whole`: parts of the picture
+   * (a hair, a gland) that a crop inside it holds whole or leaves out.
    */
-  panels?: { frame: [number, number, number, number]; picture: [number, number, number, number] }[];
+  panels?: { frame: [number, number, number, number]; picture: [number, number, number, number]; whole?: [number, number, number, number][] }[];
   /** Where the viewer stands, in plain words: "Inner side of the right foot, skin see-through". */
   viewName: string;
   /** The two switch labels, e.g. Healthy / With plantar fasciitis. */

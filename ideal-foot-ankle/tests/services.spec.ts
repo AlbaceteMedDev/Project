@@ -445,6 +445,19 @@ interface PlanPicture {
   box: string;
   states: string[];
   framed: boolean;
+  /** How wide the planner takes it to be drawn, in px: on a 1440px desktop and on a 390px phone. */
+  shown: [number, number];
+  /** The problem it frames, per state (or the problem in a picture within the picture, for a detail crop). */
+  focus: string[];
+  /** The least share of the box the drawn structure covers, and the widest empty band, over its states. */
+  cover: number;
+  empty: number;
+  /** Whether it cuts through a picture within the picture, or a part of one, or slices a small part of the problem. */
+  cuts: boolean;
+  /** Per state: the share of the parts the explainer names or marks that it holds. */
+  keys: number[];
+  /** How much closer than the explainer it draws, as the planner takes it: desktop, phone. */
+  closer: [number, number];
 }
 interface PlanPage {
   slug: string;
@@ -469,10 +482,21 @@ interface PlanPage {
   salient: string[];
   /** The explainer's viewBox at the top of the page. */
   explainer: string | null;
-  /** What a picture below must not repeat: the explainer's frame, its phone frame and the drawn art in each state. */
-  top: { view: string; phone: string; art: { a: string; b: string } } | null;
-  /** The page's one picture could not stand apart from the explainer. */
-  alone: boolean;
+  /**
+   * What a picture below must not repeat: the explainer's frame, its phone area and phone frame as drawn,
+   * the drawn art in each state, the parts it names or marks in each state (label spots, numbered markers,
+   * instrument boxes) and how wide the planner takes it to be drawn (desktop, phone).
+   */
+  top: {
+    view: string;
+    phone: string;
+    frame: string;
+    art: { a: string; b: string };
+    keys: Record<'a' | 'b', { spots: [number, number][]; marks: [number, number][]; tools: [number, number, number, number][] }>;
+    shown: [number, number];
+  } | null;
+  /** How many pictures of the diagram the article draws below the head (none where none stands apart). */
+  articlePictures: number;
 }
 interface PlanFile {
   pages: PlanPage[];
@@ -481,6 +505,51 @@ const planFile = join(distDir, 'service-plan.json');
 const planJson: PlanFile = existsSync(planFile) ? (JSON.parse(readFileSync(planFile, 'utf8')) as PlanFile) : { pages: [] };
 const plan: PlanPage[] = planJson.pages;
 const planOf = (slug: string) => plan.find((p) => p.slug === slug);
+
+type Keys = Record<'a' | 'b', { spots: [number, number][]; marks: [number, number][]; tools: [number, number, number, number][] }>;
+
+/**
+ * The parts the explainer names or marks in each state, read from the diagram as drawn on the page: the
+ * spot each label points at and each numbered marker (the feature view draws them in the scene's own
+ * coordinates). The instruments, art the renderer draws as any other, come from the plan.
+ */
+function explainerKeys(html: string, planned: Keys): Keys {
+  const at = html.indexOf('<svg class="xp-svg xp-svg--feature"');
+  const svg = at < 0 ? '' : html.slice(at, html.indexOf('</svg>', at));
+  const out: Keys = { a: { spots: [], marks: [], tools: planned.a.tools }, b: { spots: [], marks: [], tools: planned.b.tools } };
+  for (const m of svg.matchAll(/<g class="x-label(?: only-([ab]))?"><line [^>]*\/><circle cx="([^"]+)" cy="([^"]+)"/g))
+    for (const st of m[1] ? [m[1] as 'a' | 'b'] : (['a', 'b'] as const)) out[st].spots.push([Number(m[2]), Number(m[3])]);
+  for (const m of svg.matchAll(/<g class="x-mark only-([ab])"[^>]*><circle cx="([^"]+)" cy="([^"]+)"/g)) out[m[1] as 'a' | 'b'].marks.push([Number(m[2]), Number(m[3])]);
+  return out;
+}
+
+/**
+ * Why a picture copies the explainer, or null. Its scale is the frame's width over the crop's, times the
+ * crop's drawn width over the explainer's where the crop is drawn narrower. Drawn less than 1.1 times as
+ * large as the explainer draws the scene, it copies it whatever it holds; less than 1.2 times, it may hold
+ * at most a third of the parts the explainer names or marks in a state it shows (a spot or marker inside
+ * it, an instrument at least half inside it); less than 1.6 times, less than half of them.
+ */
+function copiesExplainer(box: number[], states: ('a' | 'b')[], keys: Keys, frameWidth: number, explainerPx: number, cropPx: number): string | null {
+  const closer = Math.min(1, cropPx / explainerPx) * (frameWidth / box[2]!);
+  if (closer >= 1.6) return null;
+  if (closer < 1.1) return `draws the scene at ${closer.toFixed(2)} times the explainer's scale`;
+  const inside = (p: number[]) => p[0]! >= box[0]! && p[0]! <= box[0]! + box[2]! && p[1]! >= box[1]! && p[1]! <= box[1]! + box[3]!;
+  const half = (t: number[]) => {
+    const w = Math.min(t[0]! + t[2]!, box[0]! + box[2]!) - Math.max(t[0]!, box[0]!);
+    const h = Math.min(t[1]! + t[3]!, box[1]! + box[3]!) - Math.max(t[1]!, box[1]!);
+    return w > 0 && h > 0 && (w * h) / (t[2]! * t[3]!) >= 0.5;
+  };
+  const tooMany = (share: number) => (closer < 1.2 ? share > 1 / 3 + 1e-9 : share >= 0.5 - 1e-9);
+  for (const st of states) {
+    const k = keys[st];
+    const all = k.spots.length + k.marks.length + k.tools.length;
+    if (!all) continue;
+    const held = k.spots.filter(inside).length + k.marks.filter(inside).length + k.tools.filter(half).length;
+    if (tooMany(held / all)) return `holds ${(held / all).toFixed(2)} of the parts the explainer names or marks (state ${st}) at ${closer.toFixed(2)} times its scale`;
+  }
+  return null;
+}
 
 const DIAGRAM_NOTE = 'Diagram: simplified and not to scale. Not a picture of your foot.';
 const DIAGRAM_SHORT = 'Diagram, not to scale.';
@@ -498,6 +567,12 @@ const samples = [
 ];
 /** A self-check with lettered pins, for the checks the samples do not cover. */
 const lettered = '/conditions/heel-pain/';
+/**
+ * The pages the forced-colours checks visit: the samples, the lettered self-check, and the first page
+ * whose causes are a load picture (the plan settles which pages draw one).
+ */
+const loaded = plan.find((p) => p.blocks.some((b) => b.type === 'list' && b.look === 'load'))?.path;
+const forcedPages = [...new Set([...samples, lettered, ...(loaded ? [loaded] : [])])];
 
 /** Words of a label that, said by a sign, name it (the pin rule): the full name without its bracketed term, the bracketed term, or a word of four letters or more that is not a region or tissue word. */
 const DENY = new Set(['toe', 'toes', 'foot', 'feet', 'heel', 'bone', 'bones', 'joint', 'skin']);
@@ -558,9 +633,11 @@ test.describe('service plan (build-time JSON)', () => {
     }
   });
 
-  test('every page has at least one picture of its diagram, at most three crops and one band; the ladder only for steps that escalate', () => {
+  test('every page has at most three crops and one band, its pictures counted as drawn (none where none stands apart); the ladder only for steps that escalate', () => {
     for (const p of plan) {
-      expect(p.crops + p.bands, `${p.slug}: pictures of the diagram below the head`).toBeGreaterThanOrEqual(1);
+      // A page whose every picture would copy the explainer, or be poorly filled, shows none below its head.
+      expect(p.articlePictures, `${p.slug}: pictures of the diagram below the head`).toBe(p.pictures.length);
+      expect(p.crops + p.bands, `${p.slug}: crops and band are the pictures`).toBe(p.pictures.length);
       expect(p.crops, `${p.slug}: crops`).toBeLessThanOrEqual(3);
       expect(p.bands, `${p.slug}: bands`).toBeLessThanOrEqual(1);
       if (p.blocks.some((b) => b.type === 'steps' && b.look === 'ladder')) expect(p.escalates, `${p.slug}: ladder without escalation`).toBe(true);
@@ -585,7 +662,7 @@ test.describe('service plan (build-time JSON)', () => {
     expect(problems).toEqual([]);
   });
 
-  test('the urgent strip opens the article only on wound pages and on fractures; every other page keeps the usual order', () => {
+  test('the urgent strip opens the article only on wound pages and on fractures; elsewhere the urgent list never comes before the self-check', () => {
     const first = (p: PlanPage) => p.group === 'wound' || p.slug === 'fractures';
     const problems: string[] = [];
     let opened = 0;
@@ -604,7 +681,7 @@ test.describe('service plan (build-time JSON)', () => {
     expect(problems).toEqual([]);
   });
 
-  test('every picture frames the whole problem with its glow, no two repeat one another nor the diagram above, and the page draws exactly these', () => {
+  test('every picture frames the whole problem with its glow, is well filled with the problem near its middle, no two repeat one another nor the diagram above, and the page draws exactly these', () => {
     const boxOf = (s: string) => s.split(' ').map(Number) as [number, number, number, number];
     const inter = (a: number[], b: number[]) => {
       const w = Math.min(a[0]! + a[2]!, b[0]! + b[2]!) - Math.max(a[0]!, b[0]!);
@@ -616,9 +693,22 @@ test.describe('service plan (build-time JSON)', () => {
     const held = (a: number[], b: number[]) => inter(a, b) / Math.min(a[2]! * a[3]!, b[2]! * b[3]!);
     const problems: string[] = [];
     for (const p of plan) {
-      // A picture of the page's diagram below its head, on every page.
-      if (!p.pictures.length) problems.push(`${p.slug}: no picture below the diagram`);
-      for (const pic of p.pictures) if (!pic.framed) problems.push(`${p.slug}: ${pic.kind} ${pic.box} cuts off the problem`);
+      for (const pic of p.pictures) {
+        if (!pic.framed) problems.push(`${p.slug}: ${pic.kind} ${pic.box} cuts off the problem`);
+        // Well composed, measured on the drawn structure (guides, ground lines and frames left out): the
+        // drawing covers at least 0.4 of the box, no empty band takes more than 0.35 of it, and the
+        // problem's centre sits in the middle third across and down (with 0.05 of the box to spare).
+        if (pic.cover < 0.4) problems.push(`${p.slug}: ${pic.kind} ${pic.box} is ${pic.cover.toFixed(2)} drawn`);
+        if (pic.empty > 0.35) problems.push(`${p.slug}: ${pic.kind} ${pic.box} has an empty band of ${pic.empty.toFixed(2)}`);
+        // No cut inset: it cuts through no picture within the picture nor a part of one, and slices no
+        // small part of the problem (a fault shape or its glow) in a state it shows.
+        if (pic.cuts !== false) problems.push(`${p.slug}: ${pic.kind} ${pic.box} cuts through an inset or a small part of the problem`);
+        const b = boxOf(pic.box);
+        for (const f of pic.focus.map(boxOf)) {
+          const [cx, cy] = [(f[0] + f[2] / 2 - b[0]) / b[2], (f[1] + f[3] / 2 - b[1]) / b[3]];
+          if ([cx, cy].some((c) => c < 1 / 3 - 0.05 || c > 2 / 3 + 0.05)) problems.push(`${p.slug}: ${pic.kind} ${pic.box} has the problem off its middle third (${cx.toFixed(2)}, ${cy.toFixed(2)})`);
+        }
+      }
       // Any two pictures, whatever states they show (the two tiles of a pair band are one picture).
       for (let i = 0; i < p.pictures.length; i++)
         for (let j = i + 1; j < p.pictures.length; j++) {
@@ -635,7 +725,7 @@ test.describe('service plan (build-time JSON)', () => {
         }
       // The diagram at the top of the page, as drawn on desktop and on phones, and the art it draws: every
       // picture below shares at most 0.4 with each frame and with the art in each state it shows, and holds
-      // at most half that art, unless the page keeps one picture only because none could stand apart.
+      // at most half that art.
       const html = readFileSync(join(distDir, p.path, 'index.html'), 'utf8');
       const top = /<svg class="xp-svg xp-svg--feature" viewBox="([^"]+)"/.exec(html)?.[1];
       const phone = /<svg class="xp-svg xp-svg--compact" viewBox="([^"]+)"/.exec(html)?.[1];
@@ -647,19 +737,30 @@ test.describe('service plan (build-time JSON)', () => {
         const [cw, ch] = boxOf(phone ?? '0 0 0 0').slice(2);
         if (p.top!.phone !== phone) expect([pw, ph], `${p.slug}: the phone frame the plan checks`).toEqual([ch, cw]);
         else expect(p.top!.phone).toBe(phone);
-        if (p.alone && p.pictures.length !== 1) problems.push(`${p.slug}: ${p.pictures.length} pictures beside one that repeats the explainer`);
-        if (!p.alone)
-          for (const pic of p.pictures) {
-            const b = boxOf(pic.box);
-            const what = `${p.slug}: ${pic.kind} (block ${pic.block})`;
-            for (const [name, frame] of [['explainer', top], ['phone frame', p.top!.phone]] as const) if (share(b, boxOf(frame)) > 0.4) problems.push(`${what} shares ${share(b, boxOf(frame)).toFixed(2)} with the ${name}`);
-            for (const st of pic.states as ('a' | 'b')[]) {
-              const art = boxOf(p.top!.art[st]);
-              if (share(b, art) > 0.4) problems.push(`${what} shares ${share(b, art).toFixed(2)} with the art in state ${st}`);
-              const holds = inter(b, art) / (art[2] * art[3]);
-              if (holds > 0.5) problems.push(`${what} holds ${holds.toFixed(2)} of the art in state ${st}`);
-            }
+        expect(p.top!.frame, `${p.slug}: the phone frame as drawn`).toBe(phone);
+        // The parts the explainer names or marks, read from the drawn diagram: the plan checks the same ones.
+        const keys = explainerKeys(html, p.top!.keys);
+        for (const st of ['a', 'b'] as const) {
+          expect(keys[st].spots.map(String).sort(), `${p.slug}: label spots in state ${st}`).toEqual(p.top!.keys[st].spots.map(String).sort());
+          expect(keys[st].marks.map(String).sort(), `${p.slug}: markers in state ${st}`).toEqual(p.top!.keys[st].marks.map(String).sort());
+        }
+        for (const pic of p.pictures) {
+          const b = boxOf(pic.box);
+          const what = `${p.slug}: ${pic.kind} (block ${pic.block})`;
+          for (const [name, frame] of [['explainer', top], ['phone frame', p.top!.phone]] as const) if (share(b, boxOf(frame)) > 0.4) problems.push(`${what} shares ${share(b, boxOf(frame)).toFixed(2)} with the ${name}`);
+          for (const st of pic.states as ('a' | 'b')[]) {
+            const art = boxOf(p.top!.art[st]);
+            if (share(b, art) > 0.4) problems.push(`${what} shares ${share(b, art).toFixed(2)} with the art in state ${st}`);
+            const holds = inter(b, art) / (art[2] * art[3]);
+            if (holds > 0.5) problems.push(`${what} holds ${holds.toFixed(2)} of the art in state ${st}`);
           }
+          // Not the explainer again at about its scale, as the planner takes the pictures to be drawn (the
+          // browser test below measures them as drawn).
+          for (const [k, name, frame] of [[0, 'desktop', top], [1, 'phone', phone!]] as const) {
+            const why = copiesExplainer(b, pic.states as ('a' | 'b')[], keys, boxOf(frame)[2], p.top!.shown[k], pic.shown[k]);
+            if (why) problems.push(`${what} ${why} (${name}, as planned)`);
+          }
+        }
       }
       // The built page's crops and band are the plan's pictures, box for box (the pair band draws its box once per state).
       const drawn = [...html.matchAll(/<svg class="xp-svg (?:scene-crop__svg|arc-band__svg)"[^>]*viewBox="([^"]+)"/g)].map((m) => m[1]!);
@@ -855,18 +956,22 @@ test.describe('teaching blocks on every service page', () => {
 
   for (const s of pages) {
     const path = pathOf(s);
-    test(`${path}: archetype, a picture of its own diagram below the head, honest captions and closing lines`, async ({ page }) => {
+    test(`${path}: archetype, its pictures of its own diagram below the head, honest captions and closing lines`, async ({ page }) => {
       const p = planOf(s.slug)!;
       await page.goto(path);
       await expect(page.locator('main .svc')).toHaveAttribute('data-archetype', p.archetype);
 
-      // At least one copy of the page's own scene art below the head, drawn from art that is on the page.
+      // The plan's copies of the page's own scene art below the head (a pair band draws one per state),
+      // drawn from art that is on the page; none, and no art, where no picture stands apart.
       const art = `#scn-${s.slug}-art`;
       const copies = page.locator(`main article svg > use[href="${art}"]`);
-      expect(await copies.count(), 'pictures of the diagram below the head').toBeGreaterThanOrEqual(1);
-      await expect(page.locator(art)).toBeAttached();
-      const sizes = await copies.evaluateAll((els) => els.map((el) => el.parentElement!.getBoundingClientRect().width));
-      expect(Math.max(...sizes), 'a picture with a size').toBeGreaterThan(40);
+      const planned = p.pictures.reduce((n, pic) => n + (pic.kind === 'band' ? pic.states.length : 1), 0);
+      expect(await copies.count(), 'pictures of the diagram below the head').toBe(planned);
+      if (planned) {
+        await expect(page.locator(art)).toBeAttached();
+        const sizes = await copies.evaluateAll((els) => els.map((el) => el.parentElement!.getBoundingClientRect().width));
+        expect(Math.min(...sizes), 'every picture with a size').toBeGreaterThan(40);
+      } else await expect(page.locator(art)).toHaveCount(0);
       await expect(page.locator('main article .scene-crop')).toHaveCount(p.crops);
       await expect(page.locator('main article .arc-band')).toHaveCount(p.bands);
 
@@ -888,6 +993,80 @@ test.describe('teaching blocks on every service page', () => {
       for (const band of await page.locator('main article .arc-band').all()) await expect(band).toHaveAttribute('aria-hidden', 'true');
       // The questions: closed.
       await expect(page.locator('main article .svc-faqs details[open]')).toHaveCount(0);
+    });
+  }
+});
+
+test.describe('no picture below the head copies the explainer, as drawn', () => {
+  // On a desktop and on a phone: each picture's drawn width against the explainer's (the feature view on a
+  // desktop, the phone crop on a phone), and the parts the explainer names or marks that it holds.
+  for (const p of plan.filter((x) => x.pictures.length && x.top)) {
+    test(`${p.path}`, async ({ page }) => {
+      await page.goto(p.path);
+      const html = readFileSync(join(distDir, p.path, 'index.html'), 'utf8');
+      const keys = explainerKeys(html, p.top!.keys);
+      const drawn = await page.evaluate(() => {
+        const width = (el: Element) => el.getBoundingClientRect().width;
+        const top = [...document.querySelectorAll('main svg.xp-svg--feature, main svg.xp-svg--compact')].find((el) => width(el) > 0);
+        const crops = [...document.querySelectorAll('main article svg.scene-crop__svg, main article svg.arc-band__svg')].map((el) => ({ box: el.getAttribute('viewBox')!, px: width(el) }));
+        return { top: top ? { box: top.getAttribute('viewBox')!, px: width(top) } : null, crops };
+      });
+      expect(drawn.top, 'the explainer is drawn').not.toBeNull();
+      const frameWidth = Number(drawn.top!.box.split(' ')[2]);
+      const problems: string[] = [];
+      for (const pic of p.pictures) {
+        const widths = drawn.crops.filter((c) => c.box === pic.box).map((c) => c.px);
+        expect(widths.length, `${pic.kind} ${pic.box} is drawn`).toBeGreaterThan(0);
+        const why = copiesExplainer(pic.box.split(' ').map(Number), pic.states as ('a' | 'b')[], keys, frameWidth, drawn.top!.px, Math.min(...widths));
+        if (why) problems.push(`${pic.kind} (block ${pic.block}) ${why}, drawn ${Math.round(Math.min(...widths))}px beside ${Math.round(drawn.top!.px)}px`);
+      }
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
+test.describe('a pair band tile shows what its caption names, as drawn', () => {
+  // Each tile sits under a state's name. Where that state draws shapes of its own (only-a, only-b), at
+  // least half of one such shape lies inside the tile: else the caption names a step the tile leaves out.
+  for (const p of plan.filter((x) => x.pictures.some((pic) => pic.states.length > 1))) {
+    test(`${p.path}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'measures the feature view, drawn at desktop width');
+      await page.goto(p.path);
+      for (const pic of p.pictures.filter((x) => x.states.length > 1)) {
+        const box = pic.box.split(' ').map(Number);
+        const shown = await page.evaluate(
+          ({ box, states }) => {
+            const art = document.querySelector('main svg.xp-svg--feature .x-art') as SVGGraphicsElement | null;
+            if (!art) return null;
+            const leaf = 'path, circle, ellipse, rect, line, polyline, polygon';
+            const guide = /\bx-(?:cut|ground|frame|skin-faint|marrow|soft|skin-fill)\b/;
+            const out: Record<string, { own: number; held: number }> = {};
+            for (const s of states) {
+              const shapes = [...art.querySelectorAll(`.only-${s}`)].flatMap((el) => (el.matches(leaf) ? [el] : [...el.querySelectorAll(leaf)])) as SVGGraphicsElement[];
+              let own = 0;
+              let held = 0;
+              for (const el of shapes) {
+                if (guide.test(el.getAttribute('class') ?? '') || el.closest('.x-label, .x-key')) continue;
+                const b = el.getBBox();
+                if (!b.width && !b.height) continue;
+                const m = art.getScreenCTM()!.inverse().multiply(el.getScreenCTM()!);
+                const pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+                const [x0, x1] = [Math.min(...pts.map((q) => q.x)), Math.max(...pts.map((q) => q.x))];
+                const [y0, y1] = [Math.min(...pts.map((q) => q.y)), Math.max(...pts.map((q) => q.y))];
+                const ix = Math.max(0, Math.min(x1, box[0] + box[2]) - Math.max(x0, box[0]));
+                const iy = Math.max(0, Math.min(y1, box[1] + box[3]) - Math.max(y0, box[1]));
+                own++;
+                if (ix * iy >= 0.5 * Math.max(1, (x1 - x0) * (y1 - y0))) held++;
+              }
+              out[s] = { own, held };
+            }
+            return out;
+          },
+          { box, states: pic.states },
+        );
+        expect(shown, 'the explainer art is drawn').not.toBeNull();
+        for (const s of pic.states) if (shown![s]!.own) expect(shown![s]!.held, `band ${pic.box}: state ${s} holds half of at least one of its ${shown![s]!.own} own shapes`).toBeGreaterThan(0);
+      }
     });
   }
 });
@@ -1188,7 +1367,7 @@ test.describe('320px with text at 200%', () => {
 });
 
 test.describe('forced colours', () => {
-  for (const path of [...samples, lettered]) {
+  for (const path of forcedPages) {
     test(`${path}: panels, pins, ladder blocks, the body-area map and the load arrows stay visible`, async ({ page }, testInfo) => {
       await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
       await page.goto(path);
@@ -1287,9 +1466,9 @@ test.describe('forced colours', () => {
     });
   }
 
-  test('the sample pages show each kind of picture at least once', async ({ page }) => {
+  test('the pages checked in forced colours show each kind of picture at least once', async ({ page }) => {
     const seen = new Set<string>();
-    for (const path of [...samples, lettered]) {
+    for (const path of forcedPages) {
       await page.goto(path);
       for (const [kind, selector] of [
         ['pins', 'main article .arc-pin'],

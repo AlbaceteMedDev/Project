@@ -152,6 +152,8 @@ const scene: XScene = {
   kind: 'inside',
   view: [-470, -880, 1890, 1430],
   tile: [150, -64, 420, 280],
+  // The magnified vein in its round lens: a crop holds the whole lens, stays inside the square within it, or leaves it out.
+  panels: [{ frame: [IN.cx - IN.r - 4, IN.cy - IN.r - 4, 2 * IN.r + 8, 2 * IN.r + 8], picture: [r1(IN.cx - IN.r / Math.SQRT2), r1(IN.cy - IN.r / Math.SQRT2), r1(IN.r * Math.SQRT2), r1(IN.r * Math.SQRT2)] }],
   viewName: 'the lower right leg from the inner side, skin see-through, with one vein magnified',
   states: { a: 'Healthy veins', b: 'Venous ulcer' },
   alt: {

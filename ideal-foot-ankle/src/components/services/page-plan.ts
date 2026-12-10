@@ -10,7 +10,8 @@
  */
 import type { ZoneId } from '../../data/zones';
 import { sceneFor } from '../../explain';
-import { compactArea, type Box } from '../../explain/render';
+import { toolsOf } from '../../explain/extent';
+import { compactArea, compactFrame, pointsOf, type Box } from '../../explain/render';
 import type { XScene, XState } from '../../explain/types';
 import type { Service } from '../../lib/services';
 import {
@@ -63,13 +64,16 @@ import {
   stateForStep,
   stopBox,
   stripAround,
-  MIN_COVER,
-  MAX_EMPTY,
   artBox,
   artCover,
+  cutsFault,
   cutsPanel,
   emptyBand,
+  fills,
+  framedFocus,
   heldIn,
+  panelFramings,
+  showsStates,
   type Framing,
   type Pt,
   type SignPins,
@@ -85,8 +89,6 @@ export interface PagePlan {
   scene: XScene | undefined;
   /** Every crop of the scene below the head, with its box: the blocks draw these boxes. */
   pictures: Picture[];
-  /** True when the page's one picture repeats the explainer, as no framing could stand apart from it (picturesOf). */
-  alone: boolean;
   /** The estimated heights of each pair's two cards, in page order (cardHeight). */
   heights: [number, number][];
 }
@@ -101,6 +103,8 @@ export interface Picture {
   box: Box;
   /** The states it shows (the pair band shows both). */
   states: XState[];
+  /** How wide it is drawn, in CSS px, on a 1440px desktop and on a 390px phone (SHOWN). */
+  shown: [number, number];
 }
 
 /*
@@ -115,8 +119,12 @@ export interface Picture {
     holding HELD of the other's area or more;
   - no picture repeats the explainer (copiesTop): it overlaps the desktop view, the phone crop and the
     drawing in each state it shows by at most EXPLAINER (IoU), and holds at most ART_HELD of that drawing;
-  - a page that cannot keep any picture apart from the explainer (its problem fills the drawing) keeps
-    one, the one that repeats it least (topShare), and no other.
+  - nor shows what the explainer shows at about its scale (on a desktop or on a phone, whichever draws
+    it the less enlarged): a picture is drawn at least LEAST_SCALE times as large as the explainer
+    draws the scene; drawn less than NEAR_SCALE times as large, it holds at most KEY_FEW of the parts the
+    explainer names or marks in a state it shows (keys: label spots, markers, instruments), and drawn
+    less than CLOSER times as large, less than KEY_SHARE of them;
+  - a page none of whose pictures can keep to these rules shows none below its head.
 */
 export const SAME_STATE = 0.25;
 export const NEXT_TO = 0.15;
@@ -124,16 +132,46 @@ export const NEAR = 2;
 export const HELD = 0.85;
 export const EXPLAINER = 0.4;
 export const ART_HELD = 0.5;
+/** How much larger than the explainer a picture must draw the scene to show its key parts again (copiesTop). */
+export const CLOSER = 1.6;
+/** The share of the explainer's key parts, in a state, a picture below CLOSER may not reach (copiesTop). */
+export const KEY_SHARE = 0.5;
+/** Below this scale a picture is drawn about as large as the explainer: it may hold only KEY_FEW of its key parts. */
+export const NEAR_SCALE = 1.2;
+/** The most of the explainer's key parts, in a state, a picture below NEAR_SCALE may hold (copiesTop). */
+export const KEY_FEW = 1 / 3;
+/**
+ * The least scale a picture is drawn at: one drawn no larger than the explainer, or barely larger, shows
+ * nothing it does not; it reads as a piece of the same drawing.
+ */
+export const LEAST_SCALE = 1.1;
+
+/**
+ * How wide each picture is drawn, in CSS px, on a 1440px desktop and on a 390px phone (as measured on the
+ * built pages; where a width varies with the page, the least of them): the explainer first, then each
+ * picture by its kind and where it stands. The tests measure the drawn widths and hold every picture to
+ * the same rule with them.
+ */
+export const SHOWN_EXPLAINER: [number, number] = [759, 349];
+export const SHOWN: Record<string, [number, number]> = {
+  'check:panel': [240, 349],
+  'check:side': [365, 349],
+  load: [869, 349],
+  'fit:side': [316, 288],
+  'fit:over': [869, 349],
+  'notes:strip': [789, 349],
+  'notes:side': [316, 288],
+  card: [370, 301],
+  picture: [328, 288],
+  stop: [224, 256],
+  'band:line': [359, 296],
+  'band:pair': [380, 349],
+};
 
 const GROUPS = ['condition', 'surgical', 'nonsurgical', 'diagnostic', 'wound'];
 const planned = new WeakMap<Service[], Map<string, PagePlan>>();
 /** The groups whose pages carry a self-check: their pages differ in two salient blocks, as one archetype's do. */
 export const CHECKED_GROUPS = ['condition', 'wound'];
-/**
- * A page whose one picture cannot stand apart from the explainer takes one that repeats it at most this
- * much more (topShare) than the least its choices offer.
- */
-export const ALONE_SLACK = 0.08;
 /** The blocks that open a page (lookOf): pages of one archetype never open with the same ones (openingOf). */
 export const OPENING = 2;
 /**
@@ -173,11 +211,13 @@ export function pagePlan(service: Service, all: Service[]): PagePlan {
  *   - a page of the same group differs from it at a glance;
  *   - in a group with self-checks, at most formCap of its pages set the self-check as tick tiles.
  *
- * Choices whose one picture cannot stand apart from the explainer (`alone`) come after every other, the
- * one that repeats it least first, and only those that repeat it at most ALONE_SLACK more than the least. The search places the page with the fewest choices left first and drops, from
- * the pages still to place, every choice that clashes with it (forward checking); when a page has none
- * left, it moves the last page placed on to its next choice. Where no plan for every page can be found,
- * the build fails and names the page that could not be told apart.
+ * A page none of whose pictures can stand apart from the explainer shows none below its head (picturesOf).
+ * The search places the page with the fewest choices left first and drops, from the pages still to place,
+ * every choice that clashes with it (forward checking); when a page has none
+ * left, it moves the last page placed on to its next choice. When that runs out of tries (PLAN_TRIES), a
+ * local search under the same rules takes over (repairPicks), and of the plans it meets keeps the one
+ * that gives up least: the fewest urgent lists moved from their own place, the fewest pictures left out.
+ * Where no plan for every page can be found, the build fails and names the page hardest to place.
  */
 export function plansFor(all: Service[]): Map<string, PagePlan> {
   const known = planned.get(all);
@@ -205,15 +245,14 @@ export function plansFor(all: Service[]): Map<string, PagePlan> {
     const page = pageOf(service, all, archetype);
     const choices = choicesFor(archetype, features, first, has);
     // The page's options, in the order of its choices, each distinct sequence once; worked out as the
-    // search needs them. Options whose one picture repeats the explainer come after every other, the one
-    // that repeats it least first.
+    // search needs them.
     const options: Option[] = [];
-    const alone: { option: Option; share: number; at: number }[] = [];
     const seen = new Set<string>();
     let next = 0;
     const option = (k: number): Option | undefined => {
       while (options.length <= k && next < choices.length) {
-        const plan = page(choices[next++]!);
+        const choice = choices[next++]!;
+        const plan = page(choice);
         if (!plan) continue;
         const signature = signatureOf(plan.blocks);
         const looks = looksOf(plan.blocks);
@@ -221,14 +260,7 @@ export function plansFor(all: Service[]): Map<string, PagePlan> {
         const key = `${signature.join(' ')}|${looks.join(' ')}|${salient.join(' ')}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        const o = { plan, signature, looks, salient, opening: openingOf(looks) };
-        if (plan.alone && plan.scene) alone.push({ option: o, share: Math.max(...plan.pictures.map((x) => topShare(x.box, x.states, topOf(plan.scene!)))), at: alone.length });
-        else options.push(o);
-      }
-      // Of those, only the ones that repeat it little more than the least (ALONE_SLACK).
-      if (options.length <= k && next >= choices.length && alone.length) {
-        const least = Math.min(...alone.map((x) => x.share));
-        options.push(...alone.splice(0).filter((x) => x.share <= least + ALONE_SLACK).sort((x, y) => x.share - y.share || x.at - y.at).map((x) => x.option));
+        options.push({ plan, signature, sig: signature.join(' '), looks, salient, opening: openingOf(looks), moved: choice.urgentAt % 2 === 1 });
       }
       return options[k];
     };
@@ -238,16 +270,19 @@ export function plansFor(all: Service[]): Map<string, PagePlan> {
   const info = listed.map((p) => {
     const all: Option[] = [];
     while (p.option(all.length)) all.push(p.option(all.length)!);
-    return { ...p, all };
+    return { ...p, all, most: Math.max(0, ...all.map((o) => o.plan.pictures.length)) };
   });
   type Page = (typeof info)[number];
+  // What a choice gives up, for the local search (repairPicks): the urgent list moved from its own place
+  // (URGENT_MOVED), and each picture fewer than the page's most.
+  const giveUp = (p: Page, o: Option) => (o.moved ? URGENT_MOVED : 0) + p.most - o.plan.pictures.length;
   const inGroup = new Map<string, number>();
   for (const p of info) inGroup.set(p.group, (inGroup.get(p.group) ?? 0) + 1);
   // The self-check's form, counted per group where the group's pages carry one (formCap).
   const formOf = (p: Page, o: Option) => (CHECKED_GROUPS.includes(p.group) && CAPPED_FORMS.includes(o.salient[0]!) ? `${p.group} ${o.salient[0]}` : null);
 
   const clash = (p: Page, a: Option, q: Page, b: Option): boolean => {
-    if (a.signature.join(' ') === b.signature.join(' ')) return true;
+    if (a.sig === b.sig) return true;
     const archetype = p.archetype === q.archetype;
     const group = p.group === q.group;
     if (archetype && (differences(a.signature, b.signature) < 2 || looksAlike(a.looks, b.looks) || a.opening === b.opening)) return true;
@@ -256,12 +291,13 @@ export function plansFor(all: Service[]): Map<string, PagePlan> {
   };
 
   // Backtracking with forward checking: the page with the fewest options left goes next, and takes the
-  // first of them (its archetype's recipe first, pictures that repeat the explainer last); placing it
+  // first of them (its archetype's recipe first); placing it
   // drops every option of the pages still to place that it clashes with, and a form once at its cap.
   const n = info.length;
   const picks: number[] = new Array(n).fill(-1);
   const forms = new Map<string, number>();
   let tries = 0;
+  let spent = false;
   let stuck = { depth: -1, page: -1, picks: [] as number[] };
   const place = (left: number[][], depth: number): boolean => {
     let i = -1;
@@ -269,7 +305,8 @@ export function plansFor(all: Service[]): Map<string, PagePlan> {
     if (i < 0) return true;
     const p = info[i]!;
     for (const k of left[i]!) {
-      if ((tries += 1) > PLAN_TRIES) throw new Error(`page-plan: no plan for every page was found within ${PLAN_TRIES} tries (${info[stuck.page]?.slug ?? p.slug} is the hardest to place)`);
+      if ((tries += 1) > PLAN_TRIES) spent = true;
+      if (spent) return false;
       const o = p.all[k]!;
       const form = formOf(p, o);
       if (form) forms.set(form, (forms.get(form) ?? 0) + 1);
@@ -295,7 +332,13 @@ export function plansFor(all: Service[]): Map<string, PagePlan> {
     }
     return false;
   };
-  if (!place(info.map((p) => p.all.map((_, k) => k)), 0)) {
+  const placed = place(info.map((p) => p.all.map((_, k) => k)), 0);
+  // Out of tries, not out of choices: a local search (repairPicks) looks for a plan the backtracking
+  // did not reach, under the same rules.
+  const repaired = !placed && spent ? repairPicks(n, (i) => info[i]!.all.length, (i, a, j, b) => clash(info[i]!, info[i]!.all[a]!, info[j]!, info[j]!.all[b]!), (i, a) => formOf(info[i]!, info[i]!.all[a]!), (form) => formCap(inGroup.get(form.split(' ')[0]!)!), (i, a) => giveUp(info[i]!, info[i]!.all[a]!)) : null;
+  if (repaired) repaired.forEach((k, i) => (picks[i] = k));
+  else if (!placed && spent) throw new Error(`page-plan: no plan for every page was found within ${PLAN_TRIES} tries and ${REPAIR_STEPS} repairs (${info[stuck.page]?.slug ?? info[0]!.slug} is the hardest to place)`);
+  else if (!placed) {
     const p = info[stuck.page] ?? info[0]!;
     const tried = [...new Set(p.all.map((o) => o.looks.join(' > ')))];
     const others = stuck.picks
@@ -312,9 +355,13 @@ export function plansFor(all: Service[]): Map<string, PagePlan> {
 interface Option {
   plan: PagePlan;
   signature: string[];
+  /** The signature as one string. */
+  sig: string;
   looks: string[];
   salient: string[];
   opening: string;
+  /** Whether the choice moves the urgent list up to follow the self-check (Choice: urgentAt). */
+  moved: boolean;
 }
 
 /**
@@ -351,8 +398,141 @@ export const SALIENT_APART = 2;
 /** How far apart two pages' salient blocks stand: the weights of the blocks that differ. */
 export const salientApart = (a: string[], b: string[]): number => SALIENT_WEIGHTS.reduce((n, w, i) => n + (a[i] === b[i] ? 0 : w), 0);
 
-/** The most choices plansFor tries, over every page, before it gives up. */
-const PLAN_TRIES = 400000;
+/** The most choices plansFor's backtracking tries, over every page, before the local search takes over. */
+const PLAN_TRIES = 40000;
+/** The most moves the local search (repairPicks) makes before plansFor gives up. */
+const REPAIR_STEPS = 20000;
+/** The most moves the local search makes, once no page clashes, to lower what the plan gives up (repairPicks). */
+const POLISH_STEPS = 1500;
+/** How many moves a page is kept from going back to the choice it left (repairPicks). */
+const REPAIR_TENURE = 10;
+/** What moving the urgent list from its own place weighs, against one picture left out (plansFor). */
+const URGENT_MOVED = 2;
+/** What one clash, or one form over its cap, weighs against what a choice gives up (repairPicks). */
+const CLASH_WEIGHT = 1000;
+
+/**
+ * A local search for a plan where backtracking ran out of tries, under the same rules: every page starts
+ * on its first choice (its archetype's recipe); each move puts one page that clashes, or whose form is
+ * over its cap, on the choice that leaves the fewest clashes, and a page may not go back to the choice it
+ * just left for a while (tabu search). Ties are broken by a fixed sequence, so every build makes the same
+ * plan. Once no page clashes, the search goes on for POLISH_STEPS moves to lower what the choices give up
+ * (costOf: the urgent list moved, a picture left out) without a clash, and keeps the best plan it met;
+ * then each page in turn takes the earliest of its choices that clashes with none and gives up no more.
+ * Returns each page's choice, or null when REPAIR_STEPS moves leave a clash.
+ */
+export function repairPicks(
+  n: number,
+  count: (i: number) => number,
+  clashes: (i: number, a: number, j: number, b: number) => boolean,
+  formOf: (i: number, a: number) => string | null,
+  capOf: (form: string) => number,
+  costOf: (i: number, a: number) => number,
+): number[] | null {
+  let seed = 1;
+  const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const memo = new Map<number, boolean>();
+  const clash = (i: number, a: number, j: number, b: number): boolean => {
+    const key = i < j ? ((i * 4096 + a) * 64 + j) * 4096 + b : ((j * 4096 + b) * 64 + i) * 4096 + a;
+    let v = memo.get(key);
+    if (v === undefined) memo.set(key, (v = clashes(i, a, j, b)));
+    return v;
+  };
+  const pick = Array.from({ length: n }, () => 0);
+  const forms = new Map<string, number>();
+  for (let i = 0; i < n; i++) {
+    const f = formOf(i, 0);
+    if (f) forms.set(f, (forms.get(f) ?? 0) + 1);
+  }
+  const against = (i: number, a: number): number => {
+    let c = 0;
+    for (let j = 0; j < n; j++) if (j !== i && clash(i, a, j, pick[j]!)) c += 1;
+    return c;
+  };
+  const over = (f: string | null): boolean => f !== null && (forms.get(f) ?? 0) > capOf(f);
+  // The change in clashes, and forms over their cap, when page i leaves its choice for choice a.
+  const delta = (i: number, a: number, base: number): number => {
+    const b = pick[i]!;
+    let d = against(i, a) - base;
+    const fa = formOf(i, a);
+    const fb = formOf(i, b);
+    if (fa !== fb) {
+      if (fb !== null && (forms.get(fb) ?? 0) > capOf(fb)) d -= 1;
+      if (fa !== null && (forms.get(fa) ?? 0) >= capOf(fa)) d += 1;
+    }
+    return d;
+  };
+  const move = (i: number, a: number) => {
+    const fb = formOf(i, pick[i]!);
+    const fa = formOf(i, a);
+    if (fb) forms.set(fb, forms.get(fb)! - 1);
+    if (fa) forms.set(fa, (forms.get(fa) ?? 0) + 1);
+    pick[i] = a;
+  };
+  let hard = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (clash(i, pick[i]!, j, pick[j]!)) hard += 1;
+  for (const [f, k] of forms) hard += Math.max(0, k - capOf(f));
+  let soft = pick.reduce((t, a, i) => t + costOf(i, a), 0);
+  let best: number[] | null = null;
+  let bestSoft = Infinity;
+  let bestCost = Infinity;
+  let polish = 0;
+  const tabu = new Map<number, number>();
+  for (let step = 0; step < REPAIR_STEPS && polish < POLISH_STEPS; step++) {
+    if (!hard) {
+      if (soft < bestSoft) {
+        bestSoft = soft;
+        best = [...pick];
+      }
+      if (!soft) break;
+      polish += 1;
+    }
+    let chosen: [number, number, number, number] | null = null;
+    let least = Infinity;
+    for (let i = 0; i < n; i++) {
+      const base = against(i, pick[i]!);
+      const own = costOf(i, pick[i]!);
+      if (!base && !over(formOf(i, pick[i]!)) && (hard || !own)) continue;
+      for (let a = 0; a < count(i); a++) {
+        if (a === pick[i]) continue;
+        const dh = delta(i, a, base);
+        const ds = costOf(i, a) - own;
+        const c = (hard + dh) * CLASH_WEIGHT + soft + ds;
+        const barred = (tabu.get(i * 4096 + a) ?? -1) > step;
+        if ((!barred || c < bestCost) && (c < least || (c === least && next() < 0.3))) {
+          least = c;
+          chosen = [i, a, dh, ds];
+        }
+      }
+    }
+    if (!chosen) continue;
+    const [i, a, dh, ds] = chosen;
+    tabu.set(i * 4096 + pick[i]!, step + REPAIR_TENURE + Math.floor(next() * REPAIR_TENURE));
+    move(i, a);
+    hard += dh;
+    soft += ds;
+    bestCost = Math.min(bestCost, hard * CLASH_WEIGHT + soft);
+  }
+  if (!hard && soft < bestSoft) best = [...pick];
+  if (!best) return null;
+  best.forEach((a, i) => move(i, a));
+  // No page clashes: each page in turn takes its earliest choice that keeps it so and gives up no more.
+  const fits = (i: number, a: number): boolean => {
+    const f = formOf(i, a);
+    return costOf(i, a) <= costOf(i, pick[i]!) && !against(i, a) && (f === null || f === formOf(i, pick[i]!) || (forms.get(f) ?? 0) < capOf(f));
+  };
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (let i = 0; i < n; i++)
+      for (let a = 0; a < pick[i]!; a++)
+        if (fits(i, a)) {
+          move(i, a);
+          changed = true;
+          break;
+        }
+  }
+  return pick;
+}
 
 /** A block as the plan's sequence names it: its type, then its look (or band kind, or the pair's looks), then its form. */
 export const signatureOf = (blocks: Block[]): string[] =>
@@ -450,23 +630,36 @@ function pageOf(service: Service, all: Service[], archetype: Archetype): (choice
   const done = new Map<string, PagePlan | null>();
   return (choice) => {
     const blocks = fitPlan(planFor(archetype, sections, features, choice, { urgentFirst }), planScene, { zones: zones.length });
-    const key = JSON.stringify(blocks.map((b) => [signatureOf([b])[0], b.type === 'steps' ? b.stops : null, b.type === 'band' ? b.line : null]));
+    const key = JSON.stringify(blocks.map((b) => [signatureOf([b])[0], b.type === 'steps' ? b.stops : null, b.type === 'band' ? b.line : null, b.type === 'list' ? (b.planned ?? null) : null]));
     const known = done.get(key);
     if (known !== undefined) return known;
-    const settled = scene ? picturesOf(blocks, scene) : { blocks, pictures: [], alone: false };
-    if (scene && !settled.pictures.length) {
-      done.set(key, null);
-      return null;
-    }
+    let settled = scene ? picturesOf(blocks, scene) : { blocks, pictures: [] };
+    // A page left with no picture below its head offers one to a plain list, the first that can show
+    // one standing apart from the explainer (a picture beside the list); else it shows none.
+    if (scene && !settled.pictures.length)
+      for (const [i, b] of blocks.entries()) {
+        if (b.type !== 'list' || !PLAIN.includes(b.look)) continue;
+        const offered = picturesOf(
+          blocks.map((x, j): Block => (j === i ? { ...b, look: 'picture', form: undefined } : x)),
+          scene,
+        );
+        if (offered.pictures.length) {
+          settled = offered;
+          break;
+        }
+      }
     const balanced = settled.blocks.map((b): Block => (b.type === 'pair' ? { ...b, stack: !sideBySide(b, chips) } : b));
     checkPlan(slug, balanced, sections, { scene: Boolean(scene), faqs: data.faqs.length, escalates: features.escalates });
-    if (scene) checkPictures(slug, settled.pictures, scene, settled.alone);
+    if (scene) checkPictures(slug, settled.pictures, scene);
     const heights = balanced.flatMap((b) => (b.type === 'pair' ? [cardHeights(b, chips)] : []));
-    const plan: PagePlan = { archetype, features, sections, blocks: balanced, zones, scene, pictures: settled.pictures, alone: settled.alone, heights };
+    const plan: PagePlan = { archetype, features, sections, blocks: balanced, zones, scene, pictures: settled.pictures, heights };
     done.set(key, plan);
     return plan;
   };
 }
+
+/** The typographic list looks: a list in one of them may take a picture beside it (pageOf). */
+const PLAIN: ListLook[] = ['rows', 'tiles', 'pills', 'index'];
 
 /** The problem as the states a picture shows draw it: the box every picture must frame. */
 const focusOf = (scene: XScene, states: XState[]): Box => (states.length > 1 ? problemBoth(scene) : problemBox(scene, states[0]!));
@@ -480,8 +673,8 @@ interface Slot {
   kind: Picture['kind'];
   states: XState[];
   boxes: Box[];
-  /** Its framings that repeat the explainer (EXPLAINER): only for a page that can keep no other picture. */
-  close: Box[];
+  /** How wide it is drawn (SHOWN). */
+  shown: [number, number];
   /** How much the block loses without it (a self-check's pins and a load picture's arrows need theirs). */
   weight: number;
 }
@@ -498,32 +691,38 @@ const WEIGHT: Record<Picture['kind'], number> = { check: 6, load: 5, band: 4.5, 
 /** The most framings a picture tries (page-plan's search grows with their product). */
 const MAX_FRAMINGS = 24;
 
+/** The most detail crops inside a picture within the picture (panelFramings) a picture tries. */
+const MAX_DETAILS = 4;
+
 /**
  * A picture's framings in the order the search tries them: the block's own framing and those nearest its
  * size first, the focus in the middle before at a side, and the better filled with art first (a box
- * that is half empty stage gives way to a fuller one of about its size). The own box is tried only when
- * the art fills it (MIN_COVER); a picture whose every framing is empty has none.
+ * that is half empty stage gives way to a fuller one of about its size); then, when the scene has a
+ * picture within the picture that draws the problem, a few detail crops inside it (panelFramings). Only
+ * framings that stand apart from the explainer, as the picture is drawn (copiesTop), are kept: a
+ * picture whose every framing repeats it has none, and its block goes without.
  */
-function ladder(scene: XScene, states: XState[], own: Box, others: Framing[]): { boxes: Box[]; close: Box[] } {
+function ladder(scene: XScene, states: XState[], own: Box, others: Framing[], shown: [number, number], details: Framing[] = []): Box[] {
   const size = (b: Box) => Math.log(b[2] * b[3]);
   const cost = (f: Framing) =>
     Math.abs(size(f.box) - size(own)) + (f.at[0] === 0.5 && f.at[1] === 0.5 ? 0 : 0.35) + (1 - f.cover) * 1.5 - (overlapShare(f.box, own) > 0.97 ? 0.3 : 0);
-  const sorted = [...others].sort((p, q) => cost(p) - cost(q)).map((f) => f.box);
-  // Only framings that stand apart from the explainer are searched; the rest wait for a page that keeps no other.
   const top = topOf(scene);
-  const apart = (b: Box) => !copiesTop(b, states, top);
-  return { boxes: sorted.filter(apart).slice(0, MAX_FRAMINGS), close: sorted.filter((b) => !apart(b)).slice(0, 4) };
+  const apart = (f: Framing) => !copiesTop(f.box, states, top, shown);
+  const sorted = (fs: Framing[]) => [...fs].sort((p, q) => cost(p) - cost(q)).filter(apart).map((f) => f.box);
+  const near = sorted(others);
+  const detail = sorted(details).filter((b) => !near.some((n) => overlapShare(n, b) > 0.85));
+  const room = Math.min(MAX_DETAILS, detail.length);
+  return [...near.slice(0, MAX_FRAMINGS - room), ...detail.slice(0, room)];
 }
 
 /**
- * The framings, with the block's own box among them when it frames the focus and cuts through no picture
- * within the picture (and the art fills it, or no other framing is left: the own box then stands, the
- * search weighing how little it is filled).
+ * The framings, with the block's own box among them when it frames the focus, holds its points and is
+ * well composed (fills: filled with art, no wide empty band, the problem near its centre third, no
+ * picture within the picture cut through).
  */
 function withOwn(scene: XScene, states: XState[], own: Box, focus: Box, others: Framing[], pts: Pt[] = [], room = 0.04): Framing[] {
   const cover = Math.min(...states.map((st) => artCover(scene, st, own)));
-  const full = cover >= MIN_COVER && Math.max(...states.map((st) => emptyBand(scene, st, own))) <= MAX_EMPTY;
-  const fits = framesBox(own, focus) && pts.every((p) => frames(own, p, room)) && !cutsPanel(scene, own) && (full || !others.length);
+  const fits = framesBox(own, focus) && pts.every((p) => frames(own, p, room)) && fills(scene, states, own);
   return fits && !others.some((f) => overlapShare(f.box, own) > 0.97) ? [{ box: own, scale: 0, at: [0.5, 0.5], cover }, ...others] : others;
 }
 
@@ -534,23 +733,27 @@ function lineFor(scene: XScene, lines: string[]): string | null {
 }
 
 /** The band's framings: the pair at 3:2 around the problem in both states; the line at 16:9, holding the spots its line names. */
-function bandSlot(scene: XScene, kind: 'pair' | 'line', line: string | null): { states: XState[]; boxes: Box[]; close: Box[] } {
+function bandSlot(scene: XScene, kind: 'pair' | 'line', line: string | null): { states: XState[]; boxes: Box[]; shown: [number, number] } {
   const states: XState[] = kind === 'pair' ? ['a', 'b'] : ['b'];
   const spots: Pt[] = kind === 'line' && line ? lineSpots(scene, line) : [];
   const own = kind === 'line' && spots.length ? cropAround(scene, [...nearProblem(scene), ...spots], { aspect: 16 / 9, min: 0.55, pad: 0.1 }, problemBox(scene, 'b')) : bandBox(scene, kind);
   const focus = focusOf(scene, states);
-  return { states, ...ladder(scene, states, own, withOwn(scene, states, own, focus, framingsAround(scene, states, own[2] / own[3], focus, { pts: spots, room: 0.08 }), spots, 0.08)) };
+  const shown = SHOWN[`band:${kind}`]!;
+  const aspect = own[2] / own[3];
+  const details = spots.length ? [] : panelFramings(scene, states, aspect);
+  const boxes = ladder(scene, states, own, withOwn(scene, states, own, focus, framingsAround(scene, states, aspect, focus, { pts: spots, room: 0.08 }), spots, 0.08), shown, details);
+  // The pair's tiles sit under the states' names: each shows something its state draws (showsStates).
+  return { states, boxes: kind === 'pair' ? boxes.filter((b) => showsStates(scene, states, b)) : boxes, shown };
 }
 
 /** The framings worked out for a scene, by what they were asked for: plansFor asks for the same ones often. */
-const framed = new WeakMap<XScene, Map<string, { boxes: Box[]; close: Box[] }>>();
-const memo = (scene: XScene, key: unknown[], make: () => { boxes: Box[]; close: Box[] }) => {
+const framed = new WeakMap<XScene, Map<string, unknown>>();
+const memo = <T>(scene: XScene, key: unknown[], make: () => T): T => {
   let known = framed.get(scene);
   if (!known) framed.set(scene, (known = new Map()));
   const k = JSON.stringify(key);
-  let got = known.get(k);
-  if (!got) known.set(k, (got = make()));
-  return got;
+  if (!known.has(k)) known.set(k, make());
+  return known.get(k) as T;
 };
 
 /** The pictures the blocks ask for, in page order, each with its framings. */
@@ -558,8 +761,15 @@ function slotsOf(blocks: Block[], scene: XScene): Slot[] {
   const fit = fitState(scene);
   const slots: Slot[] = [];
   const add = (s: Omit<Slot, 'weight'>) => slots.push({ ...s, weight: WEIGHT[s.kind] });
-  const around = (states: XState[], own: Box, focus: Box, o: Parameters<typeof framingsAround>[4] = {}) =>
-    memo(scene, ['around', states, own, focus, o], () => ladder(scene, states, own, withOwn(scene, states, own, focus, framingsAround(scene, states, own[2] / own[3], focus, o), o.pts ?? [], o.room)));
+  // A picture's framings around the problem; with `details`, also detail crops inside a picture within
+  // the picture (not for a self-check, whose pins name spots on the drawing, nor a load picture, whose
+  // arrows need the foot).
+  const around = (states: XState[], own: Box, focus: Box, shown: [number, number], o: Parameters<typeof framingsAround>[4] = {}, details = true) => ({
+    shown,
+    boxes: memo(scene, ['around', states, own, focus, shown, o, details], () =>
+      ladder(scene, states, own, withOwn(scene, states, own, focus, framingsAround(scene, states, own[2] / own[3], focus, o), o.pts ?? [], o.room), shown, details ? panelFramings(scene, states, own[2] / own[3]) : []),
+    ),
+  });
   blocks.forEach((b, i) => {
     if (b.type === 'list') {
       if (b.look === 'selfcheck' && (b.form === 'side' || b.form === 'panel')) {
@@ -567,7 +777,7 @@ function slotsOf(blocks: Block[], scene: XScene): Slot[] {
         if (!pins.spread) {
           const at = pins.pins.map((p) => p.at);
           // The pins keep a tenth of the box to spare: each is about a tenth of the crop across.
-          add({ block: i, kind: 'check', states: ['b'], ...around(['b'], checkBox(scene, at), problemBox(scene, 'b'), { pts: at, room: 0.1, pad: 0.07 }) });
+          add({ block: i, kind: 'check', states: ['b'], ...around(['b'], checkBox(scene, at), problemBox(scene, 'b'), SHOWN[`check:${b.form}`]!, { pts: at, room: 0.1, pad: 0.07 }, false) });
         }
       }
       if (b.look === 'load') {
@@ -575,27 +785,27 @@ function slotsOf(blocks: Block[], scene: XScene): Slot[] {
         const own = loadBox(scene, Math.max(left, right));
         // The arrows need room at both sides: the problem stays near the middle across, and the view
         // never closer than about half the diagram.
-        add({ block: i, kind: 'load', states: ['b'], ...around(['b'], own, problemBox(scene, 'b'), { pts: [problemAt(scene)], pad: 0.12, least: 0.42, across: [0.35, 0.5, 0.65] }) });
+        add({ block: i, kind: 'load', states: ['b'], ...around(['b'], own, problemBox(scene, 'b'), SHOWN.load!, { pts: [problemAt(scene)], pad: 0.12, least: 0.42, across: [0.35, 0.5, 0.65] }, false) });
       }
       if (b.look === 'fit') {
         const own = b.form === 'over' ? cropAround(scene, [], { aspect: FIT_OVER, min: 0.6, pad: 0.04 }, problemBox(scene, fit)) : fitBox(scene, fit);
-        add({ block: i, kind: 'fit', states: [fit], ...around([fit], own, problemBox(scene, fit)) });
+        add({ block: i, kind: 'fit', states: [fit], ...around([fit], own, problemBox(scene, fit), SHOWN[`fit:${b.form === 'over' ? 'over' : 'side'}`]!) });
       }
       if (b.look === 'notes') {
         const own = b.form === 'side' ? cropAround(scene, [], { aspect: 1, min: 0.42, pad: 0.06 }, problemBox(scene, 'b')) : stripAround(scene);
-        add({ block: i, kind: 'notes', states: ['b'], ...around(['b'], own, problemBox(scene, 'b')) });
+        add({ block: i, kind: 'notes', states: ['b'], ...around(['b'], own, problemBox(scene, 'b'), SHOWN[`notes:${b.form === 'side' ? 'side' : 'strip'}`]!) });
       }
-      if (b.look === 'picture') add({ block: i, kind: 'picture', states: ['b'], ...around(['b'], pictureBox(scene), problemBox(scene, 'b')) });
+      if (b.look === 'picture') add({ block: i, kind: 'picture', states: ['b'], ...around(['b'], pictureBox(scene), problemBox(scene, 'b'), SHOWN.picture!) });
     }
     if (b.type === 'pair')
       b.looks.forEach((look, part) => {
         if (look !== 'fit' && look !== 'notes') return;
         const state = look === 'fit' ? fit : 'b';
-        add({ block: i, part, kind: look, states: [state], ...around([state], cardBox(scene, state), problemBox(scene, state)) });
+        add({ block: i, part, kind: look, states: [state], ...around([state], cardBox(scene, state), problemBox(scene, state), SHOWN.card!) });
       });
     if (b.type === 'steps')
-      for (const st of b.stops) add({ block: i, part: st.step, kind: 'stop', states: [st.state], ...around([st.state], stopBox(scene, st.state), problemBox(scene, st.state)) });
-    if (b.type === 'band') add({ block: i, kind: 'band', states: b.kind === 'pair' ? ['a', 'b'] : ['b'], ...memo(scene, ['band', b.kind, b.line ?? null], () => bandSlot(scene, b.kind, b.line ?? null)) });
+      for (const st of b.stops) add({ block: i, part: st.step, kind: 'stop', states: [st.state], ...around([st.state], stopBox(scene, st.state), problemBox(scene, st.state), SHOWN.stop!) });
+    if (b.type === 'band') add({ block: i, kind: 'band', ...memo(scene, ['band', b.kind, b.line ?? null], () => bandSlot(scene, b.kind, b.line ?? null)) });
   });
   return slots;
 }
@@ -603,31 +813,97 @@ function slotsOf(blocks: Block[], scene: XScene): Slot[] {
 /** A picture as the rules see it. */
 type Seen = Pick<Picture, 'box' | 'states' | 'block' | 'kind'>;
 
+/** The parts the explainer names or marks in one state: label spots, numbered markers and instruments. */
+export interface Keys {
+  spots: Pt[];
+  marks: Pt[];
+  /** Each instrument's box, within the view (toolsOf). */
+  tools: Box[];
+}
+
 /**
  * The diagram at the top of the page, as a reader sees it: the whole view on a desktop, the phone crop on
- * a phone (compactArea, in the scene's own frame), and the drawing itself, where each state's art is.
+ * a phone (compactArea, in the scene's own frame; `frame`, the phone crop as drawn, a quarter turn round
+ * for a scene with compactTurn), the drawing itself, where each state's art is, and the parts it names or
+ * marks in each state (keys).
  */
 export interface Top {
   view: Box;
   phone: Box;
+  frame: Box;
   art: Record<XState, Box>;
+  keys: Record<XState, Keys>;
 }
+
+const clipTo = (b: Box, v: Box): Box | null => {
+  const x0 = Math.max(b[0], v[0]);
+  const y0 = Math.max(b[1], v[1]);
+  const x1 = Math.min(b[0] + b[2], v[0] + v[2]);
+  const y1 = Math.min(b[1] + b[3], v[1] + v[3]);
+  return x1 > x0 && y1 > y0 ? [x0, y0, x1 - x0, y1 - y0] : null;
+};
 
 const tops = new WeakMap<XScene, Top>();
 export function topOf(scene: XScene): Top {
   const known = tops.get(scene);
   if (known) return known;
-  const top: Top = { view: scene.view, phone: compactArea(scene), art: { a: artBox(scene, 'a'), b: artBox(scene, 'b') } };
+  const tools = toolsOf(scene);
+  const keys = (s: XState): Keys => ({
+    spots: scene.labels.filter((l) => !l.state || l.state === s).map((l) => l.at),
+    marks: pointsOf(scene, s).map((p) => p.at),
+    tools: tools[s].map((t) => clipTo(t, scene.view)).filter((t): t is Box => t !== null),
+  });
+  const top: Top = { view: scene.view, phone: compactArea(scene), frame: compactFrame(scene).box, art: { a: artBox(scene, 'a'), b: artBox(scene, 'b') }, keys: { a: keys('a'), b: keys('b') } };
   tops.set(scene, top);
   return top;
 }
 
+const holdsPt = (b: Box, p: Pt) => p[0] >= b[0] && p[0] <= b[0] + b[2] && p[1] >= b[1] && p[1] <= b[1] + b[3];
+
+/** The share of the explainer's key parts in a state that a crop holds: a spot or marker inside it, an instrument at least half inside it. */
+export function keyShare(box: Box, keys: Keys): number {
+  const all = keys.spots.length + keys.marks.length + keys.tools.length;
+  if (!all) return 0;
+  const held = keys.spots.filter((p) => holdsPt(box, p)).length + keys.marks.filter((p) => holdsPt(box, p)).length + keys.tools.filter((t) => heldIn(t, box) >= 0.5).length;
+  return held / all;
+}
+
+/**
+ * How many times larger a crop draws the scene than the explainer does, on a desktop and on a phone: the
+ * explainer's frame (the view; the phone crop as drawn) over the crop's width, times the crop's drawn
+ * width over the explainer's where the crop is drawn smaller (a crop drawn wider than the explainer
+ * counts as drawn as wide: the frame over the crop alone).
+ */
+export function closer(box: Box, shown: [number, number], top: Top): [number, number] {
+  return [Math.min(1, shown[0] / SHOWN_EXPLAINER[0]) * (top.view[2] / box[2]), Math.min(1, shown[1] / SHOWN_EXPLAINER[1]) * (top.frame[2] / box[2])];
+}
+
+/**
+ * The most of the explainer's key parts, in a state, a picture drawn `near` times as large as the
+ * explainer may hold (copiesTop): none below LEAST_SCALE, KEY_FEW below NEAR_SCALE, less than KEY_SHARE
+ * below CLOSER, and any share from CLOSER up. `over` is true when the limit itself is too many (KEY_SHARE),
+ * false when it may be reached (KEY_FEW).
+ */
+export function keyLimit(near: number): { most: number; over: boolean } {
+  if (near < LEAST_SCALE) return { most: -1, over: false };
+  if (near < NEAR_SCALE) return { most: KEY_FEW, over: false };
+  if (near < CLOSER) return { most: KEY_SHARE, over: true };
+  return { most: Infinity, over: false };
+}
+
+/** The slack keyLimit allows a share for rounding (3 of 9 parts is a third). */
+const KEY_EPS = 1e-9;
+
 /**
  * Why a crop repeats the explainer, or null when it stands apart: it overlaps the desktop view, the phone
  * crop or the drawing (in a state it shows) by more than EXPLAINER, or holds more than ART_HELD of that
- * drawing. A crop that stands apart is a close-up of a part of the drawing, not the drawing again.
+ * drawing; or, as drawn on a desktop and on a phone (closer, with `shown`; the lesser of the two counts),
+ * it draws the scene smaller than the explainer does (LEAST_SCALE), or holds more of the parts the
+ * explainer names or marks in a state it shows (keyShare) than its scale allows (keyLimit: KEY_FEW below
+ * NEAR_SCALE, under KEY_SHARE below CLOSER). A crop that stands apart is a close-up of a part of the
+ * drawing, not the drawing again.
  */
-export function copiesTop(box: Box, states: XState[], top: Top): string | null {
+export function copiesTop(box: Box, states: XState[], top: Top, shown?: [number, number]): string | null {
   const view = overlapShare(box, top.view);
   if (view > EXPLAINER) return `shows nearly the explainer's whole view (${view.toFixed(2)} of it)`;
   const phone = overlapShare(box, top.phone);
@@ -638,16 +914,19 @@ export function copiesTop(box: Box, states: XState[], top: Top): string | null {
     const held = heldIn(top.art[s], box);
     if (held > ART_HELD) return `holds ${held.toFixed(2)} of the explainer's drawing (state ${s})`;
   }
+  if (shown) {
+    const [desk, hand] = closer(box, shown, top);
+    const near = Math.min(desk, hand);
+    const where = desk < hand ? 'desktop' : 'phone';
+    const { most, over } = keyLimit(near);
+    if (most < 0) return `draws the scene at ${near.toFixed(2)} times the explainer's scale (${where}), about as large as the explainer or smaller`;
+    for (const s of states) {
+      const share = keyShare(box, top.keys[s]);
+      if (over ? share >= most - KEY_EPS : share > most + KEY_EPS)
+        return `shows ${share.toFixed(2)} of the parts the explainer names or marks (state ${s}) at ${near.toFixed(2)} times its scale (${where})`;
+    }
+  }
   return null;
-}
-
-/** How far a crop repeats the explainer, as one number (above EXPLAINER: it does; copiesTop). */
-export function topShare(box: Box, states: XState[], top: Top): number {
-  return Math.max(
-    overlapShare(box, top.view),
-    overlapShare(box, top.phone),
-    ...states.flatMap((s) => [overlapShare(box, top.art[s]), (heldIn(top.art[s], box) * EXPLAINER) / ART_HELD]),
-  );
 }
 
 /** The share of the smaller box that lies inside the larger. */
@@ -675,12 +954,12 @@ export function repeats(p: Seen, q: Seen): string | null {
  * explainer (repeats). The framings are searched together: the most pictures kept (weighed by what their
  * blocks lose without them), then the framings nearest each block's own. A picture with no framing of its
  * own is left out: a self-check without its crop is tick tiles, a load picture tiles, a plain picture
- * rows; fit and notes keep their look with no crop (bare); a stop or the band is dropped. A page keeps at
- * least one picture: when none can stand apart from the explainer, the one that overlaps it least.
+ * rows; fit and notes keep their look with no crop (bare); a stop or the band is dropped. A page none of
+ * whose pictures can stand apart from the explainer, or be well filled, keeps none.
  */
-export function picturesOf(blocks: Block[], scene: XScene): { blocks: Block[]; pictures: Picture[]; alone: boolean } {
+export function picturesOf(blocks: Block[], scene: XScene): { blocks: Block[]; pictures: Picture[] } {
   const slots = slotsOf(blocks, scene);
-  if (!slots.length) return { blocks, pictures: [], alone: false };
+  if (!slots.length) return { blocks, pictures: [] };
   const band = slots.find((s) => s.kind === 'band');
   const top = topOf(scene);
 
@@ -696,7 +975,7 @@ export function picturesOf(blocks: Block[], scene: XScene): { blocks: Block[]; p
       const left = slots.slice(k).reduce((n, s) => n + s.weight * 1000, 0);
       if (best && score + left <= best.score) return;
       if (k === slots.length) {
-        if (picks.some((p) => p.box) && (!best || score > best.score)) best = { score, picks: [...picks] };
+        if (!best || score > best.score) best = { score, picks: [...picks] };
         return;
       }
       const slot = slots[k]!;
@@ -704,7 +983,7 @@ export function picturesOf(blocks: Block[], scene: XScene): { blocks: Block[]; p
       if (forced !== false)
         slot.boxes.forEach((box, rank) => {
           const here: Seen = { ...slot, box, block: at(slot) };
-          if (copiesTop(box, slot.states, top)) return;
+          if (copiesTop(box, slot.states, top, slot.shown)) return;
           if (picks.some((p) => p.box && repeats(here, { ...p.slot, box: p.box, block: at(p.slot) }))) return;
           picks.push({ slot, box, rank });
           walk(k + 1, score + slot.weight * 1000 - rank * 10);
@@ -718,15 +997,7 @@ export function picturesOf(blocks: Block[], scene: XScene): { blocks: Block[]; p
     };
     walk(0, 0);
   }
-  let alone = false;
-  let picks = (best as { picks: Pick[] } | null)?.picks;
-  if (!picks) {
-    // No picture stands apart from the explainer: keep the one that overlaps it least (ties: the block that loses most without it).
-    const all = slots.flatMap((slot) => [...slot.boxes, ...slot.close].map((box, rank) => ({ slot, box, rank, o: topShare(box, slot.states, top) })));
-    const one = all.sort((p, q) => p.o - q.o || q.slot.weight - p.slot.weight || p.rank - q.rank)[0];
-    picks = slots.map((slot) => ({ slot, box: one && slot === one.slot ? one.box : null, rank: 0 }));
-    alone = Boolean(one);
-  }
+  const picks = (best as { picks: Pick[] } | null)?.picks ?? slots.map((slot) => ({ slot, box: null, rank: 0 }));
 
   const dropped = picks.filter((p) => !p.box).map((p) => p.slot);
   const gone = (i: number, part?: number) => dropped.some((s) => s.block === i && s.part === part);
@@ -736,6 +1007,11 @@ export function picturesOf(blocks: Block[], scene: XScene): { blocks: Block[]; p
       if (b.type === 'steps') return { ...b, stops: b.stops.filter((st) => !gone(i, st.step)) };
       if (b.type === 'pair') return b.looks.some((_, part) => gone(i, part)) ? { ...b, bare: [gone(i, 0), gone(i, 1)] } : b;
       if (b.type === 'list' && gone(i)) {
+        // A picture fitPlan offered goes back to the look the plan chose.
+        if (b.planned) {
+          const { planned: was, form: _form, ...plain } = b;
+          return { ...plain, look: was.look, ...(was.form ? { form: was.form } : {}) };
+        }
         if (b.look === 'selfcheck') return { ...b, form: 'tiles' };
         if (b.look === 'load') return { ...b, look: 'tiles' };
         if (b.look === 'picture') return { ...b, look: 'rows' as ListLook };
@@ -745,8 +1021,8 @@ export function picturesOf(blocks: Block[], scene: XScene): { blocks: Block[]; p
     })
     .filter((b): b is Block => b !== null);
   const shift = (i: number) => i - dropped.filter((s) => s.kind === 'band' && s.block < i).length;
-  const pictures = picks.filter((p) => p.box).map((p): Picture => ({ block: shift(p.slot.block), ...(p.slot.part !== undefined ? { part: p.slot.part } : {}), kind: p.slot.kind, box: p.box!, states: p.slot.states }));
-  return { blocks: out, pictures, alone };
+  const pictures = picks.filter((p) => p.box).map((p): Picture => ({ block: shift(p.slot.block), ...(p.slot.part !== undefined ? { part: p.slot.part } : {}), kind: p.slot.kind, box: p.box!, states: p.slot.states, shown: p.slot.shown }));
+  return { blocks: out, pictures };
 }
 
 /** The picture beside a list (ArcList's picture look): a square around the problem, in the problem state. */
@@ -755,20 +1031,20 @@ export const pictureBox = (scene: XScene): Box =>
 
 /**
  * Checks a page's pictures at build time: each frames the whole problem as its state draws it (its shape
- * and glow, with FRAME_PAD of the box to spare on every side), and no two repeat one another, nor the
- * explainer (repeats); `alone`: the page's one picture, which no framing could keep apart from the explainer.
+ * and glow, with FRAME_PAD of the box to spare on every side), or as a picture within the picture draws
+ * it, for a detail crop inside that picture (framedFocus); is well composed (fills); and no two repeat
+ * one another, nor the explainer, as each is drawn (repeats, copiesTop).
  */
-export function checkPictures(slug: string, pictures: Picture[], scene: XScene, alone = false): void {
-  for (const p of pictures) {
-    if (!framesBox(p.box, focusOf(scene, p.states))) throw new Error(`pictures: ${slug} ${p.kind} crop ${p.box.join(' ')} cuts off the problem ${focusOf(scene, p.states).join(' ')}`);
-  }
-  if (alone && pictures.length > 1) throw new Error(`pictures: ${slug} keeps ${pictures.length} pictures beside one that repeats the explainer`);
+export function checkPictures(slug: string, pictures: Picture[], scene: XScene): void {
   const top = topOf(scene);
-  if (!alone)
-    for (const p of pictures) {
-      const why = copiesTop(p.box, p.states, top);
-      if (why) throw new Error(`pictures: ${slug} ${p.kind} ${why}`);
-    }
+  for (const p of pictures) {
+    const focus = framedFocus(scene, p.box, p.states);
+    if (!focus) throw new Error(`pictures: ${slug} ${p.kind} crop ${p.box.join(' ')} cuts off the problem ${focusOf(scene, p.states).join(' ')}`);
+    if (!fills(scene, p.states, p.box, focus)) throw new Error(`pictures: ${slug} ${p.kind} crop ${p.box.join(' ')} is poorly filled or has the problem off its centre third`);
+    const why = copiesTop(p.box, p.states, top, p.shown);
+    if (why) throw new Error(`pictures: ${slug} ${p.kind} ${why}`);
+    if (p.states.length > 1 && !showsStates(scene, p.states, p.box)) throw new Error(`pictures: ${slug} ${p.kind} crop ${p.box.join(' ')} shows nothing a state it is captioned with draws (${p.states.join(', ')})`);
+  }
   for (let i = 0; i < pictures.length; i++)
     for (let j = i + 1; j < pictures.length; j++) {
       const why = repeats(pictures[i]!, pictures[j]!);
@@ -860,16 +1136,36 @@ export function describePlan(plan: PagePlan) {
     looks: looksOf(blocks),
     salient: salienceOf(plan),
     explainer: scene ? scene.view.join(' ') : null,
-    top: scene ? (({ view, phone, art }) => ({ view: view.join(' '), phone: phone.join(' '), art: { a: art.a.join(' '), b: art.b.join(' ') } }))(topOf(scene)) : null,
-    alone: plan.alone,
-    pictures: plan.pictures.map((p) => ({
-      block: p.block,
-      ...(p.part !== undefined ? { part: p.part } : {}),
-      kind: p.kind,
-      box: p.box.join(' '),
-      states: p.states,
-      framed: plan.scene ? framesBox(p.box, focusOf(plan.scene, p.states)) : false,
-    })),
+    top: scene
+      ? (({ view, phone, frame, art, keys }) => ({
+          view: view.join(' '),
+          phone: phone.join(' '),
+          frame: frame.join(' '),
+          art: { a: art.a.join(' '), b: art.b.join(' ') },
+          keys,
+          shown: SHOWN_EXPLAINER,
+        }))(topOf(scene))
+      : null,
+    articlePictures: plan.pictures.length,
+    pictures: plan.pictures.map((p) => {
+      const focus = scene ? framedFocus(scene, p.box, p.states) : null;
+      const top = scene ? topOf(scene) : null;
+      return {
+        block: p.block,
+        ...(p.part !== undefined ? { part: p.part } : {}),
+        kind: p.kind,
+        box: p.box.join(' '),
+        states: p.states,
+        shown: p.shown,
+        framed: focus !== null,
+        focus: focus ? focus.map((f) => f.join(' ')) : [],
+        cover: scene ? Math.min(...p.states.map((st) => artCover(scene, st, p.box))) : 0,
+        empty: scene ? Math.max(...p.states.map((st) => emptyBand(scene, st, p.box))) : 1,
+        cuts: scene ? cutsPanel(scene, p.box) || cutsFault(scene, p.states, p.box) : false,
+        keys: top ? p.states.map((st) => keyShare(p.box, top.keys[st])) : [],
+        closer: top ? closer(p.box, p.shown, top) : [],
+      };
+    }),
     blocks: blocks.map((b) => {
       const crops = cropsOf(b);
       switch (b.type) {

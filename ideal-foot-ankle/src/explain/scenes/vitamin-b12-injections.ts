@@ -160,6 +160,8 @@ const scene: XScene = {
   kind: 'how',
   view: [0, 40, 1200, 630],
   tile: [330, 40, 450, 300],
+  // The magnified nerve fibre in its box.
+  panels: [{ frame: [40, 56, 1150, 274], picture: [44, 60, 1142, 266] }],
   viewName: 'one nerve fibre, magnified, and the right foot from the inner side to show where the nerve runs',
   states: { a: 'Enough vitamin B12', b: 'Low vitamin B12' },
   alt: {

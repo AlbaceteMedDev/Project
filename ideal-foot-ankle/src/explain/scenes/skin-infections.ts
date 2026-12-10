@@ -159,6 +159,9 @@ const scene: XScene = {
   kind: 'inside',
   view: [30, -16, 1300, 706],
   tile: [290, 36, 840, 560],
+  // The magnified block of skin, with the hair above it: a crop holds all of it, stays inside it, or leaves it out;
+  // inside it, a crop holds the hair and its root whole or leaves them out.
+  panels: [{ frame: [BX0 - 14, 0, BX1 - BX0 + 28, BOTTOM + 14], picture: [BX0, 0, BX1 - BX0, BOTTOM], whole: [[HX - 54, 8, 78, 214]] }],
   viewName: 'the outer side of the right foot and ankle, with a block of skin lifted out and magnified',
   states: { a: 'Healthy skin', b: 'Cellulitis' },
   alt: {

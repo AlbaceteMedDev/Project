@@ -156,8 +156,8 @@ const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).f
 /* ---- archetype: one arrangement of the same sections, chosen from the content (archetypes.ts) ---- */
 /* The recipe, settled against the scene (crops, the band's kind, the stops that show a state) and the
    body areas, then checked: each section, item, step and question once; at most three crops and one
-   band; at least one picture of the diagram below the head. A page that breaks a rule fails the build
-   (page-plan.ts). */
+   band; no picture below the head that copies the explainer or is poorly filled (a page none of whose
+   pictures stands apart shows none). A page that breaks a rule fails the build (page-plan.ts). */
 const { archetype, features, blocks, scene: sceneData, pictures } = pagePlan(service, all);
 /* Each crop's box, as the plan settled it (picturesOf): by block, and by card or stop. */
 const boxAt = (block: number, part?: number) => pictures.find((p) => p.block === block && p.part === part)?.box;

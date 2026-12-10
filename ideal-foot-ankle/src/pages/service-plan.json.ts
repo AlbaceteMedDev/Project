@@ -6,8 +6,14 @@
  * points at, for review.
  *
  * Shape: { v: 1, pages: [{ slug, path, group, order, archetype, region,
- *   escalates, crops, bands, signature, looks, salient, explainer, top, alone, pictures,
+ *   escalates, crops, bands, signature, looks, salient, explainer, top, articlePictures, pictures,
  *   blocks: [{ type, heading?, look?, form?, ... }], checks: [{ heading, form, pinned, one?, pins?, signs? }] }] }
+ * `top` is the explainer as page-plan sees it (its view, phone crop and frame, the drawing in each
+ * state, and the parts it names or marks: keys); `articlePictures` counts the pictures below the head
+ * (none when no picture can stand apart from the explainer); each picture carries how wide it is drawn
+ * (shown), the problem it frames (focus), how well the drawing fills it (cover, empty), whether it cuts
+ * through a picture within the picture or slices a small part of the problem (cuts), the share of the
+ * explainer's key parts it holds per state (keys) and how many times larger it draws them (closer).
  * Pages are in group order, then by their `order` field.
  */
 import type { APIRoute } from 'astro';
