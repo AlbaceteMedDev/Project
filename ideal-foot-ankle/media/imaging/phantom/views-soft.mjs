@@ -19,7 +19,7 @@ const arg = (k, d) => {
   const i = process.argv.indexOf(`--${k}`);
   return i > 0 ? process.argv[i + 1] : d;
 };
-const OUT = arg('out', '/tmp/claude-0/s/884931219025/scratchpad/imaging/out/soft');
+const OUT = arg('out', join(import.meta.dirname, '..', '.cache', 'reports', 'soft'));
 const ONLY = arg('only', null);
 mkdirSync(OUT, { recursive: true });
 

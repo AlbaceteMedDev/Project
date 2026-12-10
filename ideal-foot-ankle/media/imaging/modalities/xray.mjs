@@ -23,7 +23,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { fileURLToPath } from 'node:url';
 import { extrusionTop } from './slices.mjs';
 import {
-  XRAY_MU, MM, L_MM, lut, v3, rotate, blur, blurXY, clamp, mulberry32, gaussian, hashSeed, trabecular,
+  XRAY_MU, MM, L_MM, lut, v3, rotate, blur, blurXY, clamp, smoothstep, mulberry32, gaussian, hashSeed, trabecular,
 } from './common.mjs';
 
 const DEG = Math.PI / 180;
@@ -52,10 +52,14 @@ export const VIEWS = {
   'foot-dp': {
     label: 'Foot, dorsoplantar (AP), weight-bearing, 15° cranial tube angle',
     region: 'foot', fieldMm: [150, 290], pixelMm: 0.25,
-    // rays angled 15° towards the heel cross the leg over a long path: the leg ends about 15 mm
-    // above the plafond (as if collimated to the foot), and the hindfoot is shown at a level that
-    // keeps the talar head and the calcaneocuboid joint readable through the overlap
-    leg: { top: 0.4, fadeMm: 18 }, look: { bandComp: 0.5, levelMax: 3.6, levelTau: 3.2 },
+    // rays angled 15° towards the heel cross the leg over a long path: the leg fades out gradually
+    // between about 2 and 6 cm above the plafond (as if collimated to the foot), so its shadow over
+    // the hindfoot has no edge and nothing of it ends behind the heel; the hindfoot overlap keeps
+    // most of its local contrast (strong large-scale compression), so the talar head, the
+    // calcaneocuboid joint and the outlines of the talus and calcaneus read through it; the range
+    // compression works on a 12 mm scale, so the talus-calcaneus overlap (about 25 mm across) is
+    // held below the shoulder of the curve as a grey with its internal outlines, not a white plateau
+    leg: { top: 0.42, fadeMm: 45 }, look: { bandComp: 0.8, levelMax: 3.4, levelTau: 3.0, detail: 1.0, unsharp: 0.24, rangeMm: 12, compA: 2.6 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'phalanxDistal5.tip', 'metatarsalHead5', 'metatarsalHead1', 'fifthMetatarsalStyloid', 'medialMalleolusTip'],
     geometry(P) {
       const target = landmark(P, ['metatarsalBase2', 'joint.tmt2', 'metatarsal-2-base'], [0.03, 0.15, 0.47]);
@@ -66,7 +70,7 @@ export const VIEWS = {
   },
   'foot-lat': {
     label: 'Foot, lateral, weight-bearing (mediolateral)',
-    region: 'foot', fieldMm: [330, 210], pixelMm: 0.275, leg: { top: 0.95, fadeMm: 40 },
+    region: 'foot', fieldMm: [330, 210], pixelMm: 0.275, leg: { top: 0.95, fadeMm: 40 }, look: { softDetail: 1.6, softClamp: 0.11, unsharp: 0.24 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'medialCalcanealTubercle'],
     fitAxes: 'u',
     geometry(P) {
@@ -82,7 +86,7 @@ export const VIEWS = {
     // taken seated with the knee bent, so the leg rises behind the heel rather than across the
     // beam: the standing phantom's leg is faded out from just above the plafond (no tibial shaft
     // projected sideways over the hindfoot)
-    region: 'foot', fieldMm: [140, 290], pixelMm: 0.25, leg: { top: 0.362, fadeMm: 8 }, look: { bandComp: 0.6, levelMax: 3.5, levelTau: 3.1 },
+    region: 'foot', fieldMm: [140, 290], pixelMm: 0.25, leg: { top: 0.44, fadeMm: 45 }, look: { bandComp: 0.8, levelMax: 3.4, levelTau: 3.0, detail: 1.15, unsharp: 0.24 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'phalanxDistal5.tip', 'metatarsalHead1', 'metatarsalHead5', 'fifthMetatarsalStyloid', 'medialCalcanealTubercle'],
     geometry(P) {
       const target = landmark(P, ['joint.cuneocuboid', 'cuboidTuberosity'], [-0.02, 0.12, 0.45]);
@@ -127,7 +131,7 @@ export const VIEWS = {
   },
   'ankle-lat': {
     label: 'Ankle, lateral (mediolateral)',
-    region: 'ankle', fieldMm: [200, 200], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: { levelMax: 3.4, levelTau: 2.9 },
+    region: 'ankle', fieldMm: [200, 200], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: { levelMax: 3.4, levelTau: 2.9, softDetail: 1.6, softClamp: 0.11, unsharp: 0.24 },
     fit: ['calcanealTuberosityPosterior', 'talarHead', 'joint.calcaneocuboid', 'navicularTuberosity'],
     fitAxes: 'u',
     geometry(P) {
@@ -143,18 +147,20 @@ export const VIEWS = {
     fit: ['metatarsalHead1', 'metatarsalHead5', 'sesamoidMedial', 'metatarsalHeadPlantar1', 'metatarsalHeadPlantar5'],
     geometry(P) {
       const head1 = landmark(P, ['metatarsalHead1', 'metatarsal-1-head'], [0.115, 0.05, 0.71]);
-      // the toes are dorsiflexed and the beam runs from the toes towards the heel, rising 6° (about
-      // 15° to the first metatarsal, which declines about 21°), tangential to the plantar surface of
-      // the sesamoids and the heads
-      const rise = 6 * DEG;
+      // the toes are dorsiflexed and the beam runs from the toes towards the heel, rising 15°: within
+      // about 6° of the first metatarsal (which declines about 21°) and 5-10° of the lesser ones, so
+      // the heads are seen end-on with the sesamoids in their grooves, tangential to the plantar
+      // surface of the sesamoids and the heads
+      const rise = 15 * DEG;
       const dir = v3.norm([0, Math.sin(rise), -Math.cos(rise)]);
       const target = [0.0, 10 * MM, head1[2]];
       // seen from the toes (the tube side): image up = dorsal, medial on the viewer's right
       const g = obliqueDetector(target, dir, [1, 0, 0], v3.norm(v3.cross(dir, [1, 0, 0])), 0.3, null);
       // the toes are dorsiflexed out of the beam and the heel is lifted in the real projection:
-      // integrate a slab from 75 mm behind the heads to the metatarsophalangeal joints, each end
-      // ramped over 12 mm so no bone is cut off with a sharp edge
-      g.slab = { n: [0, 0, 1], min: head1[2] - 75 * MM, max: head1[2] + 9 * MM, ramp: 12 * MM };
+      // integrate a slab from 40 mm behind the heads (the distal half of the shafts, so neither the
+      // bases nor the tarsus overlap the heads) to the metatarsophalangeal joints, each end ramped
+      // over 12 mm so no bone is cut off with a sharp edge
+      g.slab = { n: [0, 0, 1], min: head1[2] - 40 * MM, max: head1[2] + 9 * MM, ramp: 12 * MM };
       return g;
     },
   },
@@ -456,7 +462,7 @@ export async function lineIntegrals(vol, mu, proj, { threads = 3 } = {}) {
 /* ---------- detector and processing ---------- */
 
 /** Convert line integrals to a processed radiograph in [0, 1]. */
-export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 24000, look = {} } = {}) {
+export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 24000, look = {}, thick = null } = {}) {
   const N = w * h;
   const rand = gaussian(mulberry32(seed));
   // look.aaMm [across, up]: anisotropic anti-alias of the line integrals, for views whose rays
@@ -507,6 +513,34 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
   // soft tissue), so thin soft tissue next to bone stays a grey silhouette after the large-scale
   // level is taken out
   const lift = look.softLift ?? 0.3;
+  // soft-tissue equalisation (look.softDetail, given the path length through the body, thick): the
+  // mean attenuation coefficient along each ray shows tissue composition independent of the
+  // thickness, so fat planes (Kager's triangle, the pre-Achilles fat) stand out from tendon and
+  // muscle with no halo at the skin line. Its deviation from the local mean over soft-tissue rays
+  // (12 mm) is added where the ray crosses no bone, limited to +-softClamp.
+  let soft = null;
+  if (look.softDetail && thick) {
+    const mb = new Float32Array(N), wgt = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const t = thick[i];
+      if (t <= 0.05) continue;
+      const m = L[i] / t;
+      // rays grazing the skin (under about 2 cm of tissue) are mostly skin: left out, so the
+      // skin line gets no bright rim
+      const ws = (1 - smoothstep(0.42, 0.6, m)) * smoothstep(0.8, 2.5, t);
+      mb[i] = m * ws; wgt[i] = ws;
+    }
+    const num = blur(mb, w, h, 12 / pixelMm), den = blur(wgt, w, h, 12 / pixelMm);
+    const c = look.softClamp ?? 0.08;
+    soft = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      if (wgt[i] <= 0 || den[i] < 1e-3) continue;
+      const dv = mb[i] / wgt[i] - num[i] / den[i];
+      soft[i] = look.softDetail * wgt[i] * (dv < -c ? -c : dv > c ? c : dv);
+    }
+    // the equalisation acts on the large shapes (fat planes, tendon bands), not on fine detail
+    soft = blur(soft, w, h, (look.softBlurMm ?? 1.5) / pixelMm);
+  }
   for (let i = 0; i < N; i++) {
     // the large-scale level saturates (thin parts lifted, thick overlaps held below white) and the
     // local deviation from it is amplified, as in multi-scale radiograph processing
@@ -526,6 +560,7 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
     v = clamp((v - toe) / (1 - toe), 0, 1);
     const f = lift * (1 - Math.exp(-Math.max(0, small[i]) / 0.4));
     out[i] = 1 - (1 - v) * (1 - f);
+    if (soft) out[i] = clamp(out[i] + soft[i], 0, 1);
   }
   return out;
 }
@@ -550,6 +585,14 @@ export async function renderXray(vol, ctx, viewId, opts = {}) {
   const px = proj.pixelMm;
   const mu = muVolume(vol, ctx.tissues, ctx.phantom);
   const L = await lineIntegrals(vol, mu, proj, { threads: opts.threads ?? 3 });
-  const img = detector(L, proj.w, proj.h, px, { seed: hashSeed('xray:' + viewId + (opts.seedSalt || '')), draft: opts.draft, look: { ...(view.look || {}), ...(opts.look || {}) } });
+  const look = { ...(view.look || {}), ...(opts.look || {}) };
+  // the path length through the body (cm), for the soft-tissue equalisation
+  let thick = null;
+  if (look.softDetail) {
+    const one = new Float32Array(new SharedArrayBuffer(mu.length * 4));
+    for (let i = 0; i < mu.length; i++) one[i] = mu[i] > 0 ? 1 : 0;
+    thick = await lineIntegrals(vol, one, proj, { threads: opts.threads ?? 3 });
+  }
+  const img = detector(L, proj.w, proj.h, px, { seed: hashSeed('xray:' + viewId + (opts.seedSalt || '')), draft: opts.draft, look, thick });
   return { img, w: proj.w, h: proj.h, proj, view, L };
 }

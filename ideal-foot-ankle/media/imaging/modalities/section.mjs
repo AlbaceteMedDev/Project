@@ -80,20 +80,24 @@ function landmarkOf(phantom, names, fb) {
 export const SECTIONS = {
   'nail-transverse': {
     label: 'Nail unit, transverse section through the hallux tip',
+    primaryBone: 'phalanxDistal1',
+    // the hallux alone: the neighbouring toe is left out of the illustration
+    isolate: true,
     plane(P) {
-      const { mid, dorsal } = halluxNail(P, 0.62);
-      // centred a little dorsal of the distal phalanx so the nail with both lateral folds, the bone
-      // and the pulp all show with a margin of air around the toe
-      const c = [mid[0], mid[1] + dorsal * 0.2, mid[2]];
-      return makePlane({ center: c, u: ORIENT.coronal.u, v: ORIENT.coronal.v, widthMm: 34, heightMm: 25.5, w: 1200, h: 900 });
+      const { mid } = halluxNail(P, 0.62);
+      // framed on the whole cross-section of the toe (nail, folds, bone and pulp) with at least
+      // 2.5 mm of air round the skin
+      return fitPlane(P, mid, ORIENT.coronal, 1200, 900, { margin: 2.5, isolate: 1 });
     },
   },
   'nail-sagittal': {
     label: 'Nail unit, sagittal section through the hallux',
+    primaryBone: 'phalanxDistal1',
     plane(P) {
-      const { mid, dorsal } = halluxNail(P, 0.45);
-      const c = [mid[0], mid[1] + dorsal * 0.35, mid[2]];
-      return makePlane({ center: c, u: ORIENT.sagittal.u, v: ORIENT.sagittal.v, widthMm: 36, heightMm: 24, w: 1200, h: 800 });
+      const { mid } = halluxNail(P, 0.45);
+      // framed from 2.5 mm beyond the tip back over the interphalangeal joint, high enough for the
+      // folds over the nail and the whole pulp under the phalanx
+      return fitPlane(P, mid, ORIENT.sagittal, 1200, 800, { margin: 2.5, reachMm: 24 });
     },
   },
   'skin-layers': {
@@ -118,6 +122,54 @@ function halluxNail(P, f) {
     for (let d = 0; d < 30 * MM; d += 0.1 * MM) if (sdf(mid[0], mid[1] + d, mid[2]) >= 0) { dorsal = d; break; }
   }
   return { mid, dorsal };
+}
+
+/** A plane through `mid` in orientation `o`, sized to the toe's section there with a margin (mm)
+ * round its skin, at the aspect of w x h. With `reachMm`, only the part of the section within
+ * that distance of the tip (along the image's horizontal axis) is fitted. With `isolate`, only the
+ * connected piece of the section that holds `mid` (one toe). */
+function fitPlane(P, mid, o, w, h, { margin = 2.5, reachMm = null, isolate = false } = {}) {
+  const sdf = skinSdf(P);
+  const step = 0.25, R = 30;
+  const n = Math.round((2 * R) / step) + 1;
+  const probe = makePlane({ center: mid, u: o.u, v: o.v, widthMm: 2 * R + step, heightMm: 2 * R + step, w: n, h: n });
+  const inside = new Uint8Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const p = probe.pixelToModel(i, j);
+    inside[j * n + i] = (sdf ? sdf(p[0], p[1], p[2]) : P.tissueAt(p[0], p[1], p[2]) === 0 ? 1 : -1) < 0 ? 1 : 0;
+  }
+  // with `isolate`, the toe is the part of the section nearer its own phalanges than any other
+  // toe's: toes pressed together meet at a flattened contact surface (the skin model fuses them
+  // there), which becomes this toe's own skin
+  let side = null;
+  if (isolate) {
+    const toeOf = (id) => { const m = /^phalanx(?:Distal|Middle|Proximal)(\d)$/.exec(id); return m ? +m[1] : 0; };
+    const ids = Object.keys(P.sdf || {}).filter((k) => toeOf(k));
+    const own = ids.filter((k) => toeOf(k) === isolate), other = ids.filter((k) => toeOf(k) !== isolate);
+    const dmin = (list, p) => { let d = Infinity; for (const k of list) { const v = P.sdf[k](p[0], p[1], p[2]); if (v < d) d = v; } return d; };
+    side = (p) => ((dmin(other, p) - dmin(own, p)) / 2) * L_MM;
+  }
+  const keep = new Uint8Array(n * n);
+  for (let k = 0; k < n * n; k++) {
+    if (!inside[k]) continue;
+    if (side && side(probe.pixelToModel(k % n, (k / n) | 0)) <= 0) continue;
+    keep[k] = 1;
+  }
+  // the tip: the farthest kept column on the image's left (sagittal: anterior is on the left)
+  let x0 = n, x1 = -1, y0 = n, y1 = -1;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (keep[j * n + i]) { if (i < x0) x0 = i; if (i > x1) x1 = i; }
+  if (reachMm) x1 = Math.min(x1, x0 + Math.round(reachMm / step));
+  for (let j = 0; j < n; j++) for (let i = x0; i <= x1; i++) if (keep[j * n + i]) { if (j < y0) y0 = j; if (j > y1) y1 = j; }
+  let wm = (x1 - x0) * step + 2 * margin, hm = (y1 - y0) * step + 2 * margin;
+  const aspect = w / h;
+  if (wm / hm < aspect) wm = hm * aspect; else hm = wm / aspect;
+  // centre: the middle of the fitted extent (horizontally from the tip when the reach cuts it)
+  const cx = reachMm ? x0 * step - margin + wm / 2 : ((x0 + x1) / 2) * step;
+  const cy = ((y0 + y1) / 2) * step;
+  const c = probe.pixelToModel(cx / step, cy / step);
+  const plane = makePlane({ center: c, u: o.u, v: o.v, widthMm: wm, heightMm: hm, w, h });
+  if (side) plane.side = side;
+  return plane;
 }
 
 function skinSdf(phantom) {
@@ -156,8 +208,10 @@ function shade(cls, X, Y, Z, depthMm, skinThick, surfN) {
       return mix(mix(P[cls], P.septum, 0.12 * lob), P.septum, 0.6 * wall);
     }
     case 'cancellous': {
-      const t = trabecular(X / L_MM, Y / L_MM, Z / L_MM);
-      return mix(hex('#4a5566'), P.cancellous, clamp(t * 1.2, 0, 1));
+      // at this magnification the lattice is drawn at a third of its radiographic scale, as fine
+      // plates and rods in fatty marrow (large empty cells would read as lysis)
+      const t = trabecular((X * 3) / L_MM, (Y * 3) / L_MM, (Z * 3) / L_MM);
+      return mix(mix(hex('#4a5566'), P.cancellous, 0.3), P.cancellous, clamp(t * 1.1, 0, 1));
     }
     case 'muscle': {
       const f = 0.5 + 0.5 * vnoise3(X / 0.1, Y / 0.1, Z / 1.5, 4);
@@ -205,13 +259,29 @@ export function renderSection(ctx, sectionId, opts = {}) {
   if (plane.find) plane = skinPlane(phantom, plane);
   const draftScale = opts.draft ? 2 : 1;
   const w = Math.round(plane.w / draftScale), h = Math.round(plane.h / draftScale);
-  if (draftScale !== 1) plane = makePlane({ center: plane.center, u: plane.u, v: plane.v, widthMm: plane.widthMm, heightMm: plane.heightMm, w, h });
+  if (draftScale !== 1) plane = Object.assign(makePlane({ center: plane.center, u: plane.u, v: plane.v, widthMm: plane.widthMm, heightMm: plane.heightMm, w, h }), plane.side ? { side: plane.side } : {});
   const ss = opts.draft ? 2 : 3;
   const sdf = skinSdf(phantom);
   const cls = tissues.cls;
   const rgb = new Float32Array(w * h * 3);
   const layerOf = new Uint8Array(w * h);
   const layerIds = ['air', 'corneum', 'epidermis', 'dermis'];
+  // bone tissue is labelled by the bone it belongs to: the bones cut by the plane (the bounding
+  // boxes of their structures reach it), each sample given to the nearest; the section's own bone
+  // (the distal phalanx under a nail) keeps its cortex and marrow apart, any other is one layer
+  const BONY = new Set(['cortical', 'cancellous', 'marrow']);
+  const structs = phantom.structures || [];
+  const cutBones = structs.filter((st) => st.group === 'bone' && phantom.sdf && phantom.sdf[st.id] && !/\./.test(st.id)).filter((st) => {
+    const f = phantom.sdf[st.id];
+    for (let j = 0; j < h; j += 16) for (let i = 0; i < w; i += 16) { const q = plane.pixelToModel(i, j); if (f(q[0], q[1], q[2]) < 0) return true; }
+    return false;
+  });
+  const boneAt = (p) => {
+    let best = null, bd = Infinity;
+    for (const st of cutBones) { const d = phantom.sdf[st.id](p[0], p[1], p[2]); if (d < bd) { bd = d; best = st; } }
+    return best;
+  };
+  const boneNames = {};
   const layerIdx = (name) => { let i = layerIds.indexOf(name); if (i < 0) { layerIds.push(name); i = layerIds.length - 1; } return i; };
   // local skin thickness from the skin depth of the first non-skin tissue below: approximate by
   // region: plantar (thick) where the outward normal points down
@@ -221,12 +291,24 @@ export function renderSection(ctx, sectionId, opts = {}) {
       const counts = new Map();
       for (let sy = 0; sy < ss; sy++) for (let sx = 0; sx < ss; sx++) {
         const p = plane.pixelToModel(px + (sx + 0.5) / ss - 0.5, py + (sy + 0.5) / ss - 0.5);
-        const t = phantom.tissueAt(p[0], p[1], p[2]);
+        let t = phantom.tissueAt(p[0], p[1], p[2]);
         let c = cls[t] || 'muscle';
         const X = p[0] * L_MM, Y = p[1] * L_MM, Z = p[2] * L_MM;
         let depth = 0, n = [0, 1, 0], thick = 1.6;
+        // an isolated toe: its contact surface with the next toe is skin of its own, the corner
+        // where it meets the outer surface rounded over 2.5 mm
+        let sd = null;
+        if (plane.side && c !== 'air') {
+          const a = plane.side(p);
+          if (a < 6 && sdf) {
+            const b = -sdf(p[0], p[1], p[2]) * L_MM, k = 2.5;
+            const hh = Math.max(k - Math.abs(a - b), 0) / k;
+            sd = Math.min(a, b) - hh * hh * k * 0.25;
+            if (sd <= 0) { c = 'air'; } else if (sd < 1.6 && a < b && !/^nail/.test(c)) c = 'skin';
+          }
+        }
         if ((c === 'skin' || c === 'nailfold') && sdf) {
-          depth = -sdf(p[0], p[1], p[2]) * L_MM;
+          depth = sd !== null ? sd : -sdf(p[0], p[1], p[2]) * L_MM;
           const e = 0.3 * MM;
           n = v3.norm([sdf(p[0] + e, p[1], p[2]) - sdf(p[0] - e, p[1], p[2]), sdf(p[0], p[1] + e, p[2]) - sdf(p[0], p[1] - e, p[2]), sdf(p[0], p[1], p[2] + e) - sdf(p[0], p[1], p[2] - e)]);
           thick = n[1] < -0.5 ? 3.6 : 1.6;
@@ -237,6 +319,13 @@ export function renderSection(ctx, sectionId, opts = {}) {
         r += col[0]; g += col[1]; b += col[2];
         // layer bookkeeping for labels
         let lname = c;
+        if (BONY.has(c) && cutBones.length) {
+          const b = boneAt(p);
+          if (b) {
+            boneNames[b.id] = b.name;
+            lname = b.id === def.primaryBone ? `${c}@${b.id}` : `bone@${b.id}`;
+          }
+        }
         if (c === 'skin' || c === 'nailfold') {
           const sc = thick > 2.5 ? 0.55 : 0.12, epi = sc + (thick > 2.5 ? 0.35 : 0.1);
           lname = c === 'nailfold' ? 'nailfold' : depth < sc ? 'corneum' : depth < epi ? 'epidermis' : 'dermis';
@@ -268,7 +357,15 @@ export function renderSection(ctx, sectionId, opts = {}) {
     for (let c = 0; c < 3; c++) out[o + c] = PALETTE.air[c] + (out[o + c] - PALETTE.air[c]) * v;
   }
   // layer label anchors: the interior point of each layer farthest from its boundary
-  const layers = layerAnchors(layerOf, w, h, layerIds).map((l) => ({ ...l, text: LAYER_NAMES[l.id] || l.id.charAt(0).toUpperCase() + l.id.slice(1) }));
+  const layers = layerAnchors(layerOf, w, h, layerIds).map((l) => {
+    const [k, bid] = l.id.split('@');
+    if (bid) {
+      const bn = boneNames[bid] || bid;
+      const part = k === 'cortical' ? 'cortex' : k === 'cancellous' ? 'cancellous bone' : k === 'marrow' ? 'marrow' : null;
+      return { ...l, bone: bid, text: part ? `${bn}: ${part}` : bn };
+    }
+    return { ...l, text: LAYER_NAMES[l.id] || l.id.charAt(0).toUpperCase() + l.id.slice(1) };
+  });
   return { rgb: out, w, h, plane, layers, layerOf, layerIds };
 }
 

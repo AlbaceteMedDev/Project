@@ -34,7 +34,7 @@ export function seriesPlanes(spec) {
  * Sample a scalar field over a plane, averaging `thickMm` across the slice with `nThick` samples.
  * field(x, y, z) -> number. Returns Float32Array(w*h). Supersamples in-plane by `ss`.
  */
-export function samplePlane(plane, field, { thickMm = 1, nThick = 3, ss = 1, yTop = Infinity } = {}) {
+export function samplePlane(plane, field, { thickMm = 1, nThick = 3, ss = 1, yTop = Infinity, axis = null } = {}) {
   const { w, h } = plane;
   const out = new Float32Array(w * h);
   const offs = [];
@@ -47,7 +47,14 @@ export function samplePlane(plane, field, { thickMm = 1, nThick = 3, ss = 1, yTo
       let s = 0;
       for (const sy of sub) for (const sx of sub) for (const o of offs) {
         const p = plane.pixelToModel(px + sx, py + sy, o);
-        s += field(p[0], p[1] < yTop ? p[1] : foldY(p[1], yTop), p[2]);
+        if (p[1] < yTop) { s += field(p[0], p[1], p[2]); continue; }
+        // the extruded leg widens upwards (about 22% per 100 mm, as the supramalleolar leg widens toward the calf), so a slice that
+        // grazes the leg's surface at the cut shows a strip that widens and leaves the field, not
+        // a hanging line of constant width
+        if (axis) {
+          const k = 1 / (1 + 0.0022 * (p[1] - yTop) * L_MM);
+          s += field(axis[0] + (p[0] - axis[0]) * k, yTop, axis[1] + (p[2] - axis[1]) * k);
+        } else s += field(p[0], foldY(p[1], yTop), p[2]);
       }
       out[py * w + px] = s * inv;
     }
@@ -62,6 +69,20 @@ export function samplePlane(plane, field, { thickMm = 1, nThick = 3, ss = 1, yTo
 export const FOLD_MM = 0;
 export function foldY(y, yTop) {
   return y <= yTop ? y : yTop;
+}
+
+/** Centre of the leg's cross-section (x, z, model units) at the extrusion top: the axis about which
+ *  the extruded leg widens. */
+export function extrusionAxis(vol) {
+  const [nx, ny, nz] = vol.dims;
+  const j = Math.max(0, Math.min(ny - 1, Math.round((extrusionTop(vol) - vol.origin[1]) / vol.h)));
+  let sx = 0, sz = 0, n = 0;
+  for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) {
+    if (vol.labels[k * nx * ny + j * nx + i] === 0) continue;
+    sx += i; sz += k; n++;
+  }
+  if (!n) return null;
+  return [vol.origin[0] + (sx / n) * vol.h, vol.origin[2] + (sz / n) * vol.h];
 }
 
 /** Top of the phantom usable for extrusion (a few mm below the cut). */

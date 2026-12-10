@@ -262,7 +262,7 @@ export function sliceLabels(ctx, survey, plane, { visible = VISIBLE.mri, max = 1
 }
 
 /** Labels for an ultrasound image: structures cut by the image plane inside the B-mode area. */
-export function usLabels(ctx, survey, us, { visible = VISIBLE.us, max = 8, minAreaMm2 = 3, prefer = [], drop = [], depthMm = {} } = {}) {
+export function usLabels(ctx, survey, us, { visible = VISIBLE.us, max = 8, minAreaMm2 = 3, prefer = [], drop = [], depthMm = {}, minDist = 0.065 } = {}) {
   const L = us.layout;
   const plane = {
     w: Math.round(L.iw), h: Math.round(L.ih), pixelMm: 1 / L.scale,
@@ -270,7 +270,7 @@ export function usLabels(ctx, survey, us, { visible = VISIBLE.us, max = 8, minAr
     pixelToModel: (px, py) => us.frame.at((px + 0.5) / L.scale - L.widthMm / 2, (py + 0.5) / L.scale),
     modelToPixel: (p) => { const [a, d, o] = us.frame.toPlane(p); return [(a + L.widthMm / 2) * L.scale - 0.5, d * L.scale - 0.5, o]; },
   };
-  const labels = sliceLabels(ctx, survey, plane, { visible, max: max * 2, minAreaMm2, minDist: plane.w * 0.1, prefer, drop });
+  const labels = sliceLabels(ctx, survey, plane, { visible, max: max * 2, minAreaMm2, minDist: plane.w * minDist, prefer, drop });
   // soft tissue in the acoustic shadow of a bone is not seen: no label there (bones keep theirs)
   const G = us.grid, cls = ctx.tissues && ctx.tissues.cls;
   const BONY = new Set(['cortical', 'cancellous', 'marrow']);

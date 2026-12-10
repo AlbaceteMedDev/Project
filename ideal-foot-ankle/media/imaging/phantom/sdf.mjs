@@ -199,8 +199,60 @@ export class ECapsule {
     const rw = this.rw0 + (this.rw1 - this.rw0) * t;
     const ds = s - t * this.len;
     const rm = rv < rw ? rv : rw;
-    const e = Math.sqrt((pv / rv) * (pv / rv) + (pw / rw) * (pw / rw) + (ds / rm) * (ds / rm));
-    return (e - 1) * rm;
+    // the ellipsoid estimate k0 (k0 - 1) / k1: the same surface as the scaled radius (k0 = 1), but
+    // a true distance along every axis (the scaled radius (k0 - 1) rm read a point 15 mm beside a
+    // flat 12 mm band as 2.5 mm away, which made the skin drape far out round the heel cord)
+    const qv = pv / rv, qw = pw / rw, qs = ds / rm;
+    const k0 = Math.sqrt(qv * qv + qw * qw + qs * qs);
+    const k1 = Math.sqrt((qv / rv) * (qv / rv) + (qw / rw) * (qw / rw) + (qs / rm) * (qs / rm));
+    if (k1 < 1e-12) return -rm;
+    return k0 < 1 ? (k0 - 1) * rm : (k0 * (k0 - 1)) / k1;
+  }
+  /** As d, with a true distance well outside (for fields offset from the structure: the skin's
+   * drapes and holds). The ellipsoid estimate still reads a point beside and a little in front of a
+   * flat band as several times nearer than it is; from twice the radius out it eases into the
+   * distance to the cross-section's ellipse (a few Newton steps) and past the end to the cap. */
+  dist(x, y, z) {
+    const px = x - this.ax, py = y - this.ay, pz = z - this.az;
+    const s = px * this.ux + py * this.uy + pz * this.uz;
+    const pv = px * this.vx + py * this.vy + pz * this.vz;
+    const pw = px * this.wx + py * this.wy + pz * this.wz;
+    let t = s / this.len;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const rv = this.rv0 + (this.rv1 - this.rv0) * t;
+    const rw = this.rw0 + (this.rw1 - this.rw0) * t;
+    const ds = s - t * this.len;
+    const rm = rv < rw ? rv : rw;
+    const qv = pv / rv, qw = pw / rw, qs = ds / rm;
+    const k0 = Math.sqrt(qv * qv + qw * qw + qs * qs);
+    // (a section rounder than 2:1 reads true enough already)
+    if (k0 < 1.3 || (rv < rw ? rw < 2 * rv : rv < 2 * rw)) {
+      const k1 = Math.sqrt((qv / rv) * (qv / rv) + (qw / rw) * (qw / rw) + (qs / rm) * (qs / rm));
+      if (k1 < 1e-12) return -rm;
+      return k0 < 1 ? (k0 - 1) * rm : (k0 * (k0 - 1)) / k1;
+    }
+    const near = (k0 * (k0 - 1)) / Math.sqrt((qv / rv) * (qv / rv) + (qw / rw) * (qw / rw) + (qs / rm) * (qs / rm));
+    // distance to the ellipse (rv, rw) in the cross-section, first quadrant by symmetry
+    const a = rv, b = rw, X = Math.abs(pv), Y = Math.abs(pw);
+    let tx = X / a, ty = Y / b;
+    const t0 = Math.sqrt(tx * tx + ty * ty) || 1;
+    tx /= t0; ty /= t0;
+    for (let i = 0; i < 3; i++) {
+      const ex = ((a * a - b * b) * tx * tx * tx) / a, ey = ((b * b - a * a) * ty * ty * ty) / b;
+      const rx = a * tx - ex, ry = b * ty - ey, qx = X - ex, qy = Y - ey;
+      const r = Math.sqrt(rx * rx + ry * ry), q = Math.sqrt(qx * qx + qy * qy) || 1e-12;
+      tx = Math.min(1, Math.max(0, ((qx * r) / q + ex) / a));
+      ty = Math.min(1, Math.max(0, ((qy * r) / q + ey) / b));
+      const tl = Math.sqrt(tx * tx + ty * ty) || 1;
+      tx /= tl; ty /= tl;
+    }
+    const nx = a * tx - X, ny = b * ty - Y;
+    const inE = (X / a) * (X / a) + (Y / b) * (Y / b) < 1;
+    const dE = inE ? 0 : Math.sqrt(nx * nx + ny * ny);
+    const dA = Math.max(Math.abs(ds) - rm, 0);
+    const far = Math.sqrt(dE * dE + dA * dA);
+    const w = k0 >= 2.2 ? 1 : ((k0 - 1.3) / 0.9) ** 2 * (3 - 2 * ((k0 - 1.3) / 0.9));
+    return near + (far - near) * w;
   }
 }
 
@@ -512,22 +564,52 @@ export class Outline {
       f = f < 0 ? 0 : f > n - 1.001 ? n - 1.001 : f;
       const i = f | 0, t = f - i;
       const A = rows[i], B = rows[i + 1];
+      // past the last row with a chord the chord shrinks to its midpoint, so the chord (and the
+      // section built on it) goes to nothing at the outline's extreme instead of stopping short
+      const shrink = (lo, hi, f) => { const m = (lo + hi) / 2, h = ((hi - lo) / 2) * f; out[0] = m - h; out[1] = m + h; return out; };
       const ka = pick(A, r);
-      if (ka < 0) { const kb = pick(B, r); if (kb < 0) return null; out[0] = B[kb]; out[1] = B[kb + 1]; return out; }
+      if (ka < 0) { const kb = pick(B, r); if (kb < 0) return null; return shrink(B[kb], B[kb + 1], t); }
       const kb = pick(B, r);
-      if (kb < 0 || A.length !== B.length) { out[0] = A[ka]; out[1] = A[ka + 1]; return out; }
+      if (kb < 0) return shrink(A[ka], A[ka + 1], 1 - t);
+      if (A.length !== B.length) { out[0] = A[ka]; out[1] = A[ka + 1]; return out; }
       out[0] = A[ka] + (B[kb] - A[ka]) * t;
       out[1] = A[ka + 1] + (B[kb + 1] - A[ka + 1]) * t;
       return out;
     };
   }
 
+  /** Signed distance at (a, b) with its unit gradient in this.gx, this.gy (no far-field shortcut). */
+  dg(a, b) {
+    let best = Infinity, inside = false, bx = 0, by = 0;
+    const n = this.n, AX = this.ax, AY = this.ay, EX = this.ex, EY = this.ey, IE = this.ie;
+    for (let i = 0; i < n; i++) {
+      const px = a - AX[i], py = b - AY[i];
+      let t = (px * EX[i] + py * EY[i]) * IE[i];
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const dx = px - EX[i] * t, dy = py - EY[i] * t;
+      const q = dx * dx + dy * dy;
+      if (q < best) { best = q; bx = dx; by = dy; }
+      const ya = AY[i], yb = ya + EY[i];
+      if ((ya > b) !== (yb > b)) {
+        const xc = AX[i] + ((b - ya) / (yb - ya)) * EX[i];
+        if (a < xc) inside = !inside;
+      }
+    }
+    const r = Math.sqrt(best);
+    const s = r > 1e-12 ? (inside ? -1 : 1) / r : 0;
+    this.gx = bx * s; this.gy = by * s;
+    return inside ? -r : r;
+  }
+
   d(a, b) {
     const bb = this.bb;
-    // far outside: the distance to the box is a good enough (lower) bound with the right sign
+    // far outside: the distance to the box is a good enough (lower) bound with the right sign;
+    // from 3 to 6 mm outside the box the exact distance eases into it, so the field has no step
+    // where the shortcut takes over (fields offset well away from a bone read it there)
     const ox = a < bb[0] ? bb[0] - a : a > bb[2] ? a - bb[2] : 0;
     const oy = b < bb[1] ? bb[1] - b : b > bb[3] ? b - bb[3] : 0;
-    if (ox > 3 || oy > 3) return Math.sqrt(ox * ox + oy * oy);
+    const om = ox > oy ? ox : oy;
+    if (om > 6) return Math.sqrt(ox * ox + oy * oy);
     let best = Infinity, inside = false;
     const n = this.n, AX = this.ax, AY = this.ay, EX = this.ex, EY = this.ey, IE = this.ie;
     for (let i = 0; i < n; i++) {
@@ -545,6 +627,10 @@ export class Outline {
       }
     }
     const r = Math.sqrt(best);
+    if (om > 3) {
+      const t = (om - 3) / 3, e = t * t * (3 - 2 * t);
+      return r + (Math.sqrt(ox * ox + oy * oy) - r) * e;
+    }
     return inside ? -r : r;
   }
 }
@@ -556,7 +642,7 @@ export class Outline {
  * omitted. o is in L units; U, V, W are orthonormal (W need not be U x V).
  */
 export class Hull {
-  constructor({ o, U, V, W, side, top, front, k = 3, round = null, mmPerL = 260 }) {
+  constructor({ o, U, V, W, side, top, front, k = 3, round = null, profiles = null, mmPerL = 260 }) {
     this.o = o; this.U = norm(U); this.V = norm(V); this.W = norm(W);
     this.side = side ? new Outline(side) : null;
     this.top = top ? new Outline(top) : null;
@@ -567,6 +653,16 @@ export class Hull {
     // outlines that contain that axis, so those two silhouettes stay exact and the section is no
     // longer the rectangle of a plain visual hull.
     this.round = round && round.p ? round : null;
+    // profiles = [{ at, pts }] (round axis 'u' only): instead of the superellipse, the section across
+    // u is a drawn outline in coordinates normalised to the two chords (pts [w, v], each -1..1),
+    // interpolated between the stations `at` (mm along u). The section takes the bone's real
+    // cross-sectional shape (a flat lateral wall, a concave medial wall, a sloping facet) while the
+    // side and top silhouettes stay exact.
+    this.prof = null;
+    if (profiles && profiles.length) {
+      if (!this.round || this.round.axis !== 'u') throw new Error('Hull profiles need round axis u');
+      this.prof = profiles.map((q) => ({ at: q.at, o: new Outline(q.pts, 8) })).sort((a, b) => a.at - b.at);
+    }
     if (this.round) {
       const ax = this.round.axis;
       if (!this.side || !this.top || !this.front) throw new Error('Hull round needs all three outlines');
@@ -606,49 +702,75 @@ export class Hull {
     const w = (px * W[0] + py * W[1] + pz * W[2]) * s;
     let d = -Infinity;
     const k = this.k;
-    if (this.side) {
-      d = this.side.d(u, v);
-      // well outside one silhouette: that distance is a lower bound of the hull's, good enough
-      if (d > 4 * k) return d / s;
-    }
+    // the visual hull: the smooth intersection of the silhouettes' extrusions
+    if (this.side) d = this.side.d(u, v);
+    if (this.top) { const e = this.top.d(u, w); d = d === -Infinity ? e : smax(d, e, k); }
+    if (this.front) { const e = this.front.d(w, v); d = d === -Infinity ? e : smax(d, e, k); }
     if (this.round) {
-      d = smax(smax(d, this.top.d(u, w), k), this.front.d(w, v), k);
+      // well outside the visual hull the rounded section has faded out (below): its distance is
+      // the value, a lower bound of the bone's, continuous at any distance (fields offset from a
+      // bone, such as the skin envelopes, read it there)
+      if (d > 2 * k) return d / s;
       // local coordinates as (along the axis, across) for each of the two outlines
       const ax = this.round.axis, p = this.round.p;
       const L = { u, v, w };
       const across = ax === 'u' ? ['v', 'w'] : ax === 'v' ? ['u', 'w'] : ['u', 'v'];
       let S = 0, G = 0;
-      const nn = [0, 0], ll = [0, 0];
+      const nn = [0, 0], ll = [0, 0], sn = [0, 0];
       for (let j = 0; j < 2; j++) {
         const c = this.ch[j].f(L[ax], L[across[j]]);
         if (!c) return d / s;
         const len = c[1] - c[0];
         if (len <= 1e-6) return d / s;
-        const n = Math.abs(2 * L[across[j]] - c[0] - c[1]) / len;
-        nn[j] = n; ll[j] = len;
+        const sg = (2 * L[across[j]] - c[0] - c[1]) / len;
+        const n = Math.abs(sg);
+        nn[j] = n; ll[j] = len; sn[j] = sg;
         S += n ** p;
       }
-      const f = S ** (1 / p);
-      for (let j = 0; j < 2; j++) {
-        const gj = (f / S) * nn[j] ** (p - 1) * (2 / ll[j]);
-        G += gj * gj;
+      let de;
+      if (this.prof) {
+        // the drawn section: blend the two nearest stations' distances (and gradients)
+        const P = this.prof, uu = L.u;
+        let i = 0;
+        while (i < P.length - 1 && P[i + 1].at <= uu) i++;
+        const A = P[i], B = P[Math.min(i + 1, P.length - 1)];
+        const t = B.at > A.at ? Math.min(1, Math.max(0, (uu - A.at) / (B.at - A.at))) : 0;
+        const ts = t * t * (3 - 2 * t);
+        // across[0] = 'v' (side chord), across[1] = 'w' (top chord); profile points are [w, v]
+        let dn = A.o.dg(sn[1], sn[0]), gx = A.o.gx, gy = A.o.gy;
+        if (ts > 0 && B !== A) {
+          const db = B.o.dg(sn[1], sn[0]);
+          dn += (db - dn) * ts; gx += (B.o.gx - gx) * ts; gy += (B.o.gy - gy) * ts;
+        }
+        const gw = gx * (2 / ll[1]), gv = gy * (2 / ll[0]);
+        G = Math.sqrt(gw * gw + gv * gv);
+        de = G > 1e-9 ? dn / G : d;
+      } else {
+        const f = S ** (1 / p);
+        for (let j = 0; j < 2; j++) {
+          const gj = (f / S) * nn[j] ** (p - 1) * (2 / ll[j]);
+          G += gj * gj;
+        }
+        G = Math.sqrt(G);
+        de = G > 1e-9 ? (f - 1) / G : d;
       }
-      G = Math.sqrt(G);
       if (G > 1e-9) {
-        const de = (f - 1) / G;
         // where the rounded section cuts inside the silhouettes, blend it in with a fillet that
         // fades to nothing as de approaches d: a plain smax applied only when de > d jumped by
         // k / 8 at de = d, leaving a step of about half a millimetre along the line where the
         // section meets a silhouette (seen as a step in the plantar cortex of the calcaneus)
         if (de > d) {
           const t = (de - d) / (k * 0.5);
-          d = t >= 1 ? de : de + (1 - t) * (1 - t) * t * k * 0.125;
+          const r = t >= 1 ? de : de + (1 - t) * (1 - t) * t * k * 0.125;
+          // the section estimate is only good near the bone: it fades out well outside the
+          // silhouettes and where a chord shrinks to nothing (at the ends of the axis, where the
+          // section's centre jumps), so the field is continuous at any distance
+          const W = (d > 0.5 * k ? 1 - smoothstep(0.5 * k, 2 * k, d) : 1) * smoothstep(0, 2, Math.min(ll[0], ll[1]));
+          d += W * (r - d);
         }
       }
       return d / s;
     }
-    if (this.top) { const e = this.top.d(u, w); d = d === -Infinity ? e : smax(d, e, k); }
-    if (this.front) { const e = this.front.d(w, v); d = d === -Infinity ? e : smax(d, e, k); }
     return d / s;
   }
 }

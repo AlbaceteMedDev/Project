@@ -9,7 +9,7 @@
  */
 import { CT_HU, lut, blur, clamp, mulberry32, gaussian, hashSeed, L_MM } from './common.mjs';
 import { trabecularVolume } from './xray.mjs';
-import { samplePlane, voxelSampler, extrusionTop } from './slices.mjs';
+import { samplePlane, voxelSampler, extrusionTop, extrusionAxis } from './slices.mjs';
 
 export const WINDOWS = { bone: { w: 2000, l: 400 }, soft: { w: 400, l: 50 } };
 
@@ -102,14 +102,21 @@ function metalArtefact(hu, w, h, pixelMm) {
   return out;
 }
 
+const AXES = new WeakMap();
+function legAxis(vol) {
+  if (!AXES.has(vol)) AXES.set(vol, extrusionAxis(vol));
+  return AXES.get(vol);
+}
+
 /** HU image for one slice plane. */
 export function ctSliceHU(vol, ctx, plane, { thickMm = 1, seed = 1, draft = false, hu = null } = {}) {
   const value = hu || huValue(vol, ctx.tissues, ctx.phantom);
   const field = voxelSampler(vol, value);
   const pmm = plane.pixelMm;
-  let img = samplePlane(plane, field, { thickMm, nThick: draft ? 2 : 3, ss: draft ? 1 : pmm > 0.45 ? 2 : 1, yTop: extrusionTop(vol) });
-  // in-plane PSF (standard kernel, ~0.6 mm FWHM)
-  img = blur(img, plane.w, plane.h, 0.25 / pmm);
+  let img = samplePlane(plane, field, { thickMm, nThick: draft ? 2 : 3, ss: draft ? 1 : pmm > 0.45 ? 2 : 1, yTop: extrusionTop(vol), axis: legAxis(vol) });
+  // in-plane PSF (standard kernel, ~0.7 mm FWHM): a thin tarsal cortex peaks below the HU of
+  // thick compact bone, as on a scanner, instead of a uniform saturated rim
+  img = blur(img, plane.w, plane.h, 0.3 / pmm);
   const art = metalArtefact(img, plane.w, plane.h, pmm);
   if (art) for (let i = 0; i < img.length; i++) img[i] += art[i];
   const noise = ctNoise(plane.w, plane.h, 15, seed, pmm);
@@ -123,7 +130,7 @@ export function applyWindow(hu, w, h, win, pixelMm, kind = 'soft') {
   if (kind === 'bone') {
     const b = blur(hu, w, h, 0.5 / pixelMm);
     src = new Float32Array(hu.length);
-    for (let i = 0; i < hu.length; i++) src[i] = hu[i] + 0.6 * (hu[i] - b[i]);
+    for (let i = 0; i < hu.length; i++) src[i] = hu[i] + 0.3 * (hu[i] - b[i]);
   }
   const lo = win.l - win.w / 2;
   const out = new Float32Array(hu.length);

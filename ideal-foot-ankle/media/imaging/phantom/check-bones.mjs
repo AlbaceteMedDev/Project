@@ -2,7 +2,7 @@
  *
  *   node media/imaging/phantom/check-bones.mjs [--h 0.002] [--out <dir>] [--quick]
  *
- * Prints a table and writes <out>/report.json (default out: <scratchpad>/imaging/out/bones/).
+ * Prints a table and writes <out>/report.json (default out: media/imaging/.cache/reports/bones/).
  * Exits non-zero when a check fails. Measures, on the analytic phantom (no volume bake):
  *   - body count and names
  *   - per bone: length (axis for long bones, principal axis otherwise), volume, worst soft-tissue
@@ -29,7 +29,7 @@ const arg = (k, d) => {
   return i >= 0 ? args[i + 1] : d;
 };
 const H = Number(arg('h', 0.002));
-const OUT = arg('out', '/tmp/claude-0/s/884931219025/scratchpad/imaging/out/bones');
+const OUT = arg('out', join(import.meta.dirname, '..', '.cache', 'reports', 'bones'));
 mkdirSync(OUT, { recursive: true });
 
 const L = 1;

@@ -526,9 +526,11 @@ export function compileSoft(defs, opts) {
       const ob = Math.sqrt(ox * ox + oy * oy + oz * oz);
       if (ob > margin) return ob;
       let d = Infinity;
+      // the quick estimate does not exceed the true distance: only a piece it puts nearer than
+      // the best so far is measured exactly
       for (let k = 0; k < ps.length; k++) {
         const v = ps[k].d(x, y, z);
-        if (v < d) d = v;
+        if (v < d) { const e = ps[k].dist ? ps[k].dist(x, y, z) : v; if (e < d) d = e; }
       }
       if (cutFn[i] && d < 0) for (const C of cutFn[i]) d = Math.max(d, -C.d(x, y, z));
       return d;

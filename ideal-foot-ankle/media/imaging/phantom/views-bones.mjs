@@ -2,7 +2,7 @@
  *
  *   node media/imaging/phantom/views-bones.mjs [--out <dir>] [--h 0.0014] [--only name,name]
  *
- * Writes into the review folder (default: <scratchpad>/imaging/out/bones/):
+ * Writes into the review folder (default: media/imaging/.cache/reports/bones/):
  *   xr-<view>.png       radiograph-style orthographic projections: path length through bone,
  *                       white on black, the skin as a faint silhouette
  *   col-<view>.png      the same views colour-coded per bone, with a numbered legend
@@ -27,7 +27,7 @@ const arg = (k, d) => {
   const i = args.indexOf(`--${k}`);
   return i >= 0 ? args[i + 1] : d;
 };
-const OUT = arg('out', '/tmp/claude-0/s/884931219025/scratchpad/imaging/out/bones');
+const OUT = arg('out', join(import.meta.dirname, '..', '.cache', 'reports', 'bones'));
 const H = Number(arg('h', 0.0014));
 const ONLY = arg('only', '') ? new Set(arg('only', '').split(',')) : null;
 const want = (n) => !ONLY || ONLY.has(n) || [...ONLY].some((o) => n.startsWith(o));

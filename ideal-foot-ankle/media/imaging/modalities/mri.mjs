@@ -13,7 +13,7 @@
  * susceptibility void with a bright pile-up rim around metal. The field of view ends at the top of
  * the phantom (no extruded leg on MRI).
  */
-import { MR, FAT_T1, FAT_T2, lut, blur, clamp, mulberry32, gaussian, hashSeed, MM, L_MM, vnoise3 } from './common.mjs';
+import { MR, FAT_T1, FAT_T2, lut, blur, clamp, mulberry32, gaussian, hashSeed, MM, L_MM, vnoise3, smoothstep } from './common.mjs';
 import { trabecularVolume } from './xray.mjs';
 import { extrusionTop } from './slices.mjs';
 
@@ -107,6 +107,7 @@ function sampleSignals(vol, ctx, plane, tables, { thickMm, nThick, draft }) {
   for (let py = 0; py < h; py++) {
     for (let px = 0; px < w; px++) {
       acc.fill(0);
+      let nin = 0;
       for (const off of offs) {
         const p = plane.pixelToModel(px, py, off);
         // no extrusion above the top of the phantom on MRI: the field of view stops there
@@ -127,6 +128,7 @@ function sampleSignals(vol, ctx, plane, tables, { thickMm, nThick, draft }) {
           for (let s = 0; s < nS; s++) c8[c * nS + s] = vv[s];
         }
         if (!anyNonAir) continue;
+        nin++;
         const wts = [(1 - ax) * (1 - ay) * (1 - az), ax * (1 - ay) * (1 - az), (1 - ax) * ay * (1 - az), ax * ay * (1 - az),
           (1 - ax) * (1 - ay) * az, ax * (1 - ay) * az, (1 - ax) * ay * az, ax * ay * az];
         let mf = 0;
@@ -145,7 +147,13 @@ function sampleSignals(vol, ctx, plane, tables, { thickMm, nThick, draft }) {
           acc[s] += v + st * streak[s];
         }
       }
-      for (let s = 0; s < nS; s++) outs[s][py * w + px] = acc[s] / offs.length;
+      // where the slice grazes the skin (a slab only partly inside the body over a long run, as on
+      // anterior coronal slices along the front of the ankle), the partial-volume fade is drawn as
+      // a narrower edge: the slice profile of a real sequence falls off at its edges, and a box
+      // average leaves a long smoky fringe
+      const fin = nin / offs.length;
+      const kk = nin === 0 ? 0 : fin >= 1 ? 1 / nin : smoothstep(0.3, 0.8, fin) / nin;
+      for (let s = 0; s < nS; s++) outs[s][py * w + px] = acc[s] * kk;
     }
   }
   const res = {};

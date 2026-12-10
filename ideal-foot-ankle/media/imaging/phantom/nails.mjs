@@ -7,8 +7,10 @@
  * Layers above the cortex (hallux / lesser toes): nail bed 2.3 / 2.65 mm, plate 0.9 / 0.5 mm, so the
  * plate surface lies 3.2 / 3.15 mm over the bone (the phantom keeps every bone at least 0.012 L,
  * 3.1 mm, inside the outer surface). Matrix under the plate root and the proximal fold (6 / 3 mm
- * long, the distal part seen through the plate as the lunula); proximal nail fold over the root
- * 5 / 2.5 mm; lateral folds overlap the plate edges 1.5 / 0.8 mm and stand 1.2 / 0.7 mm proud of it;
+ * long, the distal part seen through the plate as the lunula): a crescent 1.6 / 1.0 mm thick at the
+ * root, curled round the end of the plate, thinning to the lunula; proximal nail fold over the root
+ * 5 / 2.5 mm, a lip tapering to the cuticle; lateral folds are rounded lips over the plate edges
+ * (overlap 1.0 / 0.6 mm), standing 1.2 / 0.7 mm proud of it;
  * hyponychium under the free edge. Plate width: phalanx width + 5.5 mm on the hallux (about 15 mm),
  * + 1.6 mm on the lesser toes; transverse radius 1.6 / 1.15 x the half width (the lesser nails
  * curl more). The outer surface over each toe tip is trimmed to this unit
@@ -116,25 +118,51 @@ export function buildNails(A, skel, landmarks) {
   }
   const inBox = (U, x, y, z) => x >= U.box[0] && y >= U.box[1] && z >= U.box[2] && x <= U.box[3] && y <= U.box[4] && z <= U.box[5];
   const slab = (val, lo, hi) => Math.max(lo - val, val - hi);
-  // a box from three slab distances with its edges rounded over r (mm)
-  const rbox = (a, b, cc, r) => {
-    const qa = a + r, qb = b + r, qc = cc + r;
-    return Math.hypot(Math.max(qa, 0), Math.max(qb, 0), Math.max(qc, 0)) + Math.min(Math.max(qa, qb, qc), 0) - r;
-  };
+  const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
   const plateW = (U, u) => U.W * (0.9 + 0.1 * smoothstep(0, 3, u));
   const lunula = (U, c) => U.Lm * (1 - 0.4 * Math.min(1, (c.w / U.W) ** 2));
+
+  // the matrix: a crescent of epithelium under the root of the plate, thickest at the root (the
+  // proximal cul-de-sac, where it also curls up round the end of the plate) and thinning to
+  // nothing at the lunula
+  const mThick = (U, c) => (U.big ? 1.5 : 0.9) * Math.pow(clamp01(1 - c.u / lunula(U, c)), 0.75) + 0.15;
+  const matrixD = (U, c) => {
+    const top = U.bedT + U.plateT;
+    const ventral = Math.max(slab(c.e, U.bedT - mThick(U, c), U.bedT + 0.05), slab(c.u, -0.6, lunula(U, c)));
+    // round the end of the plate root: an arc of radius half the plate plus 0.55 mm
+    const rc = U.plateT / 2 + (U.big ? 0.55 : 0.35);
+    const cap = Math.max(Math.hypot(c.u + 0.1, c.e - (U.bedT + U.plateT / 2)) - rc, c.u - 0.6, c.e - top - 0.4);
+    return Math.max(Math.min(ventral, cap), Math.abs(c.w) - U.W * 0.96 * (1 - 0.25 * smoothstep(0.5, -0.8, c.u)));
+  };
+  // the proximal fold: a lip of skin over the root, its thickness tapering to the cuticle
+  const pfoldTh = (U, c) => (U.foldH + (U.big ? 1.6 : 0.9)) * Math.pow(clamp01((U.uFold - c.u) / (U.big ? 4.5 : 2.5)), 0.65);
 
   /** Region functions in mm (negative inside). */
   const R = {
     plate: (U, c) => Math.max(slab(c.e, U.bedT, U.bedT + U.plateT), Math.abs(c.w) - plateW(U, c.u), slab(c.u, 0, U.uFree)),
-    // the matrix ends distally in a crescent (the lunula), furthest forward in the midline
-    bed: (U, c) => Math.max(slab(c.e, -1.2, U.bedT + 0.05), Math.abs(c.w) - U.W, slab(c.u, lunula(U, c), U.uBedEnd)),
-    matrix: (U, c) => Math.max(slab(c.e, -0.8, U.bedT + U.plateT + 0.7), Math.abs(c.w) - U.W * 0.96, slab(c.u, -1.2, lunula(U, c))),
+    // the matrix ends distally in a crescent (the lunula), furthest forward in the midline; the
+    // bed fills the rest of the space between the bone and the plate
+    bed: (U, c) => Math.max(slab(c.e, -1.2, U.bedT + 0.05), Math.abs(c.w) - U.W, slab(c.u, -0.6, U.uBedEnd), -matrixD(U, c)),
+    matrix: (U, c) => matrixD(U, c),
     hypo: (U, c) => Math.max(slab(c.e, -1.2, U.bedT + 0.05), Math.abs(c.w) - U.W * 0.9, slab(c.u, U.uBedEnd, U.uBedEnd + 1.6)),
-    pfold: (U, c) => Math.max(slab(c.e, U.bedT + U.plateT - 0.05, U.bedT + U.plateT + U.foldH + 2.2), Math.abs(c.w) - (U.W + 1.2), slab(c.u, -9, U.uFold), -2.2 - c.u - 0.9 * (c.e - U.bedT - U.plateT)),
-    // the lateral folds: a rounded roll (edges rounded over 0.8 mm) over the edge of the plate,
-    // which keeps its own volume where they meet (the plate wins), with a 0.5-1 mm lateral groove
-    lfold: (U, c) => Math.max(rbox(slab(c.e, U.bedT - 1.5, U.bedT + U.plateT + U.foldH + 1.5), slab(Math.abs(c.w), U.W - U.tuck, U.W + 2.2), slab(c.u, 0, U.uFree - 0.5), 0.8), -R.plate(U, c) + 0.05),
+    pfold: (U, c) => {
+      const top = U.bedT + U.plateT;
+      // (behind the root it reaches down to the matrix: the roof and floor of the cul-de-sac)
+      const floor = top - 0.05 - (U.plateT + 0.5) * smoothstep(0.4, -0.8, c.u);
+      const side = Math.abs(c.w) - (U.W + 1.2) + 0.4 * smoothstep(U.uFold - 2, U.uFold, c.u);
+      return Math.max(slab(c.e, floor, top + pfoldTh(U, c)), side, slab(c.u, -9, U.uFold), -matrixD(U, c));
+    },
+    // the lateral folds: a rounded lip of skin rolled over each edge of the plate (an ellipse in
+    // cross-section, its inner edge tucked over the plate), which keeps its own volume where they
+    // meet (the plate wins)
+    lfold: (U, c) => {
+      const top = U.bedT + U.plateT;
+      const ru = U.big ? 1.7 : 1.0, rv = U.big ? 1.35 : 0.8;
+      const cw = U.W - U.tuck + ru * 0.85, ce = top + 0.15;
+      const qa = (Math.abs(c.w) - cw) / ru, qb = (c.e - ce) / rv;
+      const ell = (Math.hypot(qa, qb) - 1) * Math.min(ru, rv);
+      return Math.max(ell, slab(c.u, 0.5, U.uFree - 0.8) - 0.6, -R.plate(U, c) + 0.05);
+    },
   };
   const KINDS = [
     ['nail-plate', 'Nail plate', 'nailPlate', 'plate'],
@@ -163,17 +191,19 @@ export function buildNails(A, skel, landmarks) {
     const aw = Math.abs(c.w);
     let C = top + U.foldH * smoothstep(U.W - U.tuck - 0.6, U.W + 0.4, aw);
     if (own) {
-      // beyond the lateral folds the dorsum of the toe rounds off down its sides (to a floor a
-      // little below the plate edge), out to its own flanks
-      const out = Math.max(0, aw - U.W - 0.8), reach = U.W + (U.big ? 7 : 3.5);
-      C -= Math.min((U.big ? 0.3 : 0.5) * out * out, top + U.foldH + 1.2) * (1 - smoothstep(reach, reach + 2, aw)) * smoothstep(-3, 0, c.u);
-      C += 1.2 * Math.max(0, aw - reach - 1) ** 2;
+      // beyond the lateral folds the dorsum of the toe rounds off down its sides, out to its own
+      // flanks: a dome that keeps falling outward, wide enough to leave the skin above the level
+      // where the trim stops, so the trimmed dorsum meets the side of the toe in a rounded crease
+      // (never a ledge or a flap)
+      const out = Math.max(0, aw - U.W - 0.8);
+      C -= (U.big ? 0.2 : 0.5) * out * out * smoothstep(-3, 0, c.u);
     } else {
       // beyond the lateral folds the ceiling rises steeply: the sides of the toe (and the
       // neighbouring toes) are not trimmed
       C += 1.2 * Math.max(0, aw - U.W - 0.6) ** 2;
     }
-    C += U.foldH * smoothstep(U.uFold + 0.8, U.uFold - 0.4, c.u) * (1 - smoothstep(U.W, U.W + 2, aw));
+    // the proximal fold rises from the cuticle as a tapered lip (no step at its free edge)
+    C += U.foldH * smoothstep(U.uFold + 0.2, U.uFold - (U.big ? 3.5 : 2), c.u) * (1 - smoothstep(U.W, U.W + 2, aw));
     // behind the fold the ceiling rises gently, so the trimmed surface blends into the dorsal skin
     // of the toe over 10-12 mm (no step behind the eponychium)
     C += 0.12 * Math.max(0, U.uFold - 1.0 - c.u) ** 1.5;
@@ -181,19 +211,24 @@ export function buildNails(A, skel, landmarks) {
     if (c.u > U.uFree) C -= 0.3 * (c.u - U.uFree) ** 2;
     return C;
   }
-  /** Index of the toe whose phalanges are nearest to a point. */
-  function nearestToe(x, y, z) {
-    let i = -1, bw = Infinity;
+  /** How far a point belongs to toe i (1: its phalanges are nearer than any other toe's by 3 mm or
+   * more, 0: another toe's are), so the ceiling passes smoothly from one toe to the next. */
+  const TD = new Float64Array(units.length);
+  function ownWeight(i, x, y, z) {
     for (let k = 0; k < units.length; k++) {
+      let bw = Infinity;
       for (const B of units[k].toeBones) {
         const b = B.box;
         const ox = Math.max(b[0] - x, 0, x - b[3]), oy = Math.max(b[1] - y, 0, y - b[4]), oz = Math.max(b[2] - z, 0, z - b[5]);
-        if (bw > 0 && Math.sqrt(ox * ox + oy * oy + oz * oz) >= bw) continue;
-        const db = skel.boneSDF(B.i, x, y, z);
-        if (db < bw) { bw = db; i = k; }
+        if (Math.sqrt(ox * ox + oy * oy + oz * oz) >= bw) continue;
+        const db = skel.shellSDF(B.i, x, y, z);
+        if (db < bw) bw = db;
       }
+      TD[k] = bw;
     }
-    return i;
+    let other = Infinity;
+    for (let k = 0; k < units.length; k++) if (k !== i && TD[k] < other) other = TD[k];
+    return smoothstep(-3 * MM, 3 * MM, other - TD[i]);
   }
   return {
     units,
@@ -203,9 +238,14 @@ export function buildNails(A, skel, landmarks) {
         const U = units[i];
         if (!inBox(U, x, y, z)) continue;
         const c = local(i, x, y, z);
-        if (c.u < -14 || c.u > U.uFree + 12 || (c.e < -2 && c.u < U.uFree - 0.5)) continue;
-        const own = Math.abs(c.w) > U.W + 0.8 ? nearestToe(x, y, z) === i : true;
-        const t = (c.e - ceiling(U, c, own)) * MM;
+        if (c.u < -14 || c.u > U.uFree + 12 || (c.e < -2 && c.u < U.uFree - 2.5)) continue;
+        // the trim fades out towards the ends of its range and below the plate behind the free edge
+        // (it stops short of each limit, so the skin has no step there)
+        const f = smoothstep(-14, -11, c.u) * smoothstep(U.uFree + 12, U.uFree + 9, c.u) * (1 - (1 - smoothstep(-2, -1, c.e)) * smoothstep(U.uFree - 0.5, U.uFree - 2.5, c.u));
+        if (f <= 0) continue;
+        const ow = Math.abs(c.w) > U.W + 0.8 ? ownWeight(i, x, y, z) : 1;
+        const C = ow >= 1 ? ceiling(U, c, true) : ow <= 0 ? ceiling(U, c, false) : ceiling(U, c, false) + (ceiling(U, c, true) - ceiling(U, c, false)) * ow;
+        const t = (c.e - C) * MM - (1 - f) * 20 * MM;
         // smooth intersection: keep below the ceiling
         const k = 0.5 * MM;
         const h = Math.max(k - Math.abs(d - t), 0) / k;

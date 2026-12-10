@@ -102,15 +102,19 @@ export function buildFat(A, ctx) {
       if (depth < superficialMm) c = smallCellMm;
     }
     const s = 1 / (c * MM);
-    // the cell coordinates are warped by a smooth noise of about the cell size, so the septa
-    // curve (the U-shaped and whorled compartments of the heel pad), not straight polygon walls
+    // the cell coordinates are warped by a smooth noise of about the cell size (and a weaker one
+    // of a third of it), so the septa curve and wander (the U-shaped and whorled compartments of
+    // the heel pad), not straight polygon walls; and a septum seen in one plane is often
+    // incomplete, so about a sixth of the wall area is left open
     let X = x * s, Y = (y * s) / stretchY, Z = z * s;
-    const q = 0.55;
-    X += q * vnoise(X * 0.45, Y * 0.45, Z * 0.45, seed + 101);
-    Y += q * vnoise(X * 0.45 + 3.7, Y * 0.45, Z * 0.45, seed + 102);
-    Z += q * vnoise(X * 0.45, Y * 0.45 + 5.1, Z * 0.45, seed + 103);
+    const q = 1.05, f = 0.36, q2 = 0.22, f2 = 1.15;
+    const wx = q * vnoise(X * f, Y * f, Z * f, seed + 101) + q2 * vnoise(X * f2, Y * f2, Z * f2, seed + 201);
+    const wy = q * vnoise(X * f + 3.7, Y * f, Z * f, seed + 102) + q2 * vnoise(X * f2 + 3.7, Y * f2, Z * f2, seed + 202);
+    const wz = q * vnoise(X * f, Y * f + 5.1, Z * f, seed + 103) + q2 * vnoise(X * f2, Y * f2 + 5.1, Z * f2, seed + 203);
+    X += wx; Y += wy; Z += wz;
     const e = cellEdge(X, Y, Z, seed + (c === cellMm ? 0 : 17));
-    return e * c < wallMm ? SEPTUM : PAD;
+    if (e * c >= wallMm) return PAD;
+    return vnoise(X * 0.8, Y * 0.8 + 1.3, Z * 0.8, seed + 301) < -0.42 ? PAD : SEPTUM;
   };
   const pad = (id, name, o) => A.custom(id, { name, tissue: 'fatPad', group: 'fat', system: 'fat', layer: 2, ...o });
   const ell = (c, rMm, F) => new Ellipsoid(c, rMm.map((v) => v * MM), F || null);
@@ -131,8 +135,10 @@ export function buildFat(A, ctx) {
 
   /* ---------- Kager's fat pad and the retrocalcaneal bursa ---------- */
   const kag = (id, name, c, r, F) => A.custom(id, { name, tissue: 'fat', group: 'fat', system: 'fat', layer: 3, pieces: [ell(P(c), r, F)] });
-  kag('kagers-fat-pad-achilles-part', "Kager's fat pad, Achilles part", lm('calcanealPosterosuperior', [3, 28, 7.5]), [10, 26, 3.6]);
-  kag('kagers-fat-pad-fhl-part', "Kager's fat pad, FHL part", lm('calcanealPosterosuperior', [4, 32, 14.5]), [12, 26, 5.5]);
+  // (together a triangle about 20 mm deep at its base on the calcaneus, narrowing to its apex about
+  // 6 cm up between the heel cord and flexor hallucis longus)
+  kag('kagers-fat-pad-achilles-part', "Kager's fat pad, Achilles part", lm('calcanealPosterosuperior', [3, 30, 7.8]), [11, 30, 4.2]);
+  kag('kagers-fat-pad-fhl-part', "Kager's fat pad, FHL part", lm('calcanealPosterosuperior', [4, 33, 15.2]), [13, 29, 6.6]);
   kag('kagers-fat-pad-bursal-wedge', "Kager's fat pad, retrocalcaneal (bursal) wedge", lm('calcanealPosterosuperior', [3.5, 8, 4.5]), [6.5, 7.5, 2.6]);
   A.sac('retrocalcaneal-bursa', {
     name: 'Retrocalcaneal bursa', tissue: 'bursa', group: 'bursa', system: 'bursa', layer: 3,

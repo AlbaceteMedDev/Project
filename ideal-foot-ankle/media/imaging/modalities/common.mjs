@@ -228,7 +228,7 @@ export const US = {
   marrow: [0.2, 20, 5, 'bone'],
   cartilage: [0.01, 0.6, 1.6, 'none'],
   fluid: [0.0, 0.05, 1.5, 'none'],
-  nerve: [0.35, 1.0, 1.66, 'nerve'],
+  nerve: [0.08, 1.0, 1.66, 'nerve'],
   artery: [0.02, 0.2, 1.6, 'none'],
   vein: [0.02, 0.2, 1.6, 'none'],
   nailplate: [0.6, 3, 2.2, 'speckle'],

@@ -385,12 +385,10 @@ async function buildSection(S, ctx, survey, out, opt) {
   const geom = { kind: 'slice', w: r.w, h: r.h, plane: r.plane };
   const structs = sliceLabels(ctx, survey, r.plane, { visible: VISIBLE.section, max: 6, minAreaMm2: 1 });
   // structure labels only where no layer label already names the tissue (the bone is a layer)
-  const boneLayer = r.layers.some((l) => l.id === 'cortical');
-  // the bone layers carry the name of the bone they belong to
-  const bone = structs.find((s) => /phalanx|metatarsal|sesamoid|calcaneus/i.test(s.text));
-  const BONE_LAYERS = new Set(['cortical', 'cancellous', 'marrow']);
-  const layerText = (l) => (bone && BONE_LAYERS.has(l.id) ? `${bone.text}: ${l.text.charAt(0).toLowerCase()}${l.text.slice(1)}` : l.text);
-  const labels = [...r.layers.map((l) => ({ id: 'layer-' + l.id, text: layerText(l), x: l.x, y: l.y })), ...structs.filter((s) => !/nail|skin/i.test(s.id) && !(boneLayer && /phalanx|metatarsal|sesamoid/i.test(s.text)))];
+  const boneLayer0 = r.layers.some((l) => l.id === 'cortical');
+  // (the bone layers already carry the name of the bone each sample belongs to)
+  const boneLayer = boneLayer0 || r.layers.some((l) => l.bone);
+  const labels = [...r.layers.map((l) => ({ id: 'layer-' + l.id.replace('@', '-'), text: l.text, x: l.x, y: l.y })), ...structs.filter((s) => !/nail|skin/i.test(s.id) && !(boneLayer && /phalanx|metatarsal|sesamoid/i.test(s.text)))];
   return {
     id: S.id, modality: 'section', view: SECTIONS[S.section].label, plane: null, sequence: null, window: null,
     width: r.w, height: r.h, pixelSpacingMm: r.plane.pixelMm, sliceSpacingMm: null, slices: 1, keySlice: 0,

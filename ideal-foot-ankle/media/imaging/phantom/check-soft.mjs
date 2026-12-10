@@ -20,7 +20,7 @@ const arg = (k, d) => {
   const i = process.argv.indexOf(`--${k}`);
   return i > 0 ? process.argv[i + 1] : d;
 };
-const OUT = arg('out', '/tmp/claude-0/s/884931219025/scratchpad/imaging/out/soft');
+const OUT = arg('out', join(import.meta.dirname, '..', '.cache', 'reports', 'soft'));
 mkdirSync(OUT, { recursive: true });
 const t0 = Date.now();
 const T = TISSUES;
@@ -177,7 +177,7 @@ meas.underMetatarsalHeads = [1, 2, 3, 4, 5].map((n) => {
   for (let y = yb; y > 0; y -= 0.05 * MM) { if (!BONE_T.has(q(p[0], y, p[2]))) { ylow = y; break; } }
   const sb = skinBelow(p[0], ylow, p[2]);
   const th = mm(ylow - sb);
-  const ok = th >= 0.03 * 260 * 0.85 && th <= 0.05 * 260;
+  const ok = th >= 0.03 * 260 && th <= 0.05 * 260;
   if (!ok) fail(`soft tissue under head ${n}: ${r1(th)} mm`);
   return { ray: n, thicknessMm: r1(th), thicknessL: Math.round((th / 260) * 1000) / 1000, targetL: '0.03-0.05', ok };
 });
