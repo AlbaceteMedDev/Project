@@ -568,13 +568,6 @@ export function stripCols(n: number): { cols: number; lone: boolean } {
   return { cols, lone: cols > 1 && n % cols === 1 };
 }
 
-/**
- * Two cards side by side stack when one carries over PAIR_STACK times the other's words, so neither
- * stands half empty beside the other.
- */
-export const PAIR_STACK = 1.5;
-export const weightOf = (s: Pick<Section, 'items' | 'body'>) => (s.items ?? []).join(' ').length + (s.body ?? '').length;
-
 /** Cause groups about the body: the load picture draws them from the left, the day's groups from the right. */
 const BODY_GROUPS = new Set(['Your feet and body', 'Health and injury']);
 
@@ -593,10 +586,162 @@ export function loadSplit(groups: ItemGroup[]): { sorted: boolean; body: ItemGro
 
 export type ListLook = 'picture' | 'selfcheck' | 'load' | 'fit' | 'notes' | 'map' | 'tiles' | 'pills' | 'index' | 'rows';
 export type CheckForm = 'side' | 'panel' | 'tiles' | 'map' | 'card';
+/** How "Who it may help" sits: beside a tall crop (side), or under a wide crop, two across (over). */
+export type FitForm = 'side' | 'over';
+/** How "Good to know" sits: under a wide strip (strip), or beside a square crop (side). */
+export type NotesForm = 'strip' | 'side';
+export type ListForm = CheckForm | FitForm | NotesForm;
 export type StepsLook = 'ladder' | 'track' | 'rail' | 'grid' | 'rows';
 export type UrgentLook = 'band' | 'strip' | 'split';
 export type FaqLook = 'list' | 'wall';
 export type BandKind = 'pair' | 'line';
+
+/**
+ * Map-led pages that open with the urgent strip: wound pages and fractures, where the reader may need it
+ * first. Every other map-led page keeps the urgent list in its own place.
+ */
+export const URGENT_FIRST = (service: Pick<Service, 'id' | 'data'>) => service.data.group === 'wound' || service.id === 'fractures';
+
+/** One way to dress a recipe: an index into each of the archetype's options (optionsFor). */
+export interface Choice {
+  steps: number;
+  band: number;
+  urgent: number;
+  faqs: number;
+  /** The band's place, among those the recipe offers (optionsFor: places). */
+  place: number;
+  /** The plain looks: the first set or the second. */
+  plain: number;
+  /** Who it may help, as a list of its own: beside its crop, or under it (FitForm). */
+  fit: number;
+  /** Good to know, as a list of its own: under its strip, or beside its crop (NotesForm). */
+  notes: number;
+  /**
+   * Comparison-led: the cards, then the steps (0), or the steps, then the cards (1). Checklist-led: the
+   * causes, then the steps (0), or the steps straight after the self-check, then the causes (1).
+   */
+  order: number;
+  /** The self-check's form, among those the archetype offers (optionsFor: checks). */
+  check: number;
+  /** The causes list's look, among those the archetype offers (optionsFor: causes). */
+  causes: number;
+  /**
+   * Questions-led: where the questions stand. First, as the recipe has them (0); after the first list (1);
+   * or last, as on other pages (2). Other archetypes always close with them.
+   */
+  faqAt: number;
+}
+
+export const FIRST_CHOICE: Choice = { steps: 0, band: 0, urgent: 0, faqs: 0, place: 0, plain: 0, fit: 0, notes: 0, order: 0, check: 0, causes: 0, faqAt: 0 };
+
+/** The looks an archetype offers for its steps, band, urgent list and questions, the first being its recipe's own. */
+export function optionsFor(
+  archetype: Archetype,
+  f: Pick<Features, 'escalates'>,
+  o: { urgentFirst?: boolean } = {},
+): { steps: StepsLook[]; bands: BandKind[]; places: number; urgent: UrgentLook[]; faqs: FaqLook[]; faqPlaces: number; checks: CheckForm[]; causes: ListLook[] } {
+  const steps: Record<Archetype, StepsLook[]> = {
+    diagram: ['rail', 'grid', 'rows'],
+    // Steps that escalate climb a ladder, or run down a rail; others never climb.
+    timeline: f.escalates ? ['ladder', 'rail'] : ['track', 'rail', 'rows'],
+    compare: ['track', 'rail', 'rows'],
+    map: ['rail', 'grid', 'rows'],
+    checklist: ['grid', 'rail', 'rows'],
+    questions: ['rows', 'rail', 'grid'],
+  };
+  const urgent: Record<Archetype, UrgentLook[]> = {
+    diagram: ['band', 'split', 'strip'],
+    timeline: ['split', 'band', 'strip'],
+    compare: ['split', 'band'],
+    map: ['strip', 'band', 'split'],
+    checklist: ['band', 'split', 'strip'],
+    questions: ['band', 'split'],
+  };
+  const faqs: Record<Archetype, FaqLook[]> = {
+    diagram: ['list', 'wall'],
+    timeline: ['list', 'wall'],
+    compare: ['wall', 'list'],
+    map: ['list', 'wall'],
+    checklist: ['wall', 'list'],
+    questions: ['wall', 'list'],
+  };
+  const bands: Record<Archetype, BandKind[]> = {
+    diagram: ['pair', 'line'],
+    timeline: ['line', 'pair'],
+    compare: ['pair', 'line'],
+    map: [],
+    checklist: [],
+    questions: ['line', 'pair'],
+  };
+  // A page that opens with the urgent list sets it as the strip.
+  // The band's places (planFor): after the signs, after the steps or before the questions (diagram);
+  // before the steps, after the first list or before the questions (timeline); after the steps, after
+  // the cards or before the questions (compare); after the first list, before the steps or right after
+  // the questions (questions).
+  const places: Record<Archetype, number> = { diagram: 3, timeline: 3, compare: 3, map: 1, checklist: 1, questions: 3 };
+  // The self-check's forms (the recipe's own first): beside a crop, in a panel, as tick tiles, beside the
+  // map of the page's body areas. A map-led page whose signs are not beside the map shows no map.
+  const checks: Record<Archetype, CheckForm[]> = {
+    diagram: ['side', 'panel', 'map', 'tiles'],
+    timeline: ['tiles', 'side', 'panel', 'map'],
+    compare: ['card'],
+    map: ['map', 'tiles', 'side'],
+    checklist: ['panel', 'side', 'map', 'tiles'],
+    questions: ['side', 'map', 'tiles'],
+  };
+  // The causes list's looks: the load picture, or tiles in groups.
+  const causes: Record<Archetype, ListLook[]> = {
+    diagram: ['tiles', 'load'],
+    timeline: ['load', 'tiles'],
+    compare: ['tiles'],
+    map: ['load', 'tiles'],
+    checklist: ['load', 'tiles'],
+    questions: ['index'],
+  };
+  return {
+    steps: steps[archetype],
+    bands: bands[archetype],
+    places: places[archetype],
+    urgent: o.urgentFirst ? ['strip'] : urgent[archetype],
+    faqs: faqs[archetype],
+    faqPlaces: archetype === 'questions' ? 3 : 1,
+    checks: checks[archetype],
+    causes: causes[archetype],
+  };
+}
+
+/**
+ * Every way to dress an archetype's recipe (one Choice per combination of its options), the recipe's own
+ * first, then by how many options differ from it.
+ */
+export function choicesFor(
+  archetype: Archetype,
+  f: Pick<Features, 'escalates'>,
+  first: { urgentFirst?: boolean } = {},
+  has: { urgent?: boolean; plain?: boolean; fit?: boolean; notes?: boolean; check?: boolean; causes?: boolean } = { urgent: true, plain: true, fit: true, notes: true, check: true, causes: true },
+): Choice[] {
+  const o = optionsFor(archetype, f, first);
+  // Only the options a page can show: no urgent look without an urgent list, and so on.
+  const sizes: Record<keyof Choice, number> = {
+    steps: o.steps.length,
+    band: Math.max(1, o.bands.length),
+    place: o.bands.length ? o.places : 1,
+    urgent: has.urgent ? o.urgent.length : 1,
+    faqs: o.faqs.length,
+    plain: has.plain ? 2 : 1,
+    fit: has.fit ? 2 : 1,
+    notes: has.notes ? 2 : 1,
+    order: archetype === 'compare' || (archetype === 'checklist' && has.causes) ? 2 : 1,
+    check: has.check ? o.checks.length : 1,
+    causes: has.causes ? o.causes.length : 1,
+    faqAt: o.faqPlaces,
+  };
+  const keys = Object.keys(sizes) as (keyof Choice)[];
+  let out: Choice[] = [{ ...FIRST_CHOICE }];
+  for (const k of keys) out = out.flatMap((c) => Array.from({ length: sizes[k] }, (_, i) => ({ ...c, [k]: i })));
+  const moved = (c: Choice) => Object.values(c).filter((v) => v > 0).length;
+  return out.sort((a, b) => moved(a) - moved(b));
+}
 
 /** A stop of a track or rail that shows the scene in the state its title names. */
 export interface Stop {
@@ -604,9 +749,14 @@ export interface Stop {
   state: 'a' | 'b';
 }
 
+/**
+ * A block of the plan. `bare` marks a fit or notes list (or card) that draws no crop: page-plan.ts
+ * (picturesOf) leaves a picture out when every framing of it would repeat another picture on the page.
+ * `stack` sets a pair's two cards one above the other (their lengths differ too much to stand side by side).
+ */
 export type Block =
-  | { type: 'list'; section: Section; look: ListLook; form?: CheckForm }
-  | { type: 'pair'; sections: [Section, Section]; looks: [ListLook, ListLook] }
+  | { type: 'list'; section: Section; look: ListLook; form?: ListForm; bare?: boolean }
+  | { type: 'pair'; sections: [Section, Section]; looks: [ListLook, ListLook]; bare?: [boolean, boolean]; stack?: boolean }
   | { type: 'steps'; section: Section; look: StepsLook; stops: Stop[] }
   | { type: 'urgent'; section: Section; look: UrgentLook }
   | { type: 'faqs'; look: FaqLook }
@@ -637,15 +787,15 @@ export function rolesOf(sections: Section[]): Map<number, Role> {
 export const SELFCHECK_MIN = 5;
 
 /** How many crops of the page's diagram a list look draws (each a <use> copy of the page's one sceneArt). */
-function listCrops(look: ListLook, form?: CheckForm): number {
+function listCrops(look: ListLook, form?: ListForm): number {
   if (look === 'selfcheck') return form === 'side' || form === 'panel' ? 1 : 0;
   return look === 'picture' || look === 'load' || look === 'fit' || look === 'notes' ? 1 : 0;
 }
 
 /** How many crops of the page's diagram a block draws. A band is counted apart (bandsOf). */
 export function cropsOf(block: Block): number {
-  if (block.type === 'list') return listCrops(block.look, block.form);
-  if (block.type === 'pair') return block.looks.reduce((n, look) => n + listCrops(look, 'card'), 0);
+  if (block.type === 'list') return block.bare ? 0 : listCrops(block.look, block.form);
+  if (block.type === 'pair') return block.looks.reduce((n, look, i) => n + (block.bare?.[i] ? 0 : listCrops(look, 'card')), 0);
   if (block.type === 'steps') return block.stops.length;
   return 0;
 }
@@ -665,29 +815,43 @@ export const MAX_CROPS = 3;
  *              other lists pills or rows; urgent band or split; questions a list or wall; a pair or line
  *              band after the signs or after the steps.
  *   timeline   signs as tick tiles; causes the load picture; other lists tiles and pills; steps a ladder
- *              when they escalate; urgent split or band; questions a list or wall; a line or pair band
- *              before the steps or after the first list.
+ *              when they escalate; urgent split, band or strip; questions a list or wall; a line or
+ *              pair band before the steps or after the first list.
  *   compare    the first two lists as side-by-side cards (who it may help beside good to know); steps
- *              right after the cards; other lists tiles, rows or pills; urgent split or band; questions
- *              a wall or list; a pair or line band after the steps or between the cards and the steps.
- *   map        urgent strip first; the where or signs list beside the map; causes the load picture;
- *              other lists tiles and pills; questions a list or wall; no band.
+ *              right after the cards, or just before them; other lists tiles, rows or pills; urgent
+ *              split or band; questions a wall or list; a pair or line band after the steps, after the
+ *              cards or before the questions.
+ *   map        urgent strip (first on wound and fracture pages); the where or signs list beside the
+ *              map; causes the load picture; other lists tiles and pills; questions a list or wall; no
+ *              band.
  *   checklist  signs self-check in a panel; causes the load picture when they sort into groups, else
- *              pills; other lists tiles, rows or pills; urgent band or split; questions a wall or list;
- *              no band.
- *   questions  questions first, as a wall; who it may help beside a crop; good to know under a wide
- *              crop; signs a self-check beside a crop; other lists numbered or rows; urgent band or
- *              split; a line or pair band after the first list or before the steps.
+ *              pills; other lists tiles, rows or pills; urgent band, split or strip; questions a wall or
+ *              list; no band; the steps after the causes, or straight after the self-check.
+ *   questions  questions first, as a wall (or after the first list, or last as a list or wall); who it
+ *              may help beside a crop; good to know under a wide crop; signs a self-check beside a crop;
+ *              other lists numbered or rows; urgent band or split; a line or pair band after the first
+ *              list, before the steps or right after the questions.
  *
  * Steps: a rail, grid or rows (diagram, map), a track, rail or rows (timeline without escalation,
- * compare), a grid, rail or rows (checklist), rows, rail or grid (questions), taken in turn.
+ * compare), a grid, rail or rows (checklist), rows, rail or grid (questions).
  *
- * `variant` is the page's place among the pages of its group that share the archetype (variantOf in
- * page-plan.ts). The steps' look goes round its list with it; the other choices above, each one of two,
- * follow a code word per variant (CODES) that differs from every other code word in at least two
- * choices, so pages of a group that share an archetype do not repeat one another.
+ * Map-led pages put the urgent strip first only when the page is about a wound or a fracture
+ * (`urgentFirst`, URGENT_FIRST): a page about a skin growth or a sore joint does not open with emergency
+ * care, so there the strip keeps the urgent list's own place.
+ *
+ * `choice` picks among each archetype's options (Choice): the steps' look, the band's kind and place,
+ * the urgent look, the questions' look (and, questions-led, their place), the self-check's form (any
+ * archetype but compare may set it beside the map of the page's body areas) and the plain looks. page-plan.ts (plansFor) tries the choices of
+ * every page in turn, so that no two service pages share one sequence of blocks and two pages of one
+ * archetype differ in two blocks or more.
  */
-export function planFor(archetype: Archetype, sections: Section[], f: Pick<Features, 'escalates' | 'group'>, variant = 0): Block[] {
+export function planFor(
+  archetype: Archetype,
+  sections: Section[],
+  f: Pick<Features, 'escalates' | 'group'>,
+  choice: Choice = FIRST_CHOICE,
+  o: { urgentFirst?: boolean } = {},
+): Block[] {
   const lists = sections.filter((s) => s.kind === 'list' && !s.urgent);
   const urgent = sections.find((s) => s.urgent);
   const roles = rolesOf(sections);
@@ -695,55 +859,25 @@ export function planFor(archetype: Archetype, sections: Section[], f: Pick<Featu
   const checks = (s: Section) => role(s) === 'signs' && (f.group === 'condition' || f.group === 'wound') && (s.items?.length ?? 0) >= SELFCHECK_MIN;
   const grouped = (s: Section) => groupsOf(s).length > 1;
 
-  // Each archetype's looks vary with the page's place among the pages of its group that share the
-  // archetype (`variant`): the steps' look in turn, and four two-way choices (the band's kind, the urgent
-  // look, the questions' look, and the band's place with the plain looks) set by a code word that
-  // differs from every other in at least two of the four, so two such pages differ in two looks or more.
-  const pick = <T,>(list: T[], v: number): T => list[v % list.length]!;
-  const CODES = [0b0000, 0b0011, 0b0101, 0b0110, 0b1001, 0b1010, 0b1100, 0b1111];
-  const code = CODES[variant % CODES.length]!;
-  const bit = (i: number) => (code >> i) & 1;
-  const stepOptions: Record<Archetype, StepsLook[]> = {
-    diagram: ['rail', 'grid', 'rows'],
-    timeline: f.escalates ? ['ladder'] : ['track', 'rail', 'rows'],
-    compare: ['track', 'rail', 'rows'],
-    map: ['rail', 'grid', 'rows'],
-    checklist: ['grid', 'rail', 'rows'],
-    questions: ['rows', 'rail', 'grid'],
-  };
-  const urgentOptions: Record<Archetype, UrgentLook[]> = {
-    diagram: ['band', 'split'],
-    timeline: ['split', 'band'],
-    compare: ['split', 'band'],
-    map: ['strip'],
-    checklist: ['band', 'split'],
-    questions: ['band', 'split'],
-  };
-  const faqOptions: Record<Archetype, FaqLook[]> = {
-    diagram: ['list', 'wall'],
-    timeline: ['list', 'wall'],
-    compare: ['wall', 'list'],
-    map: ['list', 'wall'],
-    checklist: ['wall', 'list'],
-    questions: ['wall'],
-  };
-  const bandOptions: Partial<Record<Archetype, BandKind[]>> = {
-    diagram: ['pair', 'line'],
-    timeline: ['line', 'pair'],
-    compare: ['pair', 'line'],
-    questions: ['line', 'pair'],
-  };
-  const stepLook = pick(stepOptions[archetype], variant);
-  const bandKind = bandOptions[archetype] ? pick(bandOptions[archetype]!, bit(0)) : undefined;
-  const urgentLook = pick(urgentOptions[archetype], bit(1));
-  const faqLook = pick(faqOptions[archetype], bit(2));
-  const second = bit(3) === 1;
+  const urgentFirst = archetype === 'map' && Boolean(o.urgentFirst);
+  const options = optionsFor(archetype, f, { urgentFirst });
+  const pick = <T,>(list: T[], i: number): T => list[i % list.length]!;
+  const stepLook = pick(options.steps, choice.steps);
+  const bandKind = options.bands.length ? pick(options.bands, choice.band) : undefined;
+  const urgentLook = pick(options.urgent, choice.urgent);
+  const faqLook = pick(options.faqs, choice.faqs);
+  const fitForm = pick<FitForm>(['side', 'over'], choice.fit);
+  const notesForm = pick<NotesForm>(['strip', 'side'], choice.notes);
+  const checkForm = pick(options.checks, choice.check);
+  const causesLook = pick(options.causes, choice.causes);
 
-  // The list beside the map: the one about where it shows, else the signs, else the first list.
-  const mapped =
+  // The list beside the map: the one about where it shows, else the signs, else the first list. When the
+  // signs are that list and the choice sets them as a self-check of another form, the page has no map.
+  const mappedList =
     archetype === 'map'
       ? (lists.find((l) => /^where\b/i.test(l.heading)) ?? lists.find((l) => role(l) === 'signs') ?? lists[0])
       : undefined;
+  const mapped = mappedList && checks(mappedList) && checkForm !== 'map' ? undefined : mappedList;
 
   // Lists with no look of their own take the archetype's plain looks in turn: the first, then the rest.
   const plainOptions: Record<Archetype, [ListLook, ListLook][]> = {
@@ -754,38 +888,41 @@ export function planFor(archetype: Archetype, sections: Section[], f: Pick<Featu
     checklist: [['tiles', 'pills'], ['rows', 'pills']],
     questions: [['index', 'index'], ['rows', 'index']],
   };
-  const plain = plainOptions[archetype][second ? 1 : 0];
+  const plain = plainOptions[archetype][choice.plain % 2];
   let plainUsed = 0;
   const nextPlain = (): ListLook => plain[plainUsed++ === 0 ? 0 : 1];
 
   const listBlock = (s: Section): Block => {
     const r = role(s);
-    const list = (look: ListLook, form?: CheckForm): Block => ({ type: 'list', section: s, look, ...(form ? { form } : {}) });
+    const list = (look: ListLook, form?: ListForm): Block => ({ type: 'list', section: s, look, ...(form ? { form } : {}) });
     if (s === mapped) return checks(s) ? list('selfcheck', 'map') : list('map');
+    // A self-check in the form the choice names (the recipe's own first); a map-led page's signs that
+    // are not beside the map take it too.
+    if (r === 'signs' && checks(s) && archetype !== 'compare') return list('selfcheck', checkForm);
     switch (archetype) {
       case 'diagram':
-        if (r === 'signs') return checks(s) ? list('selfcheck', 'side') : list('picture');
-        if (r === 'fit') return list('fit');
-        if (r === 'causes') return list('tiles');
+        if (r === 'signs') return list('picture');
+        if (r === 'fit') return list('fit', fitForm);
+        if (r === 'causes') return list(causesLook);
         return list(nextPlain());
       case 'timeline':
-        if (r === 'signs') return checks(s) ? list('selfcheck', 'tiles') : list('tiles');
-        if (r === 'causes') return list('load');
+        if (r === 'signs') return list('tiles');
+        if (r === 'causes') return list(causesLook);
         return list(nextPlain());
       case 'compare':
         if (r === 'signs' && checks(s)) return list('selfcheck', 'card');
         return list(nextPlain());
       case 'map':
-        if (r === 'causes') return list('load');
+        if (r === 'causes') return list(causesLook);
         return list(nextPlain());
       case 'checklist':
-        if (r === 'signs') return checks(s) ? list('selfcheck', 'panel') : list('tiles');
-        if (r === 'causes') return grouped(s) ? list('load') : list('pills');
+        if (r === 'signs') return list('tiles');
+        // The load picture draws its arrows by group: an ungrouped list of causes stays pills.
+        if (r === 'causes') return causesLook === 'load' ? (grouped(s) ? list('load') : list('pills')) : list(causesLook);
         return list(nextPlain());
       case 'questions':
-        if (r === 'fit') return list('fit');
-        if (r === 'notes') return list('notes');
-        if (r === 'signs' && checks(s)) return list('selfcheck', 'side');
+        if (r === 'fit') return list('fit', fitForm);
+        if (r === 'notes') return list('notes', notesForm);
         return list(nextPlain());
     }
   };
@@ -798,15 +935,17 @@ export function planFor(archetype: Archetype, sections: Section[], f: Pick<Featu
     else if ('section' in b) done.add(b.section.index);
   };
 
-  if (archetype === 'questions') push({ type: 'faqs', look: faqLook });
-  // Map-led pages put the urgent list first, as a strip; then the list beside the map.
-  if (archetype === 'map') {
+  // Questions-led: the questions first (choice.faqAt 0), after the first list (1) or last (2).
+  const faqAt = archetype === 'questions' ? choice.faqAt % 3 : 2;
+  if (faqAt === 0) push({ type: 'faqs', look: faqLook });
+  // Map-led wound and fracture pages put the urgent list first, as a strip; then the list beside the map.
+  if (urgentFirst) {
     if (urgent) push({ type: 'urgent', section: urgent, look: 'strip' });
     if (mapped) push(listBlock(mapped));
   }
   if (archetype === 'compare' && lists.length >= 2) {
     // The two lists side by side as cards: who it may help as fit, good to know as notes, signs as a
-    // self-check card; anything else as rows. The steps come right after.
+    // self-check card; anything else as rows. The steps come right after, or (choice.order) just before.
     const pair: [Section, Section] = [lists[0]!, lists[1]!];
     const cardLook = (s: Section): ListLook => {
       const r = role(s);
@@ -815,23 +954,33 @@ export function planFor(archetype: Archetype, sections: Section[], f: Pick<Featu
       if (r === 'signs' && checks(s)) return 'selfcheck';
       return 'rows';
     };
-    push({ type: 'pair', sections: pair, looks: [cardLook(pair[0]), cardLook(pair[1])] });
+    const cards: Block = { type: 'pair', sections: pair, looks: [cardLook(pair[0]), cardLook(pair[1])] };
     const steps = sections.find((s) => s.kind === 'steps');
-    if (steps) push({ type: 'steps', section: steps, look: stepLook, stops: [] });
+    const stepsBlock: Block | null = steps ? { type: 'steps', section: steps, look: stepLook, stops: [] } : null;
+    for (const b of choice.order === 1 ? [stepsBlock, cards] : [cards, stepsBlock]) if (b) push(b);
   }
 
-  for (const s of sections) {
+  // Checklist-led, choice.order 1: the steps come before the causes.
+  const causes = sections.find((s) => role(s) === 'causes');
+  const stepsSection = sections.find((s) => s.kind === 'steps');
+  const inOrder =
+    archetype === 'checklist' && choice.order === 1 && causes && stepsSection && causes.index < stepsSection.index
+      ? sections.flatMap((s) => (s === causes ? [] : s === stepsSection ? [s, causes] : [s]))
+      : sections;
+  for (const s of inOrder) {
     if (done.has(s.index)) continue;
     if (s.urgent) push({ type: 'urgent', section: s, look: urgentLook });
     else if (s.kind === 'steps') push({ type: 'steps', section: s, look: stepLook, stops: [] });
     else if (s.kind === 'list') push(listBlock(s));
     else push({ type: 'prose', section: s });
+    if (faqAt === 1 && !blocks.some((b) => b.type === 'faqs') && (s.kind === 'list' || s.kind === 'steps')) push({ type: 'faqs', look: faqLook });
   }
-  if (archetype !== 'questions') push({ type: 'faqs', look: faqLook });
+  if (!blocks.some((b) => b.type === 'faqs')) push({ type: 'faqs', look: faqLook });
 
-  // The band, at most one, in one of two places by the code word: after the signs or after the steps
-  // (diagram), before the steps or after the first list (timeline), after the steps or after the cards
-  // (compare), after the first list or before the steps (questions). Map- and checklist-led pages have none.
+  // The band, at most one, in the place the choice names: after the signs, after the steps or before the
+  // questions (diagram); before the steps, after the first list or before the questions (timeline); after
+  // the steps, after the cards or before the questions (compare); after the first list, before the steps
+  // or right after the questions (questions). Map- and checklist-led pages have none.
   const at = (i: number) => (i >= 0 ? i : -1);
   const firstList = blocks.findIndex((b) => b.type === 'list' || b.type === 'pair');
   const signsAt = blocks.findIndex((b) => b.type === 'list' && role(b.section) === 'signs');
@@ -840,14 +989,18 @@ export function planFor(archetype: Archetype, sections: Section[], f: Pick<Featu
   const afterSteps = at(stepsAt >= 0 ? stepsAt : firstList) + 1;
   const beforeSteps = stepsAt >= 0 ? stepsAt : at(firstList) + 1;
   const afterFirst = at(firstList) + 1;
-  const place: Partial<Record<Archetype, [number, number]>> = {
-    diagram: [afterSigns, afterSteps],
-    timeline: [beforeSteps, afterFirst],
-    compare: [afterSteps, afterFirst],
-    questions: [afterFirst, beforeSteps],
+  const faqsAt = blocks.findIndex((b) => b.type === 'faqs');
+  const beforeFaqs = faqsAt > 0 ? faqsAt : blocks.length;
+  // Right after the questions, unless they close the page: then just before them.
+  const afterFaqs = faqsAt === blocks.length - 1 ? beforeFaqs : faqsAt + 1;
+  const place: Partial<Record<Archetype, number[]>> = {
+    diagram: [afterSigns, afterSteps, beforeFaqs],
+    timeline: [beforeSteps, afterFirst, beforeFaqs],
+    compare: [afterSteps, afterFirst, beforeFaqs],
+    questions: [afterFirst, beforeSteps, afterFaqs],
   };
   const where = place[archetype];
-  const bandAt = where ? where[second && where[1] !== where[0] ? 1 : 0] : undefined;
+  const bandAt = where ? where[choice.place % where.length] : undefined;
   if (bandKind && bandAt !== undefined && bandAt > 0) blocks.splice(bandAt, 0, { type: 'band', kind: bandKind });
   return blocks;
 }
@@ -870,7 +1023,7 @@ export interface PlanScene {
 }
 
 /** The scene states a list look pictures. */
-function statesOf(look: ListLook, form: CheckForm | undefined, fit: 'a' | 'b'): ('a' | 'b')[] {
+function statesOf(look: ListLook, form: ListForm | undefined, fit: 'a' | 'b'): ('a' | 'b')[] {
   if (!listCrops(look, form)) return [];
   return look === 'fit' ? [fit] : ['b'];
 }
@@ -881,8 +1034,8 @@ function statesOf(look: ListLook, form: CheckForm | undefined, fit: 'a' | 'b'): 
  * whose signs spread over the foot (PlanScene.spreads) is tick tiles, with no picture. The band
  * takes its kind (a line band needs a line and a crop that frames the problem, else it is a pair band;
  * a pair band that cannot frame the problem is dropped). If nothing below the head would show the
- * scene, the first self-check takes its crop, else good to know its strip, else the first list a
- * picture. Last, a track or rail takes a small crop at each stop whose title names a state no other
+ * scene, the first self-check takes its crop, else good to know its strip, else the first list that is not a
+ * self-check a picture. Last, a track or rail takes a small crop at each stop whose title names a state no other
  * crop shows, while the page has crops to spare (MAX_CROPS).
  */
 export function fitPlan(blocks: Block[], scene: PlanScene | undefined, o: { zones: number }): Block[] {
@@ -892,7 +1045,7 @@ export function fitPlan(blocks: Block[], scene: PlanScene | undefined, o: { zone
       if (b.look === 'map' && o.zones === 0) return { ...b, look: 'rows' };
       if (b.look === 'selfcheck' && b.form === 'map' && o.zones === 0) return { ...b, form: scene ? 'side' : 'tiles' };
       if (b.look === 'selfcheck' && (b.form === 'side' || b.form === 'panel') && (!scene || scene.spreads(b.section))) return { ...b, form: 'tiles' };
-      if (!scene && noCrop[b.look]) return { ...b, look: noCrop[b.look]! };
+      if (!scene && noCrop[b.look]) return { ...b, look: noCrop[b.look]!, form: undefined };
     }
     if (b.type === 'pair' && !scene) return { ...b, looks: b.looks.map((l) => (l === 'fit' || l === 'notes' ? 'rows' : l)) as [ListLook, ListLook] };
     if (b.type === 'steps') return { ...b, stops: [] };
@@ -912,7 +1065,8 @@ export function fitPlan(blocks: Block[], scene: PlanScene | undefined, o: { zone
   if (pictures() === 0) {
     const check = out.findIndex((b) => b.type === 'list' && b.look === 'selfcheck' && b.form !== 'card' && !scene.spreads(b.section));
     const notes = out.findIndex((b) => b.type === 'list' && /^good to know/i.test(b.section.heading));
-    const first = out.findIndex((b) => b.type === 'list');
+    // A self-check stays a self-check: the picture goes to the first other list.
+    const first = out.findIndex((b) => b.type === 'list' && b.look !== 'selfcheck');
     const i = check >= 0 ? check : notes >= 0 ? notes : first;
     const b = out[i];
     if (b?.type === 'list') out[i] = i === check ? { ...b, form: 'side' } : { ...b, look: i === notes ? 'notes' : 'picture', form: undefined };

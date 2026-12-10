@@ -10,6 +10,8 @@
  *
  * Narrow containers (under 34rem) get a compact crop drawn for phones: labels become lettered keys
  * listed under the picture, and markers that would touch are pushed apart with a leader to their spot.
+ * The crop is fitted to the art around the markers (compactFrame in src/explain/render.ts) and spans the
+ * stage from edge to edge, through its padding; the markers stay inside the padding.
  *
  * Without the script there is no switch: both lists of notes show, each under its state's name, and
  * the diagram shows the second state, so the first list carries no marker numbers.
@@ -151,8 +153,9 @@ const keys = partsList(scene);
   }
 
   .xp--feature {
+    --xp-pad: clamp(1rem, 2.5vw, 1.75rem);
     margin: 0;
-    padding: clamp(1rem, 2.5vw, 1.75rem);
+    padding: var(--xp-pad);
     border-radius: var(--r-tile);
     background: var(--c-stage);
     color: var(--c-stage-soft);
@@ -231,6 +234,17 @@ const keys = partsList(scene);
     .xp__parts {
       display: block;
     }
+    /* The phone picture runs through the stage's padding to its edges; its art fades out where it is cut. */
+    .xp__tall {
+      margin-inline: calc(-1 * var(--xp-pad));
+    }
+    /*
+      Cut edges, guide lines and the frames of magnified insets keep their wide-view weight (1.5px on
+      screen) instead of thinning to a hairline with the smaller drawing.
+    */
+    .xp__tall :global(.x-cut) {
+      vector-effect: non-scaling-stroke;
+    }
   }
 
   .xp__parts {
@@ -291,9 +305,10 @@ const keys = partsList(scene);
   */
 
   /*
-    Compact view: markers and keys are drawn for a 248px picture (a 13px marker radius there). On wider
-    pictures each band scales them down by about 248 / (widest width in the band), so the radius stays
-    between 12 and 15px.
+    Compact view: markers and keys are drawn for a 280px picture (a 13px marker radius there), the picture
+    on a 320px phone. The picture is the container plus the stage's padding (2rem on a phone), so on wider
+    pictures each band scales them down by about 280 / (widest picture in the band), and the radius stays
+    between about 12 and 14.5px.
   */
   @container xpart (width < 34rem) {
     .xp__tall :global(:is(.x-mark, .x-key)) {

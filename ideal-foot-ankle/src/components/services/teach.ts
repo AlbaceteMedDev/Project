@@ -8,6 +8,7 @@
  * Nothing here writes copy. A crop shows the scene's own art; its caption is the diagram line. Pins are
  * named with the scene's own labels; a band's line is a sentence the page already says, unchanged.
  */
+import { artParts } from '../../explain/extent';
 import { pointsOf, type Box } from '../../explain/render';
 import type { XScene, XState } from '../../explain/types';
 
@@ -776,6 +777,11 @@ const sentences = (paragraph: string) =>
  * it): a band repeats neither a line the reader has just read. Null when none fits.
  */
 export function bandLine(body: string, atAGlance: string[]): string | null {
+  return bandLines(body, atAGlance)[0] ?? null;
+}
+
+/** Every sentence that may stand on a band (bandLine), best first. */
+export function bandLines(body: string, atAGlance: string[]): string[] {
   const paragraphs = body
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -788,7 +794,18 @@ export function bandLine(body: string, atAGlance: string[]): string | null {
   const firsts = byParagraph.map((list) => list[0]).filter((s): s is string => Boolean(s));
   const rest = byParagraph.flatMap((list) => list.slice(1));
   const glance = atAGlance.slice(1).filter((s) => s.length >= 30 && s.length <= 100 && !/\d/.test(s) && !/[:;(]/.test(s) && !LEANS.test(s) && !POINTS.test(s));
-  return [...firsts, ...rest, ...glance][0] ?? null;
+  return [...new Set([...firsts, ...rest, ...glance])];
+}
+
+/**
+ * The spots a band's line names: the scene's labels (in the second state, or in both) that the line says,
+ * by the self-check's rule (signPins): a label's full name, or the distinctive word its name ends on. A
+ * line band must show each spot its line names: a sentence about the arch does not stand beside a crop
+ * of the heel.
+ */
+export function lineSpots(scene: XScene, line: string): Pt[] {
+  const named = signPins(scene, [line]);
+  return named.one || named.spread ? [] : named.pins.map((p) => p.at);
 }
 
 /* ------------------------------------------------------------------ the boxes each block crops */
@@ -827,17 +844,224 @@ export const cardBox = (scene: XScene, state: XState): Box =>
   cropAround(scene, [], { aspect: CARD_ASPECT, min: 0.5, pad: 0.04 }, problemBox(scene, state));
 
 /**
- * Another framing of a crop at the same aspect, for when two pictures on one page would show the same
- * close-up (page-plan.ts, picturesOf): 'wide' takes in most of the view, 'close' comes in as near as the
- * problem allows. Both still frame the whole problem with FRAME_PAD to spare.
+ * The scales a crop can take, as its least width in shares of the view's width: from a wide view of the
+ * foot with the problem small in it, to as close as the problem allows (page-plan.ts, picturesOf).
  */
-export const reframe = (scene: XScene, box: Box, state: XState | 'both', how: 'wide' | 'close'): Box =>
-  cropAround(
-    scene,
-    [],
-    { aspect: box[2] / box[3], min: how === 'wide' ? 0.92 : 0.2, pad: 0.03 },
-    state === 'both' ? problemBoth(scene) : problemBox(scene, state),
-  );
+export const SCALES = [0.85, 0.72, 0.6, 0.5, 0.42, 0.35, 0.29, 0.24, 0.2, 0.16];
+
+/**
+ * Where a state of the scene draws its art, as a grid of cells over the view (COVER_CELLS across): a
+ * cell is drawn when it lies inside the drawing's outline along its row and along its column (between
+ * the first and last shape the row crosses, and the same down the column). The faint hairlines and tint
+ * washes are left out, as they read as empty stage at a crop's size (extent.ts).
+ */
+const COVER_CELLS = 96;
+const coverCache = new WeakMap<XScene, Record<XState, { cell: number; cols: number; rows: number; on: Uint8Array }>>();
+
+function coverGrid(scene: XScene, state: XState) {
+  let known = coverCache.get(scene);
+  if (!known) {
+    const parts = artParts(scene);
+    const [vx, vy, vw, vh] = scene.view;
+    const cell = vw / COVER_CELLS;
+    const cols = COVER_CELLS;
+    const rows = Math.max(1, Math.ceil(vh / cell));
+    const grid = (s: XState) => {
+      const ink = new Uint8Array(cols * rows);
+      for (const [x, y] of [...parts.body[s], ...parts.tool[s]]) {
+        const c = Math.floor((x - vx) / cell);
+        const r = Math.floor((y - vy) / cell);
+        if (c >= 0 && c < cols && r >= 0 && r < rows) ink[r * cols + c] = 1;
+      }
+      const rowSpan = Array.from({ length: rows }, (_, r) => {
+        let lo = -1;
+        let hi = -1;
+        for (let c = 0; c < cols; c++) if (ink[r * cols + c]) (lo < 0 && (lo = c), (hi = c));
+        return [lo, hi] as const;
+      });
+      const colSpan = Array.from({ length: cols }, (_, c) => {
+        let lo = -1;
+        let hi = -1;
+        for (let r = 0; r < rows; r++) if (ink[r * cols + c]) (lo < 0 && (lo = r), (hi = r));
+        return [lo, hi] as const;
+      });
+      const on = new Uint8Array(cols * rows);
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+          const [a, b] = rowSpan[r]!;
+          const [p, q] = colSpan[c]!;
+          if (a >= 0 && c >= a && c <= b && p >= 0 && r >= p && r <= q) on[r * cols + c] = 1;
+        }
+      return { cell, cols, rows, on };
+    };
+    known = { a: grid('a'), b: grid('b') };
+    coverCache.set(scene, known);
+  }
+  return known[state];
+}
+
+const artBoxCache = new WeakMap<XScene, Record<XState, Box>>();
+
+/**
+ * Where a state of the scene draws its art, as one box inside the view: the body, the instruments, waves
+ * and arrows, without the faint hairlines and tints (extent.ts). What a reader takes in as the drawing.
+ */
+export function artBox(scene: XScene, state: XState): Box {
+  let known = artBoxCache.get(scene);
+  if (!known) {
+    const parts = artParts(scene);
+    const [vx, vy, vw, vh] = scene.view;
+    const one = (s: XState): Box => {
+      const pts = [...parts.body[s], ...parts.tool[s]].filter(([x, y]) => x >= vx && x <= vx + vw && y >= vy && y <= vy + vh);
+      if (!pts.length) return scene.view;
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+      return [round(x0), round(y0), round(Math.max(...xs) - x0), round(Math.max(...ys) - y0)];
+    };
+    known = { a: one('a'), b: one('b') };
+    artBoxCache.set(scene, known);
+  }
+  return known[state];
+}
+
+/** The share of `inner` that lies inside `outer` (0 when they do not meet). */
+export function heldIn(inner: Box, outer: Box): number {
+  const w = Math.min(inner[0] + inner[2], outer[0] + outer[2]) - Math.max(inner[0], outer[0]);
+  const h = Math.min(inner[1] + inner[3], outer[1] + outer[3]) - Math.max(inner[1], outer[1]);
+  return w <= 0 || h <= 0 ? 0 : (w * h) / (inner[2] * inner[3]);
+}
+
+/**
+ * The largest band of a box, across or down, that no line of the state's art crosses, as a share of the
+ * box's height or width (the larger of the two). A crop with a wide band of bare stage at one side reads
+ * as empty, however much of the drawing's outline it holds elsewhere.
+ */
+export function emptyBand(scene: XScene, state: XState, box: Box, n = 48): number {
+  const parts = artParts(scene);
+  const rows = new Uint8Array(n);
+  const cols = new Uint8Array(n);
+  const [x, y, w, h] = box;
+  for (const [px, py] of [...parts.body[state], ...parts.tool[state]]) {
+    if (px < x || px > x + w || py < y || py > y + h) continue;
+    rows[Math.min(n - 1, Math.floor(((py - y) / h) * n))] = 1;
+    cols[Math.min(n - 1, Math.floor(((px - x) / w) * n))] = 1;
+  }
+  const run = (a: Uint8Array) => {
+    let best = 0;
+    let now = 0;
+    for (const v of a) best = Math.max(best, (now = v ? 0 : now + 1));
+    return best / n;
+  };
+  return Math.max(run(rows), run(cols));
+}
+
+/** The widest band of bare stage a crop may show (emptyBand). */
+export const MAX_EMPTY = 0.34;
+
+/**
+ * True when a box cuts through a picture within the scene's picture (XScene.panels): it meets the frame
+ * but neither holds the whole frame nor stays inside the picture it frames. Such a crop shows a stub of
+ * the frame and part of the picture.
+ */
+export function cutsPanel(scene: XScene, box: Box): boolean {
+  const inside = (a: Box, b: Box) => a[0] >= b[0] - 0.5 && a[1] >= b[1] - 0.5 && a[0] + a[2] <= b[0] + b[2] + 0.5 && a[1] + a[3] <= b[1] + b[3] + 0.5;
+  return (scene.panels ?? []).some(({ frame, picture }) => heldIn(box, frame) > 0 && !inside(frame, box) && !inside(box, picture));
+}
+
+/** The share of a box that the state's art fills (0: empty stage, 1: drawn throughout); beyond the view is empty. */
+export function artCover(scene: XScene, state: XState, box: Box): number {
+  const { cell, cols, rows, on } = coverGrid(scene, state);
+  const [vx, vy] = scene.view;
+  const c0 = Math.floor((box[0] - vx) / cell);
+  const c1 = Math.ceil((box[0] + box[2] - vx) / cell);
+  const r0 = Math.floor((box[1] - vy) / cell);
+  const r1 = Math.ceil((box[1] + box[3] - vy) / cell);
+  let all = 0;
+  let drawn = 0;
+  for (let r = r0; r < r1; r++)
+    for (let c = c0; c < c1; c++) {
+      all += 1;
+      if (r >= 0 && r < rows && c >= 0 && c < cols && on[r * cols + c]) drawn += 1;
+    }
+  return all ? drawn / all : 0;
+}
+
+/** One framing of a crop: its box, the scale it was made at (SCALES), and where the focus sits in it. */
+export interface Framing {
+  box: Box;
+  scale: number;
+  /** 0.5 across and down: the focus in the middle (as cropAround sets it); 0 or 1: at that side. */
+  at: [number, number];
+  /** The share of the box the art fills (artCover). */
+  cover: number;
+}
+
+/** The least share of a crop the art must fill: a crop that is mostly empty stage shows too little. */
+export const MIN_COVER = 0.3;
+
+/**
+ * The framings of a crop at one aspect, around `focus` (and `pts`, when the crop must hold them, with
+ * `room` of the box to spare), more varied than `framings`: at each scale, the box with the focus in the
+ * middle, then the boxes with the focus toward each side and corner (`across` and `down`: where along
+ * the room FRAME_PAD and the view leave, 0 to 1), so two crops of one page can show the problem from
+ * different sides as well as at different sizes. Boxes that come out nearly the same are listed once,
+ * and a box the art of every state it shows fills less than MIN_COVER is left out, as is one with an
+ * empty band (emptyBand) wider than MAX_EMPTY in any state it shows (the art pushed to one edge), and
+ * one that cuts through a picture within the picture (cutsPanel).
+ */
+export function framingsAround(
+  scene: XScene,
+  states: XState[],
+  aspect: number,
+  focus: Box,
+  o: { pts?: Pt[]; room?: number; pad?: number; least?: number; across?: number[]; down?: number[] } = {},
+): Framing[] {
+  const out: Framing[] = [];
+  const [vx, vy, vw, vh] = scene.view;
+  const pts = o.pts ?? [];
+  const room = o.room ?? 0.04;
+  const add = (box: Box, scale: number, at: [number, number]) => {
+    const b = box.map(round) as Box;
+    if (!framesBox(b, focus) || pts.some((p) => !frames(b, p, room))) return;
+    if (out.some((f) => overlapShare(f.box, b) > 0.85)) return;
+    const cover = Math.min(...states.map((st) => artCover(scene, st, b)));
+    if (cover < MIN_COVER || Math.max(...states.map((st) => emptyBand(scene, st, b))) > MAX_EMPTY || cutsPanel(scene, b)) return;
+    out.push({ box: b, scale, at, cover });
+  };
+  // Where a box of this size may start along one axis: the focus framed with FRAME_PAD and the points
+  // inside with `room`; within the view where the box fits there.
+  const range = (size: number, f0: number, f1: number, ps: number[], v0: number, span: number): [number, number] | null => {
+    let lo = Math.max(f1 - size * (1 - FRAME_PAD), ...ps.map((p) => p - size * (1 - room)));
+    let hi = Math.min(f0 - size * FRAME_PAD, ...ps.map((p) => p - size * room));
+    if (lo > hi + 0.01) return null;
+    const inLo = Math.max(lo, v0);
+    const inHi = Math.min(hi, v0 + span - size);
+    if (inLo <= inHi) [lo, hi] = [inLo, inHi];
+    return [lo, Math.max(lo, hi)];
+  };
+  // Where the boxes are kept: within the view, and within any picture within the picture that holds the
+  // focus (XScene.panels), so a crop can stay inside it rather than cut through its frame.
+  const holds = (a: Box, b: Box) => b[0] >= a[0] && b[1] >= a[1] && b[0] + b[2] <= a[0] + a[2] && b[1] + b[3] <= a[1] + a[3];
+  const within: Box[] = [scene.view, ...(scene.panels ?? []).map((p) => p.picture).filter((p) => holds(p, focus))];
+  for (const min of SCALES.filter((m) => m >= (o.least ?? 0))) {
+    const base = cropAround(scene, pts, { aspect, min, pad: o.pad ?? 0.03 }, focus);
+    add(base, min, [0.5, 0.5]);
+    const [, , w, h] = base;
+    for (const [bx, by, bw, bh] of within) {
+      const rx = range(w, focus[0], focus[0] + focus[2], pts.map((p) => p[0]), bx, bw);
+      const ry = range(h, focus[1], focus[1] + focus[3], pts.map((p) => p[1]), by, bh);
+      if (!rx || !ry) continue;
+      for (const ax of o.across ?? [0, 0.5, 1])
+        for (const ay of o.down ?? [0, 0.5, 1]) {
+          if (ax === 0.5 && ay === 0.5) continue;
+          // ax 0 starts the box as far right as it may go, so the focus sits toward its left side.
+          add([rx[1] - ax * (rx[1] - rx[0]), ry[1] - ay * (ry[1] - ry[0]), w, h], min, [ax, ay]);
+        }
+    }
+  }
+  return out;
+}
 
 /** A stop's small crop: around the points of the state its title names, and the problem as that state draws it. */
 export const stopBox = (scene: XScene, state: XState): Box =>
@@ -853,6 +1077,5 @@ export const bandBox = (scene: XScene, kind: 'pair' | 'line'): Box =>
     ? cropAround(scene, nearProblem(scene), { aspect: 3 / 2, min: 0.5, pad: 0.1 }, problemBoth(scene))
     : cropAround(scene, nearProblem(scene), { aspect: 16 / 9, min: 0.55, pad: 0.1 }, problemBox(scene, 'b'));
 
-/** True when a band of this kind frames the problem with FRAME_PAD of the box to spare on every side. */
-export const bandFrames = (scene: XScene, kind: 'pair' | 'line'): boolean =>
-  framesBox(bandBox(scene, kind), kind === 'pair' ? problemBoth(scene) : problemBox(scene, 'b'));
+/** True when the art draws part of the problem (a fault shape or a warm haze) in this state. */
+export const litIn = (scene: XScene, state: XState): boolean => faultsOf(scene).some((f) => f.states.includes(state));

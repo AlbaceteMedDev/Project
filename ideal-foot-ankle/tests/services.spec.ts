@@ -438,6 +438,9 @@ interface PlanCheck {
   signs?: { sign: string; key: string; pin: string; how: 'name' | 'word' | 'none' }[];
 }
 interface PlanPicture {
+  /** The block's index in the plan, and the card of a pair or the step of a stop. */
+  block: number;
+  part?: number;
   kind: string;
   box: string;
   states: string[];
@@ -452,12 +455,31 @@ interface PlanPage {
   escalates: boolean;
   crops: number;
   bands: number;
-  blocks: { type: string; look?: string; kind?: string; form?: string; looks?: string[]; stops?: unknown[] }[];
+  /** One entry per block: type, look (or band kind, or the pair's looks), form. */
+  signature: string[];
+  blocks: { type: string; look?: string; kind?: string; form?: string; looks?: string[]; stops?: unknown[]; bare?: boolean | boolean[]; stack?: boolean; heading?: string }[];
   checks: PlanCheck[];
   pictures: PlanPicture[];
+  /** The blocks as a reader sees them at a glance (page-plan.ts lookOf). */
+  looks: string[];
+  /**
+   * The self-check's form (or the first two looks), the first picture (kind@block), the steps' look, then
+   * the causes', urgent and questions' looks (page-plan.ts salienceOf).
+   */
+  salient: string[];
+  /** The explainer's viewBox at the top of the page. */
+  explainer: string | null;
+  /** What a picture below must not repeat: the explainer's frame, its phone frame and the drawn art in each state. */
+  top: { view: string; phone: string; art: { a: string; b: string } } | null;
+  /** The page's one picture could not stand apart from the explainer. */
+  alone: boolean;
+}
+interface PlanFile {
+  pages: PlanPage[];
 }
 const planFile = join(distDir, 'service-plan.json');
-const plan: PlanPage[] = existsSync(planFile) ? (JSON.parse(readFileSync(planFile, 'utf8')) as { pages: PlanPage[] }).pages : [];
+const planJson: PlanFile = existsSync(planFile) ? (JSON.parse(readFileSync(planFile, 'utf8')) as PlanFile) : { pages: [] };
+const plan: PlanPage[] = planJson.pages;
 const planOf = (slug: string) => plan.find((p) => p.slug === slug);
 
 const DIAGRAM_NOTE = 'Diagram: simplified and not to scale. Not a picture of your foot.';
@@ -546,46 +568,186 @@ test.describe('service plan (build-time JSON)', () => {
     }
   });
 
-  test('pages of one group never repeat one another: no two share the same blocks in the same looks and order', () => {
-    const sequence = (p: PlanPage) => p.blocks.map((b) => [b.type, b.look ?? b.kind ?? (b.looks ?? []).join('+'), b.form ?? ''].join(':')).join(' ');
-    const groups = new Map<string, Map<string, string>>();
-    const repeats: string[] = [];
-    for (const p of plan) {
-      const seen = groups.get(p.group) ?? new Map<string, string>();
-      groups.set(p.group, seen);
-      const seq = sequence(p);
-      if (seen.has(seq)) repeats.push(`${p.group}: ${seen.get(seq)} and ${p.slug} are both ${seq}`);
-      seen.set(seq, p.slug);
-    }
-    expect(repeats).toEqual([]);
+  test('no two pages share a sequence of blocks, and two pages of one archetype differ in two blocks or more', () => {
+    // A block as the plan names it: type, look (band kind, or the pair's looks), form.
+    const sequence = (p: PlanPage) => p.blocks.map((b) => [b.type, b.look ?? b.kind ?? (b.looks ?? []).join('+'), b.type === 'list' ? (b.form ?? '') : ''].join(':'));
+    const differences = (a: string[], b: string[]) => Math.abs(a.length - b.length) + a.slice(0, Math.min(a.length, b.length)).filter((x, i) => x !== b[i]).length;
+    expect(plan.length).toBe(pages.length);
+    const problems: string[] = [];
+    for (const p of plan) expect(p.signature, `${p.slug}: the signature is the blocks as drawn`).toEqual(sequence(p));
+    for (let i = 0; i < plan.length; i++)
+      for (let j = i + 1; j < plan.length; j++) {
+        const [a, b] = [plan[i]!, plan[j]!];
+        const d = differences(sequence(a), sequence(b));
+        if (d === 0) problems.push(`${a.slug} and ${b.slug} are both ${sequence(a).join(' > ')}`);
+        else if (a.archetype === b.archetype && d < 2) problems.push(`${a.slug} and ${b.slug} (${a.archetype}) differ in ${d} block`);
+      }
+    expect(problems).toEqual([]);
   });
 
-  test('every picture frames the whole problem with its glow, no two show the same close-up, and the page draws exactly these', () => {
+  test('the urgent strip opens the article only on wound pages and on fractures; every other page keeps the usual order', () => {
+    const first = (p: PlanPage) => p.group === 'wound' || p.slug === 'fractures';
+    const problems: string[] = [];
+    let opened = 0;
+    for (const p of plan) {
+      const urgent = p.blocks.findIndex((b) => b.type === 'urgent');
+      if (urgent < 0) continue;
+      const check = p.blocks.findIndex((b) => b.type === 'list' && b.look === 'selfcheck');
+      if (urgent === 0) {
+        opened += 1;
+        if (!first(p)) problems.push(`${p.slug}: the urgent block comes first`);
+        else if (p.blocks[0]!.look !== 'strip') problems.push(`${p.slug}: opens with an urgent ${p.blocks[0]!.look}, not the strip`);
+      } else if (p.archetype === 'map' && first(p)) problems.push(`${p.slug}: a map page that should open with the urgent strip`);
+      if (urgent > 0 && check > urgent) problems.push(`${p.slug}: the urgent block comes before the self-check`);
+    }
+    expect(opened, 'pages that open with the urgent strip').toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+  });
+
+  test('every picture frames the whole problem with its glow, no two repeat one another nor the diagram above, and the page draws exactly these', () => {
     const boxOf = (s: string) => s.split(' ').map(Number) as [number, number, number, number];
-    const share = (a: number[], b: number[]) => {
+    const inter = (a: number[], b: number[]) => {
       const w = Math.min(a[0]! + a[2]!, b[0]! + b[2]!) - Math.max(a[0]!, b[0]!);
       const h = Math.min(a[1]! + a[3]!, b[1]! + b[3]!) - Math.max(a[1]!, b[1]!);
-      return w <= 0 || h <= 0 ? 0 : (w * h) / (a[2]! * a[3]! + b[2]! * b[3]! - w * h);
+      return w <= 0 || h <= 0 ? 0 : w * h;
     };
+    const share = (a: number[], b: number[]) => inter(a, b) / (a[2]! * a[3]! + b[2]! * b[3]! - inter(a, b));
+    // The share of the smaller box that lies inside the larger: a close-up of the other picture.
+    const held = (a: number[], b: number[]) => inter(a, b) / Math.min(a[2]! * a[3]!, b[2]! * b[3]!);
     const problems: string[] = [];
     for (const p of plan) {
+      // A picture of the page's diagram below its head, on every page.
+      if (!p.pictures.length) problems.push(`${p.slug}: no picture below the diagram`);
       for (const pic of p.pictures) if (!pic.framed) problems.push(`${p.slug}: ${pic.kind} ${pic.box} cuts off the problem`);
+      // Any two pictures, whatever states they show (the two tiles of a pair band are one picture).
       for (let i = 0; i < p.pictures.length; i++)
         for (let j = i + 1; j < p.pictures.length; j++) {
           const [a, b] = [p.pictures[i]!, p.pictures[j]!];
-          const o = share(boxOf(a.box), boxOf(b.box));
-          if (a.states.some((st) => b.states.includes(st)) && o > 0.5) problems.push(`${p.slug}: ${a.kind} and ${b.kind} show the same view (${o.toFixed(2)})`);
+          const [ba, bb] = [boxOf(a.box), boxOf(b.box)];
+          const o = share(ba, bb);
+          const near = Math.abs(a.block - b.block) <= 2;
+          const what = `${p.slug}: ${a.kind} (block ${a.block}, ${a.states.join('')}) and ${b.kind} (block ${b.block}, ${b.states.join('')}) overlap ${o.toFixed(2)}`;
+          // At most a quarter of their joint area in common.
+          if (o > 0.25) problems.push(`${what}`);
+          // With at most one block between them: at most 0.15, and neither a close-up inside the other.
+          if (near && o > 0.15) problems.push(`${what}, close together`);
+          if (near && held(ba, bb) >= 0.85) problems.push(`${what}, close together, one a close-up inside the other (${held(ba, bb).toFixed(2)})`);
         }
-      // The built page's crops and band are the plan's pictures, box for box.
+      // The diagram at the top of the page, as drawn on desktop and on phones, and the art it draws: every
+      // picture below shares at most 0.4 with each frame and with the art in each state it shows, and holds
+      // at most half that art, unless the page keeps one picture only because none could stand apart.
       const html = readFileSync(join(distDir, p.path, 'index.html'), 'utf8');
-      const drawn = new Set([...html.matchAll(/<svg class="xp-svg (?:scene-crop__svg|arc-band__svg)"[^>]*viewBox="([^"]+)"/g)].map((m) => m[1]!));
-      const planned = new Set(p.pictures.map((x) => x.box));
-      expect([...drawn].sort(), `${p.slug}: boxes drawn`).toEqual([...planned].sort());
+      const top = /<svg class="xp-svg xp-svg--feature" viewBox="([^"]+)"/.exec(html)?.[1];
+      const phone = /<svg class="xp-svg xp-svg--compact" viewBox="([^"]+)"/.exec(html)?.[1];
+      expect(top, `${p.slug}: the explainer in the plan is the one drawn`).toBe(p.explainer ?? undefined);
+      if (top) {
+        expect(p.top?.view, `${p.slug}: the explainer frame the plan checks`).toBe(top);
+        // The phone frame, as the plan checks it, is the one drawn (turned back a quarter where the phone turns it).
+        const [pw, ph] = boxOf(p.top!.phone).slice(2);
+        const [cw, ch] = boxOf(phone ?? '0 0 0 0').slice(2);
+        if (p.top!.phone !== phone) expect([pw, ph], `${p.slug}: the phone frame the plan checks`).toEqual([ch, cw]);
+        else expect(p.top!.phone).toBe(phone);
+        if (p.alone && p.pictures.length !== 1) problems.push(`${p.slug}: ${p.pictures.length} pictures beside one that repeats the explainer`);
+        if (!p.alone)
+          for (const pic of p.pictures) {
+            const b = boxOf(pic.box);
+            const what = `${p.slug}: ${pic.kind} (block ${pic.block})`;
+            for (const [name, frame] of [['explainer', top], ['phone frame', p.top!.phone]] as const) if (share(b, boxOf(frame)) > 0.4) problems.push(`${what} shares ${share(b, boxOf(frame)).toFixed(2)} with the ${name}`);
+            for (const st of pic.states as ('a' | 'b')[]) {
+              const art = boxOf(p.top!.art[st]);
+              if (share(b, art) > 0.4) problems.push(`${what} shares ${share(b, art).toFixed(2)} with the art in state ${st}`);
+              const holds = inter(b, art) / (art[2] * art[3]);
+              if (holds > 0.5) problems.push(`${what} holds ${holds.toFixed(2)} of the art in state ${st}`);
+            }
+          }
+      }
+      // The built page's crops and band are the plan's pictures, box for box (the pair band draws its box once per state).
+      const drawn = [...html.matchAll(/<svg class="xp-svg (?:scene-crop__svg|arc-band__svg)"[^>]*viewBox="([^"]+)"/g)].map((m) => m[1]!);
+      const planned = p.pictures.flatMap((x) => (x.kind === 'band' ? x.states.map(() => x.box) : [x.box]));
+      expect(drawn.sort(), `${p.slug}: boxes drawn`).toEqual(planned.sort());
     }
     expect(problems).toEqual([]);
   });
 
-  test('a self-check reads its signs before its picture, and the sentence about letters is for sighted readers only', () => {
+  test('pages of one archetype, and of one group, do not look alike at a glance', () => {
+    // A block as a reader sees it (page-plan.ts lookOf): typographic list looks read alike, a self-check by
+    // its form, a list with a crop by where the crop stands, steps by their shape.
+    const lookOf = (b: PlanPage['blocks'][number]): string => {
+      if (b.type === 'faqs') return 'questions';
+      if (b.type === 'urgent') return 'urgent';
+      if (b.type === 'band') return b.kind === 'pair' ? 'band-pair' : 'band-line';
+      if (b.type === 'pair') return 'cards';
+      if (b.type === 'prose') return 'text';
+      if (b.type === 'steps') return b.look === 'ladder' || b.look === 'grid' ? b.look : b.look === 'rows' ? 'text' : (b.stops ?? []).length ? 'stops' : 'rail';
+      if (b.look === 'selfcheck') return b.form === 'panel' ? 'check-panel' : b.form === 'side' ? 'check-side' : b.form === 'map' ? 'map' : b.form === 'card' ? 'cards' : 'ticks';
+      if (b.look === 'map' || b.look === 'load') return b.look;
+      if ((b.look === 'fit' || b.look === 'notes') && !b.bare) return b.form === 'over' || b.form === 'strip' ? 'over' : 'beside';
+      if (b.look === 'picture') return 'beside';
+      return 'text';
+    };
+    // What a reader takes in first: in full, the self-check's form (else the first two looks), the first
+    // picture and the steps' look; at half, the causes', urgent and questions' looks.
+    const salient = (p: PlanPage) => {
+      const check = p.blocks.flatMap((b) => (b.type === 'list' && b.look === 'selfcheck' ? [b.form ?? 'side'] : b.type === 'pair' && (b.looks ?? []).includes('selfcheck') ? ['card'] : []))[0];
+      const first = [...p.pictures].sort((x, y) => x.block - y.block)[0];
+      const steps = p.blocks.find((b) => b.type === 'steps');
+      const body = steps ? ((steps.stops ?? []).length ? `${steps.look}+stops` : steps.look) : 'none';
+      const causes = p.blocks.find((b) => b.type === 'list' && /cause|makes it worse|stall/i.test(b.heading ?? ''));
+      const urgent = p.blocks.find((b) => b.type === 'urgent');
+      const faqs = p.blocks.find((b) => b.type === 'faqs');
+      return [
+        check ? `check:${check}` : `lead:${p.blocks.slice(0, 2).map(lookOf).join('>')}`,
+        first ? `picture:${first.kind}@${first.block}` : 'picture:none',
+        `steps:${body}`,
+        `causes:${causes?.look ?? 'none'}`,
+        `urgent:${urgent?.look ?? 'none'}`,
+        `faqs:${faqs?.look ?? 'none'}`,
+      ];
+    };
+    const apart = (a: string[], b: string[]) => [1, 1, 1, 0.5, 0.5, 0.5].reduce((n, w, i) => n + (a[i] === b[i] ? 0 : w), 0);
+    // The groups whose pages carry a self-check.
+    const checked = ['condition', 'wound'];
+    const edits = (a: string[], b: string[]) => {
+      let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+      for (let i = 1; i <= a.length; i++) {
+        const next = [i];
+        for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+        row = next;
+      }
+      return row[b.length]!;
+    };
+    const problems: string[] = [];
+    for (const p of plan) {
+      expect(p.looks, `${p.slug}: the looks are the blocks as drawn`).toEqual(p.blocks.map(lookOf));
+      expect(p.salient, `${p.slug}: the salient blocks are the blocks as drawn`).toEqual(salient(p));
+    }
+    for (let i = 0; i < plan.length; i++)
+      for (let j = i + 1; j < plan.length; j++) {
+        const [a, b] = [plan[i]!, plan[j]!];
+        const d = edits(a.looks, b.looks);
+        const pair = `${a.slug} and ${b.slug}`;
+        if (a.archetype === b.archetype) {
+          if (d < 2) problems.push(`${pair} (${a.archetype}) look alike: ${a.looks.join(' > ')} / ${b.looks.join(' > ')}`);
+          // Never the same opening: the first two blocks as a reader sees them, where a section with its
+          // picture beside it or over it reads as one kind.
+          const opening = (l: string[]) => l.slice(0, 2).map((x) => (x === 'beside' || x === 'over' ? 'fit' : x)).join(' > ');
+          if (opening(a.looks) === opening(b.looks)) problems.push(`${pair} (${a.archetype}) open alike: ${opening(a.looks)}`);
+        }
+        // Pages of one archetype, or of a group with self-checks, stand two apart in their salient blocks.
+        if ((a.archetype === b.archetype || (a.group === b.group && checked.includes(a.group))) && apart(a.salient, b.salient) < 2)
+          problems.push(`${pair} (${a.archetype === b.archetype ? a.archetype : a.group}) stand ${apart(a.salient, b.salient)} apart: ${a.salient.join(', ')} / ${b.salient.join(', ')}`);
+        if (a.group === b.group && d < 2) problems.push(`${pair} (${a.group}) look alike: ${a.looks.join(' > ')} / ${b.looks.join(' > ')}`);
+      }
+    // Tick tiles, with no picture or map beside the signs, on at most ceil(n/6)+1 pages of a group.
+    for (const group of checked) {
+      const list = plan.filter((p) => p.group === group);
+      const ticks = list.filter((p) => p.salient[0] === 'check:tiles').map((p) => p.slug);
+      expect(ticks.length, `${group}: self-checks as tick tiles (${ticks.join(', ')})`).toBeLessThanOrEqual(Math.ceil(list.length / 6) + 1);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('a self-check puts its picture before its signs and the picture\'s link after them, and the sentence about letters is for sighted readers only', () => {
     const problems: string[] = [];
     let checks = 0;
     for (const p of plan) {
@@ -593,9 +755,14 @@ test.describe('service plan (build-time JSON)', () => {
       for (const part of html.split('<section class="arc arc-check').slice(1)) {
         const check = part.slice(0, part.indexOf('</section>'));
         checks += 1;
+        const form = /^ arc-check--([a-z]+)/.exec(check)?.[1];
+        // On phones the picture stands above the signs: it comes first in the source.
         const pic = check.search(/class="(?:arc-check__pic|zone-map)/);
-        const lastBox = check.lastIndexOf('class="arc-check__box"');
-        if (pic >= 0 && pic < lastBox) problems.push(`${p.slug}: the picture comes before the signs`);
+        const firstBox = check.indexOf('class="arc-check__box"');
+        if (pic >= 0 && pic > firstBox) problems.push(`${p.slug}: the picture comes after the signs`);
+        // Beside the signs, the side form's link to the whole diagram stands under the picture: last in the source.
+        const more = check.indexOf('class="arc-check__more"');
+        if (form === 'side' && more >= 0 && more < check.lastIndexOf('class="arc-check__box"')) problems.push(`${p.slug}: the side form's link comes before the signs`);
         const lead = /class="arc-check__lead"[^>]*>([\s\S]*?)<\/p>/.exec(check)?.[1] ?? '';
         if (/Each letter/.test(lead) && !/<span aria-hidden="true"> Each letter/.test(lead)) problems.push(`${p.slug}: the letter sentence is read aloud`);
         if (/Each letter/.test(lead) !== /data-pin="[A-Z]"/.test(check)) problems.push(`${p.slug}: the letter sentence and the letters disagree`);
@@ -767,6 +934,145 @@ test.describe('self-check from the keyboard', () => {
       expect(await boxes.evaluateAll((els) => els.filter((el) => (el as HTMLInputElement).checked).length)).toBe(0);
       await expect(boxes.first()).toBeFocused();
       await expect(clear).toBeHidden();
+    });
+  }
+});
+
+test.describe('self-check order follows the layout', () => {
+  // On phones the picture (or the map) stands above the signs. At every width Tab follows what is drawn:
+  // focus never moves to a stop more than 40px above the one before unless it moves right, into the
+  // next column, which the source also reaches after the first (desktop at 1440, phones at 390).
+  for (const p of plan.filter((x) => x.checks.length)) {
+    test(`${p.path}: the picture above the signs on phones, and Tab never jumps back up`, async ({ page }, testInfo) => {
+      const phone = testInfo.project.name === 'phone';
+      if (phone) await page.setViewportSize({ width: 390, height: 844 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(p.path);
+      const checks = page.locator('main .arc-check');
+      const n = await checks.count();
+      expect(n, 'self-checks on the page').toBe(p.checks.length);
+      for (let k = 0; k < n; k++) {
+        const where = await checks.nth(k).evaluate((sec) => {
+          const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
+          const pic = sec.querySelector(':scope > .arc-check__pic, :scope > .arc-check__map');
+          return { form: (sec as HTMLElement).dataset.check, pic: pic ? top(pic) : null, box: top(sec.querySelector('.arc-check__box')!) };
+        });
+        if (phone && where.pic !== null) expect(where.pic, `${where.form}: the picture's top above the first box`).toBeLessThan(where.box);
+
+        // Focus the stop just before the self-check, then Tab through it and one stop past it.
+        await page.evaluate((k) => {
+          const sec = document.querySelectorAll('main .arc-check')[k]!;
+          const all = [...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter((el) => !(el as HTMLButtonElement).disabled && el.checkVisibility());
+          all.filter((el) => el.compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1)!.focus();
+        }, k);
+        const stopAt = () =>
+          page.evaluate((k) => {
+            const el = document.activeElement!;
+            const r = el.getBoundingClientRect();
+            return { x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), what: `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`, inside: document.querySelectorAll('main .arc-check')[k]!.contains(el) };
+          }, k);
+        let prev = await stopAt();
+        const jumps: string[] = [];
+        let inside = 0;
+        for (let i = 0; i < 120; i++) {
+          await page.keyboard.press('Tab');
+          const stop = await stopAt();
+          if (stop.y < prev.y - 40 && stop.x <= prev.x + 40) jumps.push(`${prev.what} (${prev.x}, ${prev.y}) to ${stop.what} (${stop.x}, ${stop.y})`);
+          prev = stop;
+          if (!stop.inside) break;
+          inside += 1;
+        }
+        expect(inside, `${where.form}: Tab reaches the boxes`).toBeGreaterThanOrEqual(await checks.nth(k).locator('.arc-check__box').count());
+        expect(jumps, `${where.form}: focus jumps back up`).toEqual([]);
+      }
+    });
+  }
+});
+
+test.describe('the link to the whole diagram is never under the picture', () => {
+  // The picture beside the signs stays in view as the page scrolls (sticky), and a sticky box may travel
+  // down its whole section. Wherever the page is scrolled, the link to the whole diagram is the thing
+  // drawn at its centre; reached with Shift+Tab from the stop after it, it is in view and nothing covers
+  // it. At the widths where the picture stands beside the signs.
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'the picture stands beside the signs on wide screens');
+  });
+  for (const p of plan.filter((x) => x.checks.some((c) => c.pinned))) {
+    for (const width of [1440, 768]) {
+      test(`${p.path} at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto(p.path);
+        const links = page.locator('main .arc-check .arc-check__more');
+        const n = await links.count();
+        expect(n, 'links to the whole diagram').toBeGreaterThan(0);
+        for (let k = 0; k < n; k++) {
+          const covered = await links.nth(k).evaluate(async (link) => {
+            const sec = link.closest('.arc-check')!;
+            const r0 = sec.getBoundingClientRect();
+            const [top, bottom] = [r0.top + scrollY - innerHeight, r0.bottom + scrollY];
+            const out: string[] = [];
+            const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            for (let y = Math.max(0, top); y <= bottom; y += 20) {
+              window.scrollTo(0, y);
+              await frame();
+              const r = link.getBoundingClientRect();
+              const [cx, cy] = [r.left + r.width / 2, r.top + r.height / 2];
+              if (cy < 0 || cy > innerHeight) continue;
+              const hit = document.elementFromPoint(cx, cy);
+              // The site header may pass over anything near the top of the window; that is not this test.
+              if (!hit || hit.closest('header')) continue;
+              if (!link.contains(hit)) out.push(`at scroll ${Math.round(y)}: ${hit.tagName.toLowerCase()}.${hit.getAttribute('class') ?? ''}`);
+            }
+            return out;
+          });
+          expect(covered, `link ${k}: drawn over while scrolling`).toEqual([]);
+
+          // Shift+Tab from the stop after the link lands on the link, in view and uncovered. Where the
+          // link closes the self-check (the side form) that stop is the first one after the self-check.
+          await links.nth(k).evaluate((link) => {
+            const all = [...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter(
+              (el) => !(el as HTMLButtonElement).disabled && el.checkVisibility(),
+            );
+            all[all.indexOf(link as HTMLElement) + 1]!.focus();
+          });
+          await page.keyboard.press('Shift+Tab');
+          const reached = await links.nth(k).evaluate((link) => {
+            const r = link.getBoundingClientRect();
+            const xs = [r.left + 4, r.left + r.width / 2, r.right - 4];
+            const hits = xs.map((x) => document.elementFromPoint(x, r.top + r.height / 2));
+            return { focused: document.activeElement === link, inView: r.top >= 0 && r.bottom <= innerHeight, hit: hits.filter((h) => h && link.contains(h)).length };
+          });
+          expect(reached.focused, `link ${k}: Shift+Tab reaches it`).toBe(true);
+          expect(reached.inView, `link ${k}: in view when focused`).toBe(true);
+          expect(reached.hit, `link ${k}: uncovered when focused (points of 3)`).toBe(3);
+        }
+      });
+    }
+  }
+});
+
+test.describe('pairs at desktop', () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'cards stand side by side at desktop only');
+  });
+  for (const p of plan.filter((x) => x.blocks.some((b) => b.type === 'pair'))) {
+    test(`${p.path}: two cards side by side differ in height by no more than 30% of the taller`, async ({ page }) => {
+      await page.goto(p.path);
+      const pairs = await page.locator('main .arc-pair').evaluateAll((els) =>
+        els.map((pair) =>
+          [...pair.children]
+            .map((c) => c.getBoundingClientRect())
+            .filter((r) => r.width > 0 && r.height > 0)
+            .map((r) => ({ x: Math.round(r.left), y: Math.round(r.top), h: Math.round(r.height) })),
+        ),
+      );
+      expect(pairs.length, 'pairs on the page').toBe(p.blocks.filter((b) => b.type === 'pair').length);
+      for (const [a, b] of pairs) {
+        expect(b, 'two cards').toBeDefined();
+        if (Math.abs(a!.y - b!.y) > 4 || a!.x === b!.x) continue;
+        expect(Math.abs(a!.h - b!.h) / Math.max(a!.h, b!.h), `cards of ${a!.h}px and ${b!.h}px side by side`).toBeLessThanOrEqual(0.3);
+      }
     });
   }
 });
@@ -960,10 +1266,24 @@ test.describe('forced colours', () => {
       const arrowGround = await page.locator('main article .arc-load svg').evaluateAll((els) => els.map((el) => getComputedStyle(el).forcedColorAdjust));
       for (const v of arrowGround) expect(v, 'the load picture keeps its colours').toBe('none');
 
-      await testInfo.attach(`forced-colours ${testInfo.project.name}${path.replace(/\//g, '_')}.png`, {
-        body: await page.locator('main article').screenshot({ animations: 'disabled' }),
-        contentType: 'image/png',
+      // The pictures for review: viewport shots only, down the article. In this browser an element or
+      // full-page shot ends the forced-colours paint for the rest of the page, so each shot is followed
+      // by a check that the page is still drawn in system colours.
+      const heading = () => page.evaluate(() => getComputedStyle(document.querySelector('main h1')!).color);
+      expect(await heading(), 'the title is drawn in CanvasText').toBe(sys.text);
+      const { top, bottom, view } = await page.evaluate(() => {
+        const r = document.querySelector('main article')!.getBoundingClientRect();
+        return { top: r.top + scrollY, bottom: r.bottom + scrollY, view: innerHeight };
       });
+      let shot = 0;
+      for (let y = Math.max(0, top - 80); y < bottom; y += view - 120) {
+        await page.evaluate((to) => window.scrollTo(0, to), y);
+        const body = await page.screenshot({ animations: 'disabled' });
+        expect(await heading(), `forced colours still hold after shot ${shot}`).toBe(sys.text);
+        await testInfo.attach(`forced-colours ${testInfo.project.name}${path.replace(/\//g, '_')}-${String(shot).padStart(2, '0')}.png`, { body, contentType: 'image/png' });
+        shot += 1;
+      }
+      expect(shot, 'shots down the article').toBeGreaterThan(0);
     });
   }
 

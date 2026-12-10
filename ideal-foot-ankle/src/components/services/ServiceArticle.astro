@@ -66,7 +66,7 @@ import Notes from './Notes.astro';
 import SelfCheck from './SelfCheck.astro';
 import StoryBand from './StoryBand.astro';
 import UrgentStrip from './UrgentStrip.astro';
-import { PAIR_STACK, bandsOf, cropsOf, firstMentions, groupsOf, namedIn, sectionsOf, weightOf, type Block, type ListLook, type Section } from './archetypes';
+import { bandsOf, cropsOf, firstMentions, groupsOf, namedIn, sectionsOf, type Block, type CheckForm, type ListLook, type Section } from './archetypes';
 import { pagePlan, pictureBox } from './page-plan';
 import { stopBox } from './teach';
 import { sceneArt } from '../../explain/render';
@@ -165,8 +165,6 @@ const boxAt = (block: number, part?: number) => pictures.find((p) => p.block ===
 const namedBy = (section: Section) => firstMentions((section.steps ?? []).map((st) => namedIn(`${st.title}. ${st.text}`, service, all)));
 /* Each fit item's chips: the condition pages it names as who the care is for, not ones it sets aside. */
 const conditionsBy = (section: Section) => firstMentions((section.items ?? []).map((item) => namedIn(item, service, all, { groups: ['condition'], asSubject: true })));
-/* Two cards stack when one carries over PAIR_STACK times the other's words. */
-const stacks = ([a, b]: [Section, Section]) => Math.max(weightOf(a), weightOf(b)) > PAIR_STACK * Math.max(1, Math.min(weightOf(a), weightOf(b)));
 const holds0 = (b: Block) => (b.type === 'pair' ? b.sections.some((s) => s.index === 0) : 'section' in b && b.section.index === 0);
 
 /* Crops: the scene's art is put on the page once (sceneArt) when any block draws a crop or the band, and
@@ -186,6 +184,9 @@ const pictureCrop = (i: number) => (sceneData ? { art, box: boxAt(i) ?? pictureB
 const urgentAt = blocks.findIndex((b) => b.type === 'urgent');
 const faqsAt = blocks.findIndex((b, i) => b.type === 'faqs' && i > 0);
 const archAt = ['flat-feet-high-arches', 'custom-orthotics'].includes(slug) ? (urgentAt >= 0 ? urgentAt : faqsAt >= 0 ? faqsAt : blocks.length) : -1;
+/* The explorer closes the article when it stands after the last block: it ends with the educational
+   line and the urgent-care line itself, so the article's own closing pair is not repeated under it. */
+const explorerCloses = archAt === blocks.length;
 /* The wound care card: just before the questions when they close the page, else after the blocks. */
 const woundAt = woundLink ? (faqsAt >= 0 ? faqsAt : blocks.length) : -1;
 
@@ -333,21 +334,26 @@ if (data.faqs.length > 0) {
                 </a>
               )}
               {block?.type === 'list' && block.look === 'selfcheck' && (
-                <SelfCheck section={block.section} groups={groupsOf(block.section)} form={block.form ?? 'side'} scene={sceneData} art={art} box={boxAt(i)} slug={slug} zones={bodyZones} />
+                <SelfCheck section={block.section} groups={groupsOf(block.section)} form={(block.form as CheckForm | undefined) ?? 'side'} scene={sceneData} art={art} box={boxAt(i)} slug={slug} zones={bodyZones} />
               )}
               {block?.type === 'list' && block.look === 'load' && sceneData && <LoadPicture section={block.section} groups={groupsOf(block.section)} scene={sceneData} art={art} box={boxAt(i)} />}
-              {block?.type === 'list' && block.look === 'fit' && sceneData && <FitList section={block.section} scene={sceneData} art={art} named={conditionsBy(block.section)} box={boxAt(i)} />}
-              {block?.type === 'list' && block.look === 'notes' && sceneData && <Notes section={block.section} groups={groupsOf(block.section)} scene={sceneData} art={art} box={boxAt(i)} />}
+              {block?.type === 'list' && block.look === 'fit' && sceneData && (
+                <FitList section={block.section} scene={sceneData} art={art} named={conditionsBy(block.section)} box={boxAt(i)} bare={block.bare} form={block.form === 'over' ? 'over' : 'side'} />
+              )}
+              {block?.type === 'list' && block.look === 'notes' && sceneData && (
+                <Notes section={block.section} groups={groupsOf(block.section)} scene={sceneData} art={art} box={boxAt(i)} bare={block.bare} form={block.form === 'side' ? 'side' : 'strip'} />
+              )}
               {block?.type === 'list' && isPlain(block.look) && (
                 <ArcList section={block.section} look={block.look} groups={groupsOf(block.section)} crop={pictureCrop(i)} zones={bodyZones} />
               )}
               {block?.type === 'pair' && (
-                <div class:list={['arc-pair', stacks(block.sections) && 'arc-pair--stack']}>
+                <div class:list={['arc-pair', block.stack && 'arc-pair--stack']}>
                   {block.sections.map((s, part) => {
                     const look = block.looks[part]!;
+                    const bare = Boolean(block.bare?.[part]);
                     if (look === 'selfcheck') return <SelfCheck section={s} groups={groupsOf(s)} form="card" slug={slug} zones={bodyZones} />;
-                    if (look === 'fit' && sceneData) return <FitList section={s} scene={sceneData} art={art} named={conditionsBy(s)} box={boxAt(i, part)} card />;
-                    if (look === 'notes' && sceneData) return <Notes section={s} groups={groupsOf(s)} scene={sceneData} art={art} box={boxAt(i, part)} card />;
+                    if (look === 'fit' && sceneData) return <FitList section={s} scene={sceneData} art={art} named={conditionsBy(s)} box={boxAt(i, part)} bare={bare} card />;
+                    if (look === 'notes' && sceneData) return <Notes section={s} groups={groupsOf(s)} scene={sceneData} art={art} box={boxAt(i, part)} bare={bare} card />;
                     return <ArcList section={s} look="rows" groups={groupsOf(s)} zones={bodyZones} />;
                   })}
                 </div>
@@ -404,7 +410,7 @@ if (data.faqs.length > 0) {
           )
         }
 
-        {hasUrgent ? <p class="svc-edu">{EDUCATIONAL_LINE}</p> : <SafetyNote class="svc-edu-pair" />}
+        {hasUrgent ? <p class="svc-edu">{EDUCATIONAL_LINE}</p> : !explorerCloses && <SafetyNote class="svc-edu-pair" />}
       </article>
     </div>
   </div>

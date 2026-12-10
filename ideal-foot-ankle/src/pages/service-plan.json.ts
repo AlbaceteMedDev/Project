@@ -5,7 +5,8 @@
  * crops and one band) and scripts/pin-audit.mjs prints each self-check's signs and the spot each one
  * points at, for review.
  *
- * Shape: { v: 1, pages: [{ slug, path, group, order, archetype, region, escalates, crops, bands,
+ * Shape: { v: 1, pages: [{ slug, path, group, order, archetype, region,
+ *   escalates, crops, bands, signature, looks, salient, explainer, top, alone, pictures,
  *   blocks: [{ type, heading?, look?, form?, ... }], checks: [{ heading, form, pinned, one?, pins?, signs? }] }] }
  * Pages are in group order, then by their `order` field.
  */

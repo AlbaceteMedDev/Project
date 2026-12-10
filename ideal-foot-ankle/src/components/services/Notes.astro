@@ -5,7 +5,11 @@
  * always puts the ones that already say when to call last, under "When to call". The numbers run on
  * across the groups.
  *
- * In a side-by-side pair (comparison-led pages) the notes take one column.
+ * Forms: 'strip', the notes two across under a wide strip; 'side', the notes in one column beside a
+ * square crop.
+ *
+ * In a side-by-side pair (comparison-led pages) the notes take one column. Bare notes draw no crop
+ * (page-plan.ts leaves it out when every framing would repeat another picture on the page).
  *
  * Every group's <ul> is a direct child of the <section>, so the section's items are its `section > ul > li`.
  *
@@ -16,12 +20,14 @@
  *   art       The art id passed to sceneArt
  *   card?     True inside a pair
  *   box?      The crop (picturesOf in page-plan.ts); else the strip, or the card's crop in a pair
+ *   bare?     True: no crop
+ *   form?     'strip' (default) or 'side'
  *   class?
  */
 import type { Box } from '../../explain/render';
 import type { XScene } from '../../explain/types';
 import SceneCrop from './SceneCrop.astro';
-import { leadFor, type ItemGroup, type Section } from './archetypes';
+import { leadFor, type ItemGroup, type NotesForm, type Section } from './archetypes';
 import { cardBox, stripAround } from './teach';
 
 interface Props {
@@ -31,10 +37,13 @@ interface Props {
   art: string;
   card?: boolean;
   box?: Box;
+  bare?: boolean;
+  form?: NotesForm;
   class?: string;
 }
 
-const { section, groups, scene, art, card = false, box: asked, class: className } = Astro.props;
+const { section, groups, scene, art, card = false, box: asked, bare = false, form = 'strip', class: className } = Astro.props;
+const side = !card && !bare && form === 'side';
 const box = asked ?? (card ? cardBox(scene, 'b') : stripAround(scene));
 let n = 0;
 const numbered = groups.map((g) => ({ ...g, rows: g.items.map((text) => ({ text, n: ++n })) }));
@@ -42,9 +51,15 @@ const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).f
 const body = section.body ? paragraphs(section.body) : [];
 ---
 
-<section class:list={['arc', 'arc-notes', card && 'arc-notes--card', className]} aria-labelledby={section.id} data-kind="list" data-list="notes">
+<section
+  class:list={['arc', 'arc-notes', card && 'arc-notes--card', side && 'arc-notes--side', className]}
+  aria-labelledby={section.id}
+  data-kind="list"
+  data-list="notes"
+  style={side ? `--rows: ${1 + groups.reduce((k, g) => k + (g.label ? 2 : 1), 0) + body.length}` : undefined}
+>
   <h2 class="arc-title" id={section.id}>{section.heading}</h2>
-  <SceneCrop class="arc-notes__pic" art={art} box={box} state="b" />
+  {!bare && <SceneCrop class="arc-notes__pic" art={art} box={box} state="b" />}
   {
     numbered.map((group) => (
       <Fragment>

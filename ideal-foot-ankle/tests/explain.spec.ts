@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { routeFile, routes } from './routes';
 
 // The explainer diagram at the top of a service page (src/components/explain/Explainer.astro, <ifa-explain>):
 // the state switch, the play-through from the first state to the second once the diagram is in view,
-// the compact phone view with markers that never touch, the no-script state, forced colours and axe.
+// the compact phone view with markers that never touch, the size of its drawing on a phone, the no-script
+// state, forced colours and axe.
 
 type AxePage = ConstructorParameters<typeof AxeBuilder>[0]['page'];
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -16,6 +19,73 @@ async function axe(page: Page) {
   const results = await new AxeBuilder({ page: page as unknown as AxePage }).include('.xp').withTags(AXE_TAGS).analyze();
   const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+}
+
+/** Every page in the build with an explainer diagram. */
+const EXPLAINED = routes.filter((route) => readFileSync(routeFile(route), 'utf8').includes('xp--feature'));
+
+/**
+ * The phone diagram in the state on show: the closest two markers or keys, ring to ring (CSS px), and the
+ * height of its drawing (rows of pixels with the markers and keys hidden, from the first row that differs
+ * from the stage to the last; a row counts when at least two of its pixels differ by more than 18 in a
+ * colour channel, so a stray antialiased pixel does not).
+ */
+async function phoneDiagram(page: Page): Promise<{ closest: number; pair: string; art: number; tall: number }> {
+  const svg = page.locator('.xp__tall svg');
+  await page.waitForFunction(() =>
+    document
+      .querySelector('.xp__tall svg')!
+      .getAnimations({ subtree: true })
+      .every((a) => a.playState !== 'running'),
+  );
+  const { closest, pair, bg } = await page.evaluate(() => {
+    const fig = document.querySelector<HTMLElement>('.xp--feature')!;
+    const other = fig.dataset.state === 'a' ? 'only-b' : 'only-a';
+    const discs = [...fig.querySelectorAll<SVGGElement>('.xp__tall :is(.x-mark, .x-key)')]
+      .filter((g) => !g.classList.contains(other))
+      .map((g) => {
+        const circle = g.querySelector<SVGCircleElement>('circle:not(.x-anchor)')!;
+        const box = circle.getBoundingClientRect();
+        const r = Number(circle.getAttribute('r'));
+        const ring = parseFloat(getComputedStyle(circle).strokeWidth) || 0;
+        return { name: g.textContent?.trim() ?? '', x: box.x + box.width / 2, y: box.y + box.height / 2, r: ((box.width / 2) * (r + ring / 2)) / r };
+      });
+    let [closest, pair] = [Infinity, ''];
+    for (let i = 0; i < discs.length; i++)
+      for (let j = i + 1; j < discs.length; j++) {
+        const [a, b] = [discs[i], discs[j]];
+        const gap = Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r;
+        if (gap < closest) [closest, pair] = [gap, `${a.name}/${b.name}`];
+      }
+    return { closest, pair, bg: (getComputedStyle(fig).backgroundColor.match(/[\d.]+/g) ?? []).map(Number) };
+  });
+  await page.addStyleTag({ content: '.xp__tall .x-marks { display: none !important; }' });
+  const png = (await svg.screenshot()).toString('base64');
+  await page.evaluate(() => document.querySelectorAll('style').forEach((s) => s.textContent?.includes('.xp__tall .x-marks {') && s.remove()));
+  const { art, tall } = await page.evaluate(
+    async ({ png, bg }) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${png}`;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      [canvas.width, canvas.height] = [img.width, img.height];
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, 0);
+      const { data } = ctx.getImageData(0, 0, img.width, img.height);
+      const rows: number[] = [];
+      for (let y = 0; y < img.height; y++) {
+        let n = 0;
+        for (let x = 0; x < img.width; x++) {
+          const i = (y * img.width + x) * 4;
+          if (Math.max(Math.abs(data[i] - bg[0]), Math.abs(data[i + 1] - bg[1]), Math.abs(data[i + 2] - bg[2])) > 18) n++;
+        }
+        if (n >= 2) rows.push(y);
+      }
+      return { art: rows.length ? rows[rows.length - 1] - rows[0] + 1 : 0, tall: img.height };
+    },
+    { png, bg },
+  );
+  return { closest, pair, art, tall };
 }
 
 /** Markers and keys on show in the visible diagram that overlap another one: pairs of labels. */
@@ -147,10 +217,34 @@ test.describe('explainer on small screens', () => {
           await expect(fig).toHaveAttribute('data-state', state);
           expect(await touching(page), `${path} state ${state}`).toEqual([]);
         }
-        // The phone view is the compact crop, at least 230px tall, with its parts listed under it.
-        const tall = await page.locator('.xp__tall svg').boundingBox();
-        expect(tall?.height ?? 0, path).toBeGreaterThanOrEqual(230);
+        // The phone view is the compact crop, with its parts listed under it.
+        await expect(page.locator('.xp__tall svg')).toBeVisible();
+        await expect(page.locator('.xp__wide svg')).toBeHidden();
         await expect(page.locator('.xp__parts')).toBeVisible();
+      }
+      await context.close();
+    });
+  }
+
+  // On a 390px phone the crop frames the drawing tightly enough that it is at least 140px tall in both
+  // states, and the markers and keys keep at least 12px apart.
+  test('every service page has an explainer diagram', () => {
+    expect(EXPLAINED.length).toBeGreaterThanOrEqual(40);
+  });
+  for (const path of EXPLAINED) {
+    test(`at 390px the phone diagram on ${path} is at least 140px tall in both states, markers 12px apart`, async ({ browser }, testInfo) => {
+      test.skip(testInfo.project.name !== 'phone', 'runs once, in the phone project');
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+      const page = await context.newPage();
+      await page.goto(path);
+      const fig = page.locator('.xp--feature');
+      await fig.scrollIntoViewIfNeeded();
+      for (const state of ['a', 'b']) {
+        await page.locator(`.xp__opt[data-set="${state}"]`).click();
+        await expect(fig).toHaveAttribute('data-state', state);
+        const got = await phoneDiagram(page);
+        expect(got.art, `${path} state ${state}: drawing height in a ${got.tall}px picture`).toBeGreaterThanOrEqual(140);
+        expect(got.closest, `${path} state ${state}: ${got.pair} ring to ring`).toBeGreaterThanOrEqual(12);
       }
       await context.close();
     });

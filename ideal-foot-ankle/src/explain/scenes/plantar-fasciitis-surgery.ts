@@ -113,6 +113,8 @@ const scene: XScene = {
   kind: 'how',
   view: [-150, 90, 1200, 520],
   tile: [96, 150, 570, 380],
+  // On a phone the long, low sole is drawn toes up, as soles are usually shown, so it is not too thin.
+  compactTurn: -90,
   viewName: 'the sole of the right foot, seen from below, skin see-through',
   states: { a: 'Before', b: 'After a partial release' },
   alt: {

@@ -54,6 +54,18 @@ export interface XScene {
   view: [number, number, number, number];
   /** viewBox of the card crop (4:3 or wider): the part that tells the story. */
   tile: [number, number, number, number];
+  /**
+   * Turn the phone picture a quarter turn (degrees, positive clockwise), for a long, low subject seen from
+   * above or below that would be too thin across a phone. Only where nothing in `viewName`, `alt` or the
+   * points names a direction the turn would contradict.
+   */
+  compactTurn?: 90 | -90;
+  /**
+   * Pictures within the picture, such as a screen showing a scan: the box of its frame, and of the picture
+   * inside the frame. A crop below the explainer holds the whole frame, stays inside the picture, or
+   * leaves it out; it never cuts through the frame (teach.ts cutsPanel).
+   */
+  panels?: { frame: [number, number, number, number]; picture: [number, number, number, number] }[];
   /** Where the viewer stands, in plain words: "Inner side of the right foot, skin see-through". */
   viewName: string;
   /** The two switch labels, e.g. Healthy / With plantar fasciitis. */

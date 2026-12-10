@@ -92,6 +92,7 @@ const scene: XScene = {
   kind: 'shows',
   view: [-20, 40, 1300, 580],
   tile: [300, 80, 660, 440],
+  panels: [{ frame: [PX - 22, PY - 22, W + 44, H + 44], picture: [PX, PY, W, H] }],
   viewName: 'the inner side of the right foot, lying face down with a probe under the heel, and the live picture on the screen',
   states: { a: 'How the picture is made', b: 'The picture on the screen' },
   alt: {

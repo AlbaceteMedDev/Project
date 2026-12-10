@@ -317,7 +317,7 @@
   }
 
   /* Cards whose content differs a lot in length are stacked, so neither stands half empty beside the
-     other (ServiceArticle, PAIR_STACK); their crops stay a detail, not a second full diagram. */
+     other (page-plan.ts, sideBySide); their crops stay a detail, not a second full diagram. */
   .arc-pair.arc-pair--stack :is(.arc-fit__pic, .arc-notes__pic) {
     inline-size: min(100%, 30rem);
   }
@@ -1062,7 +1062,13 @@
     color: color-mix(in srgb, var(--bg) calc(var(--lit, 0) * 100%), var(--heading));
   }
 
-  /* side: the crop beside the signs, on the side where the problem sits; phones: the crop above */
+  /* side: the crop beside the signs, on the side where the problem sits; phones: the crop above.
+     map: the body-area map in the first column, the signs in the second; phones: the map above.
+     The picture comes first in the source (above the signs on phones). The crop holds no Tab stops; its
+     link comes last in the source and closes the signs' column, under the body text. The picture is
+     held in view beside the signs (sticky), and a sticky box may travel down its whole section, so
+     nothing else stands in the picture's column for it to pass over. The map's area links come before
+     the boxes in the source and on the page. (SelfCheck.astro) */
   @container arc (width >= 40rem) {
     .arc-check--side,
     .arc-check--map {
@@ -1071,12 +1077,15 @@
       column-gap: var(--s-7);
     }
 
-    .arc-check--side > *,
-    .arc-check--map > * {
+    .arc-check--side > * {
       grid-column: 1;
     }
 
-    .arc-check--side > :is(.arc-check__eyebrow, .arc-title) {
+    .arc-check--map > * {
+      grid-column: 2;
+    }
+
+    :is(.arc-check--side, .arc-check--map) > :is(.arc-check__eyebrow, .arc-title) {
       grid-column: 1 / -1;
     }
 
@@ -1085,9 +1094,14 @@
       position: sticky;
       inset-block-start: calc(var(--header-h) + var(--s-5));
       grid-column: 2;
-      grid-row: 3 / span var(--span);
+      grid-row: 3 / span var(--rows);
       align-self: start;
       inline-size: auto;
+    }
+
+    .arc-check--side > .arc-check__more {
+      grid-row: -2 / -1;
+      align-self: start;
     }
 
     .arc-check--side.arc-check--flip {
@@ -1107,7 +1121,12 @@
     }
 
     .arc-check--map {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    }
+
+    .arc-check--map > .arc-check__map {
+      grid-column: 1;
+      grid-row: 3 / span var(--span);
     }
   }
 
@@ -1143,8 +1162,8 @@
       align-self: start;
     }
 
-    /* The picture follows the signs in the source (reading and Tab order); the grid puts its key and
-       link back under the lead, beside the crop. */
+    /* The picture comes before the signs in the source; the grid puts its key and link under the lead,
+       beside the crop, so the link is the last stop before the boxes at every width. */
     .arc-check--panel > .arc-check__pic > .arc-check__legend {
       grid-row: 4;
     }
@@ -1339,17 +1358,17 @@
   }
 
   @container arc (width >= 40rem) {
-    .arc-fit:not(.arc-fit--card) {
+    .arc-fit--side {
       grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
       grid-template-rows: repeat(var(--rows), auto) 1fr;
       column-gap: var(--s-7);
     }
 
-    .arc-fit:not(.arc-fit--card) > * {
+    .arc-fit--side > * {
       grid-column: 1;
     }
 
-    .arc-fit:not(.arc-fit--card) > .arc-fit__pic {
+    .arc-fit--side > .arc-fit__pic {
       grid-column: 2;
       grid-row: 2 / span var(--span);
       align-self: start;
@@ -1357,21 +1376,36 @@
     }
 
     /* The title runs across both columns, flush with every other block's title. */
-    .arc-fit:not(.arc-fit--card) > .arc-title {
+    .arc-fit--side > .arc-title {
       grid-column: 1 / -1;
     }
 
-    .arc-fit--flip:not(.arc-fit--card) {
+    .arc-fit--flip {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
     }
 
-    .arc-fit--flip:not(.arc-fit--card) > * {
+    .arc-fit--flip > * {
       grid-column: 2;
     }
 
-    .arc-fit--flip:not(.arc-fit--card) > .arc-fit__pic {
+    .arc-fit--flip > .arc-fit__pic {
       grid-column: 1;
     }
+
+    /* over (and a list with no crop): the items two across, each row ruled. */
+    .arc-fit--over .arc-fit__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+
+    .arc-fit--over .arc-fit__list > li:nth-last-child(2):nth-child(odd) {
+      border-block-end: 1px solid var(--line);
+    }
+  }
+
+  /* over: a wide crop across the block, over the items. */
+  .arc-fit--over .arc-fit__pic {
+    inline-size: 100%;
   }
 
   /* In a pair: full width over the card, at the same aspect as the notes card (CARD_ASPECT). */
@@ -1383,7 +1417,7 @@
     font-size: var(--t-body);
   }
 
-  /* ---------- good to know (Notes): numbered notes under a wide strip ---------- */
+  /* ---------- good to know (Notes): numbered notes under a wide strip, or beside a crop ---------- */
 
   .arc-notes__list {
     gap: var(--s-4) var(--s-6);
@@ -1393,15 +1427,46 @@
 
   /* Two columns that fill top to bottom, so a long note never leaves a gap beside a short one. */
   @container arc (width >= 40rem) {
-    .arc-notes:not(.arc-notes--card) .arc-notes__list {
+    .arc-notes:not(.arc-notes--card, .arc-notes--side) .arc-notes__list {
       display: block;
       columns: 2;
       column-gap: var(--s-6);
     }
 
-    .arc-notes:not(.arc-notes--card) .arc-notes__list > li {
+    .arc-notes:not(.arc-notes--card, .arc-notes--side) .arc-notes__list > li {
       break-inside: avoid;
       margin-block-end: var(--s-4);
+    }
+
+    /* side: the notes in one column, the crop beside them. */
+    .arc-notes--side {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      grid-template-rows: repeat(var(--rows), auto) 1fr;
+      column-gap: var(--s-7);
+    }
+
+    .arc-notes--side > * {
+      grid-column: 1;
+    }
+
+    .arc-notes--side > .arc-title {
+      grid-column: 1 / -1;
+    }
+
+    .arc-notes--side > .arc-notes__pic {
+      grid-column: 2;
+      grid-row: 2 / span var(--rows);
+      align-self: start;
+    }
+  }
+
+  .arc-notes--side > .arc-notes__pic {
+    inline-size: min(100%, 22rem);
+  }
+
+  @container arc (width >= 40rem) {
+    .arc-notes--side > .arc-notes__pic {
+      inline-size: auto;
     }
   }
 
@@ -1696,7 +1761,8 @@
       --bleed-start: 0px;
       --bleed-end: 0px;
 
-      padding-inline: var(--s-7);
+      /* The same room on all four sides, so the tiles sit centred in the panel. */
+      padding: var(--s-7);
       border-radius: var(--r-tile);
     }
 
