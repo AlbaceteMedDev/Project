@@ -50,12 +50,22 @@ export const CLASSES = [
   'air', 'skin', 'fat', 'fatpad', 'muscle', 'tendon', 'ligament', 'fascia', 'cortical', 'cancellous',
   'cartilage', 'fluid', 'nerve', 'artery', 'vein', 'nailplate', 'nailbed', 'nailmatrix', 'nailfold',
   'marrowedema', 'edema', 'tendinosis', 'neuroma', 'bursa', 'osteophyte', 'fracture', 'callusimm',
-  'callusmat', 'metal', 'scar', 'septum', 'plate', 'marrow',
+  'callusmat', 'metal', 'scar', 'septum', 'plate', 'marrow', 'sheath', 'bursanormal', 'keratin', 'granulation',
+  'slough', 'eschar', 'pus',
 ];
 
 const PATTERNS = [
-  ['air', /^(air|background|outside|none)$/],
-  ['marrowedema', /marrow.?edema|bone.?edema|bme/],
+  ['air', /^(air|background|outside|none|gas)$/],
+  ['marrowedema', /marrow.?edema|bone.?edema|bme|osteomyel/],
+  ['sheath', /sheath/],
+  ['bursanormal', /^bursa$/],
+  ['keratin', /hyperkerat|keratin|callosit/],
+  ['granulation', /granulation/],
+  ['slough', /slough/],
+  ['eschar', /eschar/],
+  ['pus', /^pus$|abscess|sinus.?tract/],
+  ['skin', /macerat|epithel/],
+  ['vein', /lymph/],
   ['callusimm', /callus.*(immature|soft|early)|immature.*callus|soft.?callus/],
   ['callusmat', /callus/],
   ['fracture', /fracture/],
@@ -141,6 +151,7 @@ export const XRAY_MU = {
   nailplate: 0.5, nailbed: 0.36, nailmatrix: 0.36, nailfold: 0.36, marrowedema: 0.62, edema: 0.33,
   tendinosis: 0.36, neuroma: 0.35, bursa: 0.33, osteophyte: 2.0, fracture: 0.45, callusimm: 0.55,
   callusmat: 1.3, metal: 25, scar: 0.37,
+  sheath: 0.33, bursanormal: 0.3, keratin: 0.42, granulation: 0.34, slough: 0.34, eschar: 0.37, pus: 0.34,
 };
 
 /** Hounsfield units. */
@@ -149,6 +160,7 @@ export const CT_HU = {
   cortical: 1550, cancellous: 300, marrow: -80, cartilage: 100, fluid: 8, nerve: 35, artery: 40, vein: 40,
   nailplate: 160, nailbed: 45, nailmatrix: 45, nailfold: 40, marrowedema: 360, edema: 20, tendinosis: 70,
   neuroma: 45, bursa: 10, osteophyte: 1300, fracture: 120, callusimm: 250, callusmat: 900, metal: 3500, scar: 70,
+  sheath: 10, bursanormal: -30, keratin: 110, granulation: 45, slough: 30, eschar: 70, pus: 25,
 };
 
 /** MRI: water proton density, water T1/T2 (ms, 1.5 T, fast spin echo) and fat fraction.
@@ -172,7 +184,7 @@ export const MR = {
   cartilage: [0.78, 1050, 42, 0],
   fluid: [1.0, 3200, 1600, 0],
   nerve: [0.75, 1050, 70, 0.2],
-  artery: [0.3, 1500, 50, 0],
+  artery: [0.02, 1500, 50, 0], // fast flow: a flow void on spin echo
   vein: [0.85, 1400, 250, 0],
   nailplate: [0.05, 800, 1, 0],
   nailbed: [0.8, 900, 50, 0.05],
@@ -189,6 +201,13 @@ export const MR = {
   callusmat: [0.3, 1000, 20, 0.3],
   metal: [0, 1000, 0.1, 0],
   scar: [0.4, 800, 15, 0],
+  sheath: [0.85, 3000, 1200, 0], // a film of synovial fluid
+  bursanormal: [0.55, 2000, 400, 0.35], // collapsed bursa: a trace of fluid between fat
+  keratin: [0.1, 800, 3, 0],
+  granulation: [0.85, 1300, 110, 0.03],
+  slough: [0.8, 1800, 160, 0],
+  eschar: [0.2, 800, 8, 0],
+  pus: [1.0, 1900, 300, 0],
 };
 
 /** Ultrasound: base echogenicity (scatter strength 0..1), attenuation (dB/cm/MHz), acoustic
@@ -200,10 +219,10 @@ export const US = {
   fatpad: [0.16, 0.6, 1.385, 'fatpad'],
   septum: [0.7, 1.0, 1.65, 'speckle'],
   muscle: [0.2, 1.0, 1.65, 'muscle'],
-  tendon: [0.75, 1.5, 1.75, 'fibrillar'],
-  ligament: [0.62, 1.5, 1.74, 'fibrillar'],
-  fascia: [0.78, 1.5, 1.75, 'fibrillar'],
-  plate: [0.6, 1.4, 1.73, 'fibrillar'],
+  tendon: [5.0, 1.5, 1.75, 'fibrillar'],
+  ligament: [4.0, 1.5, 1.74, 'fibrillar'],
+  fascia: [9.0, 1.5, 1.75, 'fibrillar'],
+  plate: [2.5, 1.4, 1.73, 'fibrillar'],
   cortical: [1.0, 20, 7.8, 'bone'],
   cancellous: [0.2, 20, 5, 'bone'],
   marrow: [0.2, 20, 5, 'bone'],
@@ -227,6 +246,13 @@ export const US = {
   callusmat: [0.9, 15, 6, 'bone'],
   metal: [1.0, 50, 45, 'metal'],
   scar: [0.45, 1.2, 1.7, 'speckle'],
+  sheath: [0.0, 0.05, 1.5, 'none'],
+  bursanormal: [0.06, 0.3, 1.5, 'speckle'],
+  keratin: [0.85, 2.5, 1.85, 'skin'],
+  granulation: [0.22, 1.0, 1.62, 'speckle'],
+  slough: [0.35, 1.0, 1.6, 'speckle'],
+  eschar: [0.8, 4, 1.9, 'speckle'],
+  pus: [0.07, 0.1, 1.55, 'speckle'],
 };
 
 /* ---------- seeded randomness and noise ---------- */

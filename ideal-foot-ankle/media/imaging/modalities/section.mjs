@@ -51,12 +51,21 @@ export const PALETTE = {
   callusmat: hex('#dfe5ec'),
   metal: hex('#ffffff'),
   scar: hex('#7d8796'),
+  sheath: hex('#0e1d30'),
+  bursanormal: hex('#1a2a3c'),
+  keratin: hex('#e6eef7'),
+  granulation: hex('#5a7aa0'),
+  slough: hex('#a3afbf'),
+  eschar: hex('#262c35'),
+  pus: hex('#7f8fa4'),
 };
 
 export const LAYER_NAMES = {
   corneum: 'Stratum corneum', epidermis: 'Epidermis', dermis: 'Dermis', fat: 'Subcutaneous fat', fatpad: 'Plantar fat pad',
   nailplate: 'Nail plate', nailbed: 'Nail bed', nailmatrix: 'Nail matrix', nailfold: 'Nail fold', cortical: 'Distal phalanx',
-  cancellous: 'Cancellous bone', marrow: 'Bone marrow',
+  cancellous: 'Cancellous bone', marrow: 'Bone marrow', septum: 'Fibrous septa', cartilage: 'Articular cartilage',
+  fluid: 'Joint fluid', tendon: 'Tendon', ligament: 'Ligament', nerve: 'Digital nerve', artery: 'Digital artery',
+  vein: 'Vein', skin: 'Skin', muscle: 'Muscle', fascia: 'Fascia',
 };
 
 function landmarkOf(phantom, names, fb) {
@@ -256,7 +265,7 @@ export function renderSection(ctx, sectionId, opts = {}) {
     for (let c = 0; c < 3; c++) out[o + c] = PALETTE.air[c] + (out[o + c] - PALETTE.air[c]) * v;
   }
   // layer label anchors: the interior point of each layer farthest from its boundary
-  const layers = layerAnchors(layerOf, w, h, layerIds).map((l) => ({ ...l, text: LAYER_NAMES[l.id] || l.id }));
+  const layers = layerAnchors(layerOf, w, h, layerIds).map((l) => ({ ...l, text: LAYER_NAMES[l.id] || l.id.charAt(0).toUpperCase() + l.id.slice(1) }));
   return { rgb: out, w, h, plane, layers, layerOf, layerIds };
 }
 

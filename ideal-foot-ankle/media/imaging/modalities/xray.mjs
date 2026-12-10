@@ -7,14 +7,23 @@
  * (large-kernel range compression and mild unsharp masking) and a film-like characteristic
  * curve. Overlapping bones add, joint spaces read as dark gaps.
  *
- * Display conventions: dorsoplantar and ankle AP views as if facing the patient (right foot: the
- * hallux and the medial malleolus on the viewer's right, toes up on the foot views); lateral views
- * are mediolateral projections shown with anterior to the viewer's left.
+ * Approximation: the phantom ends a little above the ankle. The leg above it is its top cross-section
+ * extruded upwards (constant girth, no calf muscle), ending in a soft fade at a per-view
+ * height: past the field edge on the ankle and lateral views, lower on the foot views whose
+ * angled rays would otherwise cross the whole leg, and just above the plafond on the seated
+ * medial oblique, where the bent knee carries the leg out of the beam (see `leg` in VIEWS).
+ *
+ * Display conventions: every view is shown as seen from the tube, as on a standard film. Right
+ * foot: dorsoplantar, medial oblique and calcaneal axial with the toes (the front of the foot) up
+ * and the hallux / medial side on the viewer's left; ankle AP and mortise as if facing the patient
+ * (medial malleolus on the viewer's right); laterals are mediolateral projections with anterior to
+ * the viewer's left; the sesamoid axial is seen from the toes, dorsal up, medial on the viewer's right.
  */
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
+import { extrusionTop } from './slices.mjs';
 import {
-  XRAY_MU, MM, L_MM, lut, v3, rotate, blur, clamp, mulberry32, gaussian, hashSeed, trabecular,
+  XRAY_MU, MM, L_MM, lut, v3, rotate, blur, blurXY, clamp, mulberry32, gaussian, hashSeed, trabecular,
 } from './common.mjs';
 
 const DEG = Math.PI / 180;
@@ -40,16 +49,20 @@ export const VIEWS = {
   'foot-dp': {
     label: 'Foot, dorsoplantar (AP), weight-bearing, 15° cranial tube angle',
     region: 'foot', fieldMm: [150, 290], pixelMm: 0.25,
+    // rays angled 15° towards the heel cross the leg over a long path: the leg is kept to 0.6 L
+    // (with a soft end) so the hindfoot reads as dense overlap rather than a burnt-out column
+    leg: { top: 0.6, fadeMm: 50 }, look: { bandComp: 0.8 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'phalanxDistal5.tip', 'metatarsalHead5', 'metatarsalHead1', 'fifthMetatarsalStyloid', 'medialMalleolusTip'],
     geometry(P) {
       const target = landmark(P, ['metatarsalBase2', 'joint.tmt2', 'metatarsal-2-base'], [0.03, 0.15, 0.47]);
       const dir = v3.norm([0, -Math.cos(15 * DEG), -Math.sin(15 * DEG)]);
-      return floorDetector(target, dir, { u: [1, 0, 0], v: [0, 0, -1], center: null });
+      // seen from the tube, toes up: the hallux (medial, +x) on the viewer's left
+      return floorDetector(target, dir, { u: [-1, 0, 0], v: [0, 0, -1], center: null });
     },
   },
   'foot-lat': {
     label: 'Foot, lateral, weight-bearing (mediolateral)',
-    region: 'foot', fieldMm: [330, 210], pixelMm: 0.275,
+    region: 'foot', fieldMm: [330, 210], pixelMm: 0.275, leg: { top: 0.95, fadeMm: 40 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'medialCalcanealTubercle'],
     fitAxes: 'u',
     geometry(P) {
@@ -62,20 +75,25 @@ export const VIEWS = {
   },
   'foot-obl': {
     label: 'Foot, medial oblique 35°',
-    region: 'foot', fieldMm: [140, 290], pixelMm: 0.25,
+    // taken seated with the knee bent, so the leg rises behind the heel rather than across the
+    // beam: the standing phantom's leg is faded out from just above the plafond (no tibial shaft
+    // projected sideways over the hindfoot)
+    region: 'foot', fieldMm: [140, 290], pixelMm: 0.25, leg: { top: 0.37, fadeMm: 25 }, look: { bandComp: 0.8 },
     fit: ['calcanealTuberosityPosterior', 'phalanxDistal1.tip', 'phalanxDistal2.tip', 'phalanxDistal5.tip', 'metatarsalHead1', 'metatarsalHead5', 'fifthMetatarsalStyloid', 'medialCalcanealTubercle'],
     geometry(P) {
       const target = landmark(P, ['joint.cuneocuboid', 'cuboidTuberosity'], [-0.02, 0.12, 0.45]);
       const th = 35 * DEG;
       // the foot is turned medially 35° on the cassette: the beam sees it from dorsolateral
       const dir = v3.norm([Math.sin(th), -Math.cos(th), 0]);
-      const u = v3.norm([Math.cos(th), Math.sin(th), 0]);
-      return obliqueDetector(target, dir, u, [0, 0, -1], 0.06, null);
+      // seen from the tube, toes up: the medial border on the viewer's left
+      const u = v3.norm([-Math.cos(th), -Math.sin(th), 0]);
+      // detector behind the whole foot (the medial forefoot lies up to 0.19 L past the target)
+      return obliqueDetector(target, dir, u, [0, 0, -1], 0.3, null);
     },
   },
   'ankle-ap': {
     label: 'Ankle, AP, weight-bearing',
-    region: 'ankle', fieldMm: [160, 190], pixelMm: 0.2,
+    region: 'ankle', fieldMm: [160, 190], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: { bandComp: 0.8 },
     geometry(P) {
       const target = ankleCentre(P);
       const g = wallDetector(target, [0, 0, -1], { u: [1, 0, 0], v: [0, -1, 0], plane: -0.06, centerUV: null });
@@ -84,8 +102,8 @@ export const VIEWS = {
     },
   },
   'ankle-mortise': {
-    label: 'Ankle, mortise (internal rotation)',
-    region: 'ankle', fieldMm: [160, 190], pixelMm: 0.2,
+    label: 'Ankle, mortise (internal rotation until the intermalleolar line is parallel to the detector)',
+    region: 'ankle', fieldMm: [160, 190], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 }, look: { bandComp: 0.8 },
     geometry(P) {
       const target = ankleCentre(P);
       const ang = VIEWS['ankle-mortise'].angle(P);
@@ -98,12 +116,12 @@ export const VIEWS = {
     angle(P) {
       const mm = landmark(P, ['medialMalleolusTip', 'medial-malleolus'], [0.075, 0.23, 0.27]);
       const lm = landmark(P, ['lateralMalleolusTip', 'lateral-malleolus'], [-0.075, 0.2, 0.235]);
-      return clamp(Math.atan2(mm[2] - lm[2], mm[0] - lm[0]) / DEG, 15, 20);
+      return clamp(Math.atan2(mm[2] - lm[2], mm[0] - lm[0]) / DEG, 8, 20);
     },
   },
   'ankle-lat': {
     label: 'Ankle, lateral (mediolateral)',
-    region: 'ankle', fieldMm: [200, 200], pixelMm: 0.2,
+    region: 'ankle', fieldMm: [200, 200], pixelMm: 0.2, leg: { top: 1.0, fadeMm: 30 },
     fit: ['calcanealTuberosityPosterior', 'talarHead', 'joint.calcaneocuboid', 'navicularTuberosity'],
     fitAxes: 'u',
     geometry(P) {
@@ -115,7 +133,7 @@ export const VIEWS = {
   },
   'sesamoid-axial': {
     label: 'Forefoot, sesamoid axial (tangential to the metatarsal heads)',
-    region: 'forefoot', fieldMm: [130, 80], pixelMm: 0.15,
+    region: 'forefoot', fieldMm: [130, 80], pixelMm: 0.15, look: { aaMm: [0, 0.38] },
     fit: ['metatarsalHead1', 'metatarsalHead5', 'sesamoidMedial', 'metatarsalHeadPlantar1', 'metatarsalHeadPlantar5'],
     geometry(P) {
       const head1 = landmark(P, ['metatarsalHead1', 'metatarsal-1-head'], [0.115, 0.05, 0.71]);
@@ -123,7 +141,7 @@ export const VIEWS = {
       // beam runs from the toes towards the heel, tangential to the plantar surface of the heads
       const dir = v3.norm([0, -Math.sin(dec), -Math.cos(dec)]);
       const target = [0.0, head1[1] - 0.005, head1[2]];
-      // image up = dorsal, medial on the viewer's right
+      // seen from the toes (the tube side): image up = dorsal, medial on the viewer's right
       const g = obliqueDetector(target, dir, [1, 0, 0], v3.norm(v3.cross(dir, [1, 0, 0])), 0.3, null);
       // the toes are dorsiflexed out of the beam and the heel is lifted in the real projection:
       // integrate only a slab from 40 mm behind the heads to the metatarsophalangeal joints
@@ -133,14 +151,15 @@ export const VIEWS = {
   },
   'calcaneal-axial': {
     label: 'Hindfoot, calcaneal axial (Harris), weight-bearing, 45°',
-    region: 'hindfoot', fieldMm: [110, 160], pixelMm: 0.15,
+    region: 'hindfoot', fieldMm: [110, 160], pixelMm: 0.15, leg: { top: 0.5, fadeMm: 40 }, look: { bandComp: 0.8 },
     fit: ['calcanealTuberosityLower', 'calcanealTuberosityPosterior', 'sustentaculumTali', 'peronealTubercle', 'joint.subtalarPosterior', 'medialCalcanealTubercle'],
     geometry(P) {
       const a = landmark(P, ['calcanealTuberosityMiddle'], [-0.005, 0.05, 0.03]);
       const b = landmark(P, ['joint.subtalarPosterior', 'sustentaculumTali'], [0.0, 0.12, 0.17]);
       const target = v3.mul(v3.add(a, b), 0.5);
       const dir = v3.norm([0, -Math.sin(45 * DEG), Math.cos(45 * DEG)]);
-      return floorDetector(target, dir, { u: [1, 0, 0], v: [0, 0, -1], center: null });
+      // seen from the tube behind the heel, front of the foot up: medial on the viewer's left
+      return floorDetector(target, dir, { u: [-1, 0, 0], v: [0, 0, -1], center: null });
     },
   },
 };
@@ -301,7 +320,7 @@ export function muVolume(vol, tissues, phantom) {
 /* ---------- ray integration (parallel) ---------- */
 
 function integrateRows(job) {
-  const { mu, dims, origin, h, w, rows, src, det, U, V, pm, slab, bbMin, bbMax, jTop, fold } = job;
+  const { mu, dims, origin, h, w, rows, src, det, U, V, pm, slab, bbMin, bbMax, jTop, legEnd, legFade } = job;
   const [nx, ny, nz] = dims;
   const sxy = nx * ny;
   const out = new Float32Array(w * (rows[1] - rows[0]));
@@ -316,8 +335,9 @@ function integrateRows(job) {
       let dx = (D[0] - src[0]) / h, dy = (D[1] - src[1]) / h, dz = (D[2] - src[2]) / h;
       const len = Math.hypot(dx, dy, dz);
       dx /= len; dy /= len; dz /= len;
-      // clip to occupied box
-      let t0 = 0, t1 = len;
+      // clip to occupied box (the whole ray past the source: a detector plane that cut through
+      // the foot would otherwise drop the tissue beyond it)
+      let t0 = 0, t1 = Infinity;
       const o3 = [ox, oy, oz], d3 = [dx, dy, dz];
       let ok = true;
       for (let ax = 0; ax < 3 && ok; ax++) {
@@ -350,7 +370,12 @@ function integrateRows(job) {
         for (let t = t0 + jit; t < t1; t += step) {
           const fx = ox + dx * t, fz = oz + dz * t;
           let fy = oy + dy * t;
-          if (fy > jTop) { const m = (fy - jTop) % (2 * fold); fy = jTop - (m < fold ? m : 2 * fold - m); }
+          let wt = 1;
+          // the leg fades out over legFade below legEnd (inside the phantom too, on views whose
+          // patient position would carry the leg out of the beam); above the baked top the top
+          // cross-section is extruded
+          if (fy > legEnd - legFade) wt = fy >= legEnd ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * (fy - legEnd + legFade) / legFade);
+          if (fy > jTop) fy = jTop;
           const i = fx | 0, j = fy | 0, k = fz | 0;
           if (i < 0 || j < 0 || k < 0 || i >= nx - 1 || j >= ny - 1 || k >= nz - 1) continue;
           const ax = fx - i, ay = fy - j, az = fz - k;
@@ -360,7 +385,7 @@ function integrateRows(job) {
           const c01 = mu[o + sxy] + (mu[o + sxy + 1] - mu[o + sxy]) * ax;
           const c11 = mu[o + sxy + nx] + (mu[o + sxy + nx + 1] - mu[o + sxy + nx]) * ax;
           const c0 = c00 + (c10 - c00) * ay, c1 = c01 + (c11 - c01) * ay;
-          sum += c0 + (c1 - c0) * az;
+          sum += wt * (c0 + (c1 - c0) * az);
         }
       }
       out[(py - rows[0]) * w + px] = sum * step * cmPerVoxel;
@@ -383,14 +408,17 @@ export async function lineIntegrals(vol, mu, proj, { threads = 3 } = {}) {
   const occ = vol.occupied;
   const bbMin = occ.lo.map((v) => Math.max(0, v - 1));
   const bbMax = occ.hi.map((v, i) => Math.min(vol.dims[i] - 1.001, v + 1));
-  // the leg continues above the phantom top (mirror-repeated top 24 mm) up to 0.75 L, about the
-  // upper edge of a collimated foot/ankle field
-  const jTop = occ.hi[1] - 10 * MM / vol.h; // clear of the bone end caps
-  const fold = 24 * MM / vol.h;
-  bbMax[1] = Math.max(bbMax[1], (0.75 - vol.origin[1]) / vol.h);
+  // the leg continues above the phantom top as its top cross-section extruded upwards, ending in
+  // a soft fade at the view's leg height (proj.leg, model units): past the upper field edge for
+  // the ankle views, lower for the angled foot views (see VIEWS)
+  const jTop = (extrusionTop(vol) - vol.origin[1]) / vol.h;
+  const leg = proj.leg || { top: 0.75, fadeMm: 40 };
+  const legEnd = (leg.top - vol.origin[1]) / vol.h;
+  const legFade = Math.max(1, leg.fadeMm * MM / vol.h);
+  bbMax[1] = Math.max(bbMax[1], legEnd);
   const base = {
     muSab: mu.buffer, dims: vol.dims, origin: vol.origin, h: vol.h, w, h2: h / 2,
-    src: proj.source, det: proj.pixelPos(w / 2 - 0.5, h / 2 - 0.5), U: proj.U, V: proj.V, pm, slab: proj.slab, bbMin, bbMax, jTop, fold,
+    src: proj.source, det: proj.pixelPos(w / 2 - 0.5, h / 2 - 0.5), U: proj.U, V: proj.V, pm, slab: proj.slab, bbMin, bbMax, jTop, legEnd, legFade,
   };
   const n = Math.max(1, Math.min(4, threads));
   const chunk = Math.ceil(h / n);
@@ -413,6 +441,10 @@ export async function lineIntegrals(vol, mu, proj, { threads = 3 } = {}) {
 export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 24000, look = {} } = {}) {
   const N = w * h;
   const rand = gaussian(mulberry32(seed));
+  // look.aaMm [across, up]: anisotropic anti-alias of the line integrals, for views whose rays
+  // graze thin cortex almost parallel to a voxel axis (the voxel staircase would show as fine
+  // stripes across the shafts)
+  if (look.aaMm) L = blurXY(L, w, h, look.aaMm[0] / pixelMm, look.aaMm[1] / pixelMm);
   // transmitted intensity with scatter (broad halo)
   const T = new Float32Array(N);
   for (let i = 0; i < N; i++) T[i] = Math.exp(-L[i]);
@@ -426,16 +458,35 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
     D[i] = -Math.log(e) + sd * rand();
   }
   D = blur(D, w, h, 0.09 / pixelMm);
-  // pointwise logarithmic compression of thick and overlapping regions
+  // logarithmic compression of thick and overlapping regions: pointwise, or (look.bandComp) on
+  // the large-scale component only, so detail inside a dense overlap keeps part of its contrast
   const ca = look.compA ?? 3.0, cs = look.compS ?? 2.0;
-  for (let i = 0; i < N; i++) if (D[i] > ca) D[i] = ca + cs * Math.log(1 + (D[i] - ca) / cs);
-  const big = blur(D, w, h, (look.rangeMm ?? 20) / pixelMm);
+  const comp = (x) => (x > ca ? ca + cs * Math.log(1 + (x - ca) / cs) : x);
+  let big;
+  if (look.bandComp) {
+    const bigRaw = blur(D, w, h, (look.rangeMm ?? 20) / pixelMm);
+    const keep = look.bandComp;
+    big = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const b0 = bigRaw[i], bc = comp(b0);
+      const slope = b0 > ca ? 1 / (1 + (b0 - ca) / cs) : 1;
+      D[i] = bc + (D[i] - b0) * Math.pow(slope, 1 - keep);
+      big[i] = bc;
+    }
+  } else {
+    for (let i = 0; i < N; i++) D[i] = comp(D[i]);
+    big = blur(D, w, h, (look.rangeMm ?? 20) / pixelMm);
+  }
   const small = blur(D, w, h, 1.2 / pixelMm);
   const us = look.unsharp ?? 0.7;
   const Lmax = look.levelMax ?? 3.1, tau = look.levelTau ?? 2.6;
   const out = new Float32Array(N);
   const D0 = look.d0 ?? 2.7, W = look.width ?? 1.5, detail = look.detail ?? 1.3;
   const toe = 1 / (1 + Math.exp((D0 / W) * 2.2));
+  // any tissue in the beam is lifted off the air level (screen blend, saturating at about 1 cm of
+  // soft tissue), so thin soft tissue next to bone stays a grey silhouette after the large-scale
+  // level is taken out
+  const lift = look.softLift ?? 0.24;
   for (let i = 0; i < N; i++) {
     // the large-scale level saturates (thin parts lifted, thick overlaps held below white) and the
     // local deviation from it is amplified, as in multi-scale radiograph processing
@@ -447,8 +498,9 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
     const x = (d - D0) / W;
     let v = 1 / (1 + Math.exp(-x * 2.2));
     // the toe of the curve keeps air black
-    v = (v - toe) / (1 - toe);
-    out[i] = clamp(v, 0, 1);
+    v = clamp((v - toe) / (1 - toe), 0, 1);
+    const f = lift * (1 - Math.exp(-Math.max(0, small[i]) / 0.4));
+    out[i] = 1 - (1 - v) * (1 - f);
   }
   return out;
 }
@@ -457,7 +509,9 @@ export function detector(L, w, h, pixelMm, { seed = 1, draft = false, photons = 
 export function viewProjector(phantom, viewId, { draft = false } = {}) {
   const view = VIEWS[viewId];
   const px = draft ? view.pixelMm * 1.6 : view.pixelMm;
-  return projector(fitField(phantom, view.geometry(phantom), view, px), view.fieldMm, px);
+  const pr = projector(fitField(phantom, view.geometry(phantom), view, px), view.fieldMm, px);
+  pr.leg = view.leg || { top: 0.75, fadeMm: 40 };
+  return pr;
 }
 
 /**

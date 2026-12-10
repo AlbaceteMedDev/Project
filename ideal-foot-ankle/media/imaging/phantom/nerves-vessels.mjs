@@ -129,14 +129,14 @@ export function buildNervesVessels(A) {
   const gsv = [
     P(sk(lm('metatarsal1.axisDistal', [2, 14, -8]), 2.6)),
     P(sk(lm('medialCuneiformPlantarMedial', [2, 22, 2]), 2.6)),
-    P(sk(lm('navicularTuberosity', [2, 16, -6]), 2.8)),
-    P(sk(lm('medialMalleolusAnterior', [2, 2, 7]), 2.8)),
+    P(sk(lm('navicularTuberosity', [2, 16, -6]), 3.2)),
+    P(sk(lm('medialMalleolusAnterior', [2, 2, 7]), 3.4)),
     P(sk(lm('medialMalleolusAnterior', [0, 26, 3]), 3.0)),
     P(sk(lm(tA, [14, 12, 6]), 3.4)),
   ];
   V('great-saphenous-vein', 'Great saphenous vein', { r: 1.5, path: gsv });
   const shift = (q, d, depth) => ({ at: { skin: [q.at.skin[0], q.at.skin[1].map((v, i) => v + d[i])], depth }, r: q.r });
-  N('saphenous-nerve', 'Saphenous nerve', { r: 0.7, path: gsv.slice(2).map((q) => shift(q, [0, 0, -4], 3.2)) });
+  N('saphenous-nerve', 'Saphenous nerve', { r: 0.7, path: gsv.slice(2).map((q) => shift(q, [0, 0, -4], 3.6)) });
   const ssv = [
     P(sk(lm('metatarsalBase5', [-2, 6, 14]), 2.6)),
     P(sk(lm('fifthMetatarsalStyloid', [-2, 8, -8]), 2.8)),

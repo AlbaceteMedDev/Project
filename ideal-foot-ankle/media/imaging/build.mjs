@@ -129,10 +129,86 @@ async function main() {
     timings.sheets = t() - t1;
   }
   timings.total = t() - T0;
+  if (!opt.series) writeFileSync(join(out, 'summary.json'), JSON.stringify(summarise(manifest, timings, out, opt), null, 1));
   const tj = {};
   for (const [k, v] of Object.entries(timings)) tj[k] = typeof v === 'number' ? Math.round(v) : v;
   writeFileSync(join(out, opt.series ? 'timings-partial.json' : 'timings.json'), JSON.stringify(tj, null, 1));
   console.log(`total ${secs(timings.total)}`);
+}
+
+/* ---------- summary ---------- */
+
+/** Normal ranges the atlas measurements are checked against (spec 7 and the usual clinical cut-offs). */
+const TARGETS = {
+  hva: { max: 12, text: 'under 12 deg (normal)' },
+  ima: { max: 9, text: 'under 9 deg (normal)' },
+  'tn-coverage': { max: 7, text: 'under 7 deg (normal talonavicular coverage)' },
+  'calcaneal-pitch': { min: 18, max: 30, text: '18-30 deg' },
+  meary: { min: -6, max: 6, text: 'within 6 deg of a straight line' },
+  'plantar-fascia-thickness': { max: 4, text: 'under 4 mm at the insertion' },
+  'achilles-thickness': { max: 6, text: 'under 6 mm anteroposterior' },
+};
+
+/** summary.json: series list, image sizes, exported bytes per image and per series, build time per
+ * modality, measured values against their targets, and the labelled structures. */
+function summarise(manifest, timings, out, opt) {
+  let rep = null;
+  try { rep = JSON.parse(readFileSync(join(out, `export-report-${opt.format}.json`), 'utf8')); } catch { /* no export */ }
+  const exp = new Map((rep?.series || []).map((r) => [r.series, r]));
+  const byMod = {};
+  const labelled = new Map();
+  const measures = [];
+  const series = manifest.series.map((s) => {
+    const st = s.stages['normal/normal'];
+    const ids = new Set();
+    for (const l of st.overlays.labels || []) ids.add(l.id);
+    for (const sl of st.overlays.slices || []) for (const l of sl.labels) ids.add(l.id);
+    for (const sl of st.overlays.slices || []) for (const l of sl.labels) if (!labelled.has(l.id)) labelled.set(l.id, l.text);
+    for (const l of st.overlays.labels || []) if (!labelled.has(l.id)) labelled.set(l.id, l.text);
+    for (const m of st.overlays.measures || []) {
+      const key = m.id || m.kind;
+      const tg = TARGETS[key] || null;
+      const v = typeof m.value === 'number' ? m.value : null;
+      measures.push({
+        series: s.id, id: key, label: m.label, value: v, unit: m.unit || null, text: m.text || null,
+        target: tg ? tg.text : null, ok: tg && v !== null ? (tg.min === undefined || v >= tg.min) && (tg.max === undefined || v <= tg.max) : null,
+      });
+    }
+    byMod[s.modality] = (byMod[s.modality] || 0) + (s.renderMs || 0) * (s.slices > 0 ? 1 : 1);
+    const e = exp.get(s.id);
+    return {
+      id: s.id, modality: s.modality, view: s.view || null, plane: s.plane || null,
+      sequence: s.sequence ? s.sequence.label : null, window: s.window ? s.window.name : null,
+      width: s.width, height: s.height, pixelSpacingMm: s.pixelSpacingMm, slices: s.slices, keySlice: s.keySlice,
+      labelledStructures: ids.size,
+      export: e ? {
+        format: e.format, quality: e.quality, firstImageBytes: e.firstBytes, seriesBytes: e.bytes,
+        perImageBytes: e.files.map((f) => f.bytes),
+        withinBudget: e.firstBytes <= 70 * 1024 && e.bytes <= 700 * 1024,
+      } : null,
+      renderMs: s.renderMs,
+    };
+  });
+  // build time per modality: series render times (each multi-window or multi-sequence series counted once)
+  const modMs = {};
+  for (const S of Object.keys(timings)) {
+    const e = manifest.series.find((q) => q.id === S || q.id.startsWith(S + '-'));
+    if (e && typeof timings[S] === 'number') modMs[e.modality] = (modMs[e.modality] || 0) + timings[S];
+  }
+  const r = (v) => Math.round(v);
+  return {
+    case: manifest.id, draft: manifest.draft, voxelMm: manifest.voxelMm, notice: manifest.notice,
+    seriesCount: series.length,
+    images: series.reduce((a, s) => a + s.slices, 0),
+    series,
+    bytes: rep ? { total: rep.bytes, withinLibraryBudget: rep.withinLibraryBudget, allSeriesWithinBudget: series.every((s) => !s.export || s.export.withinBudget) } : null,
+    timingsMs: {
+      byModality: Object.fromEntries(Object.entries(modMs).map(([k, v]) => [k, r(v)])),
+      survey: r(timings.survey || 0), bake: r(timings.bake || 0), export: r(timings.export || 0), sheets: r(timings.sheets || 0), total: r(timings.total || 0),
+    },
+    measurements: measures,
+    labelledStructures: { count: labelled.size, list: [...labelled.entries()].map(([id, text]) => ({ id, text })).sort((a, b) => a.id.localeCompare(b.id)) },
+  };
 }
 
 /* ---------- per modality ---------- */
@@ -154,7 +230,7 @@ async function buildXray(S, vol, ctx, survey, out, opt) {
   const dir = seriesDir(out, S.id);
   await writeGray(join(dir, '000.png'), r.img, r.w, r.h);
   const geom = { kind: 'projection', w: r.w, h: r.h, project: r.proj.project, pixelMm: r.proj.pixelMm, magnification: r.proj.magnification };
-  const labels = projectionLabels(ctx, survey, geom, { visible: VISIBLE.xray });
+  const labels = projectionLabels(ctx, survey, geom, { visible: VISIBLE.xray, exclude: S.labelExclude || [] });
   const measures = [];
   for (const m of S.measures || []) {
     const fn = { hva: hvAngle, ima: imAngle, meary: mearyAngle, 'calcaneal-pitch': calcanealPitch, 'tn-coverage': tnCoverage, 'fracture-gap': fractureGap }[m];
@@ -269,7 +345,7 @@ function findId(survey, re) {
 function usMeasure(kind, ctx, survey, geom, r) {
   const L = r.layout;
   if (kind === 'plantar-fascia-thickness') {
-    const id = findId(survey, /plantar.?fascia|aponeurosis/i);
+    const id = findId(survey, /^plantar-aponeurosis(-central-part)?$/i) || findId(survey, /plantar.?fascia|aponeurosis/i);
     if (!id) return null;
     // at the insertion: 5 mm distal to where the fascia leaves the calcaneus; scan columns for the
     // most proximal column with fascia, then step 5 mm distally
@@ -288,7 +364,8 @@ function usMeasure(kind, ctx, survey, geom, r) {
     return thicknessAcross(ctx, id, geom, [x, y0 + 1], [0, 1], { id: 'plantar-fascia-thickness', label: 'Plantar fascia thickness' });
   }
   if (kind === 'achilles-thickness') {
-    const id = findId(survey, /achilles/i);
+    // the tendon itself, not the Achilles part of Kager's fat pad
+    const id = findId(survey, /^(calcaneal|achilles)-tendon$/i) || findId(survey, /calcaneal tendon|achilles tendon/i);
     if (!id) return null;
     const x = L.x0 + L.iw / 2;
     const f = ctx.phantom.sdf[id];

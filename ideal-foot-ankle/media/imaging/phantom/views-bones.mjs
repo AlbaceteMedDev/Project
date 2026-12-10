@@ -85,15 +85,19 @@ const VIEWS = {
   // the leg is left out down to the malleolar tips: the phantom stands with the leg vertical, so a
   // beam 15 degrees from its axis would see the distal tibia end-on as a dense block over the talus;
   // on a real DP the knee is bent and the leg projects obliquely behind the hindfoot
-  dp: { d: [0, -Math.cos(TILT), -Math.sin(TILT)], up: [0, 0, 1], title: 'Dorsoplantar, 15 deg toward the heel', clipY: 0.26, fadeY: 0.04 },
+  // shown as on the simulated radiographs (xray.mjs) and a standard film: seen from the tube, toes up,
+  // hallux on the viewer's left;
+  // the leg is kept down to below the plafond and faded out above it, so the malleoli superimpose on
+  // the talus whole (no cut discs)
+  dp: { d: [0, -Math.cos(TILT), -Math.sin(TILT)], up: [0, 0, 1], title: 'Dorsoplantar, 15 deg toward the heel', clipY: 0.36, fadeY: 0.07 },
   // review view of the sole: the leg above the ankle is left out
-  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below), leg above the ankle left out', clipY: 0.3, fadeY: 0.08 },
+  plantar: { d: [0, 1, 0], up: [0, 0, 1], title: 'Plantar (from below), leg above the ankle left out', clipY: 0.36, fadeY: 0.07 },
   ankleAP: { d: [0, 0, -1], up: [0, 1, 0], title: 'Ankle AP (from the front)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
   // mortise: the beam perpendicular to the intermalleolar line, tangent to the talofibular facet (about
   // 10 degrees of internal rotation in this phantom, whose lateral malleolus lies 7 mm behind the medial)
   ankleMortise: { d: norm([Math.sin((10 * Math.PI) / 180), 0, -Math.cos((10 * Math.PI) / 180)]), up: [0, 1, 0], title: 'Ankle mortise (AP, leg turned 10 deg inward)', crop: { u: [-0.2, 0.2], v: [0.0, 0.585] } },
   // medial oblique: the foot turned 45 degrees inward (lateral border raised), vertical beam
-  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45 deg medial oblique', clipY: 0.26, fadeY: 0.04 },
+  oblique45: { d: norm([Math.sin(Math.PI / 4), -Math.cos(Math.PI / 4), 0]), up: [0, 0, 1], title: '45 deg medial oblique', clipY: 0.36, fadeY: 0.07 },
 };
 
 /** Orthographic ray-march through the label volume with trilinear mu; one pass gives the
@@ -102,7 +106,7 @@ function project(vol, view, scaleUp = 2) {
   const { nx, ny, nz, h, origin, codes } = vol;
   const d = norm(view.d);
   const up = norm(sub(view.up, scale(d, dot(view.up, d))));
-  const right = cross(d, up);
+  const right = view.mirror ? scale(cross(d, up), -1) : cross(d, up);
   // project the volume corners to find the image extent
   const corners = [];
   for (let i = 0; i < 8; i++) corners.push([origin[0] + (i & 1 ? nx * h : 0), origin[1] + (i & 2 ? ny * h : 0), origin[2] + (i & 4 ? nz * h : 0)]);

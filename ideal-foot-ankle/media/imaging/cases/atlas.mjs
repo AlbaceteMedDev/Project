@@ -2,6 +2,8 @@
  * landmarks and structure survey, so the series stay centred when the phantom changes. */
 import { MM, L_MM, v3 } from '../modalities/common.mjs';
 
+const MIDFOOT = ['navicular', 'cuboid', 'cuneiformMedial', 'cuneiformIntermediate', 'cuneiformLateral'];
+
 const lm = (P, names, fb) => {
   const L = P.landmarks || {};
   for (const n of names) if (L[n]) return L[n];
@@ -28,8 +30,10 @@ export const atlas = {
     { id: 'xray-foot-dp', modality: 'xray', view: 'foot-dp', measures: ['hva', 'ima', 'tn-coverage'] },
     { id: 'xray-foot-lat', modality: 'xray', view: 'foot-lat', measures: ['calcaneal-pitch', 'meary'] },
     { id: 'xray-foot-obl', modality: 'xray', view: 'foot-obl' },
-    { id: 'xray-ankle-ap', modality: 'xray', view: 'ankle-ap' },
-    { id: 'xray-ankle-mortise', modality: 'xray', view: 'ankle-mortise' },
+    // ankle AP and mortise: the midfoot bones lie superimposed below the talus and are not read on
+    // these views, so they carry no label
+    { id: 'xray-ankle-ap', modality: 'xray', view: 'ankle-ap', labelExclude: MIDFOOT },
+    { id: 'xray-ankle-mortise', modality: 'xray', view: 'ankle-mortise', labelExclude: MIDFOOT },
     { id: 'xray-ankle-lat', modality: 'xray', view: 'ankle-lat' },
     { id: 'xray-sesamoid-axial', modality: 'xray', view: 'sesamoid-axial' },
     { id: 'xray-calcaneal-axial', modality: 'xray', view: 'calcaneal-axial' },
@@ -47,7 +51,9 @@ export const atlas = {
     },
     {
       id: 'ct-cor', modality: 'ct', plane: 'coronal', windows: ['bone', 'soft'], fovMm: 160, spacingMm: 7,
-      geometry: (P, S) => ({ centre: [-0.005, 0.26, 0.4], range: [-0.02, -0.97], key: ankleCentre(P, S) }),
+      // the first slice lies about 9 mm into the heel: a slice tangent to the back of the heel would
+      // only show a staircase of skin cut at a grazing angle
+      geometry: (P, S) => ({ centre: [-0.005, 0.26, 0.4], range: [-0.032, -0.97], key: ankleCentre(P, S) }),
     },
     // MRI: T1 and PD fat-sat in three planes (ankle protocol), plus the forefoot short axis
     {

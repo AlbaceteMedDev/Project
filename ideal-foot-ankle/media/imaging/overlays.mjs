@@ -234,8 +234,20 @@ export function usLabels(ctx, survey, us, { visible = VISIBLE.us, max = 8, minAr
     pixelToModel: (px, py) => us.frame.at((px + 0.5) / L.scale - L.widthMm / 2, (py + 0.5) / L.scale),
     modelToPixel: (p) => { const [a, d, o] = us.frame.toPlane(p); return [(a + L.widthMm / 2) * L.scale - 0.5, d * L.scale - 0.5, o]; },
   };
-  const labels = sliceLabels(ctx, survey, plane, { visible, max, minAreaMm2, minDist: plane.w * 0.1 });
-  return labels.map((l) => ({ ...l, x: Math.round((l.x + L.x0) * 10) / 10, y: Math.round((l.y + L.y0) * 10) / 10 }));
+  const labels = sliceLabels(ctx, survey, plane, { visible, max: max * 2, minAreaMm2, minDist: plane.w * 0.1 });
+  // soft tissue in the acoustic shadow of a bone is not seen: no label there (bones keep theirs)
+  const G = us.grid, cls = ctx.tissues && ctx.tissues.cls;
+  const BONY = new Set(['cortical', 'cancellous', 'marrow']);
+  const shadowed = (x, y) => {
+    if (!G || !cls) return false;
+    const c = Math.floor((x / plane.w) * G.nL), r = Math.floor((y / plane.h) * G.nA);
+    if (c < 0 || c >= G.nL || r < 0 || r >= G.nA) return false;
+    if (BONY.has(cls[G.tis[r * G.nL + c]])) return false;
+    for (let k = 0; k < r - 1; k++) if (cls[G.tis[k * G.nL + c]] === 'cortical') return true;
+    return false;
+  };
+  return labels.filter((l) => !shadowed(l.x, l.y)).slice(0, max)
+    .map((l) => ({ ...l, x: Math.round((l.x + L.x0) * 10) / 10, y: Math.round((l.y + L.y0) * 10) / 10 }));
 }
 
 /* ---------- regions: pain and treated areas ---------- */

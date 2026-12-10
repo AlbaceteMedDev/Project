@@ -108,6 +108,13 @@ export function makeAnchors(skel, landmarks, skin) {
             const g = norm([f(add(p, [e, 0, 0])) - f(add(p, [-e, 0, 0])), f(add(p, [0, e, 0])) - f(add(p, [0, -e, 0])), f(add(p, [0, 0, e])) - f(add(p, [0, 0, -e]))]);
             p = add(p, scale(g, -(Math.max(f(p), 0) + 0.4 * MM)));
           }
+          if (f(p) >= 0) {
+            // the distance field of a lofted bone can hold a shallow local minimum far from it:
+            // fall back to a longer walk against dir
+            p = p0;
+            n = 0;
+            while (f(p) >= 0 && n < 450) { p = add(p, scale(dir, -st)); n++; }
+          }
           if (f(p) >= 0) throw new Error(`probe ${a.probe}: bone not reached from ${JSON.stringify(a.from)}`);
         }
       }

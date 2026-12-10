@@ -30,7 +30,9 @@ export const PROBES = {
     widthMm: 40, depthMm: 25, focusMm: 10,
     pose(P, lm) {
       const t = lm(['plantar-fascia-origin', 'medial-calcaneal-tubercle', 'calcaneus-tuberosity-plantar'], [0.02, 0.035, 0.09]);
-      return { target: [t[0], t[1], t[2] + 12 * MM], beam: [0, 1, 0], lateral: [0, 0, 1], fibre: [0, 0.25, 1] };
+      // the central band arises from the medial process 4 mm lateral of its most plantar point
+      // (ligaments.mjs): the probe sits over the band, not over the edge of the process
+      return { target: [t[0] - 4 * MM, t[1], t[2] + 12 * MM], beam: [0, 1, 0], lateral: [0, 0, 1], fibre: [0, 0.25, 1] };
     },
   },
   'achilles-long': {
@@ -44,14 +46,33 @@ export const PROBES = {
   'atfl-long': {
     label: 'Anterior talofibular ligament, long axis',
     widthMm: 38, depthMm: 20, focusMm: 7,
-    pose(P, lm) {
-      const f = lm(['atfl-fibular', 'atfl-origin', 'lateral-malleolus-anterior', 'lateral-malleolus-tip'], [-0.075, 0.215, 0.255]);
-      const t = lm(['atfl-talar', 'atfl-insertion', 'talar-neck-lateral'], [-0.05, 0.215, 0.33]);
+    pose(P, lm, { isBone }) {
+      // the ligament's bony ends: the anterior border of the lateral malleolus and the lateral
+      // surface of the talar neck, each found by walking out of the bone
+      const exit = (p0, dir) => {
+        let p = p0.slice();
+        for (let i = 0; i < 400 && isBone(p); i++) p = v3.add(p, v3.mul(dir, 0.1 * MM));
+        return p;
+      };
+      const la = lm(['lateralMalleolusAnterior'], [-0.108, 0.285, 0.25]);
+      const tn = lm(['talarNeckLateral'], [-0.019, 0.262, 0.323]);
+      const f = exit(v3.add(la, [3 * MM, -6 * MM, -4 * MM]), v3.norm([-0.2, 0, 1]));
+      const t = exit(v3.add(tn, [3 * MM, -3 * MM, -6 * MM]), v3.norm([-1, 0, 0.3]));
       const lat = v3.norm(v3.sub(t, f));
-      // beam into the ankle, perpendicular to the ligament, roughly medial
-      let beam = v3.norm(v3.sub([0.05, 0.215, 0.28], v3.lerp(f, t, 0.5)));
-      beam = v3.norm(v3.sub(beam, v3.mul(lat, v3.dot(beam, lat))));
-      return { target: v3.lerp(f, t, 0.5), beam, lateral: lat, fibre: lat };
+      // probe on the anterolateral ankle over the ligament where the skin is nearest, beam
+      // perpendicular to the ligament towards the bones
+      const mid = v3.lerp(f, t, 0.5);
+      let u = v3.norm(v3.sub([-0.72, 0, 0.69], v3.mul(lat, v3.dot([-0.72, 0, 0.69], lat))));
+      const w = v3.cross(lat, u);
+      let best = null;
+      for (let deg = -50; deg <= 50; deg += 5) {
+        const th = deg * Math.PI / 180;
+        const dir = v3.add(v3.mul(u, Math.cos(th)), v3.mul(w, Math.sin(th)));
+        let d = 0;
+        while (d < 40 && P.tissueAt(...v3.add(mid, v3.mul(dir, d * MM))) !== 0) d += 0.25;
+        if (!best || d < best.d - 0.5) best = { d, dir };
+      }
+      return { target: mid, beam: v3.mul(best.dir, -1), lateral: lat, fibre: lat };
     },
   },
   'interspace3-short': {
@@ -75,12 +96,39 @@ export function probeFrame(phantom, pose, widthMm, depthMm) {
   let p = pose.target.slice();
   for (let i = 0; i < 2000 && skin(p[0], p[1], p[2]) < 0; i++) p = v3.sub(p, v3.mul(beam, 0.05 * MM));
   const origin = v3.sub(p, v3.mul(beam, 1.0 * MM)); // probe face 1 mm above the skin (gel)
+  // the probe is pressed onto the skin: where the skin under the footprint falls away from the
+  // flat face (or bulges into it), the superficial tissue is compressed (or pushed) so the skin
+  // follows the face. gap(a) is the skin distance below a 1 mm gel layer, taken up linearly over
+  // the top COMP mm of tissue
+  const COMP = Math.min(14, depthMm * 0.6);
+  const nG = Math.ceil(widthMm) + 3, gaps = new Float32Array(nG);
+  for (let k = 0; k < nG; k++) {
+    const a = k - (nG - 1) / 2;
+    let d = 0;
+    const q0 = v3.add(origin, v3.mul(lat, a * MM));
+    while (d < depthMm && skin(...v3.add(q0, v3.mul(beam, d * MM))) >= 0) d += 0.05;
+    gaps[k] = clamp(d - 1.0, -1.5, 6);
+  }
+  const gap = (a) => {
+    const f = clamp(a + (nG - 1) / 2, 0, nG - 1.001), k = Math.floor(f);
+    return gaps[k] + (gaps[k + 1] - gaps[k]) * (f - k);
+  };
+  const normal = v3.cross(lat, beam);
   return {
-    origin, beam, lat, normal: v3.cross(lat, beam), widthMm, depthMm,
-    /** model point for lateral position a (mm, centred) and depth d (mm) */
-    at(a, d) { return v3.add(origin, v3.add(v3.mul(lat, a * MM), v3.mul(beam, d * MM))); },
-    /** image-plane coordinates (mm) of a model point: [lateral, depth, out of plane] */
-    toPlane(q) { const r = v3.sub(q, origin); return [v3.dot(r, lat) / MM, v3.dot(r, beam) / MM, v3.dot(r, this.normal) / MM]; },
+    origin, beam, lat, normal, widthMm, depthMm, gap,
+    /** model point for image position a (lateral mm, centred) and d (depth mm) */
+    at(a, d) {
+      const dm = d < COMP ? d + gap(a) * (1 - d / COMP) : d;
+      return v3.add(origin, v3.add(v3.mul(lat, a * MM), v3.mul(beam, dm * MM)));
+    },
+    /** image coordinates (mm) of a model point: [lateral, depth, out of plane] */
+    toPlane(q) {
+      const r = v3.sub(q, origin);
+      const a = v3.dot(r, lat) / MM, dm = v3.dot(r, beam) / MM;
+      const g = gap(a);
+      const d = (dm - g) / (1 - g / COMP);
+      return [a, d < COMP ? d : dm, v3.dot(r, normal) / MM];
+    },
   };
 }
 
@@ -145,7 +193,8 @@ export function renderUS(ctx, probeId, opts = {}) {
     for (const n of names) { const re = new RegExp(n.replace(/[-_ ]/g, '.?'), 'i'); const k = keys.find((kk) => re.test(kk)); if (k) return L[k]; }
     return fb;
   };
-  const pose = opts.pose || spec.pose(phantom, lmk);
+  const isBone = (p) => /^(cortical|cancellous|marrow)$/.test(tissues.cls[phantom.tissueAt(p[0], p[1], p[2])] || '');
+  const pose = opts.pose || spec.pose(phantom, lmk, { isBone });
   const W = spec.widthMm, D = spec.depthMm;
   const frame = probeFrame(phantom, pose, W, D);
   const draft = !!opts.draft;
@@ -184,20 +233,22 @@ export function renderUS(ctx, probeId, opts = {}) {
   const g = gaussian(mulberry32(seed));
   let re = new Float32Array(nA * nL), im = new Float32Array(nA * nL);
   for (let i = 0; i < re.length; i++) { const s = Math.sqrt(amp[i]); re[i] = s * g(); im[i] = s * g(); }
-  // specular echoes: impedance steps along the beam (coherent, so added as a real echo)
+  // specular echoes: impedance steps along the beam (coherent, so added as a real echo). The
+  // strength follows the intensity reflection coefficient R^2, so bone and tendon-fat boundaries
+  // stand out and soft-soft boundaries stay faint, and falls with the angle between the interface
+  // normal and the beam (cos^4, normal from a smoothed impedance field)
+  const impS = axialBlur(imp, nL, nA, 0.12 / da);
+  for (let r = 0; r < nA; r++) lateralBlurRow(impS, r, nL, 0.12 / dl);
   const spec2 = new Float32Array(nA * nL);
-  for (let r = 1; r < nA; r++) for (let c = 0; c < nL; c++) {
+  for (let r = 1; r < nA - 1; r++) for (let c = 1; c < nL - 1; c++) {
     const i = r * nL + c;
     const z1 = imp[i - nL], z2 = imp[i];
     if (z1 === z2) continue;
     const R = (z2 - z1) / (z2 + z1);
-    // specular strength depends on how flat the interface is to the beam: compare with lateral step
-    const zl = c > 0 ? imp[i - 1] : z2, zr = c < nL - 1 ? imp[i + 1] : z2;
-    const latStep = Math.abs(zr - zl) * 0.5;
-    const ax = Math.abs(z2 - z1);
-    const flat = ax / (ax + latStep + 1e-6);
-    // amplitude reflection coefficient; oblique interfaces return little to the probe
-    spec2[i] = Math.abs(R) * flat * flat * (spec.specularGain ?? 70);
+    const gx = (impS[i + 1] - impS[i - 1]) / (2 * dl), gz = (impS[i + nL] - impS[i - nL]) / (2 * da);
+    const cos = Math.abs(gz) / (Math.hypot(gx, gz) + 1e-9);
+    const flat = cos * cos * cos * cos;
+    spec2[i] = R * R * flat * (spec.specularGain ?? 140);
   }
   // PSF: axial sigma ~0.07 mm; lateral sigma narrowest at the focus
   const sa = 0.07 / da;
@@ -215,7 +266,7 @@ export function renderUS(ctx, probeId, opts = {}) {
   // envelope, attenuation (round trip), TGC, focal gain
   const env = new Float32Array(nA * nL);
   const npPerMm = (F_MHZ / 8.686) / 10; // per (dB/cm/MHz) -> Np/mm
-  const tgcAlpha = 0.75 * npPerMm; // compensates average soft tissue
+  const tgcAlpha = 0.9 * npPerMm; // compensates average soft tissue
   for (let c = 0; c < nL; c++) {
     let A = 0;
     for (let r = 0; r < nA; r++) {
@@ -269,7 +320,7 @@ export function renderUS(ctx, probeId, opts = {}) {
   /** model point -> canvas pixel (and out-of-plane distance in mm) */
   const project = (q) => { const [a, d, n] = frame.toPlane(q); return [x0 + (a + W / 2) * scale - 0.5, y0 + d * scale - 0.5, n]; };
   const unproject = (px, py) => frame.at((px + 0.5 - x0) / scale - W / 2, (py + 0.5 - y0) / scale);
-  return { img, w: CW, h: CH, frame, layout, project, unproject, pose, spec, grid: { tis, nA, nL, da, dl } };
+  return { img, w: CW, h: CH, frame, layout, project, unproject, pose, spec, grid: { tis, nA, nL, da, dl, bm } };
 }
 
 function axialBlur(a, nL, nA, s) {

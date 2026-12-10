@@ -55,20 +55,19 @@ export function samplePlane(plane, field, { thickMm = 1, nThick = 3, ss = 1, yTo
   return out;
 }
 
-/** Above the top of the phantom the leg is extended by mirror-repeating its top 24 mm, so the
- *  extension carries texture instead of streaks. */
-export const FOLD_MM = 24;
+/** Above the top of the phantom the leg is extended as a prism: the top cross-section (4 mm below
+ *  the cut, where the tibia and fibula are diaphyseal tubes of cortex and fatty marrow without
+ *  trabecular texture) is repeated upwards. A mirror-repeat of a slab was tried and left periodic
+ *  bands and skin ticks wherever the slab was not exactly prismatic. */
+export const FOLD_MM = 0;
 export function foldY(y, yTop) {
-  if (y <= yTop) return y;
-  const P = FOLD_MM * MM;
-  const m = (y - yTop) % (2 * P);
-  return yTop - (m < P ? m : 2 * P - m);
+  return y <= yTop ? y : yTop;
 }
 
 /** Top of the phantom usable for extrusion (a few mm below the cut). */
 export function extrusionTop(vol) {
-  // 10 mm below the top: clear of the rounded caps where the phantom closes the leg bones
-  return vol.origin[1] + vol.occupied.hi[1] * vol.h - 10 * MM;
+  // 4 mm below the top: clear of the skin cap that closes the leg (the bones end flat)
+  return vol.origin[1] + vol.occupied.hi[1] * vol.h - 4 * MM;
 }
 
 /**

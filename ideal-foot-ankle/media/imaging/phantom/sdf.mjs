@@ -620,7 +620,14 @@ export class Hull {
       G = Math.sqrt(G);
       if (G > 1e-9) {
         const de = (f - 1) / G;
-        if (de > d) d = smax(d, de, k * 0.5);
+        // where the rounded section cuts inside the silhouettes, blend it in with a fillet that
+        // fades to nothing as de approaches d: a plain smax applied only when de > d jumped by
+        // k / 8 at de = d, leaving a step of about half a millimetre along the line where the
+        // section meets a silhouette (seen as a step in the plantar cortex of the calcaneus)
+        if (de > d) {
+          const t = (de - d) / (k * 0.5);
+          d = t >= 1 ? de : de + (1 - t) * (1 - t) * t * k * 0.125;
+        }
       }
       return d / s;
     }
@@ -698,11 +705,20 @@ export class Loft2 {
     if (ds === 0) return (e - 1) * rm;
     const c = ds < 0 ? this.capA || rm : this.capB || rm;
     const q = ds / c;
+    let rc = rm;
     if (c < rm) {
       const aq = q < 0 ? -q : q;
-      rm += (c - rm) * (aq < 1 ? aq : 1);
+      rc += (c - rm) * (aq < 1 ? aq : 1);
     }
-    return (Math.sqrt(e * e + q * q) - 1) * rm;
+    const dCap = (Math.sqrt(e * e + q * q) - 1) * rc;
+    // radially outside the section (e > 1) the nearest surface is the rim of the end, not the cap:
+    // a short cap's axial radius would otherwise shrink the distance there, leaving a thin slab of
+    // underestimated distance behind the end (offset surfaces such as the toe skin cover turned it
+    // into fins of skin reaching down to the floor)
+    if (e <= 1 || c >= rm) return dCap;
+    const dRim = Math.sqrt((e - 1) * rm * (e - 1) * rm + ds * ds);
+    const w = e >= 1.6 ? 1 : (e - 1) / 0.6;
+    return dCap + (dRim - dCap) * w * w * (3 - 2 * w);
   }
 }
 

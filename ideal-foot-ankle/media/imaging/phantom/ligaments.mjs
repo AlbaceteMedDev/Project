@@ -53,11 +53,13 @@ export function buildLigaments(A, ctx) {
 
   /* ---------- syndesmosis ---------- */
   L('anterior-inferior-tibiofibular-ligament', 'Anterior inferior tibiofibular ligament', {
-    r: [1.3, 5.5], up: [0, 0, 1],
+    // from the anterolateral (Chaput) tubercle around its lateral edge, down and back to the
+    // anterior tubercle of the fibula
+    r: [1.3, 5.5], up: [-0.7, 0, 0.7],
     path: [
-      P(probe('tibia', lm('tibiaAnteriorTubercle', [3, 2, -3]), [0, 0, 1], 0.4)),
-      P(lm({ mix: ['tibiaAnteriorTubercle', 'fibulaAnteriorTubercle', 0.55], off: [0, -3, 1.6] })),
-      P(probe('fibula', lm('fibulaAnteriorTubercle', [2, -6, -3]), [-0.3, 0, 1], 0.3)),
+      P(probe('tibia', lm('tibiaAnteriorTubercle', [-2, 1, -3]), [-0.6, 0, 0.8], 0.6)),
+      P(lm('fibulaAnteriorTubercle', [-2, 1, 7.5])),
+      P(probe('fibula', lm('fibulaAnteriorTubercle', [2, -4, -3]), [-0.5, 0, 1], 0.4)),
     ],
   });
   L('posterior-inferior-tibiofibular-ligament', 'Posterior inferior tibiofibular ligament', {
@@ -88,7 +90,7 @@ export function buildLigaments(A, ctx) {
   });
   C('deep-anterior-tibiotalar-ligament', 'Deep anterior tibiotalar ligament', {
     r: [1.6, 2.4], up: [0, 0, 1],
-    path: [P(probe('tibia', lm(mmt, [-5, 3, 5]), [0, 0, 1], -0.8)), P(probe('talus', lm('talarHead', [0, 6, -17]), [1, 0, 0], -0.8))],
+    path: [P(probe('tibia', lm(mmt, [-5, 3, 5]), [0, 0, 1], 0.1)), P(probe('talus', lm('talarHead', [0, 6, -17]), [1, 0, 0], 0.4))],
   });
   C('deep-posterior-tibiotalar-ligament', 'Deep posterior tibiotalar ligament', {
     r: [3.4, 4.2], up: [0, 1, 0],
@@ -176,8 +178,8 @@ export function buildLigaments(A, ctx) {
       L(id, `Collateral ligament, metatarsophalangeal joint ${n}, ${side}`, {
         r: [0.8, n === 1 ? 2.6 : 1.8], up: [s, 0, 0],
         path: [
-          P(probe(`metatarsal${n}`, lm(`metatarsalHead${n}`, [0, 1.5, -2.5]), [s, 0, 0], 0.4)),
-          P(probe(`phalanxProximal${n}`, lm(`phalanxProximal${n}.base`, [0, -1.5, 2.5]), [s, 0, 0], 0.4)),
+          P(probe(`metatarsal${n}`, lm(`metatarsalHead${n}`, [0, 1.5, -2.5]), [s, 0, 0], n === 1 ? 0.8 : 0.4)),
+          P(probe(`phalanxProximal${n}`, lm(`phalanxProximal${n}.base`, [0, -1.5, 2.5]), [s, 0, 0], n === 1 ? 0.6 : 0.4)),
         ],
       });
     }
@@ -221,8 +223,8 @@ export function buildLigaments(A, ctx) {
     path: [P(lm('medialCalcanealTubercle', [6.5, 4, 2])), P({ within: lm('navicularTuberosity', [-4, -26, -30]), minDepth: 3.6 }), P({ within: lm('medialCuneiformPlantarMedial', [-2, -17, -6]), minDepth: 3.6 }), P({ within: lm('metatarsalHead1', [4, -16, -24]), minDepth: 3.6 }, [0.5, 5])],
   });
   F('plantar-aponeurosis-lateral-part', 'Plantar aponeurosis, lateral part (lateral cord)', {
-    r: [1.0, 4.5], up: [-0.4, 1, 0],
-    path: [P(probe('calcaneus', lm('lateralCalcanealTubercle', [2, 5, 0]), [-0.3, -1, 0], 1.0)), P({ within: lm('lateralCalcanealTubercle', [-2, -6, 30]), minDepth: 4.6 }), P({ within: lm('fifthMetatarsalStyloid', [6, -15, -18]), minDepth: 4.6 }), P({ within: lm('fifthMetatarsalStyloid', [3, -4, -1]), minDepth: 3 }, [0.9, 3])],
+    r: [1.0, 4.5], up: [-0.55, 1, 0],
+    path: [P(probe('calcaneus', lm('lateralCalcanealTubercle', [2, 5, 0]), [-0.3, -1, 0], 1.0)), P({ within: lm('lateralCalcanealTubercle', [-1.5, -6, 30]), minDepth: 5.2 }), P({ within: lm('fifthMetatarsalStyloid', [4, -13, -19.4]), minDepth: 5.0 }), P({ within: lm('fifthMetatarsalStyloid', [0.9, -1.9, -2.4]), minDepth: 3 }, [0.9, 3])],
   });
 
   /* ---------- retinacula and the crural fascia: sheets just under the subcutaneous fat ---------- */

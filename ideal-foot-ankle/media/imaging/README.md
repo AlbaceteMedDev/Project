@@ -64,8 +64,10 @@ from the floor, z from the back of the heel (0) to the hallux tip (1).
 - Views: foot DP (15° cranial), foot lateral, foot medial oblique 35°, ankle AP, mortise
   (15-20° internal rotation from the malleoli), ankle lateral, sesamoid axial, calcaneal axial
   (Harris, 45°).
-- Display: DP and AP as if facing the patient (hallux and medial malleolus on the viewer's right),
-  laterals mediolateral with anterior to the viewer's left, sesamoid axial dorsal up.
+- Display: as seen from the tube, as on a standard film. Right foot: DP, oblique and calcaneal axial
+  with the toes up and the hallux on the viewer's left; ankle AP and mortise as if facing the patient
+  (medial malleolus on the viewer's right); laterals mediolateral with anterior to the viewer's left;
+  sesamoid axial seen from the toes, dorsal up.
 
 ### CT (`modalities/ct.mjs`)
 
