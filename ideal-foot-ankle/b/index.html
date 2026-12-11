@@ -25,6 +25,7 @@
       <a href="#finder">Where it hurts</a>
       <a href="#team">Doctors</a>
       <a href="#reviews">Reviews</a>
+      <a href="#insurance">Insurance</a>
       <a href="#offices">Offices</a>
     </nav>
     <div class="top-actions">
@@ -35,7 +36,7 @@
     </div>
   </div>
   <nav class="mnav" id="mnav" aria-label="Mobile" hidden>
-    <a href="#services">Services</a><a href="#finder">Where it hurts</a><a href="#team">Doctors</a><a href="#reviews">Reviews</a><a href="#offices">Offices</a><a href="#book">Book a visit</a>
+    <a href="#services">Services</a><a href="#finder">Where it hurts</a><a href="#team">Doctors</a><a href="#reviews">Reviews</a><a href="#insurance">Insurance</a><a href="#offices">Offices</a><a href="#book">Book a visit</a>
   </nav>
   <div class="progress" aria-hidden="true"><i id="progress"></i></div>
 </header>
@@ -47,7 +48,7 @@
   <div class="hero-slides" id="heroSlides">
     <figure class="scene is-on" data-label="Movement &amp; mobility">
       <img src="../assets/photos/trail.jpg" alt="" width="1344" height="752">
-      <video muted playsinline preload="none" data-src="../assets/video/trail.mp4" aria-hidden="true"></video>
+      <video muted loop playsinline preload="none" data-src="../assets/video/trail.mp4" aria-hidden="true"></video>
     </figure>
     <figure class="scene" data-label="Every day walking">
       <img src="../assets/photos/couple.jpg" alt="" width="1344" height="752" loading="lazy" style="object-position:30% 50%">
@@ -64,9 +65,18 @@
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
 
+  <div class="wrap hero-bar">
+    <div class="hero-dots" id="heroDots" role="group" aria-label="Choose a scene"></div>
+    <div class="hero-ctrl">
+      <button class="round" id="heroPause" type="button" aria-pressed="false"><span class="sr" id="heroPauseLbl">Pause scenes</span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8 5.5 19 12 8 18.5z"/></svg></button>
+      <button class="round" id="heroPrev" type="button"><span class="sr">Previous scene</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+      <button class="round" id="heroNext" type="button"><span class="sr">Next scene</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+
   <div class="wrap hero-main">
     <div class="hero-copy">
-      <p class="eyebrow eyebrow-light">Foot &amp; ankle specialists · Queens · Long Island · Manhattan</p>
+      <p class="eyebrow eyebrow-light"><span><span class="eb-kind">Foot &amp; ankle specialists · </span>Queens · Long Island · Manhattan</span></p>
       <div class="hero-lines" id="heroLines">
         <h1 class="hero-title"><span class="ln">Move better.</span> <em class="ln">Live fully.</em></h1>
       </div>
@@ -79,27 +89,20 @@
           <button class="ask-go" type="submit"><span class="sr">Show my guide</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
         </div>
         <ul class="ask-list" id="askList" role="listbox" aria-label="Suggestions" hidden></ul>
+        <p class="no-match" id="askNone" role="status"></p>
       </form>
       <div class="intents" id="intents" role="group" aria-label="Common reasons for a visit">
         <button type="button" data-intent="heel">Heel pain</button>
+        <button type="button" data-intent="ankle">Sprain or sports injury</button>
         <button type="button" data-intent="bunion">Bunion</button>
         <button type="button" data-intent="nails">Ingrown or thick nails</button>
-        <button type="button" data-intent="ankle">Sprain or sports injury</button>
         <button type="button" data-intent="ball">Ball-of-foot pain</button>
         <button type="button" data-intent="skin">Diabetic &amp; nerve care</button>
       </div>
+      <button class="intents-more" id="intentsMore" type="button" aria-expanded="false" aria-controls="intents">More<span class="sr"> reasons for a visit</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
     </div>
 
     <aside class="guide" id="guide" aria-labelledby="guideTitle" hidden></aside>
-  </div>
-
-  <div class="wrap hero-bar">
-    <div class="hero-dots" id="heroDots" role="group" aria-label="Choose a scene"></div>
-    <div class="hero-ctrl">
-      <button class="round" id="heroPause" type="button" aria-pressed="false"><span class="sr" id="heroPauseLbl">Pause scenes</span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8 5.5 19 12 8 18.5z"/></svg></button>
-      <button class="round" id="heroPrev" type="button"><span class="sr">Previous scene</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
-      <button class="round" id="heroNext" type="button"><span class="sr">Next scene</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-    </div>
   </div>
 </section>
 
@@ -114,34 +117,38 @@
     <ol class="truth-list">
       <li class="truth truth-lead reveal">
         <p class="truth-n">30.5<small>%</small></p>
+        <div class="truth-bars" aria-hidden="true">
+          <p class="tb"><span class="tb-l">Diabetic foot ulcer, <span>five-year death rate</span></span><span class="tb-t"><i style="width:30.5%"></i></span><b>30.5%</b></p>
+          <p class="tb"><span class="tb-l">Cancer, pooled <span>five-year death rate</span></span><span class="tb-t"><i style="width:31%"></i></span><b>31%</b></p>
+        </div>
         <div class="truth-body">
           <h3>A diabetic foot wound is about as deadly as cancer.</h3>
           <p>30.5% of people with a diabetic foot ulcer die within five years. The pooled five-year death rate for cancer is 31%.<sup><a href="#fn4">4</a></sup> In one study, 84% of diabetes-related amputations began with a foot sore.<sup><a href="#fn5">5</a></sup></p>
-          <a class="truth-go" href="#finder" data-goto-zone="skin">Read: diabetic foot care <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a class="truth-go" href="#finder" data-goto-zone="skin"><span>See how we treat diabetic feet<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         </div>
       </li>
       <li class="truth reveal">
-        <p class="truth-n">1<small> in </small>2</p>
+        <p class="truth-n">1<small> in </small>2 <span class="truth-fig" aria-hidden="true"><i></i><i></i></span></p>
         <div class="truth-body">
           <h3>Nearly half of first ankle sprains still hurt three months later.</h3>
           <p>48.6% still had pain at three months, and 15.8% sprained the same ankle again within a year.<sup><a href="#fn6">6</a></sup></p>
-          <a class="truth-go" href="#finder" data-goto-zone="ankle">Read: ankle sprains <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a class="truth-go" href="#finder" data-goto-zone="ankle"><span>See how we treat ankle sprains<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         </div>
       </li>
       <li class="truth reveal">
-        <p class="truth-n">1<small> in </small>3</p>
+        <p class="truth-n">1<small> in </small>3 <span class="truth-fig" aria-hidden="true"><i></i><i></i><i></i></span></p>
         <div class="truth-body">
           <h3>More than a third of adults over 65 have a bunion.</h3>
           <p>35.7% of people over 65 and 23% of adults aged 18 to 65. Women are more than twice as likely as men.<sup><a href="#fn7">7</a></sup></p>
-          <a class="truth-go" href="#finder" data-goto-zone="bunion">Read: bunions <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a class="truth-go" href="#finder" data-goto-zone="bunion"><span>See how we treat bunions<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         </div>
       </li>
       <li class="truth reveal">
-        <p class="truth-n">1<small> in </small>4</p>
+        <p class="truth-n">1<small> in </small>4 <span class="truth-fig" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p>
         <div class="truth-body">
           <h3>A quarter of adults over 45 live with frequent foot pain.</h3>
           <p>24% have frequent foot pain, and about two-thirds of them say it limits part of daily life.<sup><a href="#fn8">8</a></sup></p>
-          <a class="truth-go" href="#finder" data-goto-zone="heel">Read: heel and arch pain <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a class="truth-go" href="#finder" data-goto-zone="heel"><span>See how we treat heel and arch pain<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         </div>
       </li>
     </ol>
@@ -216,9 +223,8 @@
 <section class="sec finder bg-photo" id="finder" aria-labelledby="finderTitle" style="--img:url(../assets/photos/couple.jpg)">
   <div class="wrap">
     <div class="finder-head">
-      <span class="finder-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span>
       <div>
-        <p class="eyebrow">Care finder</p>
+        <p class="eyebrow"><span class="finder-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path class="n" d="M12 5.2 14.4 12H9.6z"/><path d="M9.6 12 12 18.8 14.4 12"/></svg></span>Care finder</p>
         <h2 id="finderTitle" class="h-display" data-split>Where does it <em>hurt?</em></h2>
         <p class="muted">Tap a glowing spot on the foot or choose from the list. You'll see what it could be and how we treat it. A guide, not a diagnosis.</p>
       </div>
@@ -244,7 +250,7 @@
             <input type="range" id="gaitPhase" min="0" max="100" value="0" step="1">
           </div>
         </div>
-        <p class="foot-cap" id="footCap">Sole of the right foot. The big toe is on the inner side.</p>
+        <p class="foot-cap" id="footCap">Sole of the right foot. <span class="cap-x">The big toe is on the inner side.</span></p>
       </div>
       <div class="zone-list" id="zoneList" role="group" aria-label="Areas of the foot"></div>
       <div class="zone-panel" id="zonePanel" aria-live="polite">
@@ -263,7 +269,7 @@
       <ol class="steps">
         <li><span class="n">01</span><div><h3>We listen and examine</h3><p>Your podiatrist asks about your pain, activity and goals, then looks at how you walk.</p></div></li>
         <li><span class="n">02</span><div><h3>Imaging in the office</h3><p>Digital X-ray and ultrasound on site, so a fracture or tendon tear can be confirmed the same day.</p></div></li>
-        <li><span class="n">03</span><div><h3>Gentle options first</h3><p>Orthotics, taping, laser, shockwave or injections. Early care can prevent surgery.</p></div></li>
+        <li><span class="n">03</span><div><h3>Gentle options first</h3><p>Orthotics, taping, laser, shockwave or injections.</p></div></li>
         <li><span class="n">04</span><div><h3>Surgery only if needed</h3><p>Minimally invasive procedures through small incisions, with a clear recovery plan.</p></div></li>
       </ol>
     </div>
@@ -279,7 +285,7 @@
         <p class="eyebrow">Our practice</p>
         <h2 id="teamTitle" class="h-display" data-split>Meet your <em>care team.</em></h2>
       </div>
-      <p class="team-lede">Four podiatrists who take the time to listen. All trained at the New York College of Podiatric Medicine, with residencies at NewYork-Presbyterian and Lenox Hill hospitals.</p>
+      <p class="team-lede">Four podiatrists who take the time to listen. All four earned their degrees at the New York College of Podiatric Medicine.</p>
     </div>
     <p class="swipe-hint" aria-hidden="true">Swipe to meet all four →</p>
     <ul class="docs" id="docs"></ul>
@@ -294,16 +300,18 @@
         <p class="eyebrow">Patient stories</p>
         <h2 id="revTitle" class="h-display" data-split>In their <em>words.</em></h2>
       </div>
-      <p class="stars-line"><span class="stars" aria-hidden="true">★★★★★</span> More than 325 five-star reviews<sup><a href="#fn1">1</a></sup></p>
+      <div class="rev-proof">
+        <p class="stars-line"><span class="stars" aria-hidden="true">★★★★★</span> More than 325 five-star reviews<sup><a href="#fn1">1</a></sup></p>
+        <a class="link-arrow" href="https://maps.google.com/?cid=10902136101865305212" target="_blank" rel="noopener">All reviews on Google<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+      </div>
     </div>
     <div class="quote-stage">
-      <blockquote class="quote" id="quote"><p id="quoteText"></p><footer id="quoteName"></footer></blockquote>
       <div class="quote-ctrl">
         <span class="quote-count" id="quoteCount" aria-live="polite"></span>
         <button class="round round-ink" id="qPrev" type="button"><span class="sr">Previous review</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
         <button class="round round-ink" id="qNext" type="button"><span class="sr">Next review</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-        <a class="link-arrow" href="https://maps.google.com/?cid=10902136101865305212" target="_blank" rel="noopener">All reviews on Google<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
       </div>
+      <blockquote class="quote" id="quote"><p id="quoteText"></p><footer id="quoteName"></footer></blockquote>
     </div>
   </div>
 </section>
@@ -314,9 +322,12 @@
     <div>
       <p class="eyebrow">Insurance</p>
       <h2 id="insTitle" class="h-display" data-split>Is my plan <em>accepted?</em></h2>
-      <label class="ins-label" for="insInput">Type your insurance plan</label>
+      <label class="ins-label" for="insInput">Type your insurance plan, or choose it from the list</label>
       <input class="ins-input" id="insInput" type="text" placeholder="For example: Aetna, Medicare, 1199" autocomplete="off" aria-describedby="insResult">
-      <p class="ins-result" id="insResult" role="status"></p>
+      <div class="ins-card" id="insCard">
+        <p class="ins-result" id="insResult" role="status" tabindex="-1"></p>
+        <div class="ins-next" id="insNext"></div>
+      </div>
     </div>
     <div>
       <ul class="ins-chips" id="insChips" aria-label="Accepted insurance plans"></ul>
@@ -394,7 +405,7 @@
 </footer>
 
 <nav class="dock" aria-label="Quick actions">
-  <a href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</a>
+  <a class="dock-call" id="dockCall" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call <small id="dockOffice" hidden></small><span class="sr" id="dockNum"></span></a>
   <a href="#finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Find care</a>
   <a class="dock-book" href="#book">Book a visit</a>
 </nav>
@@ -412,8 +423,10 @@
     <label class="sr" for="palInput">Search symptoms, treatments, doctors, offices or insurance</label>
     <input id="palInput" type="text" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list" placeholder="Search symptoms, treatments, doctors, offices…">
     <kbd>Esc</kbd>
+    <button class="round round-ink pal-x" id="palClose" type="button"><span class="sr">Close search</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </form>
   <ul class="pal-list" id="palList" role="listbox" aria-label="Results"></ul>
+  <p class="no-match" id="palNone" role="status"></p>
   <p class="pal-foot">↑ ↓ to move · Enter to open · Esc to close</p>
 </dialog>
 
