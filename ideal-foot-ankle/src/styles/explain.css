@@ -244,13 +244,15 @@
   (labels, lettered keys and numbered markers) are never faded: they are either drawn in full or not at
   all, with no step between, and where motion plays they leave and arrive by a wipe or by size
   (Explainer.astro), the old before the new, so two sets of words never sit on top of each other. The
-  other state's words are out of the pointer's reach as well.
+  other state's words are out of the pointer's reach as well. The shapes fade and move only during a
+  change the reader watches (data-switched, set by the script with the change); any other change of
+  state, and the start, are drawn at once.
 */
-.xp-svg .only-a,
-.xp-svg .only-b {
+.xp[data-switched] .xp-svg .only-a,
+.xp[data-switched] .xp-svg .only-b {
   transition: opacity 0.6s ease;
 }
-.xp-svg :is(.x-label, .x-mark, .x-key):is(.only-a, .only-b) {
+.xp[data-switched] .xp-svg :is(.x-label, .x-mark, .x-key):is(.only-a, .only-b) {
   transition: none;
 }
 .xp[data-state='a'] .only-b,
@@ -287,6 +289,8 @@
 }
 .xp-svg .x-move {
   transform-box: view-box;
+}
+.xp[data-switched] .xp-svg .x-move {
   transition: transform 1.1s cubic-bezier(0.6, 0, 0.2, 1);
 }
 .xp[data-state='b'] .x-move,
@@ -336,9 +340,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .xp-svg .only-a,
-  .xp-svg .only-b,
-  .xp-svg .x-move {
+  .xp[data-switched] .xp-svg .only-a,
+  .xp[data-switched] .xp-svg .only-b,
+  .xp[data-switched] .xp-svg .x-move {
     transition: none;
   }
 }
@@ -428,7 +432,7 @@
     overflow: clip;
   }
 
-  /* In the first window: quick, and started by the first paint. */
+  /* In the first window: quick, started by the first paint, and over with the sweep (0.5s in all). */
   html.js:not([data-fx='off']) .xp[data-first]:not([data-past]) :is(.xp__wide, .xp__tall) {
     --scan-dur: 0.5s;
   }
@@ -440,7 +444,7 @@
   html.js:not([data-fx='off']) .xp[data-first]:not([data-past]) :is(.xp__wide, .xp__tall)::after {
     animation:
       xp-scan-beam var(--scan-dur) var(--ease-scan) backwards,
-      xp-scan-out 0.2s linear calc(var(--scan-dur) - 0.12s) backwards;
+      xp-scan-out 0.15s linear calc(var(--scan-dur) - 0.15s) backwards;
   }
 
   /* A frame is its own again once its scan is over ("done"). */
