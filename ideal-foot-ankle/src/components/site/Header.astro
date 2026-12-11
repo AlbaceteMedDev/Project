@@ -138,9 +138,9 @@ const { overStage = pathname === '/' } = Astro.props;
     margin-inline-end: auto;
   }
 
-  /* A logo tile fills the bar but for half a rem above and below it (48 to 60px). */
-  .site-header :global(.logo--tile) {
-    --logo-tile-h: calc(var(--header-h) - 1rem);
+  /* A logo file for every surface fills the bar but for 10px above and below it (44 to 56px). */
+  .site-header :global(.logo--plain) {
+    --logo-plain-h: calc(var(--header-h) - 1.25rem);
   }
 
   /* ---- links ---- */

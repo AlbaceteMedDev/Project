@@ -1,6 +1,6 @@
 ---
 /**
- * Footer. A dark stage in both colour schemes. In order: the logo (on its white plate, or as a tile) with the practice
+ * Footer. A dark stage in both colour schemes. In order: the logo (on its white plate, or on the stage itself) with the practice
  * name line; the three offices with address and tap-to-call number; the site navigation (the
  * no-JavaScript target of the header's Menu control, id="footer-nav") in three columns; the plans the
  * practice lists with the confirm sentence; preferences; the illustration, lifestyle and educational
@@ -267,9 +267,9 @@ const aliases = otherAliases.length > 0 ? `${[firstAlias, ...otherAliases.slice(
     justify-items: start;
   }
 
-  /* A logo tile is set a little larger here than in the bar. */
-  .footer__brand :global(.logo--tile) {
-    --logo-tile-h: 4.5rem;
+  /* A logo file for every surface is set a little larger here than in the bar (56px). */
+  .footer__brand :global(.logo--plain) {
+    --logo-plain-h: 3.5rem;
   }
 
   .footer__about {

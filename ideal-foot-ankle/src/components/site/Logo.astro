@@ -3,15 +3,14 @@
  * Logo. The practice's own logo, shown unchanged, or its name in plain text until the file arrives.
  * This is the only component that draws the logo. See src/assets/brand/README.md for the files.
  *
- * At build time ./logo.ts looks in src/assets/brand/ for logo.svg, then logo.png, and for an optional
- * logo-on-dark.svg or logo-on-dark.png.
+ * At build time ./logo.ts looks in src/assets/brand/ for logo-any.svg or .png, then logo.svg, then
+ * logo.png, and for an optional logo-on-dark.svg or logo-on-dark.png.
  *   With a file      The file is served as it is: no resizing service, no filter, no recolouring. On a
  *                    dark surface it sits on a white rounded plate, unless an on-dark file exists, which
  *                    is then shown instead with no plate.
- *   Tile             When the only file is the on-dark one (it is drawn on its own dark background), it
- *                    is shown as it is on every surface: a tile with rounded corners and no plate. Its
- *                    height includes the file's own margin, so it is set taller: --logo-tile-h, else
- *                    1.5 times the height prop.
+ *   Every surface    A logo-any file (it reads on light and dark alike), or an on-dark file with no
+ *                    main file, is shown as it is on every surface, with no plate behind it. A parent
+ *                    may set its height with --logo-plain-h, else the height prop applies.
  *   Without a file   The practice name as text in the interface font, weight 700. No drawn mark.
  *
  * Props
@@ -29,7 +28,7 @@
  */
 import type { ImageMetadata } from 'astro';
 import { practice } from '../../data/practice';
-import { logoFile as file, logoOnDarkFile as onDark, logoIsTile as tile } from './logo';
+import { logoFile as file, logoOnDarkFile as onDark, logoOnEverySurface as plain } from './logo';
 
 interface Props {
   surface?: 'auto' | 'light' | 'dark';
@@ -49,7 +48,7 @@ const size = (image: ImageMetadata) => ({ width: image.width, height: image.heig
 
 {
   file ? (
-    <Tag class:list={['logo', 'logo--file', onDark && 'logo--has-on-dark', tile && 'logo--tile', className]} data-surface={surface} style={`--logo-h-set:${height / 16}rem`} {...linkProps}>
+    <Tag class:list={['logo', 'logo--file', onDark && 'logo--has-on-dark', plain && 'logo--plain', className]} data-surface={surface} style={`--logo-h-set:${height / 16}rem`} {...linkProps}>
       <span class="logo__plate">
         <img class="logo__img logo__img--main" src={file.src} {...size(file)} alt={practice.name} decoding="async" />
         {onDark && <img class="logo__img logo__img--on-dark" src={onDark.src} {...size(onDark)} alt={practice.name} decoding="async" />}
@@ -110,18 +109,16 @@ const size = (image: ImageMetadata) => ({ width: image.width, height: image.heig
   }
 
   /*
-    A tile: the file brings its own dark background, so there is never a plate, and it is set taller
-    because its height includes that background's margin. Its corners stay square: the file is shown
-    whole, as supplied (src/assets/brand/README.md).
+    On every surface: one file that reads on light and dark alike, so there is never a plate.
   */
-  .logo--tile .logo__plate {
+  .logo--plain .logo__plate {
     padding: 0;
     margin-inline-start: 0;
     background: none !important;
   }
 
-  .logo--tile .logo__img {
-    height: var(--logo-tile-h, calc(var(--logo-h-set) * 1.5));
+  .logo--plain .logo__img {
+    height: var(--logo-plain-h, var(--logo-h-set));
   }
 
   /*
