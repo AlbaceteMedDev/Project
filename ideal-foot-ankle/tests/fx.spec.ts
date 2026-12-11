@@ -291,40 +291,19 @@ test.describe('one shot', () => {
     }
   });
 
-  test('a counted figure ends at exactly the number in the markup', async ({ page, request }) => {
-    const html = await (await request.get('/')).text();
-    const inMarkup = [...html.matchAll(/<[^>]*\bdata-fx-count\b[^>]*>\s*([^<]*?)\s*</g)].map((m) => m[1]);
-    expect(inMarkup.length, 'the home page counts figures').toBeGreaterThan(0);
-    for (const text of inMarkup) expect(text, 'a counted figure is a whole number').toMatch(/^\d+$/);
-
+  test('a figure shows the number in the markup and never changes it', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
-    const figures = page.locator('[data-fx-count]');
-    expect(await figures.allTextContents().then((all) => all.map((t) => t.trim()))).toEqual(inMarkup);
-    await figures.first().scrollIntoViewIfNeeded();
-    // While it counts, what is shown is always a whole number no larger than the real one.
-    const seen: string[] = [];
-    for (let i = 0; i < 12; i += 1) {
-      seen.push(...(await figures.allTextContents()).map((t) => t.trim()));
-      await page.waitForTimeout(60);
-    }
-    for (const text of seen) expect(text).toMatch(/^\d+$/);
-    await expect.poll(() => figures.allTextContents().then((all) => all.map((t) => t.trim())), { timeout: 4000 }).toEqual(inMarkup);
-    await page.waitForTimeout(1200);
-    expect((await figures.allTextContents()).map((t) => t.trim())).toEqual(inMarkup);
-  });
-
-  test('with reduced motion a counted figure never changes', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/', { waitUntil: 'load' });
-    const figures = page.locator('[data-fx-count]');
+    const figures = page.locator('.figure__num');
+    expect(await figures.count(), 'the home page has figures').toBeGreaterThan(0);
     const before = await figures.allTextContents();
+    for (const text of before) expect(text.trim()).not.toBe('');
     await page.evaluate(() => {
-      const node = document.querySelector('[data-fx-count]')!;
       (window as unknown as { __changes: number }).__changes = 0;
-      new MutationObserver((list) => ((window as unknown as { __changes: number }).__changes += list.length)).observe(node, { childList: true, characterData: true, subtree: true });
+      const observer = new MutationObserver((list) => ((window as unknown as { __changes: number }).__changes += list.length));
+      for (const node of document.querySelectorAll('.figure__num')) observer.observe(node, { childList: true, characterData: true, subtree: true });
     });
     await figures.first().scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1500);
     expect(await figures.allTextContents()).toEqual(before);
     expect(await page.evaluate(() => (window as unknown as { __changes: number }).__changes)).toBe(0);
   });

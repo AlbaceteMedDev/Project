@@ -47,8 +47,8 @@
     pinned to the top left corner of the travelling box; titles differ in length from page to page.
   */
   ::view-transition-group(page-title) {
-    animation-duration: 0.5s;
-    animation-timing-function: var(--ease-out);
+    animation-duration: 0.36s;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
   }
 
   ::view-transition-old(page-title),
@@ -60,14 +60,14 @@
 
   ::view-transition-old(page-title) {
     animation:
-      0.18s linear both vt-out,
-      0.5s var(--ease-out) both vt-title-old;
+      0.1s linear both vt-out,
+      0.36s cubic-bezier(0.65, 0, 0.35, 1) both vt-title-old;
   }
 
   ::view-transition-new(page-title) {
     animation:
-      0.18s linear both vt-in,
-      0.5s var(--ease-out) both vt-title-new;
+      0.1s linear both vt-in,
+      0.36s cubic-bezier(0.65, 0, 0.35, 1) both vt-title-new;
   }
 }
 
@@ -169,8 +169,9 @@
   }
 
   /*
-    Scan. Until the frame is in the window what it holds is not shown and a beam rests at its left edge.
-    Then the beam crosses once and the drawing appears behind it. The look (colours, beam width, timing)
+    Scan. Until the frame is in the window what it holds is shown dimmed and a beam rests at its left
+    edge. Once any of it is in the window the beam crosses, at once and only once, and the drawing
+    brightens behind it. The look (colours, beam width, timing)
     is the one on the service pages' diagrams (components/explain/Explainer.astro). While it waits and
     plays, the frame clips the beam; before and after, the frame is as its own styles make it.
   */
@@ -180,16 +181,21 @@
   }
 
   /*
-    One pixel of what the frame holds stays inside the clip while it waits, under the resting beam: a
-    picture that is clipped away entirely counts as off screen, and a lazy one would not start loading
-    until the scan had begun.
+    While it waits, what the frame holds is shown dimmed, never as an empty frame (and a lazy picture
+    still loads). The mask is twice as wide as the frame plus a little: its left half lets the drawing
+    through whole, its right half at 30%, with a soft edge between. Sliding it from right to left behind
+    the beam brightens the drawing; at its end the frame shows only the whole half.
   */
-  html.js:not([data-fx='off']) [data-fx='scan']:not([data-fx-seen]) > * {
-    clip-path: inset(0 calc(100% - 1px) 0 0);
+  html.js:not([data-fx='off']) [data-fx='scan']:not([data-fx-seen='past'], [data-fx-seen='done']) > * {
+    mask-image: linear-gradient(to right, #000 47.6%, rgb(0 0 0 / 0.3) 52.4%);
+    mask-size: 210% 100%;
+    mask-repeat: no-repeat;
+    mask-position: 100% 0;
   }
 
   html.js:not([data-fx='off']) [data-fx='scan'][data-fx-seen=''] > * {
-    animation: fx-scan-art var(--dur-scan) var(--ease-scan) calc(min(var(--fx-i, 0), 8) * var(--dur-step)) backwards;
+    mask-position: 0 0;
+    animation: fx-scan-art 0.9s cubic-bezier(0.25, 0.6, 0.25, 1) backwards;
   }
 
   /* The beam: a box as wide as the frame whose bright line sits 1rem inside its right edge. */
@@ -220,8 +226,8 @@
 
   html.js:not([data-fx='off']) [data-fx='scan'][data-fx-seen='']::after {
     animation:
-      fx-scan-beam var(--dur-scan) var(--ease-scan) calc(min(var(--fx-i, 0), 8) * var(--dur-step)) backwards,
-      fx-scan-out 0.35s linear calc(var(--dur-scan) - 0.2s + min(var(--fx-i, 0), 8) * var(--dur-step)) backwards;
+      fx-scan-beam 0.9s cubic-bezier(0.25, 0.6, 0.25, 1) backwards,
+      fx-scan-out 0.35s linear 0.7s backwards;
   }
 
   /*
@@ -243,7 +249,7 @@
       z-index: 1;
       border-radius: inherit;
       pointer-events: none;
-      background: radial-gradient(18rem circle at var(--fx-x, 50%) var(--fx-y, 0%), rgb(120 190 255 / 0.1), transparent 70%);
+      background: radial-gradient(18rem circle at var(--fx-x, 50%) var(--fx-y, 0%), rgb(120 190 255 / 0.18), transparent 70%);
       opacity: 0;
       transition: opacity var(--dur) var(--ease);
     }
@@ -265,11 +271,11 @@
 
 @keyframes fx-scan-art {
   from {
-    clip-path: inset(0 100% 0 0);
+    mask-position: 100% 0;
   }
 
   to {
-    clip-path: inset(0 0 0 0);
+    mask-position: 0 0;
   }
 }
 

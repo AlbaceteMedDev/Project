@@ -146,6 +146,10 @@ const spot = (variant: 'feature' | 'compact') => {
     connectedCallback() {
       const fig = this.querySelector<HTMLElement>('.xp');
       if (!fig || fig.dataset.live) return;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Where the diagram plays, it starts in state a. The state goes on before data-live, so no style is
+      // ever worked out with data-live and no state (which draws state b) and nothing starts to fade.
+      if (!still && 'IntersectionObserver' in window) fig.dataset.state = 'a';
       fig.dataset.live = 'true';
       const buttons = [...fig.querySelectorAll<HTMLButtonElement>('[data-set]')];
       const notes = fig.querySelector<HTMLElement>('.xp__notes');
@@ -176,7 +180,6 @@ const spot = (variant: 'feature' | 'compact') => {
           change(b.dataset.set!);
         });
       this.pair(fig);
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (still || !('IntersectionObserver' in window)) {
         fig.toggleAttribute('data-inview', true);
         return;
@@ -418,7 +421,7 @@ const spot = (variant: 'feature' | 'compact') => {
     A key drawn in the other state only stays in the list, in the quieter text colour with a dashed ring,
     so the list never changes height and every line still reads at 4.5:1.
   */
-  .xp__parts li {
+  .xp[data-switched] .xp__parts li {
     transition: color 0.3s ease;
   }
 
@@ -710,7 +713,7 @@ const spot = (variant: 'feature' | 'compact') => {
       inline-size: 78%;
       aspect-ratio: 1;
       border-radius: 50%;
-      background: radial-gradient(closest-side, rgb(var(--ring) / 0) 52%, rgb(var(--ring) / 0.09) 72%, rgb(var(--ring) / 0.42) 93%, rgb(var(--ring) / 0.7) 96.5%, rgb(var(--ring) / 0) 100%);
+      background: radial-gradient(closest-side, rgb(var(--ring) / 0) 89%, rgb(var(--ring) / 0.6) 95.5%, rgb(var(--ring) / 0) 100%);
       translate: -50% -50%;
       scale: 0;
       opacity: 0;
@@ -807,10 +810,10 @@ const spot = (variant: 'feature' | 'compact') => {
   @keyframes xp-ignite {
     from {
       scale: 0.04;
-      opacity: 1;
+      opacity: 0.7;
     }
     45% {
-      opacity: 0.8;
+      opacity: 0.55;
     }
     to {
       scale: 1;

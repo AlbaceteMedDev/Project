@@ -1,5 +1,5 @@
 /**
- * Effects: entrances, the pointer light, counters and the card-to-page title, for the whole site.
+ * Effects: entrances, the pointer light and the card-to-page title, for the whole site.
  * Loaded once, by Base.astro.
  *
  * Entrances
@@ -30,10 +30,6 @@
  * Pointer light
  *   An element with `data-fx-light` gets `--fx-x` and `--fx-y`, the pointer's place inside it in px, on
  *   devices with a fine pointer that can hover. motion.css draws the light.
- *
- * Counters
- *   `data-fx-count` on an element whose text is a whole number: it counts up to that number as it settles.
- *   The number in the markup is the real one; the count is only how it arrives.
  *
  * Card to page
  *   A link marked `data-vt-title`, or one that holds an element marked so, or one that sits in a
@@ -104,8 +100,8 @@ function observer(): IntersectionObserver | null {
         else if (entry.boundingClientRect.bottom <= 0 || !shown(el)) settle(el, 'past');
       }
     },
-    // An entrance starts once the element's edge is a little way into the window, however tall it is.
-    { rootMargin: '0px 0px -10% 0px', threshold: 0 },
+    // An entrance starts as soon as the element's edge comes into the window, however tall it is.
+    { rootMargin: '0px', threshold: 0 },
   );
   return io;
 }
@@ -206,29 +202,6 @@ function guards(): void {
     // The root reaches far above the window, so the whole document is inside it only at the page's end.
     { rootMargin: '1000000px 0px 0px 0px', threshold: 0.995 },
   ).observe(root);
-}
-
-/* ---------------------------------------------------------------- counters */
-
-function count(el: HTMLElement): void {
-  const text = el.textContent ?? '';
-  const to = Number(text.trim());
-  if (!Number.isInteger(to) || to <= 0) return;
-  // The box keeps the width of the final number, so nothing beside it moves while it counts.
-  el.style.minInlineSize = `${el.getBoundingClientRect().width}px`;
-  const start = performance.now();
-  const ms = 900;
-  const step = (now: number) => {
-    const t = Math.min(1, (now - start) / ms);
-    if (t < 1 && fxOn()) {
-      el.textContent = String(Math.round(to * (1 - Math.pow(1 - t, 3))));
-      requestAnimationFrame(step);
-    } else {
-      el.textContent = text;
-      el.style.minInlineSize = '';
-    }
-  };
-  requestAnimationFrame(step);
 }
 
 /* ---------------------------------------------------------------- pointer light */
@@ -339,14 +312,10 @@ function carry(): void {
 
 try {
   if (!root.dataset.fx) root.dataset.fx = 'on';
-  document.addEventListener(
-    'fx:seen',
-    (event) => {
-      const el = event.target;
-      if (el instanceof HTMLElement && el.hasAttribute('data-fx-count') && !(event as CustomEvent).detail?.past && fxOn()) count(el);
-    },
-    true,
-  );
+  // Back or Forward to a page that was not kept in the back/forward cache: it has been seen before,
+  // so nothing waits for an entrance.
+  const visit = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (visit?.type === 'back_forward') rest();
   fxWatch();
   guards();
   light();
