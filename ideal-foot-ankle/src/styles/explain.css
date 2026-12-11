@@ -241,9 +241,10 @@
 
 /*
   Two states. Without the script the art shows state b. The drawing's shapes cross-fade. Its words
-  (labels, lettered keys and numbered markers) are never faded: the other state's are simply not drawn,
-  and where motion plays they leave and arrive by a wipe or by size (Explainer.astro), the old before
-  the new, so two sets of words never sit on top of each other.
+  (labels, lettered keys and numbered markers) are never faded: they are either drawn in full or not at
+  all, with no step between, and where motion plays they leave and arrive by a wipe or by size
+  (Explainer.astro), the old before the new, so two sets of words never sit on top of each other. The
+  other state's words are out of the pointer's reach as well.
 */
 .xp-svg .only-a,
 .xp-svg .only-b {
@@ -260,8 +261,7 @@
 .xp[data-state='a'] :is(.x-label, .x-mark, .x-key).only-b,
 .xp[data-state='b'] :is(.x-label, .x-mark, .x-key).only-a,
 .xp:not([data-state]) :is(.x-label, .x-mark, .x-key).only-a {
-  opacity: 1;
-  visibility: hidden;
+  pointer-events: none;
 }
 
 /*
@@ -276,11 +276,10 @@
     opacity: 1;
   }
   html.js .xp--feature:not([data-live]) :is(.x-label, .x-mark, .x-key).only-b {
-    opacity: 1;
-    visibility: hidden;
+    pointer-events: none;
   }
   html.js .xp--feature:not([data-live]) :is(.x-label, .x-mark, .x-key).only-a {
-    visibility: visible;
+    pointer-events: auto;
   }
   html.js .xp--feature:not([data-live]) .x-move {
     transform: none;
@@ -398,42 +397,81 @@
   left edge. When the frame comes into the window the beam crosses it once and the drawing appears behind
   it, left to right; then the beam is gone and the frame is as it always was.
 
-    The top diagram    .xp__wide and .xp__tall in Explainer.astro, started by its script (data-inview on
-                       the figure; data-past when the reader arrived below it: nothing plays). The beam
-                       takes --dur-scan.
-    Any other frame    data-fx="xp-scan" on the frame (src/fx/fx.ts gives it data-fx-seen as it enters
-                       the window; "past" plays nothing). Every child of the frame is unveiled together.
-                       Shorter: about two thirds of --dur-scan. --scan-delay holds a second frame back
-                       so two side by side are scanned one after the other.
+    The top diagram    .xp__wide and .xp__tall in Explainer.astro. Its figure is marked as the page is
+                       parsed. data-wait: the drawing was wholly below the first window. It starts
+                       unseen, the Explainer's script starts the scan (data-inview on the figure), and
+                       the beam takes --dur-scan. data-first: some of the drawing was in the first
+                       window. Nothing waits for a script: the beam crosses once as the page appears,
+                       by this stylesheet alone, and all of it is over within 0.6s. Either way data-past
+                       marks the figure once its entrance is over, or when nothing is to play.
+    Any other frame    data-fx="xp-scan" on the frame around the drawing (src/fx/fx.ts gives it
+                       data-fx-seen as it enters the window; "past" plays nothing). Shorter: about two
+                       thirds of --dur-scan. --scan-delay holds a second frame back, so two side by side
+                       are scanned one after the other. Markers laid over the drawing (the self-check's
+                       pins, the load picture's numbers) grow into place as the beam passes them: --st
+                       is the share of the scan's time at which it reaches them (scanAt in render.ts).
 
   Only on screen, with motion allowed, scripting on and the effects running. The words under a drawing
   (the diagram line, a caption) sit outside the frame and are never hidden.
 */
 @media screen and (prefers-reduced-motion: no-preference) {
-  html.js:not([data-fx='off']) :is(.xp__wide, .xp__tall, [data-fx='xp-scan']) {
+  html.js:not([data-fx='off']) :is(.xp__wide, .xp__tall) {
     --scan-dur: var(--dur-scan);
+  }
+
+  /*
+    The beam is placed against the frame and stays inside it. Once the scan is over the frame is its
+    own again: not positioned, not clipped, drawn exactly as it is with no effects at all.
+  */
+  html.js:not([data-fx='off']) .xp:is([data-wait], [data-first]):not([data-past]) :is(.xp__wide, .xp__tall) {
+    position: relative;
+    overflow: clip;
+  }
+
+  /* In the first window: quick, and started by the first paint. */
+  html.js:not([data-fx='off']) .xp[data-first]:not([data-past]) :is(.xp__wide, .xp__tall) {
+    --scan-dur: 0.5s;
+  }
+
+  html.js:not([data-fx='off']) .xp[data-first]:not([data-past]) :is(.xp__wide, .xp__tall) > svg {
+    animation: xp-scan-art var(--scan-dur) var(--ease-scan) backwards;
+  }
+
+  html.js:not([data-fx='off']) .xp[data-first]:not([data-past]) :is(.xp__wide, .xp__tall)::after {
+    animation:
+      xp-scan-beam var(--scan-dur) var(--ease-scan) backwards,
+      xp-scan-out 0.2s linear calc(var(--scan-dur) - 0.12s) backwards;
+  }
+
+  /* A frame is its own again once its scan is over ("done"). */
+  html.js:not([data-fx='off']) [data-fx='xp-scan']:not([data-fx-seen='done']) {
+    --scan-dur: calc(var(--dur-scan) * 0.64);
+    --scan-trail: min(9rem, 55%);
 
     position: relative;
     overflow: clip;
   }
 
-  html.js:not([data-fx='off']) [data-fx='xp-scan'] {
-    --scan-dur: calc(var(--dur-scan) * 0.64);
-    --scan-trail: min(9rem, 55%);
-  }
-
-  html.js:not([data-fx='off']) .xp:not([data-inview]) :is(.xp__wide, .xp__tall) > svg,
-  html.js:not([data-fx='off']) [data-fx='xp-scan']:not([data-fx-seen]) > * {
+  html.js:not([data-fx='off']) .xp[data-wait]:not([data-inview]) :is(.xp__wide, .xp__tall) > svg,
+  html.js:not([data-fx='off']) [data-fx='xp-scan']:not([data-fx-seen]) > svg {
     clip-path: inset(0 100% 0 0);
   }
 
-  html.js:not([data-fx='off']) .xp[data-inview]:not([data-past]) :is(.xp__wide, .xp__tall) > svg,
-  html.js:not([data-fx='off']) [data-fx='xp-scan'][data-fx-seen=''] > * {
+  html.js:not([data-fx='off']) .xp[data-wait][data-inview]:not([data-past]) :is(.xp__wide, .xp__tall) > svg,
+  html.js:not([data-fx='off']) [data-fx='xp-scan'][data-fx-seen=''] > svg {
     animation: xp-scan-art var(--scan-dur) var(--ease-scan) var(--scan-delay, 0s) backwards;
   }
 
+  html.js:not([data-fx='off']) [data-fx='xp-scan']:not([data-fx-seen]) > :not(svg) {
+    scale: 0;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='xp-scan'][data-fx-seen=''] > :not(svg) {
+    animation: xp-pin-in 0.45s var(--ease-out) calc(var(--scan-delay, 0s) + var(--st, 0.5) * var(--scan-dur)) backwards;
+  }
+
   /* The beam: a box as wide as the frame whose bright line sits 1rem inside its right edge. */
-  html.js:not([data-fx='off']) .xp:not([data-past]) :is(.xp__wide, .xp__tall)::after,
+  html.js:not([data-fx='off']) .xp:is([data-wait], [data-first]):not([data-past]) :is(.xp__wide, .xp__tall)::after,
   html.js:not([data-fx='off']) [data-fx='xp-scan']:is(:not([data-fx-seen]), [data-fx-seen=''])::after {
     content: '';
     position: absolute;
@@ -454,13 +492,13 @@
     opacity: 0;
   }
 
-  html.js:not([data-fx='off']) .xp:not([data-inview]) :is(.xp__wide, .xp__tall)::after,
+  html.js:not([data-fx='off']) .xp[data-wait]:not([data-inview]) :is(.xp__wide, .xp__tall)::after,
   html.js:not([data-fx='off']) [data-fx='xp-scan']:not([data-fx-seen])::after {
     translate: -100% 0;
     opacity: 0.6;
   }
 
-  html.js:not([data-fx='off']) .xp[data-inview]:not([data-past]) :is(.xp__wide, .xp__tall)::after,
+  html.js:not([data-fx='off']) .xp[data-wait][data-inview]:not([data-past]) :is(.xp__wide, .xp__tall)::after,
   html.js:not([data-fx='off']) [data-fx='xp-scan'][data-fx-seen='']::after {
     animation:
       xp-scan-beam var(--scan-dur) var(--ease-scan) var(--scan-delay, 0s) backwards,
@@ -492,6 +530,12 @@
   }
   to {
     opacity: 0;
+  }
+}
+
+@keyframes xp-pin-in {
+  from {
+    scale: 0;
   }
 }
 

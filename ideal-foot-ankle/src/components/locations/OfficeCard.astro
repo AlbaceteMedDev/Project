@@ -50,10 +50,12 @@ interface Props {
   aligned?: boolean;
   number?: boolean;
   loading?: 'lazy' | 'eager';
+  /** The card rises into place as it comes into the window (src/fx/fx.ts). Only below the first screen. */
+  fx?: boolean;
   class?: string;
 }
 
-const { office, headingLevel = 3, variant = 'card', picture = true, id, distance, aligned = false, number = true, loading = 'lazy', class: className } = Astro.props;
+const { office, headingLevel = 3, variant = 'card', picture = true, id, distance, aligned = false, number = true, loading = 'lazy', fx = false, class: className } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const caution = addressCaution(office);
 const still = officeStill(office);
@@ -66,6 +68,7 @@ const headingId = `ocard-${office.id}-${variant}`;
   class:list={['ocard', `ocard--${variant}`, pictured ? 'ocard--pictured' : 'ocard--plain', aligned && 'ocard--aligned', className]}
   id={id}
   data-office-card={office.id}
+  data-fx={fx ? 'rise' : undefined}
   aria-labelledby={headingId}
 >
   {

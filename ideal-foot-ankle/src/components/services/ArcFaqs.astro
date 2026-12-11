@@ -20,7 +20,7 @@ const { faqs, class: className } = Astro.props;
 {
   faqs.length > 0 && (
     <section class:list={['svc-faqs', 'arc-faqs', 'arc-faqs--list', className]} aria-labelledby="svc-faqs-title" data-faqs="list">
-      <h2 class="arc-title" id="svc-faqs-title">
+      <h2 class="arc-title" id="svc-faqs-title" data-fx="wipe">
         Common questions
       </h2>
       <div class="arc-faqs__list">

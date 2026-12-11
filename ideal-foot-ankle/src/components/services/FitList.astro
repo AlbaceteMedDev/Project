@@ -60,12 +60,12 @@ const rows = 2 + body.length;
   data-list="fit"
   style={`--rows: ${rows}; --span: ${rows + 1}`}
 >
-  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+  <h2 class="arc-title" id={section.id} data-fx="wipe">{section.heading}</h2>
   {!bare && <SceneCrop class="arc-fit__pic" art={art} box={box} state={state} />}
-  <ul class="arc-items arc-fit__list">
+  <ul class="arc-items arc-fit__list" data-fx-group>
     {
       items.map((item, i) => (
-        <li>
+        <li data-fx="rise">
           <span class="arc-fit__text">{item}</span>
           {(named[i] ?? []).length > 0 && (
             <ul class="arc-chips">

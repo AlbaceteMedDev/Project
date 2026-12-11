@@ -69,6 +69,9 @@ function init(): void {
       setOffice(null);
       announce(`${nameOf(id)} is no longer saved as your office.`);
     } else {
+      // Marks the control that was just used, so its tick can draw itself once (PickButton.astro).
+      for (const other of document.querySelectorAll('[data-pick-now]')) other.removeAttribute('data-pick-now');
+      button.setAttribute('data-pick-now', '');
       setOffice(id);
       announce(`${nameOf(id)} is saved as your office on this device.`);
     }

@@ -55,14 +55,14 @@ const sizes = '(min-width: 90rem) 330px, (min-width: 64rem) 23vw, (min-width: 40
 
 <section class="section products" aria-labelledby={id} data-home-section="products">
   <div class="wrap">
-    <SectionHead title="Start here." id={id} />
-    <ul class="products__grid" role="list" data-pic-grid="products">
+    <SectionHead title="Start here." id={id} fx="wipe" />
+    <ul class="products__grid" role="list" data-pic-grid="products" data-fx-group>
       {
         products.map((p, i) => (
-          <li class="product" {...picAttrs(p.pic)}>
-            <div class="product__media">
+          <li class="product" {...picAttrs(p.pic)} data-fx="rise">
+            <div class="product__media" data-fx={p.pic.kind === 'diagram' ? 'scan' : undefined}>
               {p.pic.kind === 'lifestyle' ? (
-                <Lifestyle id={p.pic.id} fill sizes={sizes} widths={[480, 720, 960]} />
+                <Lifestyle id={p.pic.id} fill sizes={sizes} widths={[480, 720, 960]} fx="settle" />
               ) : (
                 <div class="product__art xp" data-state="b" set:html={artOf(p.pic.slug, `home-product-${i}`)} />
               )}

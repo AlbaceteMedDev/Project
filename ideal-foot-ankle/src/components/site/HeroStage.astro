@@ -900,4 +900,75 @@ const WIDE = '(min-width: 62rem)';
       background: CanvasText;
     }
   }
+
+  /*
+    First paint. The first chapter's headline is unveiled from its top line down, and the words under it
+    rise into place behind it: plain CSS that starts with the first frame and is over within 0.6s, so the
+    first screen never waits for a script. It stands down when a page-to-page transition brings the page
+    in (the head script marks the root data-vt). Words move and are unveiled; they are never dimmed.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-vt])) .hero__chapter:first-child .hero__title {
+      animation: fx-unveil 0.5s var(--ease-out) backwards;
+    }
+
+    :global(html:not([data-vt])) .hero__chapter:first-child :is(.hero__text, .hero__actions, .hero__note) {
+      animation: fx-rise 0.5s var(--ease-out) backwards;
+    }
+
+    :global(html:not([data-vt])) .hero__chapter:first-child .hero__text {
+      animation-delay: 0.04s;
+    }
+
+    :global(html:not([data-vt])) .hero__chapter:first-child :is(.hero__actions, .hero__note) {
+      animation-delay: 0.08s;
+    }
+
+    /*
+      Scrolling away. The picture falls behind the page and the words leave a little ahead of it, so the
+      two part as the stage goes. Driven by the scroll position: at the top of the page both are exactly
+      where they rest, and there is no script and no layout in it. The distance is a number the scroll
+      position sets and `translate` reads: animating `translate` itself would have the browser draw both
+      on surfaces of their own from the start, and the picture would no longer match, pixel for pixel,
+      one that never moves. Longhands, because the build folds `animation` and `animation-timeline` into
+      a shorthand browsers reject.
+    */
+    @supports (animation-timeline: scroll()) {
+      :global(html.js:not([data-fx='off'])) .hero__media,
+      :global(html.js:not([data-fx='off'])) .hero__body {
+        translate: 0 calc(var(--hero-part) * 1rem);
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 100vh;
+      }
+
+      :global(html.js:not([data-fx='off'])) .hero__media {
+        animation-name: hero-media-part;
+      }
+
+      :global(html.js:not([data-fx='off'])) .hero__body {
+        animation-name: hero-copy-part;
+      }
+    }
+  }
+
+  /* In rem. A plain number, so that no tool can shorten its zero into something a browser refuses. */
+  @property --hero-part {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @keyframes hero-media-part {
+    to {
+      --hero-part: 7;
+    }
+  }
+
+  @keyframes hero-copy-part {
+    to {
+      --hero-part: -3.5;
+    }
+  }
 </style>

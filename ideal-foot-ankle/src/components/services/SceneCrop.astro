@@ -11,6 +11,9 @@
  * (the self-check's pins, the load picture's numbers) go in the default slot: the frame is positioned
  * and keeps the box's own shape, so a marker placed at pctIn(box, point) sits on that point.
  *
+ * Motion: the drawing is scanned into its frame once, as the frame comes into the window (data-fx on the
+ * frame; the scan itself is in src/styles/explain.css). The caption under it is never hidden.
+ *
  * Props
  *   art       The art id passed to sceneArt (the copy draws `#<art>-art`)
  *   box       The crop: x, y, width, height in the scene's coordinates
@@ -40,7 +43,7 @@ const marked = Astro.slots.has('default');
 ---
 
 <figure class:list={['scene-crop', 'xp', `scene-crop--${note}`, className]}>
-  <div class="scene-crop__frame">
+  <div class="scene-crop__frame" data-fx="xp-scan">
     <svg
       class="xp-svg scene-crop__svg"
       viewBox={box.join(' ')}

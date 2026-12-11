@@ -58,17 +58,17 @@ const body = section.body ? paragraphs(section.body) : [];
   data-list="notes"
   style={side ? `--rows: ${1 + groups.reduce((k, g) => k + (g.label ? 2 : 1), 0) + body.length}` : undefined}
 >
-  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+  <h2 class="arc-title" id={section.id} data-fx="wipe">{section.heading}</h2>
   {!bare && <SceneCrop class="arc-notes__pic" art={art} box={box} state="b" />}
   {
     numbered.map((group) => (
       <Fragment>
         {group.label && <h3 class="arc-group">{group.label}</h3>}
-        <ul class="arc-items arc-notes__list">
+        <ul class="arc-items arc-notes__list" data-fx-group>
           {group.rows.map((row) => {
             const { lead, rest } = leadFor(section, row.text);
             return (
-              <li>
+              <li data-fx="rise">
                 <span class="arc-num" aria-hidden="true">
                   {row.n}
                 </span>

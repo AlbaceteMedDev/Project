@@ -21,7 +21,7 @@ const shown = html.trim().length > 0;
   shown && (
     <section class="section see-inside" aria-labelledby={id}>
       <div class="wrap stack see-inside__stack">
-        <h2 class="h2 see-inside__title" id={id}>
+        <h2 class="h2 see-inside__title" id={id} data-fx="wipe">
           See inside
         </h2>
         <Fragment set:html={html} />

@@ -11,7 +11,8 @@
   action and link colour, and warm stays urgent-only.
   Two-column arrangements respond to the article's own width (container "arc" on .svc__article), so
   they hold beside the sticky call panel and fall back to one column on phones.
-  Meaningful shapes are borders, not backgrounds, so they survive forced-colours mode. Nothing moves.
+  Meaningful shapes are borders, not backgrounds, so they survive forced-colours mode.
+  At rest nothing moves. How the blocks arrive, with motion allowed, is at the end of this file.
 */
 
 @layer components {
@@ -1888,5 +1889,196 @@
     .arc-steps--rail > .arc-step::before {
       border-color: currentColor;
     }
+  }
+}
+
+/*
+  Motion. How the blocks arrive as they come into the window (src/fx/fx.ts gives each data-fx element
+  data-fx-seen once; headings use its "wipe" and list rows its "rise", see src/styles/motion.css). The
+  entrances below are this file's own. Each plays once, only on screen, with motion allowed, scripting on
+  and the effects running; with any of those missing the blocks are simply at rest. Words are never
+  dimmed: they move, grow or are unveiled.
+
+  These rules sit outside the components layer, beside motion.css, so a start state is never out-ranked
+  by a block's own layout rule.
+
+    data-fx="arc-step"    a step of a rail or a track: its numbered ring grows into place, its words
+                          rise, then the line draws on to the next step (down a rail, along a track).
+                          --arc-wait (set by the script in ServiceArticle.astro) holds a step until the
+                          line from the one before reaches it.
+    data-fx="arc-stairs"  the care ladder's blocks build up from the floor, lowest first.
+    the band              each drawing's frame shows as a dark tile until it is scanned; side by side,
+                          the right tile waits for the left (--scan-delay, see explain.css).
+*/
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.js:not([data-fx='off']) [data-fx='arc-step']:not([data-fx-seen='done']) {
+    --arc-line: 1 0;
+    --arc-origin: 50% 0;
+  }
+
+  @container arc (width >= 44rem) {
+    html.js:not([data-fx='off']) .arc-steps--track:not([data-cols='1']) > [data-fx='arc-step']:not([data-fx-seen='done']) {
+      --arc-line: 0 1;
+      --arc-origin: 0 50%;
+    }
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step']:not([data-fx-seen='done'])::after {
+    transform-origin: var(--arc-origin);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step']:not([data-fx-seen])::before {
+    scale: 0;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step']:not([data-fx-seen])::after {
+    scale: var(--arc-line);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step']:not([data-fx-seen]) > * {
+    translate: 0 0.9rem;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step'][data-fx-seen='']::before {
+    animation: arc-ring-in 0.45s var(--ease-out) var(--arc-wait, 0s) backwards;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step'][data-fx-seen='']::after {
+    animation: arc-line-draw 0.26s var(--ease) calc(var(--arc-wait, 0s) + 0.1s) backwards;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step'][data-fx-seen=''] > * {
+    animation: arc-rise-in 0.6s var(--ease-out) calc(var(--arc-wait, 0s) + 0.04s) backwards;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-stairs']:not([data-fx-seen]) > .arc-stair {
+    translate: 0 0.5rem;
+    clip-path: inset(100% 0 0 0);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-stairs'][data-fx-seen=''] > .arc-stair {
+    animation: arc-stair-up 0.6s var(--ease-out) calc((var(--i, 1) - 1) * 0.09s) backwards;
+  }
+
+  /* The band's frames: the tile's own shape and ground while the drawing is still to come. */
+  html.js:not([data-fx='off']) .arc-band--pair .arc-band__frame:not([data-fx-seen='done']) {
+    border-radius: var(--r-card);
+  }
+
+  html.js:not([data-fx='off']) .arc-band--pair .arc-band__frame:is(:not([data-fx-seen]), [data-fx-seen='']) {
+    background: var(--c-stage);
+  }
+
+  @container arc (width >= 30rem) {
+    html.js:not([data-fx='off']) .arc-band--pair .arc-band__tile + .arc-band__tile > .arc-band__frame {
+      --scan-delay: 0.5s;
+    }
+  }
+
+  /* The line band has no box of its own: its beam fades out at both ends, as the drawing's edges do. */
+  html.js:not([data-fx='off']) .arc-band--line .arc-band__frame::after {
+    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  }
+
+  /*
+    The self-check answers a tick: the box settles into place, and the letter it lights on the drawing
+    sends out one ring. The ring also answers pointing at a sign. Where the browser cannot ask an element
+    for its own lit state there is no ring; the letter still lights.
+  */
+  html.js:not([data-fx='off']) .arc-check__box:checked {
+    animation: arc-tick 0.28s var(--ease-out);
+  }
+
+  @container style(--lit: 1) {
+    html.js:not([data-fx='off']) .arc-pin:not(.arc-pin--one)::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border: 2px solid var(--c-azure-300);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      animation: arc-pin-lit 0.6s var(--ease-out);
+    }
+  }
+}
+
+@keyframes arc-ring-in {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes arc-line-draw {
+  from {
+    scale: var(--arc-line);
+  }
+}
+
+@keyframes arc-rise-in {
+  from {
+    translate: 0 0.9rem;
+  }
+}
+
+@keyframes arc-stair-up {
+  from {
+    translate: 0 0.5rem;
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes arc-tick {
+  from {
+    scale: 0.72;
+  }
+}
+
+@keyframes arc-pin-lit {
+  from {
+    scale: 0.8;
+    opacity: 0.9;
+  }
+  to {
+    scale: 1.7;
+    opacity: 0;
+  }
+}
+
+/*
+  The pointer light (data-fx-light, src/styles/motion.css) on the dark panels of a service page: the top
+  diagram, the line band and the zone map. The light is there only while the pointer is on the panel.
+  At rest the panel is not positioned, is not a stacking context of its own and carries no layer over
+  its drawing, so every thin line in it is drawn exactly as it is with no effects at all. The light
+  fades in under the pointer and leaves with it.
+*/
+@media screen and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html.js:not([data-fx='off']) :is(.xp--feature, .arc-band, .zone-map__stage)[data-fx-light]:not(:hover) {
+    position: static;
+    isolation: auto;
+  }
+
+  html.js:not([data-fx='off']) :is(.xp--feature, .arc-band, .zone-map__stage)[data-fx-light]:not(:hover)::after {
+    content: none;
+  }
+
+  html.js:not([data-fx='off']) :is(.xp--feature, .arc-band, .zone-map__stage)[data-fx-light]:hover::after {
+    animation: arc-light-in var(--dur) var(--ease) backwards;
+  }
+}
+
+@keyframes arc-light-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  html.js:not([data-fx='off']) .arc-pin:not(.arc-pin--one)::after {
+    content: none;
   }
 }

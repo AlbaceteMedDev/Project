@@ -23,6 +23,11 @@
  *   See inside: the imaging viewer and care journeys, when there are any;
  *   Related care: four story cards.
  *
+ * Motion (only with motion allowed; everything is at rest without it): the diagram is scanned in; below
+ * it headings are unveiled, list rows rise in turn, rails and tracks draw their line, and each crop of
+ * the diagram is scanned as it comes into the window (archetypes.css, explain.css). A thin line under
+ * the header fills as the article is read. The urgent section never waits: it has no entrance.
+ *
  * Props
  *   service    Service (from src/lib/services.ts)
  *   types?     The wound care hub: the wound types, shown as story cards after the article and kept
@@ -225,6 +230,7 @@ if (data.faqs.length > 0) {
 
 <Base title={data.title} description={data.summary} ogType="article" breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
   <div class="section svc-top">
+    <div class="svc-progress" aria-hidden="true"></div>
     {usesCrops && sceneData && <Fragment set:html={sceneArt(sceneData, art)} />}
     <div
       class:list={['wrap', 'svc', isWoundPage && !woundConfirmed && 'svc--note']}
@@ -369,7 +375,7 @@ if (data.faqs.length > 0) {
               {block?.type === 'faqs' && block.look === 'wall' && <FaqWall faqs={data.faqs} />}
               {block?.type === 'prose' && (
                 <section class="arc arc-prose" aria-labelledby={block.section.id} data-kind="prose">
-                  <h2 class="arc-title" id={block.section.id}>
+                  <h2 class="arc-title" id={block.section.id} data-fx="wipe">
                     {block.section.heading}
                   </h2>
                   {paragraphs(block.section.body ?? '').map((p) => (
@@ -419,8 +425,8 @@ if (data.faqs.length > 0) {
     types.length > 0 && (
       <section class="section band-soft svc-types" aria-labelledby="svc-types-title">
         <div class="wrap stack svc-related__stack">
-          <SectionHead id="svc-types-title" title="Types of wound" lead={groupMeta.wound.blurb} />
-          <ServiceCards services={types} layout="related" exclude={[topPic]} pageSlug={slug} id="svc-types" />
+          <SectionHead id="svc-types-title" title="Types of wound" lead={groupMeta.wound.blurb} fx="wipe" />
+          <ServiceCards services={types} layout="related" exclude={[topPic]} pageSlug={slug} id="svc-types" enter />
         </div>
       </section>
     )
@@ -441,8 +447,8 @@ if (data.faqs.length > 0) {
     related.length > 0 && (
       <section class:list={['section', 'svc-related', types.length === 0 && 'band-soft']} aria-labelledby="svc-related-title">
         <div class="wrap stack svc-related__stack">
-          <SectionHead id="svc-related-title" title="Related care" />
-          <ServiceCards services={related} layout="related" exclude={[topPic]} pageSlug={slug} id="svc-related" />
+          <SectionHead id="svc-related-title" title="Related care" fx="wipe" />
+          <ServiceCards services={related} layout="related" exclude={[topPic]} pageSlug={slug} id="svc-related" enter />
         </div>
       </section>
     )
@@ -814,4 +820,98 @@ if (data.faqs.length > 0) {
   .svc-related__stack > :global(.section-head) {
     margin-block-end: 0;
   }
+
+  /*
+    The reading line: a 2px line under the header that fills from the left as the article is read. It
+    starts as the article's first line comes into the window and is full when its last line has. Drawn
+    by the scroll position itself, with no script of its own, where the browser can tie an animation to
+    an element's place in the window. Everywhere else, in print, with reduced motion, in forced colours,
+    without scripting and when the page's effects are off, it is not drawn at all.
+  */
+  .svc-progress {
+    display: none;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --svc-read) {
+      .svc-top {
+        timeline-scope: --svc-read;
+      }
+
+      .svc__article {
+        view-timeline-name: --svc-read;
+        view-timeline-axis: block;
+      }
+
+      :global(html.js:not([data-fx='off'])) .svc-progress {
+        display: block;
+        position: fixed;
+        inset-block-start: var(--header-h);
+        inset-inline: 0;
+        z-index: calc(var(--z-header) - 1);
+        block-size: 2px;
+        background: var(--accent);
+        transform-origin: 0 50%;
+        scale: 0 1;
+        pointer-events: none;
+        animation-name: svc-read;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --svc-read;
+        animation-range-start: entry 0%;
+        animation-range-end: exit 0%;
+      }
+
+      /* Short windows: the header scrolls away with the page, so the line sits at the window's top. */
+      @media (height < 30rem) {
+        .svc-progress {
+          inset-block-start: 0;
+        }
+      }
+    }
+  }
+
+  @keyframes svc-read {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :global(html.js:not([data-fx='off'])) .svc-progress {
+      display: none;
+    }
+  }
 </style>
+
+<script>
+  /*
+    Steps that draw their line (data-fx="arc-step": a rail or a track, see archetypes.css). Steps that
+    come into the window together play one after another, in reading order, each as the line from the
+    one before reaches it; a step that comes in alone plays at once. --arc-wait is how long each holds.
+  */
+  const queue: HTMLElement[] = [];
+  let free = 0;
+  document.addEventListener(
+    'fx:seen',
+    (event) => {
+      const el = event.target;
+      if (!(el instanceof HTMLElement) || el.dataset.fx !== 'arc-step' || (event as CustomEvent).detail?.past) return;
+      if (queue.push(el) > 1) return;
+      queueMicrotask(() => {
+        const now = performance.now();
+        queue.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+        for (const step of queue.splice(0)) {
+          const start = Math.max(now, free);
+          step.style.setProperty('--arc-wait', `${Math.min(900, Math.round(start - now))}ms`);
+          free = start + 300;
+        }
+      });
+    },
+    true,
+  );
+</script>

@@ -17,13 +17,15 @@ interface Props {
   soft?: string;
   as?: 'p' | 'h2' | 'h3' | 'div';
   id?: string;
+  /** 'wipe': unveiled as it comes into the window (src/fx/fx.ts). Only below the first screen. */
+  fx?: 'wipe';
   class?: string;
 }
 
-const { text, soft, as: Element = 'p', id, class: className } = Astro.props;
+const { text, soft, as: Element = 'p', id, fx, class: className } = Astro.props;
 const hasSoft = Boolean(soft) || Astro.slots.has('soft');
 ---
 
-<Element class:list={['statement', className]} id={id}>
+<Element class:list={['statement', className]} id={id} data-fx={fx}>
   <slot>{text}</slot>{hasSoft && <Fragment>{' '}<span class="statement__soft"><slot name="soft">{soft}</slot></span></Fragment>}
 </Element>

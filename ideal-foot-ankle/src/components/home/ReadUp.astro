@@ -51,15 +51,15 @@ const cards = await Promise.all(
 
 <section class="section read" aria-labelledby={id} data-home-section="read-up">
   <div class="wrap">
-    <SectionHead title="Read up before your visit." id={id} lead="Two common conditions and two treatments, each in plain language." />
-    <ul class="read__grid" role="list" data-pic-grid="read-up">
+    <SectionHead title="Read up before your visit." id={id} lead="Two common conditions and two treatments, each in plain language." fx="wipe" />
+    <ul class="read__grid" role="list" data-pic-grid="read-up" data-fx-group>
       {
         cards.map((c) => (
-          <li class="read__item" {...picAttrs(c.pic)}>
+          <li class="read__item" {...picAttrs(c.pic)} data-fx="rise">
             {c.pic.kind === 'lifestyle' ? (
-              <StoryCard as="div" href={c.href} category={c.category} title={c.title} text={c.text} lifestyle={c.pic.id} sizes={sizes} />
+              <StoryCard as="div" href={c.href} category={c.category} title={c.title} text={c.text} lifestyle={c.pic.id} sizes={sizes} fx />
             ) : (
-              <StoryCard as="div" href={c.href} category={c.category} title={c.title} text={c.text} art={c.art} />
+              <StoryCard as="div" href={c.href} category={c.category} title={c.title} text={c.text} art={c.art} fx />
             )}
             {c.art && <p class="fine read__note">Diagram, not to scale.</p>}
           </li>
@@ -93,6 +93,8 @@ const cards = await Promise.all(
       padding-inline: var(--gutter);
       padding-block-end: var(--s-3);
       overflow-x: auto;
+      /* The items rise no further than the room under them, so the row never scrolls up and down. */
+      --fx-rise: var(--s-3);
       overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
       scroll-padding-inline: var(--gutter);

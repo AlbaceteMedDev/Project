@@ -91,11 +91,11 @@ const visit = [
 
   <section class="section band-soft visit" aria-labelledby="visit-title">
     <div class="wrap">
-      <SectionHead title="What a first visit with a podiatrist involves." id="visit-title" lead="Every visit is different. In general, a first visit has four parts." />
-      <ul class="visit__grid" role="list">
+      <SectionHead fx="wipe" title="What a first visit with a podiatrist involves." id="visit-title" lead="Every visit is different. In general, a first visit has four parts." />
+      <ul class="visit__grid" role="list" data-fx-group>
         {
           visit.map((step) => (
-            <li class="visit__step">
+            <li class="visit__step" data-fx="rise">
               <h3 class="visit__title">{step.title}</h3>
               <p class="visit__text">{step.text}</p>
               {step.links && (

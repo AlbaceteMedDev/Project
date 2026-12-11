@@ -45,7 +45,7 @@
  *   class?
  */
 import type { ZoneId } from '../../data/zones';
-import type { Box } from '../../explain/render';
+import { scanAt, type Box } from '../../explain/render';
 import type { XScene } from '../../explain/types';
 import SafetyNote from '../ui/SafetyNote.astro';
 import SceneCrop from './SceneCrop.astro';
@@ -105,7 +105,7 @@ const whole = `#xp-${slug}`;
     style={`--rows: ${rows}; --span: ${rows + 1}`}
   >
     <p class="arc-check__eyebrow">Self-check</p>
-    <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+    <h2 class="arc-title" id={section.id} data-fx="wipe">{section.heading}</h2>
     <p class="arc-check__lead">
       Tick what you notice.{lettered && <span aria-hidden="true"> Each letter matches a spot on the diagram.</span>}
     </p>
@@ -114,7 +114,7 @@ const whole = `#xp-${slug}`;
         <div class="arc-check__pic">
           <SceneCrop art={art} box={box} state="b" class="arc-check__crop">
             {pins.pins.map((p, i) => (
-              <span class:list={['arc-pin', one && 'arc-pin--one']} data-pin={p.key || undefined} style={`--x: ${spots[i]!.left}; --y: ${spots[i]!.top}`} aria-hidden="true">
+              <span class:list={['arc-pin', one && 'arc-pin--one']} data-pin={p.key || undefined} style={`--x: ${spots[i]!.left}; --y: ${spots[i]!.top}; --st: ${scanAt(parseFloat(spots[i]!.left) / 100)}`} aria-hidden="true">
                 {p.key}
               </span>
             ))}
@@ -146,11 +146,12 @@ const whole = `#xp-${slug}`;
             class="arc-items arc-items--check"
             style={form === 'tiles' ? `--cols: ${tileCols(group.rows.length).cols}` : undefined}
             data-lone={form === 'tiles' && tileCols(group.rows.length).lone ? '' : undefined}
+            data-fx-group
           >
             {group.rows.map((row) => {
               const { lead: first, rest } = leadOf(row.text);
               return (
-                <li data-pin={row.pin}>
+                <li data-pin={row.pin} data-fx="rise">
                   <label class="arc-check__row">
                     <input class="arc-check__box" type="checkbox" data-pin={row.pin} />
                     {rest ? (

@@ -123,7 +123,7 @@ const steps = [
   <Stage id="insurance" aria-labelledby="insurance-title" class="np-insurance">
     <div class="np-insurance__grid">
       <div class="np-insurance__check">
-        <SectionHead id="insurance-title" title="Is your plan on the list?" lead={`See whether the plan on your insurance card is one of the ${planCount} plans the practice lists.`} />
+        <SectionHead fx="wipe" id="insurance-title" title="Is your plan on the list?" lead={`See whether the plan on your insurance card is one of the ${planCount} plans the practice lists.`} />
         <InsuranceChecker id="plan-check" />
       </div>
       <div class="np-insurance__list">
@@ -135,7 +135,7 @@ const steps = [
 
   <section class="section band-soft np-check" id="checklist" aria-labelledby="checklist-title">
     <div class="wrap">
-      <SectionHead id="checklist-title" title="Before you come: a checklist" lead="Tick what you have ready. Your ticks stay while this tab is open, and the checklist prints on its own page with the office numbers." />
+      <SectionHead fx="wipe" id="checklist-title" title="Before you come: a checklist" lead="Tick what you have ready. Your ticks stay while this tab is open, and the checklist prints on its own page with the office numbers." />
       <div class="card card--page np-check__card">
         <VisitChecklist />
       </div>

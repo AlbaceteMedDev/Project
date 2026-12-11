@@ -14,7 +14,7 @@
  *   focus?          CSS object-position for this placement, for example '50% 55%'. Default: the focal
  *                   point recorded in the manifest. Use it where a slot crops the picture tighter than
  *                   usual and the manifest's point would put the subject at the edge.
- *   widths?, loading?, fetchpriority?, radius?, fill?, class?   As for Media.
+ *   widths?, loading?, fetchpriority?, radius?, fill?, fx?, class?   As for Media.
  *   decorative?     Give the picture an empty text alternative. Only where words right beside it
  *                   already say what it shows and the description would be noise.
  */
@@ -32,6 +32,7 @@ interface Props {
   fetchpriority?: 'high' | 'low' | 'auto';
   radius?: 'tile' | 'card' | 'none';
   fill?: boolean;
+  fx?: 'settle';
   decorative?: boolean;
   class?: string;
 }

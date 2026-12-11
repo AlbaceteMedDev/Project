@@ -18,6 +18,8 @@
  *   src? alt?   an imported image with its text alternative ("" when decorative).
  *   art?        SVG markup for a diagram (src/explain tileArt), in place of a picture.
  *   focus?      Focal point for `src` (lifestyle pictures bring their own).
+ *   fx?         The picture arrives as the card comes into the window: a photograph settles from a slight
+ *               zoom, a diagram is scanned in (src/fx/fx.ts). Only for cards below the first screen.
  *   sizes?      The picture's `sizes`. The default suits four cards across.
  *   loading?    'lazy' (default) | 'eager'
  *   class?
@@ -42,10 +44,12 @@ interface Props {
   art?: string;
   sizes?: string;
   loading?: 'lazy' | 'eager';
+  fx?: boolean;
   class?: string;
 }
 
-const { href, category, title, text, more = 'Read more', level = 3, as: Element = 'li', lifestyle, src, alt, focus, art, loading, class: className } = Astro.props;
+const { href, category, title, text, more = 'Read more', level = 3, as: Element = 'li', lifestyle, src, alt, focus, art, loading, fx = false, class: className } = Astro.props;
+const settle = fx ? 'settle' : undefined;
 
 if (!lifestyle && !src && !art) throw new Error(`StoryCard "${title}": pass lifestyle, src or art.`);
 if (src && alt === undefined) throw new Error(`StoryCard "${title}": src needs alt (use "" for a decorative picture).`);
@@ -56,14 +60,14 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
 ---
 
 <Element class:list={['story', className]}>
-  <div class="story__media">
+  <div class="story__media" data-fx={fx && art ? 'scan' : undefined}>
     {
       art ? (
         <div class="story__art xp" data-state="b" set:html={art} />
       ) : lifestyle ? (
-        <Lifestyle id={lifestyle} aspect="3:2" sizes={sizes} widths={widths} loading={loading} />
+        <Lifestyle id={lifestyle} aspect="3:2" sizes={sizes} widths={widths} loading={loading} fx={settle} />
       ) : (
-        src && <Media src={src} alt={alt ?? ''} aspect="3:2" focus={focus} sizes={sizes} widths={widths} loading={loading} />
+        src && <Media src={src} alt={alt ?? ''} aspect="3:2" focus={focus} sizes={sizes} widths={widths} loading={loading} fx={settle} />
       )
     }
   </div>

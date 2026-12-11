@@ -41,9 +41,9 @@ const items = [
 <section class="section practice" aria-labelledby={id} data-home-section="statement">
   <div class="wrap">
     <h2 class="visually-hidden" id={id}>{practice.name} at a glance</h2>
-    <Statement text={`${practice.descriptor} in ${officeNames()}.`} soft="Every condition and treatment explained in plain language." />
+    <Statement text={`${practice.descriptor} in ${officeNames()}.`} soft="Every condition and treatment explained in plain language." fx="wipe" />
     <div class="practice__figures" data-figures>
-      <Figures items={items} />
+      <Figures items={items} fx />
     </div>
   </div>
 </section>

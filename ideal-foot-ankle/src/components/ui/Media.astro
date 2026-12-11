@@ -17,6 +17,8 @@
  *   fetchpriority?  'high' | 'low' | 'auto'. 'high' implies eager loading; the two never go with lazy.
  *   radius?         'none' (default) | 'card' (20px) | 'tile' (28px)
  *   fill?           Fill a positioned parent (the back of a tile or a stage) and ignore `aspect` in layout.
+ *   fx?             'settle': the picture eases down from a slight zoom as it comes into the window
+ *                   (src/fx/fx.ts). Only for pictures below the first screen.
  *   class?
  *
  * The file served to browsers without AVIF or WebP in <picture> is the WebP at a middle width.
@@ -35,6 +37,7 @@ interface Props {
   fetchpriority?: 'high' | 'low' | 'auto';
   radius?: 'tile' | 'card' | 'none';
   fill?: boolean;
+  fx?: 'settle';
   class?: string;
 }
 
@@ -48,6 +51,7 @@ const {
   fetchpriority,
   radius = 'none',
   fill = false,
+  fx,
   class: className,
 } = Astro.props;
 
@@ -112,5 +116,6 @@ const [ratioW, ratioH] = aspect ? aspect.split(/[:/]/).map((part) => part.trim()
     decoding="async"
     fetchpriority={fetchpriority}
     style={focus ? `object-position:${focus}` : undefined}
+    data-fx={fx}
   />
 </picture>

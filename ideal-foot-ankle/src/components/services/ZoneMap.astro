@@ -8,6 +8,10 @@
  * The drawing sits on a stage (dark in both schemes) and keeps its own colours in forced-colours mode.
  * It carries the diagram line. The SVG is hidden from assistive technology: the list says the same.
  *
+ * Pointer: an area of the drawing brightens under the pointer, and pointing at (or tabbing to) a name
+ * in the list brightens its area. On a fine pointer the stage carries the soft pointer light
+ * (data-fx-light, src/fx/fx.ts). At rest nothing differs.
+ *
  * Props
  *   zones    The page's zones, in its own order
  *   class?
@@ -73,25 +77,25 @@ const drawn = views.map((v) => {
     box: boxOf(g.silhouette),
     silhouette: g.silhouette,
     faint: all.filter(([z]) => !shaped.includes(z)).map(([, d]) => d),
-    lit: all.filter(([z]) => shaped.includes(z)).map(([, d]) => d),
+    lit: all.filter(([z]) => shaped.includes(z)).map(([z, d]) => ({ z, d })),
   };
 });
 const legend = zones.map((z) => ({ id: z, label: zoneList.find((x) => x.id === z)?.label ?? z }));
 ---
 
 <figure class:list={['zone-map', className]}>
-  <div class="zone-map__stage stage">
+  <div class="zone-map__stage stage" data-fx-light>
     <div class="zone-map__views" data-views={drawn.length}>
       {
         drawn.map((d) => (
           <div class="zone-map__view">
             <svg class="zone-map__svg" viewBox={d.box} aria-hidden="true" focusable="false">
-              <path class:list={['zm-sil', skin && 'zm-sil--lit']} d={d.silhouette} />
+              <path class:list={['zm-sil', skin && 'zm-sil--lit']} d={d.silhouette} data-zone={skin ? 'skin' : undefined} />
               {d.faint.map((p) => (
                 <path class="zm-zone" d={p} />
               ))}
               {d.lit.map((p) => (
-                <path class="zm-zone zm-zone--lit" d={p} />
+                <path class="zm-zone zm-zone--lit" d={p.d} data-zone={p.z} />
               ))}
             </svg>
             <p class="zone-map__name">{viewName[d.view]}</p>
@@ -103,7 +107,7 @@ const legend = zones.map((z) => ({ id: z, label: zoneList.find((x) => x.id === z
       {
         legend.map((z) => (
           <li>
-            <a href={`/where-does-it-hurt/#zone-${z.id}`}>
+            <a href={`/where-does-it-hurt/#zone-${z.id}`} data-zone={z.id}>
               <span class:list={['zone-map__swatch', z.id === 'skin' && 'zone-map__swatch--edge']} aria-hidden="true" />
               {z.label}
             </a>
@@ -182,6 +186,17 @@ const legend = zones.map((z) => ({ id: z, label: zoneList.find((x) => x.id === z
     stroke-width: 2.5px;
   }
 
+  /* Under the pointer, or while its name in the list is pointed at or focused (data-hot, set by the
+     script below), an area brightens. */
+  .zm-zone--lit:hover,
+  .zm-zone--lit[data-hot] {
+    fill-opacity: 0.85;
+  }
+
+  .zm-sil--lit[data-hot] {
+    stroke-width: 6px;
+  }
+
   .zone-map__name {
     color: var(--muted);
     font-size: var(--t-small);
@@ -246,3 +261,17 @@ const legend = zones.map((z) => ({ id: z, label: zoneList.find((x) => x.id === z
     }
   }
 </style>
+
+<script>
+  // Pointing at a name in the list, or tabbing to it, brightens its area in the drawing above.
+  for (const map of document.querySelectorAll<HTMLElement>('.zone-map')) {
+    const mark = (event: Event, on: boolean) => {
+      const zone = event.target instanceof Element ? event.target.closest<HTMLElement>('a[data-zone]')?.dataset.zone : undefined;
+      if (zone) for (const area of map.querySelectorAll(`path[data-zone="${zone}"]`)) area.toggleAttribute('data-hot', on);
+    };
+    map.addEventListener('pointerover', (event) => mark(event, true));
+    map.addEventListener('pointerout', (event) => mark(event, false));
+    map.addEventListener('focusin', (event) => mark(event, true));
+    map.addEventListener('focusout', (event) => mark(event, false));
+  }
+</script>

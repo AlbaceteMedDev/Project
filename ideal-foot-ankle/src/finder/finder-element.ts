@@ -10,7 +10,9 @@
  *   - keeps the address (#zone-<id>) and the session's zone (setZone) in step with the choice;
  *   - announces the choice and the number of results in a polite status line;
  *   - near the viewport, loads the live foot (live-foot.ts), which turns between the views. Without
- *     WebGL, or when motion is not welcome, the views simply change.
+ *     WebGL, or when motion is not welcome, the views simply change;
+ *   - when the reader chooses a place, and motion is welcome, marks its result so it rises into place
+ *     and, beside the foot, draws one thin line from the place to the result (styles in Finder.astro).
  */
 import { zones, type ZoneId } from '../data/zones';
 import { getOffice, getZone, isZoneId, setZone } from '../lib/client/state';
@@ -40,6 +42,7 @@ class IfaFinder extends HTMLElement {
   private onScreen = true;
   private turnToken = 0;
   private io: IntersectionObserver | null = null;
+  private leader: HTMLElement | null = null;
 
   connectedCallback(): void {
     if (this.dataset.ready) return;
@@ -73,7 +76,13 @@ class IfaFinder extends HTMLElement {
       if (!isZoneId(id)) continue;
       section.hidden = true;
       this.results.set(id, section);
+      // the rise plays once for a choice: moved or shown again, the result is simply there
+      section.addEventListener('animationend', (event) => {
+        if (event.target === section) section.removeAttribute('data-enter');
+      });
     }
+    this.leader = this.querySelector('[data-leader]');
+    this.leader?.addEventListener('animationend', () => this.leader?.removeAttribute('data-on'));
     this.viewButtons = [...this.querySelectorAll<HTMLButtonElement>('[data-views] button[data-view]')];
     this.section.classList.add('is-enhanced');
 
@@ -130,15 +139,24 @@ class IfaFinder extends HTMLElement {
   ): void {
     const previous = this.zone;
     this.zone = zone;
+    // a choice the reader just made, with motion welcome: its result arrives, anything else is simply shown
+    const watched = from !== 'state' && !this.reduce.matches && document.documentElement.dataset.fx !== 'off';
     for (const b of this.buttons) b.setAttribute('aria-pressed', String(b.dataset.zone === zone));
-    for (const [id, section] of this.results) section.hidden = id !== zone;
+    for (const [id, section] of this.results) {
+      section.hidden = id !== zone;
+      section.toggleAttribute('data-enter', watched && id === zone);
+    }
     if (this.empty) this.empty.hidden = zone !== null;
     this.place();
+    this.leader?.removeAttribute('data-on');
 
     this.paintShapes();
     this.live?.setZone(zone);
-    if (zone && from !== 'foot' && zoneHome[zone] !== this.view) void this.setView(zoneHome[zone]);
+    let turned: Promise<void> | null = null;
+    if (zone && from !== 'foot' && zoneHome[zone] !== this.view) turned = this.setView(zoneHome[zone]);
     else this.syncPrint();
+    // once the foot shows the place, the line runs from it to the result
+    if (zone && watched) void (turned ?? Promise.resolve()).then(() => this.lead(zone));
     // on a narrow screen a tap on the foot opens the result under its zone, below the picture
     if (zone && from === 'foot' && !this.wide.matches) {
       this.items.get(zone)?.scrollIntoView({ block: 'start', behavior: this.reduce.matches ? 'auto' : 'smooth' });
@@ -172,6 +190,31 @@ class IfaFinder extends HTMLElement {
       if (item && section.parentElement !== item) item.append(section);
     }
     if (focused && document.activeElement !== focused) focused.focus({ preventScroll: true });
+  }
+
+  /**
+   * One thin line from the chosen place on the foot to its result, where the two sit side by side.
+   * Measured once, when the choice is made; the styles draw it and take it away.
+   */
+  private lead(zone: ZoneId): void {
+    const line = this.leader;
+    const section = this.results.get(zone);
+    const grid = line?.parentElement;
+    if (!line || !grid || !section || this.zone !== zone || !this.wide.matches) return;
+    const place = this.querySelector(`[data-shapes="${this.view}"] :is(.finder__hit, .finder__skin)[data-zone="${zone}"]`);
+    if (!place) return;
+    const from = place.getBoundingClientRect();
+    const to = section.getBoundingClientRect();
+    const box = grid.getBoundingClientRect();
+    if (!from.width || to.left <= from.right) return;
+    // level with the middle of the place, kept inside the result's height
+    const y = Math.min(Math.max(from.top + from.height / 2, to.top + 16), to.bottom - 16);
+    line.style.setProperty('--x', `${Math.round(from.right - box.left)}px`);
+    line.style.setProperty('--y', `${Math.round(y - box.top)}px`);
+    line.style.setProperty('--len', `${Math.round(to.left - from.right)}px`);
+    // read once so that a line still fading from the last choice starts afresh
+    void line.offsetWidth;
+    line.setAttribute('data-on', '');
   }
 
   private updateRequest(zone: ZoneId): void {

@@ -347,4 +347,91 @@ const { overStage = pathname === '/' } = Astro.props;
       text-decoration: underline;
     }
   }
+
+  /*
+    The current page's underline draws in from the left as the page opens. A strip in the bar's own
+    colour lies over the line and is drawn back off it; at rest the strip has no width. Plain CSS that
+    starts with the first frame and is over within 0.6s. The animation runs on the bar, as a number the
+    strip reads its width from: the links are not shown at every width, and an animation of their own
+    would start again each time they came back.
+  */
+  @property --nav-cover {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  /* In rem. A plain number, so that no tool can shorten its zero into something a browser refuses. */
+  @property --header-lift {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .site-header__bar:has(.site-nav a[aria-current='page']) {
+      animation: nav-draw 0.45s var(--ease-out) 0.1s backwards;
+    }
+
+    .site-nav a[aria-current='page'] {
+      position: relative;
+    }
+
+    .site-nav a[aria-current='page']::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: calc(0.5rem - 1px);
+      block-size: 4px;
+      background: var(--bg);
+      pointer-events: none;
+      transform-origin: 100% 50%;
+      scale: var(--nav-cover) 1;
+    }
+
+    /*
+      Once the page has scrolled a little the bar tightens: the header slides up by half a rem, taking
+      its lower edge and hairline with it, and its contents come back down by half as much, so they
+      stay centred in what still shows. Nothing is resized, so nothing on the page moves. Driven by the
+      scroll position, with no script; at the top of the page the bar is exactly as it rests. The lift
+      is a number the scroll position sets on the header and both `translate`s read: animating
+      `translate` itself would have the browser draw the bar on a surface of its own from the start,
+      and its edges would no longer match, pixel for pixel, a bar that never moves. None of it applies
+      while the bar lies clear over the home stage: there it is the baseline's bar, untouched.
+      Longhands, because the build folds `animation` and `animation-timeline` into a shorthand
+      browsers reject.
+    */
+    @supports (animation-timeline: scroll()) {
+      :global(html.js:not([data-fx='off'])) .site-header:not([data-over-stage]) {
+        animation-name: header-tighten;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 5rem;
+        translate: 0 calc(var(--header-lift) * 1rem);
+      }
+
+      :global(html.js:not([data-fx='off'])) .site-header:not([data-over-stage]) .site-header__bar {
+        translate: 0 calc(var(--header-lift) * -0.5rem);
+      }
+    }
+  }
+
+  @keyframes nav-draw {
+    from {
+      --nav-cover: 1;
+    }
+  }
+
+  @keyframes header-tighten {
+    to {
+      --header-lift: -0.5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .site-nav a[aria-current='page']::after {
+      display: none;
+    }
+  }
 </style>

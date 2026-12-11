@@ -15,6 +15,11 @@
  * With JavaScript     a view switch, one card at a time, and a status line for screen readers. The
  *                     markers leave the tab order then: the chip row is the keyboard path.
  *
+ * Motion            the markers pulse twice once the picture is on screen, then rest. When a reader
+ *                   chooses a spot its card rises into place (never dimmed) and, where the card sits
+ *                   beside the picture, a thin line runs once from the marker to the card, then is gone.
+ *                   On a fine pointer the picture carries the soft pointer light (data-fx-light).
+ *
  * Target spacing  on narrow screens the forefoot markers of the sole and top views sit closer than
  *                 24px. The chip row under the picture offers every marker of the shown view as a 44px
  *                 button: the equivalent control that WCAG 2.5.8 accepts.
@@ -148,7 +153,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
           }
         </div>
 
-        <div class="tap__figure" data-figure>
+        <div class="tap__figure" data-figure data-fx-light>
           <div class="tap__clip">
             {
               pictures.map((p) => (
@@ -168,6 +173,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
               ))
             }
           </div>
+          <span class="tap__leader" aria-hidden="true" data-leader></span>
           {
             markers.map((m) => (
               <div class="tap__layer" data-layer={m.view} data-active={m.view === firstView.id ? '' : undefined}>
@@ -350,6 +356,12 @@ const Hs = level === 2 ? 'h4' : 'h5';
       }
       this.querySelector<HTMLElement>('[data-views]')?.removeAttribute('hidden');
       this.querySelector<HTMLElement>('[data-chips]')?.removeAttribute('hidden');
+      // A card's rise and the line to it play once for a choice, then their marks are taken away.
+      this.addEventListener('animationend', (event) => {
+        const el = event.target as HTMLElement;
+        if (el.hasAttribute('data-enter')) el.removeAttribute('data-enter');
+        if (el.hasAttribute('data-leader')) el.removeAttribute('data-on');
+      });
       this.addEventListener('click', (event) => {
         const target = event.target as HTMLElement;
         const viewBtn = target.closest<HTMLElement>('[data-view-btn]');
@@ -395,6 +407,10 @@ const Hs = level === 2 ? 'h4' : 'h5';
       this.mark('[data-chip]', 'aria-pressed', (el) => el.dataset.chip === id);
       this.mark('[data-card]', 'data-active', (el) => el.dataset.card === id);
       this.mark('[data-halo]', 'data-active', (el) => el.dataset.halo === id);
+      // A choice the reader just made, with motion welcome: the card arrives and a line runs to it.
+      const lively = announce && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.fx !== 'off';
+      this.querySelectorAll<HTMLElement>('[data-card]').forEach((el) => el.toggleAttribute('data-enter', lively && el.dataset.card === id));
+      this.lead(lively ? id : null);
       if (!announce) return;
       const card = this.querySelector<HTMLElement>(`[data-card="${id}"]`);
       const name = card?.querySelector('.tap__card-title')?.textContent?.trim();
@@ -406,6 +422,31 @@ const Hs = level === 2 ? 'h4' : 'h5';
           card.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
         }
       }
+    }
+
+    /**
+     * One thin line from the chosen marker to its card, where the card sits beside the picture. Measured
+     * once, when the choice is made; the styles draw it and take it away.
+     */
+    lead(id: string | null) {
+      const line = this.querySelector<HTMLElement>('[data-leader]');
+      line?.removeAttribute('data-on');
+      const dot = id ? this.querySelector<HTMLElement>(`[data-layer][data-active] [data-dot="${id}"]`) : null;
+      const card = id ? this.querySelector<HTMLElement>(`[data-card="${id}"]`) : null;
+      const figure = line?.parentElement;
+      if (!line || !figure || !dot || !card) return;
+      const from = dot.getBoundingClientRect();
+      const to = card.getBoundingClientRect();
+      const box = figure.getBoundingClientRect();
+      const x = from.left + from.width / 2;
+      if (to.left <= box.right) return;
+      const y = Math.min(Math.max(from.top + from.height / 2, to.top + 16), to.bottom - 16);
+      line.style.setProperty('--x', `${Math.round(x - box.left)}px`);
+      line.style.setProperty('--y', `${Math.round(y - box.top)}px`);
+      line.style.setProperty('--len', `${Math.round(to.left - x)}px`);
+      // read once so that a line still fading from the last choice starts afresh
+      void line.offsetWidth;
+      line.setAttribute('data-on', '');
     }
 
     status(text: string) {
@@ -643,7 +684,7 @@ const Hs = level === 2 ? 'h4' : 'h5';
     transform: scale(1.2);
   }
 
-  /* A ring that widens and fades: transform and opacity only, three times once the picture is in view. */
+  /* A ring that widens and fades: transform and opacity only, twice once the picture is in view. */
   .tap__core::after {
     content: '';
     position: absolute;
@@ -654,9 +695,85 @@ const Hs = level === 2 ? 'h4' : 'h5';
     pointer-events: none;
   }
 
+  /*
+    The pointer light on the picture (data-fx-light, src/styles/motion.css) is there only while the
+    pointer is on it: at rest no layer lies over the picture. It fades in and leaves with the pointer.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    :global(html.js:not([data-fx='off'])) .tap__figure[data-fx-light]:not(:hover)::after {
+      content: none;
+    }
+
+    :global(html.js:not([data-fx='off'])) .tap__figure[data-fx-light]:hover::after {
+      animation: guide-light-in var(--dur) var(--ease) backwards;
+    }
+  }
+
+  @keyframes guide-light-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .tap__grid[data-inview] .tap__dot:not([aria-current='true']) .tap__core::after {
-      animation: guide-ring 2.4s var(--ease) 3;
+      animation: guide-ring 2.4s var(--ease) 2;
+    }
+
+    /* A choice just made: its card rises into place, and a line runs to it from the marker. */
+    .is-live .tap__card[data-enter] {
+      animation: tap-rise var(--dur-enter) var(--ease-out) backwards;
+    }
+
+    /* --x, --y: the marker's place in the picture; --len: how far the card is (the script above). */
+    .tap__leader[data-on] {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      display: block;
+      inline-size: var(--len, 0);
+      block-size: 2px;
+      border-radius: 1px;
+      background: linear-gradient(to right, rgb(120 190 255 / 0.25), rgb(226 242 255 / 0.95));
+      pointer-events: none;
+      translate: var(--x, 0) var(--y, 0);
+      transform-origin: 0 50%;
+      animation: tap-lead 1s var(--ease-out) both;
+    }
+  }
+
+  /* The line to a chosen card: not there at rest. */
+  .tap__leader {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .tap__leader {
+      display: none !important;
+    }
+  }
+
+  @keyframes tap-rise {
+    from {
+      translate: 0 1.25rem;
+    }
+  }
+
+  @keyframes tap-lead {
+    from {
+      scale: 0 1;
+      opacity: 1;
+    }
+
+    45%,
+    70% {
+      scale: 1 1;
+      opacity: 1;
+    }
+
+    to {
+      scale: 1 1;
+      opacity: 0;
     }
   }
 
@@ -686,8 +803,8 @@ const Hs = level === 2 ? 'h4' : 'h5';
     line-height: 1.2;
     white-space: nowrap;
     pointer-events: none;
+    /* A name is either shown in full or not at all: it never passes through a fainter step. */
     opacity: 0;
-    transition: opacity var(--dur-fast) var(--ease);
   }
 
   .tap__dot[data-side='start'] .tap__label {

@@ -20,7 +20,7 @@
  *   box?      The crop (picturesOf in page-plan.ts); else loadBox
  *   class?
  */
-import type { Box } from '../../explain/render';
+import { scanAt, type Box } from '../../explain/render';
 import type { XScene } from '../../explain/types';
 import SceneCrop from './SceneCrop.astro';
 import { loadSplit, type ItemGroup, type Section } from './archetypes';
@@ -59,14 +59,14 @@ const paras = section.body ? paragraphs(section.body) : [];
   data-kind="list"
   data-load={sorted ? 'grouped' : 'plain'}
 >
-  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+  <h2 class="arc-title" id={section.id} data-fx="wipe">{section.heading}</h2>
   <p class="arc-load__lead">Each line is one item below, pointing at the problem.</p>
   <SceneCrop art={art} box={box} state="b" overlay={svg} class="arc-load__pic">
     {
       tails.map((t) => {
         const at = pctIn(box, t.at);
         return (
-          <span class:list={['arc-badge', t.dashed && 'arc-badge--dashed']} style={`--x: ${at.left}; --y: ${at.top}`} aria-hidden="true">
+          <span class:list={['arc-badge', t.dashed && 'arc-badge--dashed']} style={`--x: ${at.left}; --y: ${at.top}; --st: ${scanAt(parseFloat(at.left) / 100)}`} aria-hidden="true">
             {t.n}
           </span>
         );
@@ -81,9 +81,9 @@ const paras = section.body ? paragraphs(section.body) : [];
             {group.label}
           </h3>
         )}
-        <ul class="arc-items arc-load__list" data-line={group.line}>
+        <ul class="arc-items arc-load__list" data-line={group.line} data-fx-group>
           {group.rows.map((row) => (
-            <li>
+            <li data-fx="rise">
               <span class:list={['arc-num', group.line === 'dashed' && 'arc-num--dashed']} aria-hidden="true">
                 {row.n}
               </span>

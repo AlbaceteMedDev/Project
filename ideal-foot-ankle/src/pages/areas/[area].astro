@@ -134,17 +134,17 @@ const rankTitle = `From ${area.name}, nearest first`;
 
   <section class="section band-soft" aria-labelledby="area-offices-title">
     <div class="wrap">
-      <SectionHead id="area-offices-title" title="Addresses and numbers" lead="Each office answers its own number. Call the one you will visit." />
-      <div class="acards">
-        <OfficeCard office={nearest.office} headingLevel={3} picture={false} number={false} aligned distance={`${formatMiles(nearest.miles)}, the nearest`} />
-        {rest.map(({ office, miles }) => <OfficeCard office={office} variant="compact" headingLevel={3} aligned distance={formatMiles(miles)} />)}
+      <SectionHead fx="wipe" id="area-offices-title" title="Addresses and numbers" lead="Each office answers its own number. Call the one you will visit." />
+      <div class="acards" data-fx-group>
+        <OfficeCard fx office={nearest.office} headingLevel={3} picture={false} number={false} aligned distance={`${formatMiles(nearest.miles)}, the nearest`} />
+        {rest.map(({ office, miles }) => <OfficeCard fx office={office} variant="compact" headingLevel={3} aligned distance={formatMiles(miles)} />)}
       </div>
     </div>
   </section>
 
   <section class="section" aria-labelledby="choose-title">
     <div class="wrap achoose">
-      <SectionHead id="choose-title" title="Choosing between them, and calling" />
+      <SectionHead fx="wipe" id="choose-title" title="Choosing between them, and calling" />
       <ul class="achoose__list" role="list">
         <li>
           <Icon name="directions" class="achoose__icon" />

@@ -89,21 +89,21 @@ const sizes: Record<Tile['size'], string> = {
 
 <section class="section band-soft care" aria-labelledby={id} data-home-section="care">
   <div class="wrap">
-    <SectionHead title="Care for the whole foot and ankle." id={id} lead="Start from the part that hurts, or from the kind of care." />
-    <ul class="care__grid" role="list" data-pic-grid="care">
+    <SectionHead title="Care for the whole foot and ankle." id={id} lead="Start from the part that hurts, or from the kind of care." fx="wipe" />
+    <ul class="care__grid" role="list" data-pic-grid="care" data-fx-group>
       {
         tiles.map((t, i) => (
-          <li class:list={['care__tile', `care__tile--${t.size}`]} {...picAttrs(t.pic)}>
-            <div class="care__media">
+          <li class:list={['care__tile', `care__tile--${t.size}`]} {...picAttrs(t.pic)} data-fx="rise">
+            <div class="care__media" data-fx={t.pic.kind === 'diagram' ? 'scan' : undefined}>
               {t.pic.kind === 'lifestyle' ? (
-                <Lifestyle id={t.pic.id} fill sizes={sizes[t.size]} widths={t.size === 'lg' ? [640, 960, 1280, 1600] : [480, 720, 960]} />
+                <Lifestyle id={t.pic.id} fill sizes={sizes[t.size]} widths={t.size === 'lg' ? [640, 960, 1280, 1600] : [480, 720, 960]} fx="settle" />
               ) : (
                 <div class="care__art xp" data-state="b" set:html={artOf(t.pic.slug, `home-care-${i}`)} />
               )}
             </div>
             <div class="care__body">
               <h3 class="care__title">
-                <a class="care__link" href={t.href}>
+                <a class="care__link" href={t.href} data-vt-title={t.href.includes('#') ? undefined : ''}>
                   {t.title}
                 </a>
               </h3>

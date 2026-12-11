@@ -176,11 +176,11 @@ const jsonLd = {
 
   <section class="section band-soft" aria-labelledby="others-title">
     <div class="wrap">
-      <SectionHead id="others-title" title="The other two offices" lead="Each answers its own number." />
-      <div class="oothers">
+      <SectionHead fx="wipe" id="others-title" title="The other two offices" lead="Each answers its own number." />
+      <div class="oothers" data-fx-group>
         {
           others.map(({ office: other, miles }) => (
-            <OfficeCard office={other} variant="compact" headingLevel={3} aligned distance={`${formatMiles(miles)} from ${office.name}`} />
+            <OfficeCard fx office={other} variant="compact" headingLevel={3} aligned distance={`${formatMiles(miles)} from ${office.name}`} />
           ))
         }
       </div>

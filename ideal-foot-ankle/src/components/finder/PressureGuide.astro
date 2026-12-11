@@ -11,6 +11,9 @@
  * Without JavaScript  the typical pattern and its card, with the other patterns as links: following one
  *                     shows its card in place of the first (:target), so the section stays short.
  * With JavaScript     a pattern switch, one card at a time, glows that ease between patterns.
+ * Motion              the print is scanned into view once, left to right behind a thin beam, as the
+ *                     diagrams on the service pages are (data-fx="scan", src/fx/fx.ts). When a reader
+ *                     chooses a pattern its card rises into place; it is never dimmed.
  *
  * Props
  *   only?      Pattern ids to show. Default: all.
@@ -301,7 +304,7 @@ const firstIndex = patterns.indexOf(first);
           </ul>
         </nav>
 
-        <div class:list={['press__figure', print && 'press__figure--print']}>
+        <div class:list={['press__figure', print && 'press__figure--print']} data-fx="scan">
           {
             print ? (
               <svg class="press__print" viewBox={plate} preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -507,12 +510,16 @@ const firstIndex = patterns.indexOf(first);
         const btn = (event.target as HTMLElement).closest<HTMLElement>('[data-pattern-btn]');
         if (btn) this.show(btn.dataset.patternBtn!, true);
       });
+      this.addEventListener('animationend', (event) => (event.target as HTMLElement).removeAttribute?.('data-enter'));
       this.show(this.dataset.start!, false);
     }
 
     show(id: string, announce: boolean) {
       this.querySelectorAll<HTMLElement>('[data-pattern-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.patternBtn === id)));
       this.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => c.toggleAttribute('data-active', c.dataset.card === id));
+      // A pattern the reader just chose, with motion welcome: its card rises into place, once.
+      const lively = announce && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.fx !== 'off';
+      this.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => c.toggleAttribute('data-enter', lively && c.dataset.card === id));
       // On the print, slot n holds the nth pattern's outline, glow mask and glow places.
       const shapes = [...this.querySelectorAll<SVGGElement>('[data-shape]')];
       const slot = shapes.findIndex((s) => s.dataset.shape === id);
@@ -731,6 +738,19 @@ const firstIndex = patterns.indexOf(first);
     .press__glow,
     .press__shape {
       transition: none;
+    }
+  }
+
+  /* A pattern just chosen: its card rises into place, once. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .is-live .press__card[data-enter] {
+      animation: press-rise var(--dur-enter) var(--ease-out) backwards;
+    }
+  }
+
+  @keyframes press-rise {
+    from {
+      translate: 0 1.25rem;
     }
   }
 

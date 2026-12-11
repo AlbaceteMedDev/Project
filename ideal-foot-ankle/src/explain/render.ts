@@ -494,7 +494,7 @@ export function sceneSvg(scene: XScene, o: { uid: string; variant: 'feature' | '
         const anchor = l.anchor ?? (tx < ax ? 'end' : 'start');
         const gap = anchor === 'end' ? r(8) : anchor === 'start' ? -r(8) : 0;
         const st = l.state ? ` only-${l.state}` : '';
-        return `<g class="x-label${st}" style="--st:${when(ax)}"><line pathLength="1" x1="${ax}" y1="${ay}" x2="${tx + gap}" y2="${ty - r(8)}" style="stroke-width:${r(1.3)}px"/><circle cx="${ax}" cy="${ay}" r="${r(4.5)}"/><text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(l.text)}</text></g>`;
+        return `<g class="x-label${st}"><line pathLength="1" x1="${ax}" y1="${ay}" x2="${tx + gap}" y2="${ty - r(8)}" style="stroke-width:${r(1.3)}px;--st:${when(ax)}"/><circle cx="${ax}" cy="${ay}" r="${r(4.5)}" style="--st:${when(ax)}"/><text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(l.text)}</text></g>`;
       })
       .join('');
     const marks = (['a', 'b'] as XState[])

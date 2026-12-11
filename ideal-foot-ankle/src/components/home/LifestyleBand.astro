@@ -44,4 +44,53 @@ const picture = 'avenue-crossing-wide';
     letter-spacing: -0.015em;
     text-wrap: balance;
   }
+
+  /*
+    The picture moves a little slower than the page while the band crosses the window: it is shown a
+    tenth larger inside the band's clipped frame and drifts by a few percent of its height. Driven by the
+    scroll position, with no fill: before the band enters the window and after it leaves, the picture is
+    exactly as it rests. Wide screens only: on a phone the band is a short strip and the effect is not
+    worth a style pass per scrolled frame. The drift and the zoom are numbers the scroll position sets and `translate` and
+    `scale` read: animating those two themselves would have the browser draw the picture on a surface of
+    its own all the time, and it would no longer match, pixel for pixel, one that never moves. Longhands,
+    because the build folds `animation` and `animation-timeline` into a shorthand browsers reject.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) and (width >= 62rem) {
+    @supports (animation-timeline: view()) {
+      :global(html.js:not([data-fx='off'])) .band :global(.stage-band__media) {
+        translate: 0 calc(var(--band-drift) * 1%);
+        scale: var(--band-zoom);
+        animation-name: band-drift;
+        animation-timing-function: linear;
+        animation-fill-mode: none;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+    }
+  }
+
+  /* In percent of the picture's height. */
+  @property --band-drift {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @property --band-zoom {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 1;
+  }
+
+  @keyframes band-drift {
+    from {
+      --band-drift: -4;
+      --band-zoom: 1.1;
+    }
+
+    to {
+      --band-drift: 4;
+      --band-zoom: 1.1;
+    }
+  }
 </style>

@@ -97,15 +97,15 @@ const sourcesForExplore = [seeInsideFile, ...(existsSync(anatomyDir) ? readdirSy
 const hasExplore = Boolean(seeInsideFile) && sourcesForExplore.some((f) => /id=["'`{]+explore["'`}]/.test(readFileSync(f, 'utf8')));
 ---
 
-<Stage aria-labelledby={id} class="inside" data-home-section="see-inside">
+<Stage aria-labelledby={id} class="inside" data-home-section="see-inside" data-fx-light>
   <div class="inside__grid">
     <div class="inside__words">
-      <h2 class="h2 inside__title" id={id}>See inside the foot.</h2>
+      <h2 class="h2 inside__title" id={id} data-fx="wipe">See inside the foot.</h2>
       <p class="lead inside__lead">An X-ray and an ultrasound show different parts of the foot. Here is what each one shows.</p>
-      <ul class="inside__tests" role="list">
+      <ul class="inside__tests" role="list" data-fx-group>
         {
           tests.map((t) => (
-            <li class="inside__test">
+            <li class="inside__test" data-fx="rise">
               <a class="inside__test-link" href={t.href}>
                 {t.title}
                 <Icon name="arrow-right" />
@@ -133,10 +133,14 @@ const hasExplore = Boolean(seeInsideFile) && sourcesForExplore.some((f) => /id=[
     <figure class="inside__figure">
       {
         still ? (
-          <img class="inside__still" src={still.src} alt={still.alt} width={still.width} height={still.height} loading="lazy" decoding="async" />
+          <div class="inside__frame" data-fx="scan">
+            <img class="inside__still" src={still.src} alt={still.alt} width={still.width} height={still.height} loading="lazy" decoding="async" />
+          </div>
         ) : (
           <Fragment>
-            <div class="inside__art xp" data-state="b" set:html={diagram} />
+            <div class="inside__frame" data-fx="scan">
+              <div class="inside__art xp" data-state="b" set:html={diagram} />
+            </div>
             {parts.length > 0 && <p class="inside__parts">{parts.join(' · ')}</p>}
           </Fragment>
         )
@@ -228,6 +232,12 @@ const hasExplore = Boolean(seeInsideFile) && sourcesForExplore.some((f) => /id=[
     gap: var(--s-3);
     min-width: 0;
     margin: 0;
+  }
+
+  /* The frame the scan beam crosses: the same box as the picture, with its corners. */
+  .inside__frame {
+    min-width: 0;
+    border-radius: var(--r-tile);
   }
 
   .inside__still {

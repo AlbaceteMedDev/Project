@@ -23,12 +23,12 @@ const { id = 'people' } = Astro.props;
 <section class="section band-soft people" aria-labelledby={`${id}-doctors`} data-home-section="people">
   <div class="wrap people__grid">
     <div class="people__col">
-      <h2 class="h2 people__title" id={`${id}-doctors`}>Podiatrists at the practice.</h2>
+      <h2 class="h2 people__title" id={`${id}-doctors`} data-fx="wipe">Podiatrists at the practice.</h2>
       <p class="people__lead">Each is a Doctor of Podiatric Medicine (DPM).</p>
-      <ul class="people__list" role="list">
+      <ul class="people__list" role="list" data-fx-group>
         {
           doctors.map((d) => (
-            <li>
+            <li data-fx="rise">
               <a class="people__doctor" href="/doctors/">
                 <span>
                   {d.name}, {d.degree}
@@ -41,7 +41,7 @@ const { id = 'people' } = Astro.props;
       </ul>
     </div>
     <div class="people__col">
-      <h2 class="h2 people__title" id={`${id}-plans`}>Insurance plans the practice lists.</h2>
+      <h2 class="h2 people__title" id={`${id}-plans`} data-fx="wipe">Insurance plans the practice lists.</h2>
       <InsuranceList variant="compact" labelledby={`${id}-plans`} />
       <div class="people__check">
         <Button href="/new-patients/#insurance" iconEnd="arrow-right">Check your plan</Button>

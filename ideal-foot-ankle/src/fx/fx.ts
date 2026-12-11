@@ -7,9 +7,9 @@
  *   takes `data-fx-seen` and settles. Each plays once. When the entrance is over the value becomes "done"
  *   and the element's own transitions apply again. `fx:seen` is dispatched on the element as it settles
  *   (`detail.past` is true when nothing played), for anything that plays with it.
- *   Children of a `data-fx-group` settle one after another (`--fx-i`, their place in the group), and
- *   neighbours on the same row settle together, so a row that runs off the side of a narrow screen is
- *   never left waiting.
+ *   Inside a `data-fx-group`, the ones that come into the window together settle one step after another
+ *   (`--fx-i`, their place in that batch), and neighbours on the same row settle together, so a row that
+ *   runs off the side of a narrow screen is never left waiting.
  *
  * Nothing stays in a start state. An element takes `data-fx-seen="past"` and is simply there, with
  * nothing played, when:
@@ -17,6 +17,8 @@
  *   it has no box (inside a closed details or a hidden panel): it is at rest when that opens
  *   keyboard focus lands on it or inside it before it was seen
  *   the page comes back from the back/forward cache, or motion is turned off while the page is open
+ * One that is pressed with the pointer before it was seen stays exactly where it was pressed until the
+ * press is over, so the click lands on it, and makes its entrance then.
  * Elements at the very end of a page, which can never come a tenth of the way up the window, play when
  * the page reaches its end. After a jump, a resize, a panel opening or the page finishing loading,
  * everything still waiting is looked at again.
@@ -49,7 +51,8 @@ export const fxOn = (): boolean => !still.matches && root.dataset.fx !== 'off';
 /** How long an entrance may take, with the longest stagger: after it, the element's own transitions are its own again. */
 const ENTER_MS = 2000;
 
-const WAITING = '[data-fx]:not([data-fx-seen])';
+/** The root carries `data-fx` too (on or off): it is the switch, never an entrance. */
+const WAITING = ':not(html)[data-fx]:not([data-fx-seen])';
 
 /** The entrance is over: motion.css stops steering this element's transitions. */
 const done = (el: HTMLElement): void => el.setAttribute('data-fx-seen', 'done');
@@ -64,14 +67,26 @@ function settle(el: HTMLElement, how: '' | 'past'): void {
   else window.setTimeout(() => done(el), ENTER_MS);
 }
 
-/** Plays an element's entrance, and with it those of its group that sit beside or above it. */
+/** What the pointer is pressing on right now: held still until the press is over (see guards). */
+const held = new Set<HTMLElement>();
+let pressing = false;
+
+/**
+ * Plays an element's entrance, and with it those of its group that sit beside or above it. The ones that
+ * start together are numbered in page order, one step apart; one that arrives alone starts at once.
+ * Anything being pressed is left out: it plays when the press is over.
+ */
 function play(el: HTMLElement): void {
   if (!fxOn()) return settle(el, 'past');
+  if (held.has(el)) return;
   const group = el.closest('[data-fx-group]');
-  const edge = group ? el.getBoundingClientRect().bottom : 0;
-  settle(el, '');
-  if (!group) return;
-  for (const kin of group.querySelectorAll<HTMLElement>(WAITING)) if (kin.getBoundingClientRect().top < edge - 1) settle(kin, '');
+  if (!group) return settle(el, '');
+  const edge = el.getBoundingClientRect().bottom;
+  const together = [...group.querySelectorAll<HTMLElement>(WAITING)].filter((kin) => !held.has(kin) && (kin === el || kin.getBoundingClientRect().top < edge - 1));
+  together.forEach((kin, i) => {
+    kin.style.setProperty('--fx-i', String(i));
+    settle(kin, '');
+  });
 }
 
 /** False for an element with no box: inside a closed details, a hidden panel or anything else not rendered. */
@@ -97,10 +112,6 @@ function observer(): IntersectionObserver | null {
 
 /** Watch every `data-fx` element in a subtree. Call it again for markup added after the page loaded. */
 export function fxWatch(scope: ParentNode = document): void {
-  for (const group of scope.querySelectorAll<HTMLElement>('[data-fx-group]')) {
-    let i = 0;
-    for (const child of group.children) if (child instanceof HTMLElement && !child.style.getPropertyValue('--fx-i')) child.style.setProperty('--fx-i', String(i++));
-  }
   const all = [...scope.querySelectorAll<HTMLElement>(WAITING)];
   if (scope instanceof HTMLElement && scope.matches(WAITING)) all.push(scope);
   const watch = fxOn() ? observer() : null;
@@ -126,8 +137,32 @@ function sweep(): void {
 }
 
 function guards(): void {
-  // Keyboard focus on or inside a waiting element: it is at rest before the focus ring is drawn.
+  // Focus on or inside a waiting element, from the keyboard: it is at rest before the focus ring is
+  // drawn. A press of the pointer is different. What is pressed must not move between the press and the
+  // release, or the click would land on whatever came up under the pointer: it stays where it was
+  // pressed and makes its entrance once the press is over.
+  const quiet = { capture: true, passive: true } as const;
+  const release = (): void => {
+    window.setTimeout(() => {
+      pressing = false;
+      const waiting = [...held];
+      held.clear();
+      for (const el of waiting) if (!el.hasAttribute('data-fx-seen')) play(el);
+    }, 0);
+  };
+  addEventListener(
+    'pointerdown',
+    (event) => {
+      pressing = true;
+      for (let el = event.target instanceof Element ? event.target.closest<HTMLElement>(WAITING) : null; el; el = el.parentElement?.closest<HTMLElement>(WAITING) ?? null) held.add(el);
+    },
+    quiet,
+  );
+  addEventListener('pointerup', release, quiet);
+  addEventListener('pointercancel', release, quiet);
+  addEventListener('keydown', () => void (pressing = false), quiet);
   document.addEventListener('focusin', (event) => {
+    if (pressing) return;
     let el = event.target instanceof Element ? event.target.closest<HTMLElement>(WAITING) : null;
     while (el) {
       settle(el, 'past');

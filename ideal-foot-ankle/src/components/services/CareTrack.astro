@@ -6,6 +6,10 @@
  * treatments page, the group's short description and how many services it holds. Order comes from
  * the list itself; there are no numerals.
  *
+ * Motion: the track sits in the first window, so it draws itself with the first frame, with no script:
+ * each marker grows into place and the line runs on to the next, one stop after another, all within
+ * 0.6s. The words never move.
+ *
  * Props
  *   level?   Heading level of the title: 2 (default) | 3. The stops sit one level lower.
  *   class?
@@ -34,8 +38,8 @@ const noun = (group: ServiceGroup, n: number) => (group === 'diagnostic' ? (n ==
   />
   <ol class="care-track__list">
     {
-      stops.map(({ group, meta, count }) => (
-        <li class="care-track__stop" data-kind={group}>
+      stops.map(({ group, meta, count }, k) => (
+        <li class="care-track__stop" data-kind={group} style={`--k:${k}`}>
           <span class:list={['care-track__mark', `care-track__mark--${group}`]} aria-hidden="true" />
           <Stop class="care-track__title">
             <a href={`/treatments/#group-${group}`}>{meta.plural}</a>
@@ -172,6 +176,37 @@ const noun = (group: ServiceGroup, n: number) => (group === 'diagnostic' ? (n ==
       left: calc(var(--mark) + var(--s-3));
       width: auto;
       height: 2px;
+    }
+  }
+
+  /* First paint: marker, line, marker, line, marker. Over 0.54s after the first frame. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .care-track__mark {
+      animation: care-mark 0.3s var(--ease-out) calc(var(--k, 0) * 0.12s) backwards;
+    }
+
+    .care-track__stop:not(:last-child)::after {
+      transform-origin: 0 0;
+      animation: care-line 0.24s var(--ease) calc(var(--k, 0) * 0.12s + 0.1s) backwards;
+    }
+  }
+
+  @keyframes care-mark {
+    from {
+      scale: 0;
+    }
+  }
+
+  /* The line runs down the page on a phone and across it from 48rem: --care-from is its start. */
+  @keyframes care-line {
+    from {
+      scale: var(--care-from, 1 0);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .care-track__list {
+      --care-from: 0 1;
     }
   }
 

@@ -50,6 +50,9 @@ const stopAt = (i: number) => (art ? stops.find((s) => s.step === i) : undefined
 const TRACK_LONG = 200;
 const long = steps.some((st) => st.text.length > TRACK_LONG);
 const cols = look === 'track' && long ? (steps.length % 2 === 0 ? 2 : 1) : Math.min(steps.length, 4);
+/* A track or a rail draws its line from step to step as it comes into the window, each number settling
+   as the line reaches it (archetypes.css); the cards of a grid and the rows of a table rise. */
+const drawn = look === 'track' || look === 'rail';
 ---
 
 <section
@@ -59,13 +62,13 @@ const cols = look === 'track' && long ? (steps.length % 2 === 0 ? 2 : 1) : Math.
   data-steps={look}
   data-stops={stops.length || undefined}
 >
-  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
-  <ol class:list={['svc-steps', 'arc-steps', `arc-steps--${look}`]} style={`--n: ${steps.length}; --cols: ${cols}`} data-cols={cols}>
+  <h2 class="arc-title" id={section.id} data-fx="wipe">{section.heading}</h2>
+  <ol class:list={['svc-steps', 'arc-steps', `arc-steps--${look}`]} style={`--n: ${steps.length}; --cols: ${cols}`} data-cols={cols} data-fx-group>
     {
       steps.map((step, i) => {
         const stop = stopAt(i);
         return (
-          <li class:list={['svc-steps__item', 'arc-step', i === steps.length - 1 && 'arc-step--last', stop && 'arc-step--pic']} style={`--i: ${i}`}>
+          <li class:list={['svc-steps__item', 'arc-step', i === steps.length - 1 && 'arc-step--last', stop && 'arc-step--pic']} style={`--i: ${i}`} data-fx={drawn ? 'arc-step' : 'rise'}>
             <h3 class="svc-steps__title arc-step__title">{step.title}</h3>
             <p class="arc-step__text">{step.text}</p>
             {(named[i] ?? []).length > 0 && (

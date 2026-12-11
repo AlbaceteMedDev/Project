@@ -3,6 +3,10 @@
  * /conditions/: the twenty conditions as story cards, grouped by area of the foot (each condition under
  * its first zone), with a zone filter that works as plain links without JavaScript and filters in place
  * with it. A band at the foot opens the finder. Wound care pages are never listed here.
+ *
+ * Motion: the first area is in the first window and is simply there; each area after it arrives as it
+ * comes into the window. When the filter changes, the cards that stay glide to their new places and the
+ * band at the foot follows them (data-filter-follow, see ZoneFilter.astro).
  */
 import FilterTargets from '../../components/services/FilterTargets.astro';
 import ServiceCards from '../../components/services/ServiceCards.astro';
@@ -36,10 +40,10 @@ const offered = zones.filter((z) => conditions.some((s) => s.data.zones.includes
       <div class="cond__list" id="condition-list">
         <FilterTargets zones={offered} />
         {
-          areas.map((area) => (
+          areas.map((area, index) => (
             <section class="cond-area" id={area.id} aria-labelledby={`${area.id}-title`} data-filter-group>
-              <SectionHead id={`${area.id}-title`} title={area.title} />
-              <ServiceCards services={area.services} />
+              <SectionHead id={`${area.id}-title`} title={area.title} fx={index > 0 ? 'wipe' : undefined} />
+              <ServiceCards services={area.services} enter={index > 0} />
             </section>
           ))
         }
@@ -47,7 +51,7 @@ const offered = zones.filter((z) => conditions.some((s) => s.data.zones.includes
     </div>
   </div>
 
-  <section class="section band-soft cond-finder" aria-labelledby="cond-finder-title">
+  <section class="section band-soft cond-finder" aria-labelledby="cond-finder-title" data-filter-follow="condition-list">
     <div class="wrap cond-finder__inner">
       <SectionHead id="cond-finder-title" title="Not sure what it is?" lead="Show us where it hurts. The finder lists what usually shows up in each area of the foot." />
       <div class="cluster">

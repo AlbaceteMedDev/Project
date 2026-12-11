@@ -43,7 +43,7 @@ const requestLead = practice.bookingEndpoint
   : 'Answer five short questions to get a summary you can read out when you call.';
 ---
 
-<section class:list={['closing stage', compact && 'closing--compact', className]} aria-labelledby="closing-title" data-closing-band data-mode={mode} data-noprint>
+<section class:list={['closing stage', compact && 'closing--compact', className]} aria-labelledby="closing-title" data-closing-band data-mode={mode} data-noprint data-fx-light="own">
   <div class="wrap closing__in">
     <div class="closing__copy">
       {
@@ -129,6 +129,27 @@ const requestLead = practice.bookingEndpoint
     height: 1px;
     background: linear-gradient(90deg, transparent, rgb(124 196 255 / 0.55) 30%, rgb(124 196 255 / 0.55) 70%, transparent);
     pointer-events: none;
+  }
+
+  /*
+    Pointer light. Both of the band's own pseudo-elements are taken, so the glow that follows a mouse is
+    drawn by the inner wrapper, placed against the band. It is invisible until the band is hovered.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .closing__in::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(18rem circle at var(--fx-x, 50%) var(--fx-y, 0%), rgb(120 190 255 / 0.1), transparent 70%);
+      opacity: 0;
+      transition: opacity var(--dur) var(--ease);
+    }
+
+    .closing:hover .closing__in::after {
+      opacity: 1;
+    }
   }
 
   .closing__in {
@@ -272,7 +293,8 @@ const requestLead = practice.bookingEndpoint
 
   @media (forced-colors: active) {
     .closing::before,
-    .closing::after {
+    .closing::after,
+    .closing__in::after {
       display: none;
     }
   }

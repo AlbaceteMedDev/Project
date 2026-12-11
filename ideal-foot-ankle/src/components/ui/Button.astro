@@ -51,13 +51,13 @@ const classes = ['btn', buttonClass[variant], size !== 'md' && `btn--${size}`, f
     <a class:list={classes} href={href} {...rest}>
       {icon && <Icon name={icon} />}
       <slot />
-      {endIcon && <Icon name={endIcon} />}
+      {endIcon && <Icon name={endIcon} class={endIcon === 'arrow-right' ? 'btn__arrow' : undefined} />}
     </a>
   ) : (
     <button class:list={classes} type={type} {...rest}>
       {icon && <Icon name={icon} />}
       <slot />
-      {endIcon && <Icon name={endIcon} />}
+      {endIcon && <Icon name={endIcon} class={endIcon === 'arrow-right' ? 'btn__arrow' : undefined} />}
     </button>
   )
 }

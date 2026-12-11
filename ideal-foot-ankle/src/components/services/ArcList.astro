@@ -62,7 +62,7 @@ const split = (item: string) => leadFor(section, item);
   data-kind="list"
   style={aside ? `--rows: ${rows}; --span: ${rows + 1}` : undefined}
 >
-  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
+  <h2 class="arc-title" id={section.id} data-fx="wipe">{section.heading}</h2>
   {look === 'picture' && crop && <SceneCrop class="arc-aside arc-crop" art={crop.art} box={crop.box} state={crop.state} />}
   {look === 'map' && <ZoneMap class="arc-aside" zones={zones} />}
   {
@@ -73,6 +73,7 @@ const split = (item: string) => leadFor(section, item);
           class:list={['arc-items', `arc-items--${itemLook}`]}
           style={itemLook === 'tiles' ? `--cols: ${tileCols(group.items.length).cols}` : undefined}
           data-lone={itemLook === 'tiles' && tileCols(group.items.length).lone ? '' : undefined}
+          data-fx-group
         >
           {group.items.map((item) => {
             const { lead, rest } = split(item);
@@ -84,9 +85,9 @@ const split = (item: string) => leadFor(section, item);
               <span class="arc-item arc-item--one">{lead}</span>
             );
             return look === 'pills' ? (
-              <li>{item}</li>
+              <li data-fx="rise">{item}</li>
             ) : (
-              <li>{text}</li>
+              <li data-fx="rise">{text}</li>
             );
           })}
         </ul>

@@ -3,6 +3,9 @@
  * /treatments/: the care track first, then the seventeen treatments in three groups, conservative care
  * first (diagnostics, non-surgical and regenerative care, surgical care), each with its short lead and
  * story cards. Wound care is never listed here.
+ *
+ * Motion: the care track draws itself as the page opens (CareTrack.astro); each group below arrives as
+ * it comes into the window.
  */
 import CareTrack from '../../components/services/CareTrack.astro';
 import ServiceIndex from '../../components/services/ServiceIndex.astro';
@@ -25,7 +28,7 @@ const count = (await getTreatments()).length;
     </div>
   </div>
 
-  <ServiceIndex groups={['diagnostic', 'nonsurgical', 'surgical']} startBand="soft" />
+  <ServiceIndex groups={['diagnostic', 'nonsurgical', 'surgical']} startBand="soft" enter />
 </Base>
 
 <style>

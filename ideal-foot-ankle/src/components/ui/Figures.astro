@@ -12,6 +12,8 @@
  *              detail    one line, or several: each string is set on a line of its own
  *              href      adds a link under the detail; linkLabel is its text
  *   columns?   Columns on wide screens. Default: the number of items, at most 4.
+ *   fx?        The figures rise one after another as the row comes into the window, and each whole
+ *              number counts up to the value in the markup (src/fx/fx.ts). Only below the first screen.
  *   class?
  *   Other attributes pass through (aria-label, aria-labelledby).
  */
@@ -26,20 +28,25 @@ interface FigureItem {
 interface Props {
   items: FigureItem[];
   columns?: number;
+  fx?: boolean;
   class?: string;
   [attribute: string]: unknown;
 }
 
-const { items, columns = Math.min(items.length, 4), class: className, ...rest } = Astro.props;
+const { items, columns = Math.min(items.length, 4), fx = false, class: className, ...rest } = Astro.props;
+const counts = (value: FigureItem['value']) => fx && typeof value === 'number' && Number.isInteger(value) && value > 0;
 const linesOf = (detail: FigureItem['detail']) => (detail === undefined ? [] : Array.isArray(detail) ? detail : [detail]);
 ---
 
-<dl class:list={['figures', className]} style={`--figures-columns:${columns}`} {...rest}>
+<dl class:list={['figures', className]} style={`--figures-columns:${columns}`} data-fx-group={fx ? '' : undefined} {...rest}>
   {
     items.map((item) => (
-      <div class="figure">
+      <div class="figure" data-fx={fx ? 'rise' : undefined}>
         <dt class="figure__head">
-          <span class="figure__num">{item.value}</span> <span class="figure__label">{item.label}</span>
+          <span class="figure__num" data-fx={counts(item.value) ? '' : undefined} data-fx-count={counts(item.value) ? '' : undefined}>
+            {item.value}
+          </span>{' '}
+          <span class="figure__label">{item.label}</span>
         </dt>
         {(item.detail !== undefined || item.href) && (
           <dd class="figure__detail">

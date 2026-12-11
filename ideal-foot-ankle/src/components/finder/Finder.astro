@@ -15,6 +15,10 @@
  * The no-script rules for each zone are in finder-nojs.ts; the page puts them in <head> (Base's "head"
  * slot), so no <style> sits inside the section.
  *
+ * Motion: when a reader chooses a place, its result rises into place (it is never dimmed) and, where the
+ * result sits beside the foot, a thin line runs once from the chosen place to the result, then is gone.
+ * Opening the page at a place, or coming back to a kept choice, plays nothing.
+ *
  * Props
  *   headingLevel?   1 | 2. Default 2. The title's level; result and sub-headings follow it.
  *   id?             id of the section. Default "finder".
@@ -260,6 +264,7 @@ const maskId = (view: FinderView, zone: ZoneId) => `${id}-m-${view}-${zone}`;
             ))
           }
         </div>
+        <span class="finder__leader" aria-hidden="true" data-leader></span>
       </div>
 
       <div class="finder__legal">
@@ -779,5 +784,71 @@ const maskId = (view: FinderView, zone: ZoneId) => `${id}-m-${view}-${zone}`;
 
   .finder__legal :global(.safety p) {
     max-width: none;
+  }
+
+  /* ---------- a choice just made ---------- */
+
+  /* The line from the chosen place to its result: not there at rest, drawn once by the script. */
+  .finder__leader {
+    display: none;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .finder__result[data-enter] {
+      animation: finder-rise var(--dur-enter) var(--ease-out) backwards;
+    }
+
+    @media (min-width: 75rem) {
+      .finder__grid {
+        position: relative;
+      }
+
+      /* --x, --y: where it starts, inside the grid; --len: how far it runs (finder-element.ts). */
+      .finder__leader[data-on] {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        z-index: 3;
+        display: block;
+        inline-size: var(--len, 0);
+        block-size: 2px;
+        border-radius: 1px;
+        background: linear-gradient(to right, rgb(120 190 255 / 0.25), rgb(226 242 255 / 0.95));
+        pointer-events: none;
+        translate: var(--x, 0) var(--y, 0);
+        transform-origin: 0 50%;
+        animation: finder-lead 1s var(--ease-out) both;
+      }
+    }
+  }
+
+  @keyframes finder-rise {
+    from {
+      translate: 0 1.25rem;
+    }
+  }
+
+  @keyframes finder-lead {
+    from {
+      scale: 0 1;
+      opacity: 1;
+    }
+
+    45%,
+    70% {
+      scale: 1 1;
+      opacity: 1;
+    }
+
+    to {
+      scale: 1 1;
+      opacity: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .finder__leader {
+      display: none !important;
+    }
   }
 </style>

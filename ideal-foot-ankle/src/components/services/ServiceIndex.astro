@@ -12,6 +12,8 @@
  *                footer of a page, the finder).
  *   startBand?  'page' (default) | 'soft'. The band of the first section ('full' only).
  *   level?     Heading level of the group titles: 2 (default) | 3. Card titles sit one level lower.
+ *   enter?     'full' only. Each group's title is unveiled and its cards rise as the group comes into the
+ *              window (src/fx/fx.ts). Only where the whole index sits below the first screen.
  *   class?
  */
 import { getByGroup, groupMeta, servicePath, shortTitle, type ServiceGroup } from '../../lib/services';
@@ -24,10 +26,11 @@ interface Props {
   variant?: 'full' | 'compact';
   startBand?: 'page' | 'soft';
   level?: 2 | 3;
+  enter?: boolean;
   class?: string;
 }
 
-const { groups = ['diagnostic', 'nonsurgical', 'surgical', 'condition'], variant = 'full', startBand = 'page', level = 2, class: className } = Astro.props;
+const { groups = ['diagnostic', 'nonsurgical', 'surgical', 'condition'], variant = 'full', startBand = 'page', level = 2, enter = false, class: className } = Astro.props;
 const shown = groups.filter((g) => g !== 'wound');
 const sections = [];
 for (const group of shown) {
@@ -48,10 +51,10 @@ const cardLevel = (level + 1) as 3 | 4;
         aria-labelledby={`group-${group}-title`}
       >
         <div class="wrap svc-index__inner">
-          <SectionHead id={`group-${group}-title`} level={level} title={meta.plural} lead={meta.blurb}>
+          <SectionHead id={`group-${group}-title`} level={level} title={meta.plural} lead={meta.blurb} fx={enter ? 'wipe' : undefined}>
             <KindTag slot="aside" group={group} />
           </SectionHead>
-          <ServiceCards services={items} level={cardLevel} />
+          <ServiceCards services={items} level={cardLevel} enter={enter} />
         </div>
       </section>
     ))

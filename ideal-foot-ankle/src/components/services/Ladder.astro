@@ -37,8 +37,8 @@ const body = section.body ? paragraphs(section.body) : [];
 ---
 
 <section class:list={['arc', 'arc-ladder', className]} aria-labelledby={section.id} data-kind="steps" data-steps="ladder" style={`--n: ${steps.length}`}>
-  <h2 class="arc-title" id={section.id}>{section.heading}</h2>
-  <div class="arc-stairs" aria-hidden="true">
+  <h2 class="arc-title" id={section.id} data-fx="wipe">{section.heading}</h2>
+  <div class="arc-stairs" aria-hidden="true" data-fx="arc-stairs">
     {
       stairs.map((s) => (
         <span class="arc-stair" style={`--i: ${s.n}`}>
@@ -49,10 +49,10 @@ const body = section.body ? paragraphs(section.body) : [];
       ))
     }
   </div>
-  <ol class="svc-steps arc-steps arc-rungs">
+  <ol class="svc-steps arc-steps arc-rungs" data-fx-group>
     {
       steps.map((step, i) => (
-        <li class="svc-steps__item arc-step arc-rung" style={`--i: ${i + 1}`}>
+        <li class="svc-steps__item arc-step arc-rung" style={`--i: ${i + 1}`} data-fx="rise">
           <span class="arc-rung__n" aria-hidden="true">
             {i + 1}
           </span>

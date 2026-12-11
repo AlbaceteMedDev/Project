@@ -62,4 +62,23 @@ const { office, class: className } = Astro.props;
   .pick.is-mine :global(.pick__icon) {
     display: inline-block;
   }
+
+  /* The tick draws itself on the click that picks the office: one short stroke, so the click is answered at once. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .pick.is-mine[data-pick-now] :global(.pick__icon path) {
+      animation: pick-tick 0.32s var(--ease-out) backwards;
+    }
+  }
+
+  @keyframes pick-tick {
+    from {
+      stroke-dasharray: 20;
+      stroke-dashoffset: 20;
+    }
+
+    to {
+      stroke-dasharray: 20;
+      stroke-dashoffset: 0;
+    }
+  }
 </style>
