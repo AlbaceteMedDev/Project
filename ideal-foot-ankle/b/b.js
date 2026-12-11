@@ -446,7 +446,7 @@ function combobox(input, list, { onPick, alwaysOpen = false, empty = '' }) {
   const draw = () => {
     const q = input.value;
     results = search(q); active = results.length ? 0 : -1;
-    if (!q.trim()) { list.innerHTML = empty; set(alwaysOpen && !!empty); return; }
+    if (!q.trim()) { list.innerHTML = empty; input.removeAttribute('aria-activedescendant'); set(alwaysOpen && !!empty); return; }
     list.innerHTML = results.length ? results.map((o, n) => `
       <li class="opt" role="option" id="${idp}${n}" aria-selected="${n === active}" data-n="${n}">
         <span class="k" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[o.type]}</svg></span>

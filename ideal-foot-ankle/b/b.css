@@ -487,6 +487,8 @@ kbd { font: 500 .72rem/1 var(--sans); padding: 4px 6px; border-radius: 6px; bord
   .sec .cards, .team .docs { display: grid; align-items: start; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scroll-padding-inline: var(--gut, 20px); margin: 0 calc(-1 * var(--gut, 20px)); padding: 4px var(--gut, 20px) 18px; scrollbar-width: none; }
   .cards::-webkit-scrollbar, .docs::-webkit-scrollbar { display: none; }
   .sec .cards > li, .team .docs > li { scroll-snap-align: start; }
+  .cards .reveal, .docs .reveal { opacity: 1; transform: none; } /* swipe rows: cards off to the side must not wait for a scroll reveal */
+  #heroPrev { display: none; } /* the scene bars and Next are enough on a phone; keeps each bar a comfortable tap target */
   .card-img { aspect-ratio: 4/5; }
   .alltx { margin-top: 40px; }
   .alltx-toggle { display: inline-flex; width: 100%; justify-content: center; }
