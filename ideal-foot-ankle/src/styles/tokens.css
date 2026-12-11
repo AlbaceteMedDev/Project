@@ -327,6 +327,11 @@
   --dur-zoom: 0.45s; /* picture zoom on hover */
   --dur-fade: 1s; /* hero chapter cross-fade */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* entrances: quick start, long settle */
+  --ease-scan: cubic-bezier(0.45, 0, 0.2, 1); /* the scan beam and what it unveils */
+  --dur-enter: 0.7s; /* one element settling into place */
+  --dur-scan: 1.25s; /* the beam crossing a diagram */
+  --dur-step: 60ms; /* between neighbours in a group */
   --zoom: 1.04;
 
   /* ---- layers ---- */
@@ -352,6 +357,9 @@ html[data-text='larger'] {
     --dur: 0s;
     --dur-zoom: 0s;
     --dur-fade: 0s;
+    --dur-enter: 0s;
+    --dur-scan: 0s;
+    --dur-step: 0ms;
     --zoom: 1;
   }
 }

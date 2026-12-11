@@ -96,6 +96,27 @@ const MARK_FONT = 1.15;
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
+/*
+  The scan-in (explain.css): a beam crosses the drawing once and the drawing appears behind it. The beam
+  eases as --ease-scan in tokens.css does, cubic-bezier(0.45, 0, 0.2, 1), so it does not reach a point
+  half way across at half time. `scanAt` gives the share of the scan's time at which the beam reaches a
+  share of the width; a marker or a label carries it as --st and settles as the beam passes it.
+*/
+const SCAN_EASE_X = [0.45, 0.2] as const;
+export function scanAt(share: number): number {
+  const p = Math.min(1, Math.max(0, share));
+  // Progress along the curve is 3s² - 2s³ (its y handles are 0 and 1); find s, then the time at s.
+  let [lo, hi] = [0, 1];
+  for (let i = 0; i < 24; i++) {
+    const s = (lo + hi) / 2;
+    if (3 * s * s - 2 * s * s * s < p) lo = s;
+    else hi = s;
+  }
+  const s = (lo + hi) / 2;
+  const t = 3 * (1 - s) * (1 - s) * s * SCAN_EASE_X[0] + 3 * (1 - s) * s * s * SCAN_EASE_X[1] + s * s * s;
+  return Math.round(t * 100) / 100;
+}
+
 /** A point turned by a quarter turn (degrees, as SVG's rotate: positive is clockwise on screen). */
 const turnPt = (turn: number, [x, y]: Pt): Pt => (turn === -90 ? [y, -x] : turn === 90 ? [-y, x] : [x, y]);
 
@@ -437,11 +458,25 @@ export function artVars(uid: string): string {
   return `--glow:url(#${uid}-glow);--haze:url(#${uid}-haze);--arrow:url(#${uid}-arrow)`;
 }
 
+/**
+ * A point of the scene as a share of a variant's picture, from its left and top edges: where an overlay
+ * laid over the drawing (the light that spreads from the problem when the state changes) is centred.
+ */
+export function spotIn(scene: XScene, variant: 'feature' | 'compact', at: [number, number]): { x: number; y: number } {
+  const frame = variant === 'compact' ? compactFrame(scene) : undefined;
+  const box = frame ? frame.box : scene.view;
+  const [x, y] = frame ? turnPt(frame.turn, at) : at;
+  const share = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 10;
+  return { x: share((x - box[0]) / box[2]), y: share((y - box[1]) / box[3]) };
+}
+
 export function sceneSvg(scene: XScene, o: { uid: string; variant: 'feature' | 'compact' | 'tile'; state?: XState }): string {
   const { uid, variant } = o;
   const frame = variant === 'compact' ? compactFrame(scene) : undefined;
   const box: Box = variant === 'tile' ? scene.tile : frame ? frame.box : scene.view;
   const style = `--glow:url(#${uid}-glow);--haze:url(#${uid}-haze);--arrow:url(#${uid}-arrow)`;
+  /* When the scan beam reaches an x of this view, as a share of the scan's time (--st on a marker or label). */
+  const when = (x: number) => scanAt((x - box[0]) / box[2]);
   const head =
     variant === 'tile'
       ? `<svg class="xp-svg" viewBox="${box.join(' ')}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" style="${style}">`
@@ -459,14 +494,14 @@ export function sceneSvg(scene: XScene, o: { uid: string; variant: 'feature' | '
         const anchor = l.anchor ?? (tx < ax ? 'end' : 'start');
         const gap = anchor === 'end' ? r(8) : anchor === 'start' ? -r(8) : 0;
         const st = l.state ? ` only-${l.state}` : '';
-        return `<g class="x-label${st}"><line x1="${ax}" y1="${ay}" x2="${tx + gap}" y2="${ty - r(8)}" style="stroke-width:${r(1.3)}px"/><circle cx="${ax}" cy="${ay}" r="${r(4.5)}"/><text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(l.text)}</text></g>`;
+        return `<g class="x-label${st}" style="--st:${when(ax)}"><line pathLength="1" x1="${ax}" y1="${ay}" x2="${tx + gap}" y2="${ty - r(8)}" style="stroke-width:${r(1.3)}px"/><circle cx="${ax}" cy="${ay}" r="${r(4.5)}"/><text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(l.text)}</text></g>`;
       })
       .join('');
     const marks = (['a', 'b'] as XState[])
       .flatMap((s) =>
         pointsOf(scene, s).map(
           (p) =>
-            `<g class="x-mark only-${s}" style="transform-origin:${p.at[0]}px ${p.at[1]}px"><circle cx="${p.at[0]}" cy="${p.at[1]}" r="${r(18)}" style="stroke-width:${r(3)}px"/><text x="${p.at[0]}" y="${p.at[1] + r(7)}" text-anchor="middle" style="font-size:${r(20)}px">${p.n}</text></g>`,
+            `<g class="x-mark only-${s}" data-n="${p.n}" style="transform-origin:${p.at[0]}px ${p.at[1]}px;--st:${when(p.at[0])}"><circle cx="${p.at[0]}" cy="${p.at[1]}" r="${r(18)}" style="stroke-width:${r(3)}px"/><text x="${p.at[0]}" y="${p.at[1] + r(7)}" text-anchor="middle" style="font-size:${r(20)}px">${p.n}</text></g>`,
         ),
       )
       .join('');
@@ -494,11 +529,12 @@ export function sceneSvg(scene: XScene, o: { uid: string; variant: 'feature' | '
         const away = Math.hypot(x - ax, y - ay) > d.r * 0.6;
         const st = d.state ? ` only-${d.state}` : '';
         const lead = away
-          ? `<line class="x-lead" x1="${ax}" y1="${ay}" x2="${x}" y2="${y}" style="stroke-width:${round(1.5 * px)}px"/><circle class="x-anchor" cx="${ax}" cy="${ay}" r="${round(3 * px)}"/>`
+          ? `<line class="x-lead" pathLength="1" x1="${ax}" y1="${ay}" x2="${x}" y2="${y}" style="stroke-width:${round(1.5 * px)}px"/><circle class="x-anchor" cx="${ax}" cy="${ay}" r="${round(3 * px)}"/>`
           : '';
         const cls = d.kind === 'key' ? 'x-key' : 'x-mark';
         const size = d.kind === 'key' ? round(K * KEY_FONT) : round(R * MARK_FONT);
-        return `<g class="${cls}${st}" style="transform-origin:${x}px ${y}px">${lead}<circle cx="${x}" cy="${y}" r="${round(d.r)}" style="stroke-width:${round(2 * px)}px"/><text x="${x}" y="${round(y + size * 0.36)}" text-anchor="middle" style="font-size:${size}px">${d.text}</text></g>`;
+        const n = d.kind === 'mark' ? ` data-n="${d.text}"` : '';
+        return `<g class="${cls}${st}"${n} style="transform-origin:${x}px ${y}px;--st:${when(x)}">${lead}<circle cx="${x}" cy="${y}" r="${round(d.r)}" style="stroke-width:${round(2 * px)}px"/><text x="${x}" y="${round(y + size * 0.36)}" text-anchor="middle" style="font-size:${size}px">${d.text}</text></g>`;
       })
       .join('');
     extra = `<g class="x-marks">${drawn}</g>`;

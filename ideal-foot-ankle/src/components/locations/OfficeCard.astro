@@ -98,7 +98,7 @@ const headingId = `ocard-${office.id}-${variant}`;
     ) : null
   }
   <Heading class="ocard__name" id={headingId}>
-    <a href={`/locations/${office.id}/`}>{office.name}</a>
+    <a href={`/locations/${office.id}/`} data-vt-title>{office.name}</a>
   </Heading>
   {
     !pictured && (

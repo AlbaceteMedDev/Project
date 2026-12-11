@@ -70,7 +70,7 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     }
   </div>
   <div class="tile__text">
-    <Heading class="tile__title"><a class="tile__link" href={href}>{title}</a></Heading>
+    <Heading class="tile__title"><a class="tile__link" href={href} data-vt-title>{title}</a></Heading>
     {text && <p class="tile__line">{text}</p>}
     <span class="tile__cta" aria-hidden="true"><span>{cta}</span><Icon name="arrow-right" /></span>
   </div>

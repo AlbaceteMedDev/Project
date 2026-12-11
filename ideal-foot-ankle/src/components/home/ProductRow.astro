@@ -69,7 +69,7 @@ const sizes = '(min-width: 90rem) 330px, (min-width: 64rem) 23vw, (min-width: 40
             </div>
             <div class="product__body">
               <h3 class="product__title">
-                <a class="product__link" href={p.href}>
+                <a class="product__link" href={p.href} data-vt-title={p.href.includes('#') ? undefined : ''}>
                   {p.title}
                 </a>
               </h3>

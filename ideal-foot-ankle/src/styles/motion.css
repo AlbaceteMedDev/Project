@@ -1,8 +1,9 @@
 /*
-  Motion: page-to-page view transitions, scroll-driven reveal helpers, reduced-motion handling.
-  Nothing readable is ever dimmed: .reveal-rise moves content, it does not fade it. .reveal-mark does
-  fade, and is for aria-hidden ornaments only. The helpers run on screen only, so a printed page never
-  catches an element part-way through its entry.
+  Motion: page-to-page view transitions, entrances, the pointer light, first-paint unveils, the frame's
+  small responses, reduced-motion handling.
+  Nothing readable is ever dimmed: words arrive by moving and by being unveiled, never by fading. Only
+  aria-hidden ornaments, beams, glows and pictures may fade. Start states apply on screen only, so a
+  printed page never catches an element part-way through its entry.
 */
 
 /* Cross-document view transitions: the opt-in rule is inline in the head of Base.astro, so it applies
@@ -38,24 +39,35 @@
     animation: none;
   }
 
-  /* Titles differ in length from page to page: keep each snapshot at its natural size, never stretched. */
+  /*
+    The page title travels from where it was on the last page to where it is on this one. When a card was
+    followed (data-vt-title, see src/fx/fx.ts) the card's title is the one that leaves, so it travels to
+    the new h1 and grows into it: --vt-title, set by the head script in Base.astro, is the size of the
+    title that left divided by the size of the one arriving. Each snapshot keeps its own shape and is
+    pinned to the top left corner of the travelling box; titles differ in length from page to page.
+  */
   ::view-transition-group(page-title) {
-    animation-duration: 280ms;
-    animation-timing-function: var(--ease);
+    animation-duration: 0.5s;
+    animation-timing-function: var(--ease-out);
   }
 
   ::view-transition-old(page-title),
   ::view-transition-new(page-title) {
     inline-size: auto;
     block-size: auto;
+    transform-origin: 0 0;
   }
 
   ::view-transition-old(page-title) {
-    animation: 120ms var(--ease) both vt-out;
+    animation:
+      0.18s linear both vt-out,
+      0.5s var(--ease-out) both vt-title-old;
   }
 
   ::view-transition-new(page-title) {
-    animation: 280ms var(--ease) both vt-in;
+    animation:
+      0.18s linear both vt-in,
+      0.5s var(--ease-out) both vt-title-new;
   }
 }
 
@@ -68,48 +80,108 @@
 @keyframes vt-in {
   from {
     opacity: 0;
-    translate: 0 0.4rem;
+  }
+}
+
+@keyframes vt-title-old {
+  to {
+    scale: calc(1 / var(--vt-title, 1));
+  }
+}
+
+@keyframes vt-title-new {
+  from {
+    scale: var(--vt-title, 1);
   }
 }
 
 /*
-  Scroll-driven reveal helpers. Opt in with a class:
-    .reveal-rise   content settles upward a short way as it enters (opacity stays at 1)
-    .reveal-mark   decorative, aria-hidden ornaments only: may fade
-  Without support, with reduced motion, or in print, the classes do nothing and content is simply there.
+  Entrances (src/fx/fx.ts). An element with data-fx waits in a start state and settles once, when it comes
+  into the window and the script gives it data-fx-seen. Start states apply only on screen, with motion
+  allowed, with scripting on and while the root is not marked data-fx="off" (the watchdog in the head of
+  Base.astro). Everywhere else the element is simply at rest.
 
-  Write the animation as longhands here. The build's CSS minifier folds `animation` plus
-  `animation-timeline` into one shorthand that browsers reject, which silently turns the effect off.
+    data-fx="rise"     moves up a short way into place
+    data-fx="wipe"     text is unveiled from its baseline upward (headings)
+    data-fx="settle"   a picture inside a clipped frame eases down from a slight zoom (put it on the
+                       picture, with overflow hidden on its frame)
+    data-fx="fade"     aria-hidden ornaments and art only
+
+  Words are never dimmed: rise, wipe and settle keep opacity at 1. A group (data-fx-group on the parent)
+  settles its children one --dur-step after another, up to eight steps.
 */
 @media screen and (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .reveal-rise {
-      animation-name: reveal-rise;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-
-    .reveal-mark {
-      animation-name: reveal-mark;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 22%;
-    }
+  /* Until the entrance is over ("done"), it owns the element's transitions; after it, they are the element's own. */
+  html.js:not([data-fx='off']) [data-fx]:not([data-fx-seen='done']) {
+    transition-property: translate, scale, clip-path, opacity;
+    transition-duration: var(--dur-enter);
+    transition-timing-function: var(--ease-out);
+    transition-delay: calc(min(var(--fx-i, 0), 8) * var(--dur-step));
   }
-}
 
-@keyframes reveal-rise {
-  from {
-    translate: 0 1.25rem;
+  html.js:not([data-fx='off']) [data-fx='rise']:not([data-fx-seen]) {
+    translate: 0 1.5rem;
   }
-}
 
-@keyframes reveal-mark {
-  from {
+  html.js:not([data-fx='off']) [data-fx='wipe']:not([data-fx-seen]) {
+    translate: 0 0.35em;
+    clip-path: inset(0 0 100% 0);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='wipe'] {
+    /* Room for descenders and the focus ring once it is at rest. */
+    clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='settle']:not([data-fx-seen]) {
+    scale: 1.08;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='settle']:not([data-fx-seen='done']) {
+    transition-duration: calc(var(--dur-enter) * 1.6);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='fade']:not([data-fx-seen]) {
     opacity: 0;
+  }
+
+  /* Already passed on the way down the page: at rest at once, nothing plays. */
+  html.js [data-fx][data-fx-seen='past'] {
+    transition: none;
+  }
+
+  /*
+    Pointer light (data-fx-light): a soft glow under the pointer on a dark panel. The panel needs its own
+    stacking context; the light sits over its background and under its content's text colour (screen).
+  */
+  @media (hover: hover) and (pointer: fine) {
+    [data-fx-light] {
+      position: relative;
+      isolation: isolate;
+    }
+
+    [data-fx-light]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(18rem circle at var(--fx-x, 50%) var(--fx-y, 0%), rgb(120 190 255 / 0.13), transparent 70%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity var(--dur) var(--ease);
+    }
+
+    [data-fx-light]:hover::after {
+      opacity: 1;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  [data-fx-light]::after {
+    display: none;
   }
 }
 

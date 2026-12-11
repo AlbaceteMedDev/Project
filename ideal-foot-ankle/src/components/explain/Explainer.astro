@@ -4,9 +4,17 @@
  * (treatments) or what it shows (tests). A switch flips between the two states (healthy and the
  * condition, or before and during a treatment); numbered markers on the diagram match the notes beside
  * it. With scripting and motion the diagram is drawn in the first state; once most of it is on screen
- * (or it fills half the window) it moves to the second, so the change plays out once. With reduced
- * motion it simply shows the second state. Both lists of notes share one box, so the switch never
- * changes the height of the page.
+ * (or it fills half the window) it is scanned in, left to right behind a beam, and then moves to the
+ * second state, so the change plays out once. With reduced motion it simply shows the second state, as
+ * it does when the reader arrives below it (an anchor, a restored scroll position). Both lists of notes
+ * share one box, so the switch never changes the height of the page.
+ *
+ * Motion (all of it once, none with reduced motion; the rules are at the end of this file and in
+ * explain.css). The scan: the beam crosses, the drawing appears behind it, and each numbered marker,
+ * key and leader settles as the beam passes it. A change of state: light spreads from where the problem
+ * sits, the shapes nearest it change first, the old words leave and the new ones arrive (by a wipe or by
+ * size, never dimmed), and the notes beside the drawing rise into place line by line. Pointing at a
+ * marker lights its note, and pointing at a note lights its marker.
  *
  * Narrow containers (under 34rem) get a compact crop drawn for phones: labels become lettered keys
  * listed under the picture, and markers that would touch are pushed apart with a leader to their spot.
@@ -22,8 +30,9 @@
  */
 import '../../styles/explain.css';
 import { sceneFor } from '../../explain';
-import { DIAGRAM_NOTE, eyebrow, partsList, pointsOf, sceneSvg } from '../../explain/render';
+import { DIAGRAM_NOTE, eyebrow, partsList, pointsOf, sceneSvg, spotIn } from '../../explain/render';
 import type { XState } from '../../explain/types';
+import { problemAt } from '../services/teach';
 
 interface Props {
   slug: string;
@@ -37,10 +46,16 @@ const states: XState[] = ['a', 'b'];
 const svg = sceneSvg(scene, { uid: id, variant: 'feature' });
 const compact = sceneSvg(scene, { uid: `${id}-c`, variant: 'compact' });
 const keys = partsList(scene);
+/* Where the problem sits (teach.ts): the light that marks a change of state spreads from here. */
+const problem = problemAt(scene);
+const spot = (variant: 'feature' | 'compact') => {
+  const at = spotIn(scene, variant, problem);
+  return `--ig-x:${at.x}%;--ig-y:${at.y}%`;
+};
 ---
 
 <ifa-explain>
-  <figure class="xp xp--feature stage-panel" id={id} data-state="b" aria-labelledby={`${id}-cap`}>
+  <figure class="xp xp--feature stage-panel" id={id} data-state="b" data-kind={scene.kind} data-ig={problem.join(' ')} aria-labelledby={`${id}-cap`} data-fx-light>
     <div class="xp__bar">
       <p class="xp__eyebrow" id={`${id}-cap`}>{eyebrow[scene.kind]}</p>
       <div class="xp__switch js-only" role="group" aria-label="Show">
@@ -55,8 +70,8 @@ const keys = partsList(scene);
     </div>
     <div class="xp__body">
       <div class="xp__art">
-        <div class="xp__wide"><Fragment set:html={svg} /></div>
-        <div class="xp__tall"><Fragment set:html={compact} /></div>
+        <div class="xp__wide" style={spot('feature')}><Fragment set:html={svg} /></div>
+        <div class="xp__tall" style={spot('compact')}><Fragment set:html={compact} /></div>
         {
           keys.length > 0 && (
             <ol class="xp__parts" aria-label="Parts named on the diagram">
@@ -79,7 +94,7 @@ const keys = partsList(scene);
               <p class="xp__state-name">{scene.states[s]}</p>
               <ol class="xp__points">
                 {pointsOf(scene, s).map((p) => (
-                  <li>
+                  <li data-n={p.n} style={`--n:${p.n}`}>
                     <span class="xp__n" aria-hidden="true">
                       {p.n}
                     </span>
@@ -104,6 +119,8 @@ const keys = partsList(scene);
 </ifa-explain>
 
 <script>
+  import { fxOn } from '../../fx/fx';
+
   class IfaExplain extends HTMLElement {
     connectedCallback() {
       const fig = this.querySelector<HTMLElement>('.xp');
@@ -116,13 +133,19 @@ const keys = partsList(scene);
         fig.dataset.state = state;
         for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.set === state));
       };
+      /** A change the reader watches (the play-through, or a press): the stylesheet plays it. */
+      const change = (state: string) => {
+        if (fig.dataset.state !== state) fig.toggleAttribute('data-switched', true);
+        set(state);
+      };
       for (const b of buttons)
         b.addEventListener('click', () => {
           // The notes are announced only after a press, never while the diagram plays on its own.
           if (!touched) notes?.setAttribute('aria-live', 'polite');
           touched = true;
-          set(b.dataset.set!);
+          change(b.dataset.set!);
         });
+      this.pair(fig);
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (still || !('IntersectionObserver' in window)) {
         fig.toggleAttribute('data-inview', true);
@@ -134,14 +157,63 @@ const keys = partsList(scene);
       const io = new IntersectionObserver(
         (entries) => {
           const seen = entries.some((e) => e.isIntersecting && (e.intersectionRatio >= 0.45 || e.intersectionRect.height >= window.innerHeight * 0.5));
-          if (!seen) return;
+          if (!seen) {
+            // Already above the window (the page opened at an anchor below it, or a scroll position was
+            // restored): nothing plays; the diagram is simply there, in its second state.
+            const last = entries[entries.length - 1];
+            if (last && !last.isIntersecting && last.boundingClientRect.bottom <= 0) {
+              io.disconnect();
+              fig.toggleAttribute('data-past', true);
+              fig.toggleAttribute('data-inview', true);
+              if (!touched) set('b');
+            }
+            return;
+          }
           io.disconnect();
+          const play = fxOn();
+          if (play) this.spread(fig);
           fig.toggleAttribute('data-inview', true);
-          window.setTimeout(() => !touched && set('b'), 900);
+          // With the scan-in, the first state holds for a beat after the beam leaves the drawing.
+          window.setTimeout(() => !touched && change('b'), play ? 1900 : 900);
         },
         { threshold: [0, 0.1, 0.25, 0.45] },
       );
       io.observe(fig);
+    }
+
+    /**
+     * How far each shape that changes with the state sits from the problem, as --ig (0 beside it, 1 at
+     * the far corner of the view). The stylesheet delays each shape's change by it, so the change
+     * spreads outward from the problem. Measured once, on the drawing on show.
+     */
+    private spread(fig: HTMLElement) {
+      const [px, py] = (fig.dataset.ig ?? '').split(' ').map(Number);
+      if (!Number.isFinite(px) || !Number.isFinite(py)) return;
+      for (const svg of fig.querySelectorAll<SVGSVGElement>('.xp-svg')) {
+        if (svg.getClientRects().length === 0) continue;
+        const view = svg.viewBox.baseVal;
+        const far = Math.hypot(view.width, view.height) || 1;
+        for (const el of svg.querySelectorAll<SVGGraphicsElement>('.x-art :is(.only-a, .only-b)')) {
+          try {
+            const box = el.getBBox();
+            const d = Math.hypot(box.x + box.width / 2 - px, box.y + box.height / 2 - py) / far;
+            el.style.setProperty('--ig', String(Math.round(Math.min(1, d * 1.6) * 100) / 100));
+          } catch {
+            // A shape that is not drawn has no box; it changes with no delay.
+          }
+        }
+      }
+    }
+
+    /** Pointing at a numbered marker lights its note, and the other way round (data-hot on the figure). */
+    private pair(fig: HTMLElement) {
+      const numberAt = (target: EventTarget | null) => (target instanceof Element ? target.closest<HTMLElement | SVGElement>('.x-mark[data-n], .xp__points > li[data-n]')?.dataset.n : undefined);
+      fig.addEventListener('pointerover', (event) => {
+        const n = numberAt(event.target);
+        if (n) fig.dataset.hot = n;
+        else delete fig.dataset.hot;
+      });
+      fig.addEventListener('pointerleave', () => delete fig.dataset.hot);
     }
   }
   if (!customElements.get('ifa-explain')) customElements.define('ifa-explain', IfaExplain);
@@ -461,6 +533,214 @@ const keys = partsList(scene);
     .xp__body {
       grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr);
       align-items: center;
+    }
+  }
+</style>
+
+
+<style is:global>
+  /*
+    Motion on the top diagram, beyond the scan itself (explain.css). Only on screen, with motion allowed,
+    scripting on and the effects running; everywhere else the diagram is simply at rest.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /*
+      The scan. Each numbered marker and lettered key grows into place, each label's dot with it, and
+      each leader draws out from its spot, as the beam passes it (--st, from src/explain/render.ts: the
+      share of the scan's time at which the beam reaches it). The drawing's clip already keeps them
+      unseen until then; nothing here takes them out of reach of the pointer.
+    */
+    html.js:not([data-fx='off']) .xp--feature[data-inview]:not([data-past]) .xp-svg :is(.x-mark, .x-key) {
+      animation: xp-mark-in 0.5s var(--ease-out) calc(var(--st, 0) * var(--dur-scan)) backwards;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-inview]:not([data-past]) .xp-svg .x-label > circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: xp-mark-in 0.4s var(--ease-out) calc(var(--st, 0) * var(--dur-scan)) backwards;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-inview]:not([data-past]) .xp-svg :is(.x-label > line, .x-lead) {
+      animation: xp-lead-draw 0.5s var(--ease-out) calc(var(--st, 0) * var(--dur-scan) + 0.08s) backwards;
+    }
+
+    /*
+      A change of state the reader watches (data-switched: the play-through after the scan, or a press).
+      The shapes nearest the problem change first (--ig, set by the script: 0 beside the problem, 1 far
+      from it), so the change spreads outward from it.
+    */
+    html.js:not([data-fx='off']) .xp--feature[data-switched] .xp-svg .x-art :is(.only-a, .only-b) {
+      transition-delay: calc(var(--ig, 0) * 0.45s);
+    }
+
+    /* The old words leave at once, by a wipe or by size; the new ones arrive after them. Never dimmed. */
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='a'] .xp-svg .x-label.only-b,
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp-svg .x-label.only-a {
+      animation: xp-label-off 0.22s var(--ease);
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='a'] .xp-svg .x-label.only-a,
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp-svg .x-label.only-b {
+      animation: xp-label-on 0.45s var(--ease-out) 0.3s backwards;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='a'] .xp-svg :is(.x-mark, .x-key).only-b,
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp-svg :is(.x-mark, .x-key).only-a {
+      animation: xp-mark-off 0.2s var(--ease);
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='a'] .xp-svg :is(.x-mark, .x-key).only-a,
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp-svg :is(.x-mark, .x-key).only-b {
+      animation: xp-mark-on 0.45s var(--ease-out) 0.3s backwards;
+    }
+
+    /*
+      The light: a ring that widens from the problem and is gone, once, each time the second state
+      arrives. Warm where the second state is the problem, the tool's blue where it is the treatment.
+    */
+    html.js:not([data-fx='off']) .xp--feature :is(.xp__wide, .xp__tall)::before {
+      --ring: 255 150 84;
+
+      content: '';
+      position: absolute;
+      inset-inline-start: var(--ig-x, 50%);
+      inset-block-start: var(--ig-y, 50%);
+      z-index: 1;
+      inline-size: 130%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgb(var(--ring) / 0.16), rgb(var(--ring) / 0.1) 62%, rgb(var(--ring) / 0.55) 86%, rgb(var(--ring) / 0) 100%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      translate: -50% -50%;
+      scale: 0;
+      opacity: 0;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature:not([data-kind='inside']) :is(.xp__wide, .xp__tall)::before {
+      --ring: 96 178 255;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] :is(.xp__wide, .xp__tall)::before {
+      animation: xp-ignite 1.1s var(--ease-out) 0.05s backwards;
+    }
+
+    /* The notes beside the drawing: the list that arrives rises into place, a line at a time. */
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='a'] .xp__state[data-for='a'] :is(.xp__state-name, .xp__points > li),
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp__state[data-for='b'] :is(.xp__state-name, .xp__points > li) {
+      animation: xp-note-rise 0.5s var(--ease-out) calc(var(--n, 0) * var(--dur-step)) backwards;
+    }
+  }
+
+  /* Pointing at a marker lights its note, and pointing at a note lights its marker. */
+  .xp--feature .xp-svg .x-mark circle:not(.x-anchor) {
+    transition: fill var(--dur-fast) var(--ease);
+  }
+
+  .xp--feature .xp__n {
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+
+  .xp--feature[data-hot='1'] .xp-svg .x-mark[data-n='1'] circle:not(.x-anchor),
+  .xp--feature[data-hot='2'] .xp-svg .x-mark[data-n='2'] circle:not(.x-anchor),
+  .xp--feature[data-hot='3'] .xp-svg .x-mark[data-n='3'] circle:not(.x-anchor),
+  .xp--feature[data-hot='4'] .xp-svg .x-mark[data-n='4'] circle:not(.x-anchor),
+  .xp--feature[data-hot='5'] .xp-svg .x-mark[data-n='5'] circle:not(.x-anchor),
+  .xp--feature[data-hot='6'] .xp-svg .x-mark[data-n='6'] circle:not(.x-anchor) {
+    fill: var(--c-azure-300);
+  }
+
+  .xp--feature[data-hot='1'] .xp__points > li[data-n='1'] .xp__n,
+  .xp--feature[data-hot='2'] .xp__points > li[data-n='2'] .xp__n,
+  .xp--feature[data-hot='3'] .xp__points > li[data-n='3'] .xp__n,
+  .xp--feature[data-hot='4'] .xp__points > li[data-n='4'] .xp__n,
+  .xp--feature[data-hot='5'] .xp__points > li[data-n='5'] .xp__n,
+  .xp--feature[data-hot='6'] .xp__points > li[data-n='6'] .xp__n {
+    outline: 2px solid var(--c-azure-300);
+    outline-offset: 2px;
+    background: var(--c-azure-300);
+  }
+
+  @keyframes xp-mark-in {
+    from {
+      scale: 0;
+    }
+  }
+
+  @keyframes xp-lead-draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* A marker or key of the state that leaves stays drawn while it shrinks, then is gone (explain.css). */
+  @keyframes xp-mark-off {
+    from {
+      visibility: visible;
+      scale: 1;
+    }
+    to {
+      visibility: visible;
+      scale: 0;
+    }
+  }
+
+  @keyframes xp-mark-on {
+    from {
+      scale: 0;
+    }
+  }
+
+  /* A label is wiped across its own box (the leader, the dot and the words), a little beyond its edges. */
+  @keyframes xp-label-off {
+    from {
+      visibility: visible;
+      clip-path: inset(-25% -25% -25% -25%);
+    }
+    to {
+      visibility: visible;
+      clip-path: inset(-25% -25% -25% 100%);
+    }
+  }
+
+  @keyframes xp-label-on {
+    from {
+      clip-path: inset(-25% 100% -25% -25%);
+    }
+    to {
+      clip-path: inset(-25% -25% -25% -25%);
+    }
+  }
+
+  @keyframes xp-ignite {
+    from {
+      scale: 0;
+      opacity: 1;
+    }
+    55% {
+      opacity: 0.85;
+    }
+    to {
+      scale: 1;
+      opacity: 0;
+    }
+  }
+
+  @keyframes xp-note-rise {
+    from {
+      translate: 0 0.75rem;
+    }
+  }
+
+  /* Forced colours: no light is drawn over the diagram. */
+  @media (forced-colors: active) {
+    .xp--feature :is(.xp__wide, .xp__tall)::before {
+      display: none;
     }
   }
 </style>
