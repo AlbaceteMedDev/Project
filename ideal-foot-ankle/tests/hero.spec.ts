@@ -305,7 +305,15 @@ test.describe('home stage: contrast of the words over the pictures', () => {
 
     const targets = page.locator('.site-header :is(.logo--text, .site-nav a, .call-control)').locator('visible=true');
     const count = await targets.count();
-    expect(count, 'header words measured').toBeGreaterThanOrEqual(2);
+    // The Call control always carries words over the stage, and so does a text logo. A logo file is
+    // drawn on its own background, so none of its words lie over the stage: it must have loaded instead.
+    await expect(page.locator('.site-header .call-control').locator('visible=true'), 'the Call control is measured').toHaveCount(1);
+    const textLogo = await page.locator('.site-header .logo--text').locator('visible=true').count();
+    if (!textLogo) {
+      const loaded = await page.locator('.site-header .logo--file img').locator('visible=true').evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).naturalWidth > 0));
+      expect(loaded, 'the logo file is shown and has loaded').toEqual([true]);
+    }
+    expect(count, 'header words measured').toBeGreaterThanOrEqual(1 + textLogo);
     const results: string[] = [];
     const failures: string[] = [];
     for (let i = 0; i < count; i += 1) {
