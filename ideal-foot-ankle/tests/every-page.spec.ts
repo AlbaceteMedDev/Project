@@ -208,7 +208,9 @@ test.describe('reflow at 320 CSS px', () => {
           .filter((el) => el.checkVisibility())
           .map((el) => {
             const r = el.getBoundingClientRect();
-            return { name: (el.innerText || el.getAttribute('aria-label') || '').trim(), left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+            // A link that holds only the logo file takes its name from the image's alt text.
+            const alt = [...el.querySelectorAll('img')].map((img) => img.alt).join(' ');
+            return { name: (el.innerText || el.getAttribute('aria-label') || alt).trim(), left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
           });
       });
       expect(boxes.length, 'visible header controls').toBeGreaterThanOrEqual(3);
