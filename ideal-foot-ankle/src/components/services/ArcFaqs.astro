@@ -1,0 +1,35 @@
+---
+/**
+ * ArcFaqs. The page's common questions as one column of closed disclosures (details and summary, no
+ * script needed), after the sections. The wall look is FaqWall.astro.
+ *
+ * Props
+ *   faqs   The page's questions and answers
+ *   class?
+ */
+import Details from '../ui/Details.astro';
+
+interface Props {
+  faqs: { q: string; a: string }[];
+  class?: string;
+}
+
+const { faqs, class: className } = Astro.props;
+---
+
+{
+  faqs.length > 0 && (
+    <section class:list={['svc-faqs', 'arc-faqs', 'arc-faqs--list', className]} aria-labelledby="svc-faqs-title" data-faqs="list">
+      <h2 class="arc-title" id="svc-faqs-title" data-fx="wipe">
+        Common questions
+      </h2>
+      <div class="arc-faqs__list">
+        {faqs.map((faq) => (
+          <Details summary={faq.q} class="arc-faq">
+            <p>{faq.a}</p>
+          </Details>
+        ))}
+      </div>
+    </section>
+  )
+}

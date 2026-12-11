@@ -1,0 +1,1799 @@
+---
+/**
+ * RequestBuilder. The appointment request.
+ *
+ * 'full' is a five-step builder: office, reason, new or returning, days and times, contact. Each step is
+ * a fieldset whose legend carries the question as a heading and the line "Step n of 5". With scripting,
+ * one step shows at a time; Back and Continue move between them, errors are listed at the top of the
+ * step and linked to their fields, and Enter never moves to the next step. The last view is a summary.
+ *
+ * What happens at the end depends on src/data/practice.ts:
+ *   bookingEndpoint set   the form posts to it (fetch with scripting, a plain POST without)
+ *   bookingUrl set        the summary links out to the booking system
+ *   both null (today)     nothing is sent: the summary is read to the office over the phone, with a
+ *                         call button for the chosen office and a Copy summary button
+ *
+ * Answers are kept in sessionStorage['ifa:request'] while the tab is open, so a reload does not lose
+ * them, and are removed when the visitor finishes. Nothing goes to localStorage. Without scripting the
+ * builder is one plain form with every step showing, and the summary is replaced by the instruction to
+ * call; the form cannot be submitted anywhere unless an endpoint is set.
+ *
+ * Prefill, in this order: the saved draft; the URL (?office=, ?zone=, ?topic=, checked against the data);
+ * then the remembered office (localStorage) and the zone last chosen in the finder (sessionStorage).
+ *
+ * 'compact' asks for the office and the area only and continues to the full page through the URL
+ * contract /request-appointment/?zone=<zoneId>&office=<officeId>&topic=<serviceSlug>. Empty answers are
+ * left out of the URL.
+ *
+ * Props
+ *   variant?        'full' (default) | 'compact'
+ *   headingLevel?   2 (default) | 3: the level of the step headings ('full') or of the title ('compact')
+ *   topic?          'compact' only: a service slug passed on as ?topic=
+ *   id?             'compact' only: prefix for the element ids. Default "rq-start".
+ */
+import { insurancePlans, offices, practice, telHref } from '../../data/practice';
+import { zones } from '../../data/zones';
+import { getServices, groupMeta, isWound, shortTitle, type Service, type ServiceGroup } from '../../lib/services';
+import { WOUND_CARE_NOTE } from '../services/service-helpers';
+import Callout from '../ui/Callout.astro';
+import Checkbox from '../ui/Checkbox.astro';
+import Field from '../ui/Field.astro';
+import Icon from '../ui/Icon.astro';
+import { addressCaution, cityLine, HOURS_LINE, streetLine } from '../ui/office';
+import PhoneLink from '../ui/PhoneLink.astro';
+import Select from '../ui/Select.astro';
+
+interface Props {
+  variant?: 'full' | 'compact';
+  headingLevel?: 2 | 3;
+  topic?: string;
+  id?: string;
+}
+
+const { variant = 'full', headingLevel = 2, topic, id: idPrefix = 'rq-start' } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const TOTAL = 5;
+
+const endpoint = practice.bookingEndpoint;
+const bookingUrl = practice.bookingUrl;
+const mode: 'endpoint' | 'link' | 'call' = endpoint ? 'endpoint' : bookingUrl ? 'link' : 'call';
+const woundConfirmed = practice.offers.woundCare === 'yes';
+
+// Topics: every service the build shows. Wound care is offered as a topic only once it is confirmed.
+const services = await getServices();
+const topicGroups: { group: ServiceGroup; label: string }[] = [
+  { group: 'condition', label: 'Conditions' },
+  { group: 'surgical', label: groupMeta.surgical.label },
+  { group: 'nonsurgical', label: groupMeta.nonsurgical.label },
+  { group: 'diagnostic', label: groupMeta.diagnostic.label },
+  ...(woundConfirmed ? [{ group: 'wound' as const, label: groupMeta.wound.label }] : []),
+];
+const topicOptions = topicGroups
+  .map(({ group, label }) => ({ label, items: services.filter((s: Service) => s.data.group === group) }))
+  .filter((g) => g.items.length > 0);
+// A topic that belongs to one area of the foot fills that area in when the area is still empty.
+const topicZone = Object.fromEntries(services.filter((s) => s.data.zones.length === 1).map((s) => [s.id, s.data.zones[0]]));
+// Wound topics that are not offered as a topic: they bring the wound care note instead.
+const woundTopics = woundConfirmed ? {} : Object.fromEntries(services.filter(isWound).map((s) => [s.id, shortTitle(s)]));
+
+const steps = ['Office', 'Reason', 'New or returning', 'Days and times', 'Contact'];
+const stepCount = (n: number) => `Step ${n} of ${TOTAL}`;
+
+const days = [
+  { value: 'mon', label: 'Monday' },
+  { value: 'tue', label: 'Tuesday' },
+  { value: 'wed', label: 'Wednesday' },
+  { value: 'thu', label: 'Thursday' },
+  { value: 'fri', label: 'Friday' },
+  { value: 'any', label: 'Any day' },
+];
+const times = [
+  { value: 'morning', label: 'Morning' },
+  { value: 'midday', label: 'Middle of the day' },
+  { value: 'afternoon', label: 'Afternoon' },
+  { value: 'any', label: 'Any time' },
+];
+const soon = [
+  { value: 'soon', label: 'As soon as possible' },
+  { value: 'two-weeks', label: 'In the next two weeks' },
+  { value: 'later', label: 'Later is fine' },
+];
+
+---
+
+{
+  variant === 'compact' ? (
+    <ifa-request-start class="rq-start" data-variant="compact">
+      <form class="rq-start__form" action="/request-appointment/" method="get" data-request-action>
+        <Heading class="rq-start__title">Request an appointment</Heading>
+        <p class="rq-start__lead">Choose an office and the area that bothers you. The next page asks three more short questions and gives you a summary to read out when you call.</p>
+        <div class="rq-start__fields">
+          <Select
+            label="Office"
+            name="office"
+            id={`${idPrefix}-office`}
+            options={[{ value: '', label: 'Not sure yet' }, ...offices.map((o) => ({ value: o.id, label: o.name }))]}
+          />
+          <Select
+            label="Where is the problem?"
+            name="zone"
+            id={`${idPrefix}-zone`}
+            options={[{ value: '', label: 'Not sure yet' }, ...zones.map((z) => ({ value: z.id, label: z.label }))]}
+          />
+          {topic && <input type="hidden" name="topic" value={topic} />}
+          <button class="btn btn--primary rq-start__go" type="submit">
+            Continue
+            <Icon name="arrow-right" />
+          </button>
+        </div>
+      </form>
+    </ifa-request-start>
+  ) : (
+    <ifa-request
+      class="rq"
+      id="request-builder"
+      data-variant="full"
+      data-request-action
+      data-endpoint={endpoint ?? undefined}
+      data-booking-url={bookingUrl ?? undefined}
+      data-practice={practice.name}
+      data-topic-zone={JSON.stringify(topicZone)}
+      data-wound-topics={JSON.stringify(woundTopics)}
+    >
+      <form class="rq__form" method={endpoint ? 'post' : 'dialog'} action={endpoint ?? undefined} aria-label="Appointment request">
+        <ol class="rq-progress js-only" aria-label="Progress" data-progress>
+          {steps.map((name, i) => (
+            <li data-state={i === 0 ? 'current' : 'todo'} aria-current={i === 0 ? 'step' : undefined}>
+              <span class="rq-progress__name">{name}</span>
+              <span class="visually-hidden" data-progress-status>{i === 0 ? ', current step' : ''}</span>
+            </li>
+          ))}
+        </ol>
+
+        <div class="rq-errors" tabindex="-1" aria-labelledby="rq-errors-title" data-errors hidden>
+          <div role="alert">
+            <Heading class="rq-errors__title" id="rq-errors-title">Check this step</Heading>
+            <ul class="rq-errors__list" data-errors-list></ul>
+          </div>
+        </div>
+
+        {/* 1. Office */}
+        <fieldset class="rq-step" data-step="1">
+          <legend class="rq-step__legend">
+            <Heading class="rq-step__q" tabindex="-1">
+              <span class="rq-step__count">{stepCount(1)}<span class="visually-hidden">: </span></span>
+              Which office would you like to visit?
+            </Heading>
+          </legend>
+          <div class="field rq-group" data-field="office">
+            <p class="field__error" id="rq-office-error">Choose the office you would like to visit.</p>
+            <div class="rq-options rq-options--offices">
+              {offices.map((office) => {
+                const caution = addressCaution(office);
+                const ids = [`rq-office-${office.id}-d`, caution && `rq-office-${office.id}-c`].filter(Boolean).join(' ');
+                return (
+                  <div class="rq-opt">
+                    <input type="radio" id={`rq-office-${office.id}`} name="office" value={office.id} required data-error="rq-office-error" aria-describedby={ids} />
+                    <div class="rq-opt__body">
+                      <span class="rq-opt__head">
+                        <label class="rq-opt__title" for={`rq-office-${office.id}`}>{office.name}</label>
+                        <span class="rq-opt__saved" data-saved hidden>Your saved office</span>
+                      </span>
+                      <span class="rq-opt__desc" id={`rq-office-${office.id}-d`}>
+                        {office.region}. {streetLine(office)}, {cityLine(office)}
+                      </span>
+                      {caution && <span class="rq-opt__note" id={`rq-office-${office.id}-c`}>{caution}</span>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </fieldset>
+
+        {/* 2. Reason */}
+        <fieldset class="rq-step" data-step="2">
+          <legend class="rq-step__legend">
+            <Heading class="rq-step__q" tabindex="-1">
+              <span class="rq-step__count">{stepCount(2)}<span class="visually-hidden">: </span></span>
+              What would you like to be seen for?
+            </Heading>
+          </legend>
+          <p class="rq-prefill" data-prefill hidden></p>
+          <fieldset class="field rq-group rq-sub" data-field="zone">
+            <legend>Where is the problem?</legend>
+            <p class="field__error" id="rq-zone-error">Choose where the problem is, or choose Somewhere else, or not sure.</p>
+            <div class="rq-options rq-options--zones">
+              {zones.map((zone) => (
+                <div class="rq-opt rq-opt--compact">
+                  <input type="radio" id={`rq-zone-${zone.id}`} name="zone" value={zone.id} required data-error="rq-zone-error" aria-describedby={`rq-zone-${zone.id}-d`} />
+                  <div class="rq-opt__body">
+                    <label class="rq-opt__title" for={`rq-zone-${zone.id}`}>{zone.label}</label>
+                    <span class="rq-opt__desc" id={`rq-zone-${zone.id}-d`}>{zone.hint}</span>
+                  </div>
+                </div>
+              ))}
+              <div class="rq-opt rq-opt--compact">
+                <input type="radio" id="rq-zone-other" name="zone" value="other" required data-error="rq-zone-error" data-summary="Not sure, or somewhere else" />
+                <div class="rq-opt__body">
+                  <label class="rq-opt__title" for="rq-zone-other">Somewhere else, or not sure</label>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="rq-urgent" data-urgent hidden>
+            <Callout tone="urgent" title="If it should not wait">
+              <p>An open wound, a sore that is slow to heal or signs of infection need a call now, not a request. For an emergency, call 911.</p>
+              <p class="rq-urgent__wound" data-wound-note hidden>{WOUND_CARE_NOTE}</p>
+              <div class="rq-urgent__call">
+                {offices.map((office) => (
+                  <div data-office-only={office.id} hidden>
+                    <PhoneLink office={office} variant="block" />
+                  </div>
+                ))}
+              </div>
+            </Callout>
+          </div>
+
+          <details class="rq-more" data-more>
+            <summary class="rq-more__summary">
+              <span>Add a topic or a note <span class="field__optional">(optional)</span></span>
+              <Icon name="chevron-down" class="rq-more__chevron" />
+            </summary>
+            <div class="rq-more__body">
+              <div class="field">
+                <label for="rq-topic">Topic <span class="field__optional">(optional)</span></label>
+                <p class="field__hint" id="rq-topic-hint">If you already know what it is, or what you would like to ask about.</p>
+                <span class="select">
+                  <select id="rq-topic" name="topic" aria-describedby="rq-topic-hint">
+                    <option value="">No topic</option>
+                    {topicOptions.map((g) => (
+                      <optgroup label={g.label}>
+                        {g.items.map((s) => (
+                          <option value={s.id}>{shortTitle(s)}</option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </span>
+              </div>
+              <Field
+                label="Note"
+                name="note"
+                id="rq-note"
+                multiline
+                rows={3}
+                optional
+                maxlength={300}
+                hint="A few words, for example how long it has bothered you. Up to 300 characters."
+              />
+            </div>
+          </details>
+        </fieldset>
+
+        {/* 3. New or returning */}
+        <fieldset class="rq-step" data-step="3">
+          <legend class="rq-step__legend">
+            <Heading class="rq-step__q" tabindex="-1">
+              <span class="rq-step__count">{stepCount(3)}<span class="visually-hidden">: </span></span>
+              Have you been to the practice before?
+            </Heading>
+          </legend>
+          <div class="field rq-group" data-field="visit">
+            <p class="field__error" id="rq-visit-error">Choose whether this is your first visit.</p>
+            <div class="rq-options rq-options--two">
+              <div class="rq-opt">
+                <input type="radio" id="rq-visit-new" name="visit" value="new" required data-error="rq-visit-error" data-summary="First visit" />
+                <div class="rq-opt__body">
+                  <label class="rq-opt__title" for="rq-visit-new">No, this is my first visit</label>
+                </div>
+              </div>
+              <div class="rq-opt">
+                <input type="radio" id="rq-visit-returning" name="visit" value="returning" required data-error="rq-visit-error" data-summary="Seen at the practice before" />
+                <div class="rq-opt__body">
+                  <label class="rq-opt__title" for="rq-visit-returning">Yes, I have been seen before</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="field rq-narrow">
+            <label for="rq-insurance">Insurance plan <span class="field__optional">(optional)</span></label>
+            <p class="field__hint" id="rq-insurance-hint">
+              These are the <a href="/new-patients/#insurance">plans the practice lists</a>. Confirm your plan with the office before your visit.
+            </p>
+            <span class="select">
+              <select id="rq-insurance" name="insurance" aria-describedby="rq-insurance-hint">
+                <option value="">Choose a plan</option>
+                {insurancePlans.map((plan) => (
+                  <option value={plan}>{plan}</option>
+                ))}
+                <option value="other">Another plan, or not sure</option>
+              </select>
+            </span>
+          </div>
+        </fieldset>
+
+        {/* 4. Days and times */}
+        <fieldset class="rq-step" data-step="4" aria-describedby="rq-times-lead">
+          <legend class="rq-step__legend">
+            <Heading class="rq-step__q" tabindex="-1">
+              <span class="rq-step__count">{stepCount(4)}<span class="visually-hidden">: </span></span>
+              When would suit you?
+            </Heading>
+          </legend>
+          <p class="rq-step__lead" id="rq-times-lead">All optional. These are preferences: the office offers the times it has. {HOURS_LINE}</p>
+          <fieldset class="rq-sub" data-exclusive="any">
+            <legend>Days</legend>
+            <div class="rq-chips">
+              {days.map((d) => <Checkbox chip name="days" value={d.value} label={d.label} id={`rq-days-${d.value}`} />)}
+            </div>
+          </fieldset>
+          <fieldset class="rq-sub" data-exclusive="any">
+            <legend>Time of day</legend>
+            <div class="rq-chips">
+              {times.map((t) => <Checkbox chip name="times" value={t.value} label={t.label} id={`rq-times-${t.value}`} />)}
+            </div>
+          </fieldset>
+          <fieldset class="rq-sub">
+            <legend>How soon</legend>
+            <div class="rq-chips">
+              {soon.map((s) => <Checkbox chip type="radio" name="soon" value={s.value} label={s.label} id={`rq-soon-${s.value}`} />)}
+            </div>
+          </fieldset>
+        </fieldset>
+
+        {/* 5. Contact */}
+        <fieldset class="rq-step" data-step="5" aria-describedby="rq-contact-lead">
+          <legend class="rq-step__legend">
+            <Heading class="rq-step__q" tabindex="-1">
+              <span class="rq-step__count">{stepCount(5)}<span class="visually-hidden">: </span></span>
+              How can the office reach you?
+            </Heading>
+          </legend>
+          <div class="rq-step__lead" id="rq-contact-lead">
+            <p data-mode="endpoint" hidden={mode !== 'endpoint'}>The office uses these to reach you about this request.</p>
+            <p data-mode="call link" hidden={mode === 'endpoint'}>These go into your summary, so the office has them when you call.</p>
+          </div>
+          <div class="rq-fields">
+            <Field label="Your name" name="name" id="rq-name" required autocomplete="name" maxlength={80} error="Enter your name." />
+            <Field
+              label="Phone number"
+              name="phone"
+              id="rq-phone"
+              type="tel"
+              required
+              autocomplete="tel"
+              inputmode="tel"
+              maxlength={24}
+              pattern="\D*(?:\d\D*){10,11}"
+              hint="With the area code."
+              error="Enter a phone number with the area code, for example 718-555-0142."
+            />
+            <Field
+              label="Email"
+              name="email"
+              id="rq-email"
+              type="email"
+              optional
+              autocomplete="email"
+              maxlength={120}
+              error="Enter an email address in the format name@example.com."
+            />
+          </div>
+        </fieldset>
+
+        {/*
+          The summary (scripting only). Every ending is in the markup; the script shows the one that
+          data-endpoint and data-booking-url select, so the endings can be checked without a new build.
+        */}
+        <section class="rq-review" aria-labelledby="rq-review-title" data-review hidden>
+          <Heading class="rq-step__q" id="rq-review-title" tabindex="-1">Your summary</Heading>
+          <p class="rq-review__lead" data-mode="call" data-call-lead hidden={mode !== 'call'}>Call the office and read this out.</p>
+          <p class="rq-review__lead" data-mode="endpoint" hidden={mode !== 'endpoint'}>Check your answers, then send the request to the office.</p>
+          <p class="rq-review__lead" data-mode="link" hidden={mode !== 'link'}>Keep this summary open while you book online, or call the office and read it out.</p>
+          <dl class="rq-sum" data-summary-list></dl>
+
+          <div class="rq-actions">
+            <button class="btn btn--primary btn--lg" type="submit" data-send data-mode="endpoint" hidden={mode !== 'endpoint'}>
+              Send request
+              <Icon name="arrow-right" />
+            </button>
+            <a class="btn btn--primary btn--lg" href={bookingUrl ?? undefined} data-booking-link data-mode="link" hidden={mode !== 'link'}>
+              Continue to online booking
+              <Icon name="external" />
+            </a>
+            {offices.map((office) => (
+              <a class:list={['btn', mode === 'call' ? 'btn--primary' : 'btn--secondary', 'btn--lg', 'rq-call']} href={telHref(office.phone)} data-office={office.id} data-call hidden>
+                <Icon name="phone" />
+                <span>Call {office.name}</span>
+                <span class="rq-call__number">{office.phone}</span>
+              </a>
+            ))}
+            <button class="btn btn--secondary" type="button" data-action="copy">Copy summary</button>
+          </div>
+          <p class="rq-status" role="status" data-copy-status></p>
+          <p class="rq-send-error" role="alert" data-send-error hidden></p>
+
+          <div class="rq-privacy">
+            <p data-mode="call" hidden={mode !== 'call'}><strong>Nothing was sent.</strong> Your answers are kept only in this browser tab, and Finish clears them. Closing the tab clears them too.</p>
+            <p data-mode="endpoint" hidden={mode !== 'endpoint'}><strong>Nothing is sent until you select Send request.</strong> After that, your answers are cleared from this browser.</p>
+            <p data-mode="link" hidden={mode !== 'link'}><strong>Nothing was sent from this page.</strong> Online booking is a separate system. Your answers are kept only in this browser tab until you select Finish.</p>
+            <button class="btn btn--secondary btn--sm" type="button" data-action="finish">Finish and clear my answers</button>
+          </div>
+        </section>
+
+        <section class="rq-done" aria-labelledby="rq-done-title" data-done hidden>
+          <Heading class="rq-step__q" id="rq-done-title" tabindex="-1">Your answers are cleared</Heading>
+          <p>Nothing from this request is kept in this browser.</p>
+          <button class="btn btn--secondary" type="button" data-action="restart">Start a new request</button>
+        </section>
+
+        <section class="rq-done" aria-labelledby="rq-sent-title" data-sent hidden>
+          <Heading class="rq-step__q" id="rq-sent-title" tabindex="-1">Request sent</Heading>
+          <p data-sent-text>Your request went to the office. Your answers are cleared from this browser.</p>
+          <p>To talk to someone sooner, call the office.</p>
+          <div class="rq-actions">
+            {offices.map((office) => (
+              <a class="btn btn--secondary btn--lg rq-call" href={telHref(office.phone)} data-office={office.id} data-sent-call hidden>
+                <Icon name="phone" />
+                <span>Call {office.name}</span>
+                <span class="rq-call__number">{office.phone}</span>
+              </a>
+            ))}
+            <button class="btn btn--secondary" type="button" data-action="restart">Start a new request</button>
+          </div>
+        </section>
+
+        <div class="rq-nav js-only" data-nav>
+          <button class="btn btn--secondary rq-nav__back" type="button" data-action="back" hidden>
+            <Icon name="arrow-right" class="rq-flip" />
+            Back
+          </button>
+          <button class="btn btn--primary rq-nav__next" type="button" data-action="next">
+            <span data-next-label>Continue</span>
+            <Icon name="arrow-right" />
+          </button>
+        </div>
+
+        {/* Without scripting: the whole form shows, and this replaces the summary. */}
+        <div class="rq-end no-js-only">
+          {mode === 'call' && (
+            <>
+              <Heading class="rq-end__title">Then call the office</Heading>
+              <p>
+                This page does not send your answers. Call the office you chose and read them out:{' '}
+                {offices.map((office, i) => (
+                  <>
+                    {i > 0 && (i === offices.length - 1 ? ' or ' : ', ')}
+                    {office.name} <PhoneLink office={office} icon={false} />
+                  </>
+                ))}.
+              </p>
+              <p>Nothing you type here is stored.</p>
+            </>
+          )}
+          {mode === 'endpoint' && (
+            <>
+              <Heading class="rq-end__title">Send your request</Heading>
+              <p>Sending shares these answers with the office.</p>
+              <button class="btn btn--primary btn--lg" type="submit">Send request</button>
+            </>
+          )}
+          {mode === 'link' && bookingUrl && (
+            <>
+              <Heading class="rq-end__title">Book online, or call</Heading>
+              <p>This page does not send your answers. Use them when you book online, or call the office and read them out.</p>
+              <a class="btn btn--primary btn--lg" href={bookingUrl}>Continue to online booking</a>
+            </>
+          )}
+        </div>
+      </form>
+    </ifa-request>
+  )
+}
+
+<style>
+  /* ---------- Full builder ---------- */
+
+  .rq {
+    display: block;
+    container-type: inline-size;
+    padding: clamp(1rem, 0.25rem + 3vw, 3rem);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
+    scroll-margin-block-start: calc(var(--header-h) + var(--s-4));
+  }
+
+  .rq__form {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  /* Before the script runs, only the first step shows, as it will after. */
+  :global(html.js) ifa-request:not(:defined) .rq-step:not([data-step='1']) {
+    display: none;
+  }
+
+  /* Progress: five segments, the step names under them where there is room. */
+  .rq-progress {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rq-progress li {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    max-width: none;
+    color: var(--muted);
+    font-size: var(--t-tag);
+    line-height: 1.3;
+  }
+
+  .rq-progress li::before {
+    content: '';
+    display: block;
+    height: 0.25rem;
+    border-radius: var(--r-pill);
+    background: var(--line);
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  .rq-progress li:is([data-state='done'], [data-state='current'])::before {
+    background: var(--heading);
+  }
+
+  .rq-progress li[data-state='current'] {
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  @container (width < 36rem) {
+    .rq-progress__name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* Error summary */
+  .rq-errors {
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--r-sm);
+    border-inline-start: 0.25rem solid var(--alert);
+    background: var(--bg);
+  }
+
+  .rq-errors:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .rq-errors__title {
+    font-size: var(--t-body);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-snug);
+  }
+
+  .rq-errors__list {
+    display: grid;
+    gap: var(--s-1);
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rq-errors__list :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--alert);
+    font-weight: var(--w-semibold);
+  }
+
+  /* Steps */
+  .rq-step {
+    display: grid;
+    gap: var(--s-5);
+    min-width: 0;
+  }
+
+  /* A step or summary that a visitor moves to eases in; nothing moves on load. */
+  .rq[data-moved] :is(.rq-step, .rq-review, .rq-done) {
+    animation: rq-in var(--dur) var(--ease);
+  }
+
+  @keyframes rq-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  .rq-step__legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+  }
+
+  .rq-step__legend + * {
+    clear: both;
+  }
+
+  .rq-step__q {
+    color: var(--heading);
+    font-size: calc(clamp(1.625rem, 1.3rem + 1vw, 2.25rem) * var(--text-scale));
+    font-weight: var(--w-bold);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading, -0.01em);
+    text-wrap: balance;
+    scroll-margin-block-start: calc(var(--header-h) + var(--s-6));
+  }
+
+  .rq-step__q:focus {
+    outline: none;
+  }
+
+  .rq-step__q:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .rq-step__count {
+    display: block;
+    margin-block-end: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    letter-spacing: 0;
+  }
+
+  .rq-step__lead,
+  .rq-prefill,
+  .rq-review__lead {
+    color: var(--text);
+    font-size: var(--t-body);
+  }
+
+  .rq-prefill {
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+  }
+
+  .rq-sub {
+    display: grid;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+
+  .rq-sub > legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin-block-end: var(--s-3);
+  }
+
+  .rq-sub > legend + * {
+    clear: both;
+  }
+
+  .rq-group {
+    gap: var(--s-3);
+  }
+
+  /* Option cards: a radio and its words. The whole card selects; the label holds only the title. */
+  .rq-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+
+  @container (width >= 34rem) {
+    .rq-options--zones,
+    .rq-options--two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (width >= 46rem) {
+    .rq-options--offices {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .rq-opt {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+    min-height: var(--target);
+    padding: var(--s-4) var(--s-5) var(--s-4) var(--s-4);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px transparent;
+    transition: box-shadow var(--dur) var(--ease);
+  }
+
+  .rq-opt--compact {
+    padding-block: var(--s-3);
+  }
+
+  @container (width < 20rem) {
+    .rq-opt {
+      padding-inline: var(--s-3);
+    }
+  }
+
+  .rq-opt:hover {
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  }
+
+  .rq-opt:has(input:checked) {
+    box-shadow: inset 0 0 0 2px var(--heading);
+  }
+
+  .rq-opt:has(input:focus-visible) {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .rq-opt input {
+    margin-block-start: 0.125rem;
+  }
+
+  .rq-opt input:focus-visible {
+    outline: none;
+  }
+
+  .rq-opt__body {
+    display: grid;
+    gap: var(--s-1);
+    min-width: 0;
+  }
+
+  .rq-opt__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+  }
+
+  .rq-opt__title {
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+    line-height: var(--lh-snug);
+    cursor: pointer;
+  }
+
+  /* The card is the target. */
+  .rq-opt__title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .rq-opt__desc,
+  .rq-opt__note,
+  .rq-opt__saved {
+    color: var(--muted);
+    font-size: var(--t-small);
+    line-height: 1.45;
+  }
+
+  .rq-opt__note {
+    color: var(--text);
+  }
+
+  .rq-opt__saved {
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  /* Chips */
+  .rq-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  /* Urgent note in step 2 */
+  .rq-urgent :global(.callout) {
+    max-width: 40rem;
+  }
+
+  .rq-urgent :global(.callout > div) {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .rq-urgent__call {
+    max-width: 24rem;
+  }
+
+  /* Optional extras in step 2 */
+  .rq-more {
+    border-radius: var(--r-sm);
+    background: var(--bg);
+  }
+
+  .rq-more__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--control-h);
+    padding: var(--s-2) var(--s-5);
+    border-radius: var(--r-sm);
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .rq-more__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .rq-more__summary :global(.rq-more__chevron) {
+    margin-inline-start: auto;
+    transition: rotate var(--dur) var(--ease);
+  }
+
+  .rq-more[open] .rq-more__summary :global(.rq-more__chevron) {
+    rotate: 180deg;
+  }
+
+  .rq-more__body {
+    display: grid;
+    gap: var(--s-5);
+    max-width: 34rem;
+    padding: var(--s-2) var(--s-5) var(--s-5);
+  }
+
+  .rq-narrow,
+  .rq-fields {
+    max-width: 30rem;
+  }
+
+  .rq-fields {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  /* Summary */
+  .rq-review,
+  .rq-done {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+  }
+
+  .rq-review > :is(.rq-sum, .rq-actions, .rq-privacy) {
+    justify-self: stretch;
+  }
+
+  .rq-sum {
+    display: grid;
+    margin: 0;
+    padding: var(--s-2) var(--s-5);
+    border-radius: var(--r-card);
+    background: var(--bg);
+  }
+
+  /* Each answer: its label, then the answer with Change beside it; side by side where there is room. */
+  .rq-sum :global(.rq-sum__row) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--s-4);
+    padding-block: var(--s-2) var(--s-1);
+    border-top: 1px solid var(--line);
+  }
+
+  .rq-sum :global(.rq-sum__row:first-child) {
+    border-top: 0;
+  }
+
+  .rq-sum :global(dt) {
+    padding-block-start: var(--s-1);
+    color: var(--muted);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+  }
+
+  .rq-sum :global(dd) {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1) var(--s-4);
+    max-width: none;
+    margin: 0;
+  }
+
+  .rq-sum :global(.rq-sum__value) {
+    flex: 1;
+    min-width: 0;
+    max-width: 34em;
+    color: var(--heading);
+    font-size: var(--t-body-lg);
+    line-height: var(--lh-snug);
+    overflow-wrap: break-word;
+  }
+
+  .rq-sum :global(.rq-change) {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding-inline: var(--s-2);
+    border: 0;
+    border-radius: var(--r-xs);
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .rq-sum :global(.rq-change:hover) {
+    color: var(--accent);
+  }
+
+  @container (width >= 40rem) {
+    .rq-sum :global(.rq-sum__row) {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      align-items: center;
+      padding-block: var(--s-2);
+    }
+
+    .rq-sum :global(dt) {
+      padding-block-start: 0;
+    }
+  }
+
+  .rq-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    align-items: center;
+  }
+
+  .rq-call {
+    flex-wrap: wrap;
+    row-gap: 0;
+    white-space: normal;
+  }
+
+  .rq-call__number {
+    white-space: nowrap;
+    font-weight: var(--w-regular);
+  }
+
+  .rq-status:empty,
+  .rq-send-error:empty {
+    display: none;
+  }
+
+  .rq-status {
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+  }
+
+  .rq-send-error {
+    color: var(--alert);
+    font-weight: var(--w-semibold);
+  }
+
+  .rq-privacy {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    padding-block-start: var(--s-5);
+    border-top: 1px solid var(--line);
+    font-size: var(--t-small);
+  }
+
+  .rq-privacy strong {
+    color: var(--heading);
+  }
+
+  /* Back and Continue */
+  .rq-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    padding-block-start: var(--s-5);
+    border-top: 1px solid var(--line);
+  }
+
+  .rq-nav__next {
+    margin-inline-start: auto;
+  }
+
+  .rq-nav :global(.rq-flip) {
+    scale: -1 1;
+  }
+
+  /* Without scripting */
+  .rq-end {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    background: var(--bg);
+  }
+
+  .rq-end__title {
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+  }
+
+  /* ---------- Compact ---------- */
+
+  .rq-start {
+    display: block;
+    container-type: inline-size;
+  }
+
+  .rq-start__form {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .rq-start__title {
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-heading);
+  }
+
+  .rq-start__lead {
+    color: var(--text);
+  }
+
+  .rq-start__fields {
+    display: grid;
+    gap: var(--s-4);
+    align-items: end;
+  }
+
+  @container (width >= 40rem) {
+    .rq-start__fields {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+  }
+
+  .rq-start__go {
+    justify-self: start;
+  }
+
+  @media (forced-colors: active) {
+    .rq-opt {
+      border: 1px solid CanvasText;
+    }
+
+    .rq-opt:has(input:checked) {
+      outline: 3px solid Highlight;
+      outline-offset: -3px;
+    }
+
+    .rq-progress li::before {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+
+    .rq-progress li:is([data-state='done'], [data-state='current'])::before {
+      background: Highlight;
+    }
+
+    .rq-errors {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  @media print {
+    .rq {
+      padding: 0;
+      background: none;
+    }
+
+    .rq-nav,
+    .rq-actions,
+    .rq-privacy button,
+    .rq-sum :global(.rq-change) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { getOffice, getZone, isOfficeId, isZoneId, setZone } from '../../lib/client/state';
+
+  const DRAFT_KEY = 'ifa:request';
+  const TOTAL = 5;
+
+  type View = 'step' | 'review' | 'done' | 'sent';
+  type Values = Record<string, string[]>;
+  interface Draft {
+    step: number;
+    review: boolean;
+    values: Values;
+  }
+
+  /** The summary rows, in reading order, with the step that asks each question. */
+  const ROWS: { name: string; label: string; step: number }[] = [
+    { name: 'office', label: 'Office', step: 1 },
+    { name: 'zone', label: 'Where', step: 2 },
+    { name: 'topic', label: 'Topic', step: 2 },
+    { name: 'note', label: 'Note', step: 2 },
+    { name: 'visit', label: 'Visit', step: 3 },
+    { name: 'insurance', label: 'Insurance', step: 3 },
+    { name: 'days', label: 'Days', step: 4 },
+    { name: 'times', label: 'Time of day', step: 4 },
+    { name: 'soon', label: 'How soon', step: 4 },
+    { name: 'name', label: 'Name', step: 5 },
+    { name: 'phone', label: 'Phone', step: 5 },
+    { name: 'email', label: 'Email', step: 5 },
+  ];
+
+  const TEXT_TYPES = new Set(['text', 'tel', 'email', 'search', 'url', 'number']);
+
+  function session(): Storage | null {
+    try {
+      return window.sessionStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  function readDraft(): Draft | null {
+    try {
+      const raw = session()?.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      const draft = JSON.parse(raw) as Partial<Draft>;
+      if (!draft || typeof draft !== 'object' || !draft.values || typeof draft.values !== 'object') return null;
+      return { step: Number(draft.step) || 1, review: draft.review === true, values: draft.values };
+    } catch {
+      return null;
+    }
+  }
+
+  function writeDraft(draft: Draft | null): void {
+    try {
+      const store = session();
+      if (!store) return;
+      if (draft) store.setItem(DRAFT_KEY, JSON.stringify(draft));
+      else store.removeItem(DRAFT_KEY);
+    } catch {
+      // Storage is blocked or full: the answers stay on screen only.
+    }
+  }
+
+  function parseJson<T>(value: string | undefined, fallback: T): T {
+    try {
+      return value ? (JSON.parse(value) as T) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  function isControl(el: unknown): el is Control {
+    return el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement;
+  }
+
+  /** The words a choice shows: its summary text when it has one, otherwise its label. */
+  function choiceText(input: HTMLInputElement): string {
+    return input.dataset.summary ?? input.labels?.[0]?.textContent?.replace(/\s+/g, ' ').trim() ?? input.value;
+  }
+
+  class RequestBuilder extends HTMLElement {
+    #form!: HTMLFormElement;
+    #steps: HTMLElement[] = [];
+    #step = 1;
+    #view: View = 'step';
+    #returnToReview = false;
+    #mode: 'call' | 'endpoint' | 'link' = 'call';
+    #sending = false;
+    #prefillText = '';
+
+    connectedCallback(): void {
+      if (this.#form) return;
+      const form = this.querySelector('form');
+      if (!form) return;
+      this.#form = form;
+      form.noValidate = true;
+      this.#steps = [...form.querySelectorAll<HTMLElement>('[data-step]')];
+      this.#mode = this.dataset.endpoint ? 'endpoint' : this.dataset.bookingUrl ? 'link' : 'call';
+
+      // Enter moves to the next field of a step, never to the next step.
+      for (const step of this.#steps) {
+        const fields = [...step.querySelectorAll<HTMLInputElement>('input')].filter((i) => TEXT_TYPES.has(i.type));
+        fields.forEach((input, i) => {
+          input.enterKeyHint = i < fields.length - 1 ? 'next' : 'done';
+        });
+      }
+
+      // Show the ending the configuration selects. The booking address comes from the element.
+      this.querySelectorAll<HTMLElement>('[data-mode]').forEach((el) => {
+        el.hidden = !(el.dataset.mode ?? '').split(' ').includes(this.#mode);
+      });
+      const bookingLink = this.querySelector<HTMLAnchorElement>('[data-booking-link]');
+      if (bookingLink && this.dataset.bookingUrl) bookingLink.href = this.dataset.bookingUrl;
+      this.querySelectorAll<HTMLElement>('[data-call]').forEach((el) => {
+        el.classList.toggle('btn--primary', this.#mode === 'call');
+        el.classList.toggle('btn--secondary', this.#mode !== 'call');
+      });
+
+      const draft = readDraft();
+      if (draft) this.#restore(draft.values);
+      const fromUrl = this.#applyUrl();
+      this.#applyRemembered();
+      if (draft && !fromUrl) {
+        this.#step = Math.min(Math.max(1, Math.round(draft.step)), TOTAL);
+        if (draft.review && this.#firstInvalidStep() === 0) this.#view = 'review';
+      }
+
+      form.addEventListener('click', (event) => this.#onClick(event));
+      // Keep focus in the field until Back or Continue is clicked. Leaving a field can show its error,
+      // which moves the buttons down; the press would then end beside the button and be lost.
+      form.addEventListener('mousedown', (event) => {
+        if (event.button === 0 && event.target instanceof Element && event.target.closest('.rq-nav [data-action]')) event.preventDefault();
+      });
+      form.addEventListener('keydown', (event) => this.#onKeydown(event));
+      form.addEventListener('submit', (event) => this.#onSubmit(event));
+      form.addEventListener('change', (event) => this.#onChange(event));
+      form.addEventListener('input', (event) => this.#onInput(event));
+
+      this.#updateDependent();
+      this.#render(false);
+    }
+
+    /* ---------- Rendering ---------- */
+
+    #render(moveFocus: boolean): void {
+      const inSteps = this.#view === 'step';
+      this.#steps.forEach((step, i) => {
+        step.hidden = !(inSteps && i + 1 === this.#step);
+      });
+      this.#part('[data-review]').hidden = this.#view !== 'review';
+      this.#part('[data-done]').hidden = this.#view !== 'done';
+      const sent = this.querySelector<HTMLElement>('[data-sent]');
+      if (sent) sent.hidden = this.#view !== 'sent';
+
+      const progress = this.#part('[data-progress]');
+      progress.hidden = this.#view === 'done' || this.#view === 'sent';
+      progress.querySelectorAll<HTMLElement>('li').forEach((li, i) => {
+        const n = i + 1;
+        const state = this.#view === 'review' || n < this.#step ? 'done' : n === this.#step ? 'current' : 'todo';
+        li.dataset.state = state;
+        if (state === 'current') li.setAttribute('aria-current', 'step');
+        else li.removeAttribute('aria-current');
+        const status = li.querySelector<HTMLElement>('[data-progress-status]');
+        if (status) status.textContent = state === 'done' ? ', done' : state === 'current' ? ', current step' : '';
+      });
+
+      const nav = this.#part('[data-nav]');
+      nav.hidden = this.#view === 'done' || this.#view === 'sent';
+      this.#part('[data-action="back"]').hidden = !((inSteps && this.#step > 1) || this.#view === 'review');
+      this.#part('[data-action="next"]').hidden = !inSteps;
+      this.#part('[data-next-label]').textContent = this.#returnToReview
+        ? 'Back to summary'
+        : this.#step === TOTAL
+          ? 'See your summary'
+          : 'Continue';
+
+      if (this.#view !== 'step') this.#hideErrors();
+      if (this.#view === 'review') this.#fillReview();
+      this.#save();
+
+      if (moveFocus) {
+        this.dataset.moved = '';
+        const heading =
+          this.#view === 'step'
+            ? this.#steps[this.#step - 1]?.querySelector<HTMLElement>('.rq-step__q')
+            : this.querySelector<HTMLElement>(`[data-${this.#view}] .rq-step__q`);
+        if (this.getBoundingClientRect().top < 0) this.scrollIntoView({ block: 'start' });
+        heading?.focus({ preventScroll: this.getBoundingClientRect().top >= 0 });
+      }
+    }
+
+    #part(selector: string): HTMLElement {
+      const el = this.querySelector<HTMLElement>(selector);
+      if (!el) throw new Error(`RequestBuilder: ${selector} is missing`);
+      return el;
+    }
+
+    /** Things that follow from the answers: the urgent note, the wound note and the call buttons. */
+    #updateDependent(): void {
+      const office = this.#value('office');
+      const zone = this.#value('zone');
+      const topic = this.#value('topic');
+      const woundTopics = parseJson<Record<string, string>>(this.dataset.woundTopics, {});
+      const woundTopic = this.dataset.woundTopic && woundTopics[this.dataset.woundTopic] ? this.dataset.woundTopic : '';
+
+      const urgent = zone === 'skin' || Boolean(woundTopic) || Boolean(topic && woundTopics[topic]);
+      this.#part('[data-urgent]').hidden = !urgent;
+      this.#part('[data-wound-note]').hidden = !woundTopic;
+      this.querySelectorAll<HTMLElement>('[data-office-only]').forEach((el) => {
+        el.hidden = el.dataset.officeOnly !== office;
+      });
+      this.querySelectorAll<HTMLElement>('[data-call]').forEach((el) => {
+        el.hidden = el.dataset.office !== office;
+      });
+      const callLead = this.querySelector<HTMLElement>('[data-call-lead]');
+      const officeName = this.#display('office');
+      if (callLead) callLead.textContent = officeName ? `Call the ${officeName} office and read this out.` : 'Call the office and read this out.';
+      const prefill = this.#part('[data-prefill]');
+      prefill.hidden = !this.#prefillText;
+      prefill.textContent = this.#prefillText;
+    }
+
+    #fillReview(): void {
+      const list = this.#part('[data-summary-list]');
+      list.replaceChildren();
+      for (const row of ROWS) {
+        const text = this.#display(row.name);
+        if (!text) continue;
+        const wrap = document.createElement('div');
+        wrap.className = 'rq-sum__row';
+        const dt = document.createElement('dt');
+        dt.textContent = row.label;
+        const dd = document.createElement('dd');
+        const value = document.createElement('span');
+        value.className = 'rq-sum__value';
+        value.textContent = text;
+        const change = document.createElement('button');
+        change.type = 'button';
+        change.className = 'rq-change';
+        change.dataset.action = 'goto';
+        change.dataset.step = String(row.step);
+        change.append('Change');
+        const hidden = document.createElement('span');
+        hidden.className = 'visually-hidden';
+        hidden.textContent = ` ${row.label.toLowerCase()}`;
+        change.append(hidden);
+        dd.append(value, change);
+        wrap.append(dt, dd);
+        list.append(wrap);
+      }
+    }
+
+    #summaryText(): string {
+      const lines = [`Appointment request: ${this.dataset.practice ?? ''}`.trim()];
+      for (const row of ROWS) {
+        const text = this.#display(row.name);
+        if (text) lines.push(`${row.label}: ${text}`);
+      }
+      return lines.join('\n');
+    }
+
+    /* ---------- Values ---------- */
+
+    #controls(name: string): Control[] {
+      return [...this.#form.querySelectorAll(`[name="${name}"]`)].filter(isControl);
+    }
+
+    #value(name: string): string {
+      for (const el of this.#controls(name)) {
+        if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) {
+          if (el.checked) return el.value;
+        } else if (el.value.trim()) return el.value.trim();
+      }
+      return '';
+    }
+
+    #display(name: string): string {
+      const out: string[] = [];
+      for (const el of this.#controls(name)) {
+        if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) {
+          if (el.checked) out.push(choiceText(el));
+        } else if (el instanceof HTMLSelectElement) {
+          if (el.value) out.push(el.selectedOptions[0]?.textContent?.trim() ?? el.value);
+        } else if (el.value.trim()) out.push(el.value.trim());
+      }
+      return out.join(', ');
+    }
+
+    #values(): Values {
+      const values: Values = {};
+      for (const [key, value] of new FormData(this.#form)) {
+        if (typeof value !== 'string' || !value) continue;
+        (values[key] ??= []).push(value);
+      }
+      return values;
+    }
+
+    #restore(values: Values): void {
+      for (const el of this.#form.querySelectorAll('input, select, textarea')) {
+        if (!isControl(el) || !el.name || !(el.name in values)) continue;
+        const saved = values[el.name] ?? [];
+        if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) el.checked = saved.includes(el.value);
+        else if (el instanceof HTMLSelectElement) el.value = [...el.options].some((o) => o.value === saved[0]) ? (saved[0] ?? '') : '';
+        else el.value = saved[0] ?? '';
+      }
+    }
+
+    #check(name: string, value: string): boolean {
+      const input = this.#controls(name).find((el): el is HTMLInputElement => el instanceof HTMLInputElement && el.value === value);
+      if (!input) return false;
+      input.checked = true;
+      return true;
+    }
+
+    #zoneLabel(zone: string): string {
+      const input = this.#controls('zone').find((el): el is HTMLInputElement => el instanceof HTMLInputElement && el.value === zone);
+      return input ? choiceText(input) : zone;
+    }
+
+    /** ?office=, ?zone= and ?topic=, checked against the data. Returns true when any was used. */
+    #applyUrl(): boolean {
+      const params = new URLSearchParams(window.location.search);
+      let used = false;
+      const office = params.get('office');
+      if (isOfficeId(office) && this.#check('office', office)) used = true;
+      const zone = params.get('zone');
+      if (isZoneId(zone) && this.#check('zone', zone)) {
+        used = true;
+        this.#prefillText = `${this.#zoneLabel(zone)} is filled in from your earlier choice. Change it if it is not right.`;
+      }
+      const topic = params.get('topic');
+      if (topic) {
+        const select = this.#form.querySelector<HTMLSelectElement>('select[name="topic"]');
+        const woundTopics = parseJson<Record<string, string>>(this.dataset.woundTopics, {});
+        if (select && [...select.options].some((o) => o.value === topic)) {
+          select.value = topic;
+          used = true;
+          const more = this.querySelector<HTMLDetailsElement>('[data-more]');
+          if (more) more.open = true;
+          const topicZone = parseJson<Record<string, string>>(this.dataset.topicZone, {})[topic];
+          if (topicZone && !this.#value('zone') && this.#check('zone', topicZone)) {
+            this.#prefillText = `${this.#zoneLabel(topicZone)} is filled in from the page you came from. Change it if it is not right.`;
+          }
+        } else if (woundTopics[topic]) {
+          this.dataset.woundTopic = topic;
+          used = true;
+        }
+      }
+      if (params.has('office') || params.has('zone') || params.has('topic')) {
+        // The answers now live in the form; a reload should not put the link's values back over them.
+        const url = new URL(window.location.href);
+        for (const key of ['office', 'zone', 'topic']) url.searchParams.delete(key);
+        history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+      return used;
+    }
+
+    /** The remembered office, and the area last chosen in the finder, fill gaps only. */
+    #applyRemembered(): void {
+      const saved = getOffice();
+      if (saved) {
+        this.querySelectorAll<HTMLElement>('[data-saved]').forEach((tag) => {
+          tag.hidden = tag.closest('.rq-opt')?.querySelector<HTMLInputElement>('input')?.value !== saved;
+        });
+        if (!this.#value('office')) this.#check('office', saved);
+      }
+      const zone = getZone();
+      if (zone && !this.#value('zone') && this.#check('zone', zone)) {
+        this.#prefillText = `${this.#zoneLabel(zone)} is filled in from your earlier choice. Change it if it is not right.`;
+      }
+    }
+
+    #save(): void {
+      if (this.#view === 'done' || this.#view === 'sent') return;
+      const values = this.#values();
+      // Nothing answered yet: nothing to keep.
+      if (!Object.keys(values).length && this.#step === 1 && this.#view === 'step') writeDraft(null);
+      else writeDraft({ step: this.#step, review: this.#view === 'review', values });
+    }
+
+    #clear(): void {
+      writeDraft(null);
+      setZone(null);
+      this.#form.reset();
+      this.#prefillText = '';
+      delete this.dataset.woundTopic;
+      this.#returnToReview = false;
+      this.#step = 1;
+      const more = this.querySelector<HTMLDetailsElement>('[data-more]');
+      if (more) more.open = false;
+      this.#form.querySelectorAll<HTMLElement>('.field[data-invalid]').forEach((f) => f.removeAttribute('data-invalid'));
+      const status = this.querySelector<HTMLElement>('[data-copy-status]');
+      if (status) status.textContent = '';
+    }
+
+    /* ---------- Validation ---------- */
+
+    #errorsFor(step: number): { field: HTMLElement; control: Control; message: string }[] {
+      const fieldset = this.#steps[step - 1];
+      if (!fieldset) return [];
+      const errors: { field: HTMLElement; control: Control; message: string }[] = [];
+      const seen = new Set<HTMLElement>();
+      for (const el of fieldset.querySelectorAll('input, select, textarea')) {
+        if (!isControl(el) || el.validity.valid) continue;
+        const field = el.closest<HTMLElement>('.field');
+        if (!field || seen.has(field)) continue;
+        seen.add(field);
+        const message = field.querySelector('.field__error')?.textContent?.trim() ?? 'Check this answer.';
+        errors.push({ field, control: el, message });
+      }
+      return errors;
+    }
+
+    #firstInvalidStep(): number {
+      for (let n = 1; n <= TOTAL; n += 1) if (this.#errorsFor(n).length) return n;
+      return 0;
+    }
+
+    #showErrors(errors: { field: HTMLElement; control: Control; message: string }[]): void {
+      const box = this.#part('[data-errors]');
+      const list = this.#part('[data-errors-list]');
+      list.replaceChildren();
+      for (const error of errors) {
+        error.field.setAttribute('data-invalid', '');
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `#${error.control.id}`;
+        link.dataset.errorLink = error.control.id;
+        link.textContent = error.message;
+        item.append(link);
+        list.append(item);
+      }
+      box.hidden = false;
+      if (this.getBoundingClientRect().top < 0) this.scrollIntoView({ block: 'start' });
+      box.focus({ preventScroll: true });
+    }
+
+    #hideErrors(): void {
+      const box = this.querySelector<HTMLElement>('[data-errors]');
+      if (box) box.hidden = true;
+      this.querySelector('[data-errors-list]')?.replaceChildren();
+    }
+
+    /** After a fix, take the field's error away, and the summary with it once the step is clear. */
+    #recheck(control: Control): void {
+      const field = control.closest<HTMLElement>('.field');
+      if (!field?.hasAttribute('data-invalid')) return;
+      const controls = [...field.querySelectorAll('input, select, textarea')].filter(isControl);
+      if (controls.some((c) => !c.validity.valid)) return;
+      field.removeAttribute('data-invalid');
+      const list = this.querySelector('[data-errors-list]');
+      for (const c of controls) list?.querySelector(`[data-error-link="${c.id}"]`)?.closest('li')?.remove();
+      if (list && !list.children.length) this.#hideErrors();
+    }
+
+    /* ---------- Events ---------- */
+
+    #onClick(event: MouseEvent): void {
+      const target = event.target instanceof Element ? event.target : null;
+      const errorLink = target?.closest<HTMLAnchorElement>('[data-error-link]');
+      if (errorLink) {
+        event.preventDefault();
+        const control = this.querySelector<HTMLElement>(`#${CSS.escape(errorLink.dataset.errorLink ?? '')}`);
+        const anchor = control?.closest('.field')?.querySelector('legend, label, .field__error') ?? control;
+        anchor?.scrollIntoView({ block: 'center' });
+        control?.focus({ preventScroll: true });
+        return;
+      }
+      const button = target?.closest<HTMLElement>('[data-action]');
+      if (!button) return;
+      switch (button.dataset.action) {
+        case 'next':
+          this.#next();
+          break;
+        case 'back':
+          this.#back();
+          break;
+        case 'goto':
+          this.#returnToReview = true;
+          this.#step = Number(button.dataset.step) || 1;
+          this.#view = 'step';
+          this.#render(true);
+          break;
+        case 'copy':
+          void this.#copy();
+          break;
+        case 'finish':
+          this.#clear();
+          this.#view = 'done';
+          this.#updateDependent();
+          this.#render(true);
+          break;
+        case 'restart':
+          this.#clear();
+          this.#applyRemembered();
+          this.#view = 'step';
+          this.#updateDependent();
+          this.#render(true);
+          break;
+      }
+    }
+
+    #next(): void {
+      const errors = this.#errorsFor(this.#step);
+      if (errors.length) {
+        this.#showErrors(errors);
+        return;
+      }
+      this.#hideErrors();
+      if (this.#returnToReview || this.#step === TOTAL) {
+        // Every step must be answered before the summary; send the visitor to the first gap.
+        const gap = this.#firstInvalidStep();
+        if (gap) {
+          this.#step = gap;
+          this.#render(true);
+          this.#showErrors(this.#errorsFor(gap));
+          return;
+        }
+        this.#returnToReview = false;
+        this.#view = 'review';
+      } else {
+        this.#step += 1;
+      }
+      this.#render(true);
+    }
+
+    #back(): void {
+      this.#hideErrors();
+      if (this.#view === 'review') {
+        this.#view = 'step';
+        this.#step = TOTAL;
+      } else if (this.#step > 1) {
+        this.#step -= 1;
+      }
+      this.#returnToReview = false;
+      this.#render(true);
+    }
+
+    #onKeydown(event: KeyboardEvent): void {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return; // buttons, links, selects and text areas keep Enter
+      event.preventDefault();
+      if (!TEXT_TYPES.has(target.type)) return;
+      const step = target.closest('[data-step]');
+      const fields = step ? [...step.querySelectorAll<HTMLInputElement>('input')].filter((i) => TEXT_TYPES.has(i.type)) : [];
+      const next = fields[fields.indexOf(target) + 1];
+      (next ?? this.#part('[data-action="next"]')).focus();
+    }
+
+    #onSubmit(event: SubmitEvent): void {
+      event.preventDefault();
+      if (this.#view === 'review' && this.#mode === 'endpoint') void this.#send();
+    }
+
+    #onChange(event: Event): void {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.type === 'checkbox' && target.checked) {
+        // "Any day" and "Any time" stand alone.
+        const group = target.closest<HTMLElement>('[data-exclusive]');
+        const any = group?.dataset.exclusive;
+        if (group && any) {
+          group.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((box) => {
+            if (box !== target && (target.value === any ? true : box.value === any)) box.checked = false;
+          });
+        }
+      }
+      if (isControl(target)) this.#recheck(target);
+      if (target instanceof HTMLInputElement && target.name === 'zone') this.#prefillText = '';
+      this.#updateDependent();
+      this.#save();
+    }
+
+    #onInput(event: Event): void {
+      if (isControl(event.target)) this.#recheck(event.target);
+      this.#save();
+    }
+
+    /* ---------- Endings ---------- */
+
+    async #copy(): Promise<void> {
+      const text = this.#summaryText();
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        copied = this.#legacyCopy(text);
+      }
+      const status = this.#part('[data-copy-status]');
+      const message = copied ? 'Summary copied.' : 'Copying did not work here. Select the summary and copy it.';
+      // The same words twice in a row are not read again; a no-break space makes them new.
+      status.textContent = status.textContent === message ? `${message} ` : message;
+    }
+
+    #legacyCopy(text: string): boolean {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      let ok = false;
+      try {
+        // The older copy command, for browsers that refuse the Clipboard API here. It is typed as
+        // deprecated, and is still the only way to copy without that API.
+        ok = (document as unknown as { execCommand(command: string): boolean }).execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      area.remove();
+      return ok;
+    }
+
+    async #send(): Promise<void> {
+      const endpoint = this.dataset.endpoint;
+      if (!endpoint || this.#sending) return;
+      const error = this.#part('[data-send-error]');
+      const sendButton = this.querySelector<HTMLButtonElement>('[data-send]');
+      this.#sending = true;
+      sendButton?.setAttribute('aria-disabled', 'true');
+      error.hidden = true;
+      error.textContent = '';
+      const body = new URLSearchParams();
+      for (const [key, value] of new FormData(this.#form)) if (typeof value === 'string') body.append(key, value);
+      const office = this.#display('office');
+      try {
+        const response = await fetch(endpoint, { method: 'POST', body, headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`status ${response.status}`);
+        const sentText = this.querySelector<HTMLElement>('[data-sent-text]');
+        if (sentText) sentText.textContent = `Your request went to the ${office || 'chosen'} office. Your answers are cleared from this browser.`;
+        const officeId = this.#value('office');
+        // The confirmation keeps the chosen office's call button.
+        this.querySelectorAll<HTMLElement>('[data-sent-call]').forEach((el) => {
+          el.hidden = el.dataset.office !== officeId;
+        });
+        this.#clear();
+        this.#view = 'sent';
+        this.#render(true);
+      } catch {
+        error.hidden = false;
+        error.textContent = 'The request could not be sent. Call the office instead, or try again.';
+      } finally {
+        this.#sending = false;
+        sendButton?.removeAttribute('aria-disabled');
+      }
+    }
+  }
+
+  /** The compact form: preselects the remembered office and area, and leaves empty answers out of the URL. */
+  class RequestStart extends HTMLElement {
+    connectedCallback(): void {
+      const form = this.querySelector('form');
+      if (!form || form.dataset.ready) return;
+      form.dataset.ready = '';
+      const office = form.querySelector<HTMLSelectElement>('select[name="office"]');
+      const zone = form.querySelector<HTMLSelectElement>('select[name="zone"]');
+      const savedOffice = getOffice();
+      const savedZone = getZone();
+      if (office && savedOffice && !office.value) office.value = savedOffice;
+      if (zone && savedZone && !zone.value) zone.value = savedZone;
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const params = new URLSearchParams();
+        for (const [key, value] of new FormData(form)) if (typeof value === 'string' && value) params.append(key, value);
+        const query = params.toString();
+        window.location.assign(`${form.getAttribute('action') ?? '/request-appointment/'}${query ? `?${query}` : ''}`);
+      });
+    }
+  }
+
+  if (!customElements.get('ifa-request')) customElements.define('ifa-request', RequestBuilder);
+  if (!customElements.get('ifa-request-start')) customElements.define('ifa-request-start', RequestStart);
+</script>

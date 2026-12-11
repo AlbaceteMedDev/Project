@@ -1,0 +1,162 @@
+---
+/**
+ * OfficeHeadCopy. The words of an office page's head, for a dark stage: the h1 "<Office> office" with
+ * the area under it in sentence case (no capitals above the heading), the address, the address caution
+ * (Astoria) and the practice's note (Manhattan),
+ * the number as a large white pill, "Call for today's hours.", Directions and "Make this my office".
+ * Used by src/pages/locations/[office].astro, which places the office's still beside or behind it.
+ *
+ * Props
+ *   office    Office
+ *   behind?   The still lies behind the words: add the line saying the picture is an illustration.
+ */
+import { directionsHref, telHref, type Office } from '../../data/practice';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import PageHead from '../ui/PageHead.astro';
+import { HOURS_LINE, addressCaution, cityLine, streetLine } from '../ui/office';
+import PickButton from './PickButton.astro';
+
+interface Props {
+  office: Office;
+  behind?: boolean;
+}
+
+const { office, behind = false } = Astro.props;
+const caution = addressCaution(office);
+---
+
+<div class="ohc">
+  <PageHead title={`${office.name} office`} id="office-title">
+    <Fragment slot="meta"><span class="ohc__region">{office.region}</span></Fragment>
+  </PageHead>
+  <address class="ohc__address">
+    {streetLine(office)}<br />
+    {cityLine(office)}
+  </address>
+  {
+    (caution || office.note) && (
+      <div class="ohc__notes">
+        {caution && (
+          <p class="ohc__caution">
+            <Icon name="info" />
+            <span>{caution}</span>
+          </p>
+        )}
+        {office.note && <p class="ohc__note">{office.note}</p>}
+      </div>
+    )
+  }
+  <div class="ohc__call">
+    <Button href={telHref(office.phone)} variant="primary" size="lg" icon="phone" data-office={office.id} class="ohc__number">
+      <span class="visually-hidden">Call {office.name} </span>{office.phone}
+    </Button>
+    <p class="ohc__hours">{HOURS_LINE}</p>
+  </div>
+  <div class="ohc__more">
+    <Button href={directionsHref(office)} variant="secondary" size="sm" icon="pin" rel="noopener">
+      Directions<span class="visually-hidden"> to the {office.name} office, in a maps app</span>
+    </Button>
+    <PickButton office={office} />
+    <p class="ohc__mine" data-mine-for={office.id} hidden>
+      <Icon name="check" />
+      Your office
+    </p>
+  </div>
+  {behind && <p class="ohc__still-note">The picture behind is an illustration.</p>}
+</div>
+
+<style>
+  .ohc {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+
+  .ohc :global(.page-head) {
+    margin-block-end: 0;
+  }
+
+  .ohc__region {
+    color: var(--text);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+  }
+
+  .ohc__address {
+    color: var(--heading);
+    font-size: var(--t-lead);
+    line-height: 1.4;
+  }
+
+  .ohc__notes {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 34rem;
+  }
+
+  .ohc__caution {
+    display: flex;
+    align-items: start;
+    gap: 0.5em;
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .ohc__caution :global(.icon) {
+    flex: none;
+    margin-block-start: 0.2em;
+    color: var(--accent);
+  }
+
+  .ohc__note {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .ohc__call {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-2);
+    margin-block-start: var(--s-3);
+  }
+
+  .ohc__call :global(.ohc__number) {
+    font-size: calc(clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem) * var(--text-scale));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ohc__hours {
+    color: var(--text);
+  }
+
+  .ohc__more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+  }
+
+  .ohc__mine {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--r-pill);
+    background: var(--accent-soft);
+    color: var(--heading);
+    font-size: var(--t-tag);
+    font-weight: var(--w-semibold);
+  }
+
+  .ohc__mine[hidden] {
+    display: none;
+  }
+
+  .ohc__still-note {
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+</style>

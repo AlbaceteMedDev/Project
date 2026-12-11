@@ -1,0 +1,96 @@
+---
+/**
+ * LifestyleBand. A full-bleed wide picture with one short practical line at its foot and a link to
+ * the first-visit checklist. The line is advice from the new patients page, not a claim about the
+ * practice; the picture carries no caption and the person in it is no one in particular.
+ *
+ * The words sit on the stage scrim at the foot of the band (Stage scrim "bottom"), which keeps them
+ * above 4.5:1 over any part of the picture.
+ */
+import Button from '../ui/Button.astro';
+import Lifestyle from '../ui/Lifestyle.astro';
+import Stage from '../ui/Stage.astro';
+
+const picture = 'avenue-crossing-wide';
+---
+
+<Stage as="div" scrim="bottom" class="band" data-home-section="band" data-pic={picture} data-pic-kind="lifestyle">
+  <Lifestyle slot="media" id={picture} fill sizes="100vw" widths={[768, 1200, 1600, 2400]} />
+  <div class="band__words">
+    <p class="band__line">Bring the shoes you wear most often to your first visit.</p>
+    <Button href="/new-patients/#checklist" variant="onStageSecondary" iconEnd="arrow-right">What else to bring</Button>
+  </div>
+</Stage>
+
+<style>
+  .band {
+    --stage-min: clamp(26rem, 46vw, 42rem);
+  }
+
+  .band__words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-5) var(--s-7);
+  }
+
+  .band__line {
+    max-width: 18em;
+    color: var(--c-stage-text);
+    font-size: var(--t-h2);
+    font-weight: var(--w-bold);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /*
+    The picture moves a little slower than the page while the band crosses the window: it is shown a
+    tenth larger inside the band's clipped frame and drifts by a few percent of its height. Driven by the
+    scroll position, with no fill: before the band enters the window and after it leaves, the picture is
+    exactly as it rests. Wide screens only: on a phone the band is a short strip and the effect is not
+    worth a style pass per scrolled frame. The drift and the zoom are numbers the scroll position sets and `translate` and
+    `scale` read: animating those two themselves would have the browser draw the picture on a surface of
+    its own all the time, and it would no longer match, pixel for pixel, one that never moves. Longhands,
+    because the build folds `animation` and `animation-timeline` into a shorthand browsers reject.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) and (width >= 62rem) {
+    @supports (animation-timeline: view()) {
+      :global(html.js:not([data-fx='off'])) .band :global(.stage-band__media) {
+        translate: 0 calc(var(--band-drift) * 1%);
+        scale: var(--band-zoom);
+        animation-name: band-drift;
+        animation-timing-function: linear;
+        animation-fill-mode: none;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+    }
+  }
+
+  /* In percent of the picture's height. */
+  @property --band-drift {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @property --band-zoom {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 1;
+  }
+
+  @keyframes band-drift {
+    from {
+      --band-drift: -4;
+      --band-zoom: 1.1;
+    }
+
+    to {
+      --band-drift: 4;
+      --band-zoom: 1.1;
+    }
+  }
+</style>

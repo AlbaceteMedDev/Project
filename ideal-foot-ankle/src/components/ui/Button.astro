@@ -1,0 +1,63 @@
+---
+/**
+ * Button. A pill. Renders <a class="btn"> when `href` is set, otherwise <button class="btn">.
+ * At least 44px tall (48px at the default size). The same classes work on hand-written markup:
+ * .btn with .btn--primary, .btn--secondary, .btn--on-stage, .btn--on-stage-secondary or .btn--link.
+ *
+ * Props
+ *   href?      Link target. Internal links end with "/".
+ *   variant?   'secondary' (default) an outline on the page surface
+ *              'primary' near-black fill with a light label; azure on hover. One per view.
+ *              'onStage' white fill for a dark stage or a picture, whatever the colour scheme
+ *              'onStageSecondary' an outline for a dark stage or a picture
+ *              'link' text with an arrow ("Learn more"); no pill
+ *              Inside a `.stage`, 'primary' and 'secondary' already read as their stage forms; use the
+ *              onStage variants where the button sits on a picture or a dark surface outside a stage.
+ *   size?      'md' (default, 48px) | 'sm' (44px) | 'lg' (56px)
+ *   icon?      IconName shown before the label
+ *   iconEnd?   IconName shown after the label. 'link' shows an arrow by default; pass `arrow={false}` to drop it.
+ *   arrow?     For 'link' only. Default true.
+ *   full?      Stretch to the width of the container
+ *   type?      'button' (default) | 'submit' | 'reset', for the <button> form
+ *   class?     Extra classes
+ *   Any other attribute (id, data-*, aria-*, popovertarget, disabled, ...) is passed to the element.
+ *
+ * Slot: the label.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+import { buttonClass, type ButtonVariant } from './variants';
+
+interface Props {
+  href?: string;
+  variant?: ButtonVariant;
+  size?: 'sm' | 'md' | 'lg';
+  icon?: IconName;
+  iconEnd?: IconName;
+  arrow?: boolean;
+  full?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const { href, variant = 'secondary', size = 'md', icon, iconEnd, arrow = true, full = false, type = 'button', class: className, ...rest } = Astro.props;
+const endIcon: IconName | undefined = iconEnd ?? (variant === 'link' && arrow ? 'arrow-right' : undefined);
+const classes = ['btn', buttonClass[variant], size !== 'md' && `btn--${size}`, full && 'btn--full', className];
+---
+
+{
+  href ? (
+    <a class:list={classes} href={href} {...rest}>
+      {icon && <Icon name={icon} />}
+      <slot />
+      {endIcon && <Icon name={endIcon} class={endIcon === 'arrow-right' ? 'btn__arrow' : undefined} />}
+    </a>
+  ) : (
+    <button class:list={classes} type={type} {...rest}>
+      {icon && <Icon name={icon} />}
+      <slot />
+      {endIcon && <Icon name={endIcon} class={endIcon === 'arrow-right' ? 'btn__arrow' : undefined} />}
+    </button>
+  )
+}

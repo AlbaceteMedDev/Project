@@ -1,0 +1,118 @@
+---
+/**
+ * /where-does-it-hurt/: the finder on a page of its own, with a short guide to using it, what it cannot
+ * do, one footprint section (pressure patterns, flat and high arches among them) and the ways on to
+ * the condition and treatment indexes. One finder only: the spot guide lives on the home page.
+ */
+import Finder from '../components/finder/Finder.astro';
+import { finderNoJsCss } from '../components/finder/finder-nojs';
+import PressureGuide from '../components/finder/PressureGuide.astro';
+import Button from '../components/ui/Button.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Where does it hurt?"
+  description="Choose the part of your foot or ankle that hurts to see the conditions often felt there and the treatments that go with them. Educational, not a diagnosis."
+  breadcrumbs={[{ label: 'Where does it hurt?' }]}
+>
+  <Fragment slot="head" set:html={`<style>${finderNoJsCss()}</style>`} />
+  <Finder headingLevel={1} />
+
+  <section class="section section--tight guide" aria-labelledby="guide-title">
+    <div class="wrap guide__grid">
+      <div class="guide__col">
+        <h2 class="h3 guide__title" id="guide-title">How to use this</h2>
+        <ul class="guide__list" role="list">
+          <li>Choose the place that hurts, on the picture or from the list.</li>
+          <li>Turn the foot with the view buttons: Sole, Inner side, Back and Top. Some places only show from one side.</li>
+          <li>Read the conditions often felt there. Each one has a page that explains it in plain words.</li>
+          <li>Look at the treatments that go with those conditions, then request an appointment or call an office.</li>
+          <li>To start again, press the place you chose a second time, or press Escape.</li>
+        </ul>
+      </div>
+      <div class="guide__col">
+        <h2 class="h3 guide__title" id="limits-title">What this tool cannot do</h2>
+        <ul class="guide__list" role="list" aria-labelledby="limits-title">
+          <li>It cannot tell you what is wrong. Only an examination can do that.</li>
+          <li>It does not know your health. Diabetes, poor circulation or a recent injury can change what a pain means.</li>
+          <li>Pain can start in one place and be felt in another, so the list for a place is a starting point, not the whole answer.</li>
+          <li>It does not book anything by itself. The request form or a phone call does that.</li>
+          <li>It remembers your choice only in this browser tab, until you close it.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <PressureGuide archLink print />
+
+  <section class="section section--tight browse" aria-labelledby="browse-title">
+    <div class="wrap browse__inner">
+      <h2 class="h3" id="browse-title">Prefer to browse?</h2>
+      <p class="browse__text">Every condition and treatment the practice explains, in one list each.</p>
+      <div class="browse__actions">
+        <Button href="/conditions/" variant="secondary" iconEnd="arrow-right">All conditions</Button>
+        <Button href="/treatments/" variant="secondary" iconEnd="arrow-right">All treatments</Button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .guide__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+
+  @media (min-width: 56rem) {
+    .guide__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .guide__col {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .guide__title {
+    text-wrap: balance;
+  }
+
+  .guide__list {
+    display: grid;
+    gap: var(--s-3);
+    max-width: var(--measure);
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .guide__list li {
+    padding-block: var(--s-3) 0;
+    color: var(--text);
+    font-size: var(--t-body);
+    text-wrap: pretty;
+  }
+
+  .guide__list li + li {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .browse__inner {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+  }
+
+  .browse__text {
+    color: var(--text);
+  }
+
+  .browse__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+</style>

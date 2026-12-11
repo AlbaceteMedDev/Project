@@ -1,0 +1,30 @@
+---
+/**
+ * Breadcrumbs. A trail of links ending in the current page. "Home" is added in front automatically.
+ * The layout renders this from its `breadcrumbs` prop (through site/Breadcrumbs.astro), and emits the
+ * matching BreadcrumbList JSON-LD; pages rarely need to place it themselves.
+ *
+ * Props
+ *   items    { label: string; href?: string }[]. The last item is the current page and is not a link.
+ *   label?   Accessible name of the nav. Default "Breadcrumb".
+ *   class?
+ */
+interface Props {
+  items: { label: string; href?: string }[];
+  label?: string;
+  class?: string;
+}
+
+const { items, label = 'Breadcrumb', class: className } = Astro.props;
+const trail = items[0]?.href === '/' ? items : [{ label: 'Home', href: '/' }, ...items];
+---
+
+<nav aria-label={label} class={className}>
+  <ol class="crumbs">
+    {
+      trail.map((item, i) => (
+        <li>{i < trail.length - 1 && item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}</li>
+      ))
+    }
+  </ol>
+</nav>

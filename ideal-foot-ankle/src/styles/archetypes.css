@@ -1,0 +1,2084 @@
+/*
+  Page archetypes: the blocks a condition, treatment or wound page is built from below its diagram
+  (src/components/services/archetypes.ts picks the archetype and its recipe; ArcList, ArcSteps,
+  ArcUrgent, ArcFaqs and FaqWall draw the plain blocks; SelfCheck, LoadPicture, FitList, Notes, Ladder,
+  UrgentStrip and StoryBand the teaching blocks, each drawing crops of the page's own diagram). One design language on every page: the same type scale, role tokens, radii and
+  spacing. What changes from page to page is the arrangement and the region hue, set on the page by
+  [data-region] in tokens.css:
+    --region        marks: treads, markers, rings, lit areas
+    --region-ink    words in the hue: numerals, group labels, chips
+  The hue marks things; it is never a panel background (panels are the neutral bg-soft). Azure stays the
+  action and link colour, and warm stays urgent-only.
+  Two-column arrangements respond to the article's own width (container "arc" on .svc__article), so
+  they hold beside the sticky call panel and fall back to one column on phones.
+  Meaningful shapes are borders, not backgrounds, so they survive forced-colours mode.
+  At rest nothing moves. How the blocks arrive, with motion allowed, is at the end of this file.
+*/
+
+@layer components {
+  /* ---------- shared ---------- */
+
+  .arc {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    min-width: 0;
+  }
+
+  /* A very narrow column (a small phone, or large text): a word longer than the line breaks inside the
+     line, so no block's grid or row is held wider than the column by one long word. */
+  @container arc (width < 18rem) {
+    .svc__article > * {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .arc-title {
+    max-width: 20em;
+    color: var(--heading);
+    font-size: var(--t-h2);
+    font-weight: var(--w-bold);
+    line-height: 1.1;
+    letter-spacing: var(--ls-heading);
+    text-wrap: balance;
+  }
+
+  /* A group label: a short tread in the hue, then the label in the hue. */
+  .arc-group {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin-block-start: var(--s-3);
+    color: var(--region-ink);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  .arc-group::before {
+    content: '';
+    flex: none;
+    inline-size: 1.5rem;
+    border-block-start: 3px solid var(--region);
+    border-radius: 2px;
+  }
+
+  .arc-items {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .arc-items > li,
+  .arc-urgent__list > li {
+    max-width: none;
+    text-wrap: pretty;
+  }
+
+  /* An item's first clause, bold, then the rest of the item inline in the same paragraph. */
+  .arc-lead {
+    color: var(--heading);
+    font-weight: var(--w-bold);
+  }
+
+  .arc-rest {
+    color: var(--text);
+  }
+
+  .arc-item--one {
+    color: var(--heading);
+  }
+
+  /* The article body above the blocks: its first paragraph reads as a lead. */
+  .svc-body > p:first-child {
+    color: var(--heading);
+    font-size: var(--t-lead);
+    line-height: 1.45;
+  }
+
+  /* ---------- list: rows ---------- */
+
+  .arc-items--rows {
+    font-size: var(--t-body-lg);
+    line-height: 1.5;
+  }
+
+  .arc-items--rows > li {
+    position: relative;
+    padding: var(--s-3) 0 var(--s-3) 1.75em;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .arc-items--rows > li:last-child {
+    border-block-end: 1px solid var(--line);
+  }
+
+  .arc-items--rows > li::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--s-3) + 0.42em);
+    inset-inline-start: 0.1em;
+    inline-size: 0.7em;
+    block-size: 0.7em;
+    box-sizing: border-box;
+    border: 2.5px solid var(--region);
+    border-radius: 50%;
+  }
+
+  /* ---------- list: tiles ---------- */
+
+  .arc-items--tiles {
+    gap: var(--s-3);
+    font-size: var(--t-body);
+    line-height: 1.45;
+  }
+
+  /*
+    Tile grids (tiles, tick tiles, the urgent strip) take their column count from their item count
+    (--cols, tileCols in archetypes.ts), so the last row is never one tile under a full row: when it
+    would be, that tile spans the row ([data-lone]).
+  */
+  @container arc (width >= 36rem) {
+    :is(.arc-items--tiles, .arc-check--tiles .arc-items--check, .arc-strip__list)[style*='--cols'] {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+
+    :is(.arc-items--tiles, .arc-check--tiles .arc-items--check, .arc-strip__list)[data-lone] > li:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .arc-items--tiles > li {
+    padding: var(--s-4) var(--s-5) var(--s-5);
+    border-block-start: 3px solid var(--region);
+    border-radius: 0 0 var(--r-sm) var(--r-sm);
+    background: var(--bg-soft);
+  }
+
+  /* ---------- list: pills, and cols (long items) ---------- */
+
+  .arc-items--pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .arc-items--pills > li {
+    padding: 0.5em 1.05em;
+    border: var(--border) solid var(--region);
+    border-radius: var(--r-pill);
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+    line-height: 1.35;
+  }
+
+  .arc-items--cols {
+    gap: var(--s-3) var(--s-6);
+    font-size: var(--t-body);
+    line-height: 1.5;
+  }
+
+  /* Two columns that fill top to bottom, so a long item never leaves a gap beside a short one. */
+  @container arc (width >= 40rem) {
+    .arc-items--cols {
+      display: block;
+      columns: 2;
+      column-gap: var(--s-6);
+    }
+
+    .arc-items--cols > li {
+      break-inside: avoid;
+      margin-block-end: var(--s-3);
+    }
+  }
+
+  .arc-items--cols > li {
+    position: relative;
+    padding-inline-start: 1.4em;
+  }
+
+  .arc-items--cols > li::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.5em;
+    inset-inline-start: 0.15em;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    box-sizing: border-box;
+    border: 0.25em solid var(--region);
+    border-radius: 2px;
+  }
+
+  /* ---------- list: index (numbered, two across) ---------- */
+
+  .arc-list--index {
+    counter-reset: arc-item;
+  }
+
+  .arc-items--index {
+    gap: var(--s-4) var(--s-6);
+    font-size: var(--t-body);
+    line-height: 1.5;
+  }
+
+  .arc-items--index > li {
+    counter-increment: arc-item;
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    column-gap: var(--s-3);
+    padding-block-start: var(--s-3);
+    border-block-start: 2px solid var(--line);
+  }
+
+  .arc-items--index > li::before {
+    content: counter(arc-item, decimal-leading-zero);
+    content: counter(arc-item, decimal-leading-zero) / '';
+    color: var(--region-ink);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+
+  /* ---------- list beside a picture (diagram crop) or a map ---------- */
+
+  .arc-aside {
+    min-width: 0;
+  }
+
+  /* Phones: the crop stays a detail, not a second full-width diagram. */
+  .arc-list--picture > .arc-aside {
+    inline-size: min(100%, 18rem);
+  }
+
+  @container arc (width >= 40rem) {
+    .arc-list--picture,
+    .arc-list--map {
+      grid-template-rows: repeat(var(--rows), auto) 1fr;
+      column-gap: var(--s-7);
+    }
+
+    .arc-list--picture {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+
+    .arc-list--map {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    }
+
+    .arc-list--picture > * {
+      grid-column: 2;
+    }
+
+    .arc-list--map > * {
+      grid-column: 1;
+    }
+
+    .arc-list--picture > .arc-aside,
+    .arc-list--map > .arc-aside {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--s-5));
+      grid-row: 2 / span var(--span);
+      align-self: start;
+    }
+
+    /* The title runs across both columns, flush with every other block's title. */
+    :is(.arc-list--picture, .arc-list--map) > .arc-title {
+      grid-column: 1 / -1;
+    }
+
+    .arc-list--picture > .arc-aside {
+      grid-column: 1;
+      inline-size: auto;
+    }
+
+    .arc-list--map > .arc-aside {
+      grid-column: 2;
+    }
+
+    .arc-items--index {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- two lists side by side (comparison-led) ---------- */
+
+  .arc-pair {
+    display: grid;
+    gap: var(--s-6);
+    align-items: start;
+  }
+
+  @container arc (width >= 40rem) {
+    .arc-pair:not(.arc-pair--stack) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Cards whose content differs a lot in length are stacked, so neither stands half empty beside the
+     other (page-plan.ts, sideBySide); their crops stay a detail, not a second full diagram. */
+  .arc-pair.arc-pair--stack :is(.arc-fit__pic, .arc-notes__pic) {
+    inline-size: min(100%, 30rem);
+  }
+
+  .arc-pair > .arc,
+  .arc-pair > .arc-check-host > .arc {
+    padding: var(--s-5) var(--s-5) var(--s-6);
+    border-block-start: 4px solid var(--region);
+    border-radius: 0 0 var(--r-card) var(--r-card);
+    background: var(--bg-soft);
+  }
+
+  .arc-pair > * + * > .arc,
+  .arc-pair > .arc + .arc {
+    border-block-start-color: var(--line-strong);
+  }
+
+  .arc-pair .arc-items--rows {
+    font-size: var(--t-body);
+  }
+
+  /* ---------- steps: shared ---------- */
+
+  .arc-steps {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: arc-step;
+  }
+
+  .arc-step {
+    position: relative;
+    counter-increment: arc-step;
+    min-width: 0;
+  }
+
+  .arc-step__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  .arc-step__text {
+    font-size: var(--t-body-lg);
+    line-height: 1.55;
+  }
+
+  .arc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .arc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-block-size: var(--target);
+    padding-inline: 0.95em 0.8em;
+    border: var(--border) solid var(--region);
+    border-radius: var(--r-pill);
+    color: var(--region-ink);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .arc-chip:hover {
+    background: var(--bg-sunk);
+  }
+
+  .arc-chip:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .arc-chip svg {
+    inline-size: 0.95em;
+    block-size: 0.95em;
+  }
+
+  /* ---------- steps: track (phases on one line) ---------- */
+
+  .arc-steps--track {
+    gap: 0;
+  }
+
+  .arc-steps--track > .arc-step {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: 0 0 var(--s-6) 3.75rem;
+  }
+
+  .arc-steps--track > .arc-step::before {
+    content: counter(arc-step);
+    content: counter(arc-step) / '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    box-sizing: border-box;
+    border: 3px solid var(--region);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--region-ink);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+  }
+
+  .arc-steps--track > .arc-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block: 3rem 0.25rem;
+    inset-inline-start: calc(1.375rem - 1px);
+    border-inline-start: 2px solid var(--line-strong);
+  }
+
+  .arc-steps--track .arc-step__title {
+    padding-block-start: 0.55rem;
+  }
+
+  @container arc (width >= 44rem) {
+    .arc-steps--track:not([data-cols='1']) {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      column-gap: var(--s-5);
+      row-gap: var(--s-6);
+    }
+
+    .arc-steps--track:not([data-cols='1']) > .arc-step {
+      padding: 3.75rem 0 0;
+    }
+
+    .arc-steps--track:not([data-cols='1']) > .arc-step:not(:last-child)::after {
+      inset-block: calc(1.375rem - 1px) auto;
+      inset-inline: 3.25rem calc(-1 * var(--s-5) + 0.5rem);
+      border-inline-start: 0;
+      border-block-start: 2px solid var(--line-strong);
+    }
+
+    /* Long steps two across (ArcSteps sets --cols): the line runs along each row, not off its end. */
+    .arc-steps--track[data-cols='2'] {
+      column-gap: var(--s-7);
+      row-gap: var(--s-7);
+    }
+
+    .arc-steps--track[data-cols='2'] > .arc-step:nth-child(2n)::after,
+    .arc-steps--track[data-cols='3'] > .arc-step:nth-child(3n)::after,
+    .arc-steps--track[data-cols='4'] > .arc-step:nth-child(4n)::after {
+      content: none;
+    }
+
+    .arc-steps--track:not([data-cols='1']) .arc-step__title {
+      padding-block-start: 0;
+    }
+
+    .arc-steps--track .arc-step__text {
+      font-size: var(--t-body);
+    }
+  }
+
+  /* ---------- steps: rail (a line with numbered rings) ---------- */
+
+  .arc-steps--rail > .arc-step {
+    display: grid;
+    gap: var(--s-2);
+    padding: 0 0 var(--s-6) 3.75rem;
+  }
+
+  .arc-steps--rail > .arc-step:last-child {
+    padding-block-end: 0;
+  }
+
+  .arc-steps--rail > .arc-step::before {
+    content: counter(arc-step);
+    content: counter(arc-step) / '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    box-sizing: border-box;
+    border: 3px solid var(--region);
+    border-radius: 50%;
+    color: var(--region-ink);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+  }
+
+  .arc-steps--rail > .arc-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block: 2.85rem 0.35rem;
+    inset-inline-start: calc(1.25rem - 1px);
+    border-inline-start: 2px solid var(--line);
+  }
+
+  .arc-steps--rail .arc-step__title {
+    padding-block-start: 0.4rem;
+  }
+
+  /* ---------- steps: grid (numbered cards) ---------- */
+
+  .arc-steps--grid {
+    gap: var(--s-3);
+  }
+
+  @container arc (width >= 40rem) {
+    .arc-steps--grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .arc-steps--grid > .arc-step {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    border-block-start: 3px solid var(--region);
+    border-radius: 0 0 var(--r-sm) var(--r-sm);
+  }
+
+  .arc-steps--grid > .arc-step::before {
+    content: counter(arc-step, decimal-leading-zero);
+    content: counter(arc-step, decimal-leading-zero) / '';
+    color: var(--region-ink);
+    font-size: var(--t-h2);
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .arc-steps--grid .arc-step__text {
+    font-size: var(--t-body);
+  }
+
+  /* ---------- steps: rows (a table) ---------- */
+
+  .arc-steps--rows > .arc-step {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: var(--s-3);
+    row-gap: var(--s-2);
+    padding-block: var(--s-5);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .arc-steps--rows > .arc-step:last-child {
+    border-block-end: 1px solid var(--line);
+  }
+
+  .arc-steps--rows > .arc-step::before {
+    content: counter(arc-step, decimal-leading-zero);
+    content: counter(arc-step, decimal-leading-zero) / '';
+    grid-row: 1 / span 3;
+    color: var(--region-ink);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+
+  .arc-steps--rows > .arc-step > * {
+    grid-column: 2;
+  }
+
+  @container arc (width >= 44rem) {
+    .arc-steps--rows > .arc-step {
+      grid-template-columns: 2.75rem minmax(0, 13rem) minmax(0, 1fr);
+      column-gap: var(--s-5);
+    }
+
+    .arc-steps--rows .arc-step__title {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    .arc-steps--rows .arc-step__text,
+    .arc-steps--rows .arc-chips {
+      grid-column: 3;
+    }
+
+    .arc-steps--rows .arc-step__text {
+      font-size: var(--t-body);
+    }
+  }
+
+  /* ---------- urgent ---------- */
+
+  .arc-urgent {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-6) var(--s-5);
+    border-radius: var(--r-card);
+  }
+
+  .arc-urgent__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  /* A short warm rule above the title marks the panel as the one about urgent signs. */
+  .arc-urgent__title::before {
+    content: '';
+    display: block;
+    inline-size: 2.5rem;
+    margin-block-end: var(--s-3);
+    border-block-start: 3px solid var(--c-warm);
+    border-radius: 2px;
+  }
+
+  .arc-urgent__list {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-body-lg);
+    line-height: 1.5;
+  }
+
+  .arc-urgent__list > li {
+    position: relative;
+    padding-inline-start: 1.5em;
+  }
+
+  .arc-urgent__list > li::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.55em;
+    inset-inline-start: 0.2em;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    box-sizing: border-box;
+    border: 0.25em solid var(--c-warm);
+    border-radius: 50%;
+  }
+
+  .arc-urgent .arc-rest {
+    color: var(--text);
+  }
+
+  .arc-urgent__tier {
+    margin-block-start: var(--s-2);
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+  }
+
+  .arc-urgent__list--emergency > li {
+    padding: var(--s-3) var(--s-4) var(--s-3) 2.25em;
+    border: var(--border) solid var(--line-strong);
+    border-radius: var(--r-sm);
+  }
+
+  .arc-urgent__list--emergency > li::before {
+    inset-block-start: calc(var(--s-3) + 0.5em);
+    inset-inline-start: 0.85em;
+  }
+
+  .arc-urgent__line {
+    padding-block-start: var(--s-4);
+    border-block-start: 1px solid var(--line);
+    color: var(--text);
+    font-size: var(--t-ui);
+  }
+
+  /* band: the full width, the first tier in two columns */
+  @container arc (width >= 44rem) {
+    .arc-urgent--band {
+      padding: var(--s-7) var(--s-6);
+    }
+
+    .arc-urgent--band > .arc-urgent__list:not(.arc-urgent__list--emergency) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+  }
+
+  /* split: the heading on the left, the items on the right */
+  @container arc (width >= 44rem) {
+    .arc-urgent--split {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+      grid-template-rows: repeat(var(--rows), auto) 1fr;
+      column-gap: var(--s-7);
+      padding: var(--s-7) var(--s-6);
+    }
+
+    .arc-urgent--split > * {
+      grid-column: 2;
+    }
+
+    .arc-urgent--split > .arc-urgent__title {
+      grid-column: 1;
+      grid-row: 1 / span var(--span);
+      align-self: start;
+      font-size: var(--t-h2);
+      line-height: 1.1;
+    }
+  }
+
+  /* ---------- questions ---------- */
+
+  .arc-faqs {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .arc-faqs--list .arc-faqs__list {
+    max-width: calc(var(--measure) + 4rem);
+  }
+
+  /* wall: each question a closed card, two columns once the article is wide enough */
+  .arc-wall {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-3);
+  }
+
+  @container arc (width >= 40rem) {
+    .arc-wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .arc-wall > .details,
+  .arc-wall > .details:first-of-type {
+    padding-inline: var(--s-5);
+    border: 0;
+    border-block-start: 3px solid var(--region);
+    border-radius: 0 0 var(--r-sm) var(--r-sm);
+    background: var(--bg-soft);
+  }
+
+  .arc-wall > .details > summary {
+    align-items: flex-start;
+    padding-block: var(--s-4);
+  }
+
+  .arc-wall > .details > summary::after {
+    margin-block-start: 0.45rem;
+  }
+
+  .arc-wall > .details > summary:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: var(--focus-offset);
+    border-radius: var(--r-xs);
+  }
+
+  .arc-wall .details__body {
+    font-size: var(--t-body);
+  }
+
+  /* ---------- steps: a small crop of the diagram at a stop (track, rail) ---------- */
+
+  .arc-step__pic {
+    inline-size: min(100%, 16rem);
+    margin-block-start: var(--s-2);
+  }
+
+  @container arc (width >= 44rem) {
+    .arc-steps--track .arc-step__pic {
+      inline-size: 100%;
+      max-inline-size: 14rem;
+    }
+
+    .arc-steps--rail > .arc-step--pic {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
+      column-gap: var(--s-6);
+    }
+
+    .arc-steps--rail > .arc-step--pic > * {
+      grid-column: 1;
+    }
+
+    .arc-steps--rail > .arc-step--pic > .arc-step__pic {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      inline-size: 100%;
+      margin-block-start: 0;
+    }
+  }
+
+  /* ---------- the self-check (SelfCheck): a tick box per sign, pins on a crop ---------- */
+
+  .arc-check-host {
+    display: block;
+    min-width: 0;
+  }
+
+  .arc-check__eyebrow {
+    color: var(--region-ink);
+    font-size: var(--t-label);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+  }
+
+  .arc-check__lead {
+    color: var(--text);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+  }
+
+  .arc-items--check {
+    gap: var(--s-2);
+    font-size: var(--t-body);
+    line-height: 1.45;
+  }
+
+  .arc-check__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--s-3);
+    align-items: start;
+    min-block-size: var(--target);
+    padding: 0.7rem var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    color: var(--text);
+    /* A sign reads as text, not as a form label: only its own bold lead stands out. */
+    font-size: inherit;
+    font-weight: var(--w-regular);
+    line-height: inherit;
+    cursor: pointer;
+  }
+
+  .arc-check__row:hover {
+    border-color: var(--line-strong);
+  }
+
+  .arc-check__box {
+    inline-size: 1.3rem;
+    block-size: 1.3rem;
+    margin: 0.1rem 0 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .arc-check__box:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* A ticked sign: an azure edge and tint (ticking is an action), its words in the heading colour. */
+  .arc-items--check > li:has(:checked) .arc-check__row {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .arc-items--check > li:has(:checked) :is(.arc-item, .arc-rest) {
+    color: var(--heading);
+  }
+
+  /* The letter beside a sign, and in the legend: a ring that fills when its sign is ticked. */
+  .arc-key {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border: var(--border) solid var(--line-strong);
+    border-radius: 50%;
+    color: var(--heading);
+    font-size: var(--t-fine);
+    font-weight: var(--w-bold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .arc-items--check > li:has(:checked) .arc-key {
+    border-color: var(--heading);
+    background: var(--heading);
+    color: var(--bg);
+  }
+
+  .arc-key--one {
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 0.3rem solid var(--heading);
+  }
+
+  .arc-check__pic {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    min-width: 0;
+    inline-size: min(100%, 22rem);
+  }
+
+  .arc-check__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text);
+    font-size: var(--t-small);
+    line-height: 1.35;
+  }
+
+  .arc-check__legend > li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .arc-check__more,
+  .arc-check__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-block-size: var(--target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .arc-check__more:focus-visible,
+  .arc-check__clear:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: var(--focus-offset);
+    border-radius: var(--r-xs);
+  }
+
+  .arc-check__clear[hidden] {
+    display: none;
+  }
+
+  .arc-check__after {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .arc-check__tally {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-4);
+  }
+
+  ifa-selfcheck:not(:defined) .arc-check__tally {
+    display: none;
+  }
+
+  .arc-check__count {
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+  }
+
+  .arc-check__note {
+    display: grid;
+    gap: var(--s-1);
+    padding-block-start: var(--s-3);
+    border-block-start: 1px solid var(--line);
+    color: var(--text);
+    font-size: var(--t-small);
+  }
+
+  .arc-check__note .safety__kind {
+    color: var(--heading);
+    font-weight: var(--w-bold);
+  }
+
+  /* The pins: a letter in a ring at each spot the signs name, over the crop (SceneCrop's frame). */
+  .arc-pin {
+    position: absolute;
+    /* At its spot, but never cut off by the frame's edge. */
+    left: clamp(1.1rem, var(--x), calc(100% - 1.1rem));
+    top: clamp(1.1rem, var(--y), calc(100% - 1.1rem));
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    translate: -50% -50%;
+    border: 2px solid var(--c-stage-text);
+    border-radius: 50%;
+    outline: 3px solid transparent;
+    outline-offset: 3px;
+    background: var(--c-stage);
+    color: var(--c-stage-text);
+    font-size: var(--t-tag);
+    font-weight: var(--w-bold);
+    line-height: 1;
+  }
+
+  /* One marker for the whole problem: always lit, no letter. */
+  .arc-pin--one {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  /* A ticked sign, or the one pointed at, lights its pin and its legend entry. */
+  .arc-check:has(.arc-check__box[data-pin='A']:checked, li[data-pin='A']:is(:hover, :focus-within)) :is(.arc-pin, .arc-check__legend > li)[data-pin='A'],
+  .arc-check:has(.arc-check__box[data-pin='B']:checked, li[data-pin='B']:is(:hover, :focus-within)) :is(.arc-pin, .arc-check__legend > li)[data-pin='B'],
+  .arc-check:has(.arc-check__box[data-pin='C']:checked, li[data-pin='C']:is(:hover, :focus-within)) :is(.arc-pin, .arc-check__legend > li)[data-pin='C'],
+  .arc-check:has(.arc-check__box[data-pin='D']:checked, li[data-pin='D']:is(:hover, :focus-within)) :is(.arc-pin, .arc-check__legend > li)[data-pin='D'],
+  .arc-check:has(.arc-check__box[data-pin='E']:checked, li[data-pin='E']:is(:hover, :focus-within)) :is(.arc-pin, .arc-check__legend > li)[data-pin='E'],
+  .arc-check:has(.arc-check__box[data-pin='F']:checked, li[data-pin='F']:is(:hover, :focus-within)) :is(.arc-pin, .arc-check__legend > li)[data-pin='F'],
+  .arc-check:has(.arc-check__box[data-pin='G']:checked, li[data-pin='G']:is(:hover, :focus-within)) :is(.arc-pin, .arc-check__legend > li)[data-pin='G'],
+  .arc-check:has(.arc-check__box[data-pin='H']:checked, li[data-pin='H']:is(:hover, :focus-within)) :is(.arc-pin, .arc-check__legend > li)[data-pin='H'],
+  .arc-check .arc-pin--one {
+    --lit: 1;
+  }
+
+  .arc-pin:where([style]) {
+    background: color-mix(in srgb, var(--c-stage-text) calc(var(--lit, 0) * 100%), var(--c-stage));
+    color: color-mix(in srgb, var(--c-ink) calc(var(--lit, 0) * 100%), var(--c-stage-text));
+    outline-color: color-mix(in srgb, var(--c-azure-300) calc(var(--lit, 0) * 100%), transparent);
+  }
+
+  .arc-check__legend > li > .arc-key:not(.arc-key--one) {
+    border-color: color-mix(in srgb, var(--heading) calc(var(--lit, 0) * 100%), var(--line-strong));
+    background: color-mix(in srgb, var(--heading) calc(var(--lit, 0) * 100%), transparent);
+    color: color-mix(in srgb, var(--bg) calc(var(--lit, 0) * 100%), var(--heading));
+  }
+
+  /* side: the crop beside the signs, on the side where the problem sits; phones: the crop above.
+     map: the body-area map in the first column, the signs in the second; phones: the map above.
+     The picture comes first in the source (above the signs on phones). The crop holds no Tab stops; its
+     link comes last in the source and closes the signs' column, under the body text. The picture is
+     held in view beside the signs (sticky), and a sticky box may travel down its whole section, so
+     nothing else stands in the picture's column for it to pass over. The map's area links come before
+     the boxes in the source and on the page. (SelfCheck.astro) */
+  @container arc (width >= 40rem) {
+    .arc-check--side,
+    .arc-check--map {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-rows: auto auto repeat(var(--rows), auto) 1fr;
+      column-gap: var(--s-7);
+    }
+
+    .arc-check--side > * {
+      grid-column: 1;
+    }
+
+    .arc-check--map > * {
+      grid-column: 2;
+    }
+
+    :is(.arc-check--side, .arc-check--map) > :is(.arc-check__eyebrow, .arc-title) {
+      grid-column: 1 / -1;
+    }
+
+    .arc-check--side > .arc-check__pic,
+    .arc-check--map > .arc-check__map {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--s-5));
+      grid-column: 2;
+      grid-row: 3 / span var(--rows);
+      align-self: start;
+      inline-size: auto;
+    }
+
+    .arc-check--side > .arc-check__more {
+      grid-row: -2 / -1;
+      align-self: start;
+    }
+
+    .arc-check--side.arc-check--flip {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+
+    .arc-check--side.arc-check--flip > * {
+      grid-column: 2;
+    }
+
+    .arc-check--side.arc-check--flip > :is(.arc-check__eyebrow, .arc-title) {
+      grid-column: 1 / -1;
+    }
+
+    .arc-check--side.arc-check--flip > .arc-check__pic {
+      grid-column: 1;
+    }
+
+    .arc-check--map {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    }
+
+    .arc-check--map > .arc-check__map {
+      grid-column: 1;
+      grid-row: 3 / span var(--span);
+    }
+  }
+
+  /* panel: a bordered panel, the crop beside the title, the signs two across under it */
+  .arc-check--panel {
+    padding: var(--s-6) var(--s-5);
+    border: 1px solid var(--line);
+    border-block-start: 4px solid var(--region);
+    border-radius: var(--r-card);
+  }
+
+  @container arc (width >= 40rem) {
+    /* The crop sits beside the title, lead and key; the key and the link stay in the first column, so a
+       tall crop never leaves a gap under the lead. */
+    .arc-check--panel {
+      grid-template-columns: minmax(0, 1fr) minmax(12rem, 15rem);
+      grid-template-rows: auto auto auto auto 1fr;
+      column-gap: var(--s-6);
+      padding: var(--s-7) var(--s-6);
+    }
+
+    .arc-check--panel > * {
+      grid-column: 1 / -1;
+    }
+
+    .arc-check--panel > .arc-check__pic {
+      display: contents;
+    }
+
+    .arc-check--panel > :is(.arc-check__eyebrow, .arc-title, .arc-check__lead),
+    .arc-check--panel > .arc-check__pic > :is(.arc-check__legend, .arc-check__more) {
+      grid-column: 1;
+      align-self: start;
+    }
+
+    /* The picture comes before the signs in the source; the grid puts its key and link under the lead,
+       beside the crop, so the link is the last stop before the boxes at every width. */
+    .arc-check--panel > .arc-check__pic > .arc-check__legend {
+      grid-row: 4;
+    }
+
+    .arc-check--panel > .arc-check__pic > .arc-check__more {
+      grid-row: 5;
+    }
+
+    .arc-check--panel > .arc-check__pic > .arc-check__crop {
+      grid-column: 2;
+      grid-row: 1 / span 5;
+    }
+
+    .arc-check--panel .arc-items--check {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* tiles: tick tiles in groups, no crop */
+  .arc-check--tiles .arc-items--check {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--s-3);
+  }
+
+  .arc-check--tiles .arc-check__row {
+    block-size: 100%;
+    padding: var(--s-4);
+    border: 0;
+    border-block-start: 3px solid var(--region);
+    border-radius: 0 0 var(--r-sm) var(--r-sm);
+    background: var(--bg-soft);
+  }
+
+  .arc-check--tiles .arc-items--check > li:has(:checked) .arc-check__row {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  /* card: one card of a pair */
+  .arc-check--card .arc-check__row {
+    padding: 0.6rem var(--s-3);
+  }
+
+  /* Phones: no box around the panel or each sign; a divider between signs gives the words the width. */
+  @container arc (width < 30rem) {
+    .arc-check--panel {
+      padding: var(--s-5) 0 0;
+      border-inline: 0;
+      border-block-end: 0;
+      border-radius: 0;
+    }
+
+    .arc-check:not(.arc-check--tiles) .arc-items--check {
+      gap: 0;
+    }
+
+    .arc-check:not(.arc-check--tiles) .arc-check__row {
+      padding-inline: 0 var(--s-1);
+      border: 0;
+      border-block-end: 1px solid var(--line);
+      border-radius: 0;
+      background: none;
+    }
+
+    .arc-check:not(.arc-check--tiles) .arc-items--check > li:first-child .arc-check__row {
+      border-block-start: 1px solid var(--line);
+    }
+
+    .arc-check:not(.arc-check--tiles) .arc-items--check > li:has(:checked) .arc-check__row {
+      box-shadow: inset 3px 0 0 var(--accent);
+      padding-inline-start: var(--s-3);
+    }
+  }
+
+  /* ---------- the load picture (LoadPicture): one numbered arrow per cause ---------- */
+
+  .arc-load__lead {
+    color: var(--text);
+    font-size: var(--t-body);
+  }
+
+  /* The scene's own arrows would read as more causes: the load picture's copy leaves them out. */
+  .arc-load__pic .scene-crop__svg {
+    --xp-arrows: hidden;
+  }
+
+  .xp-svg .arc-load__target {
+    fill: none;
+    stroke: rgb(var(--x-fault));
+    opacity: 0.9;
+  }
+
+  /* The numbers at the arrows' tails: solid discs for body groups, dashed rings for day groups. */
+  .arc-badge {
+    position: absolute;
+    left: clamp(0.9rem, var(--x), calc(100% - 0.9rem));
+    top: clamp(0.9rem, var(--y), calc(100% - 0.9rem));
+    display: grid;
+    place-items: center;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    translate: -50% -50%;
+    border: 2px solid var(--c-stage-text);
+    border-radius: 50%;
+    background: var(--c-stage-text);
+    color: var(--c-ink);
+    font-size: var(--t-fine);
+    font-weight: var(--w-bold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .arc-badge--dashed {
+    border-style: dashed;
+    background: var(--c-stage);
+    color: var(--c-stage-text);
+  }
+
+  /* A group label carries a sample of its arrows' line: solid for the body, dashed for the day. */
+  .arc-load__group::before {
+    inline-size: 2.25rem;
+    border-block-start: 3px solid var(--heading);
+  }
+
+  .arc-load__group[data-line='dashed']::before {
+    border-block-start-style: dashed;
+  }
+
+  .arc-load__group {
+    color: var(--heading);
+  }
+
+  .arc-load__list {
+    gap: var(--s-3) var(--s-6);
+    font-size: var(--t-body);
+    line-height: 1.5;
+  }
+
+  .arc-load__list > li,
+  .arc-notes__list > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+  }
+
+  .arc-num {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border: 2px solid var(--region);
+    border-radius: 50%;
+    color: var(--region-ink);
+    font-size: var(--t-fine);
+    font-weight: var(--w-bold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .arc-num--dashed {
+    border-style: dashed;
+  }
+
+  @container arc (width >= 40rem) {
+    .arc-load__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- who it may help (FitList): beside a tall crop ---------- */
+
+  .arc-fit__pic {
+    inline-size: min(100%, 18rem);
+  }
+
+  .arc-fit__list > li {
+    padding-block: var(--s-4);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .arc-fit__list > li:last-child {
+    border-block-end: 1px solid var(--line);
+  }
+
+  .arc-fit__text {
+    display: block;
+    color: var(--heading);
+    font-size: var(--t-body-lg);
+    font-weight: var(--w-medium);
+    line-height: 1.45;
+  }
+
+  @container arc (width >= 40rem) {
+    .arc-fit--side {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      grid-template-rows: repeat(var(--rows), auto) 1fr;
+      column-gap: var(--s-7);
+    }
+
+    .arc-fit--side > * {
+      grid-column: 1;
+    }
+
+    .arc-fit--side > .arc-fit__pic {
+      grid-column: 2;
+      grid-row: 2 / span var(--span);
+      align-self: start;
+      inline-size: auto;
+    }
+
+    /* The title runs across both columns, flush with every other block's title. */
+    .arc-fit--side > .arc-title {
+      grid-column: 1 / -1;
+    }
+
+    .arc-fit--flip {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    }
+
+    .arc-fit--flip > * {
+      grid-column: 2;
+    }
+
+    .arc-fit--flip > .arc-fit__pic {
+      grid-column: 1;
+    }
+
+    /* over (and a list with no crop): the items two across, each row ruled. */
+    .arc-fit--over .arc-fit__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+
+    .arc-fit--over .arc-fit__list > li:nth-last-child(2):nth-child(odd) {
+      border-block-end: 1px solid var(--line);
+    }
+  }
+
+  /* over: a wide crop across the block, over the items. */
+  .arc-fit--over .arc-fit__pic {
+    inline-size: 100%;
+  }
+
+  /* In a pair: full width over the card, at the same aspect as the notes card (CARD_ASPECT). */
+  .arc-fit--card .arc-fit__pic {
+    inline-size: 100%;
+  }
+
+  .arc-fit--card .arc-fit__text {
+    font-size: var(--t-body);
+  }
+
+  /* ---------- good to know (Notes): numbered notes under a wide strip, or beside a crop ---------- */
+
+  .arc-notes__list {
+    gap: var(--s-4) var(--s-6);
+    font-size: var(--t-body);
+    line-height: 1.55;
+  }
+
+  /* Two columns that fill top to bottom, so a long note never leaves a gap beside a short one. */
+  @container arc (width >= 40rem) {
+    .arc-notes:not(.arc-notes--card, .arc-notes--side) .arc-notes__list {
+      display: block;
+      columns: 2;
+      column-gap: var(--s-6);
+    }
+
+    .arc-notes:not(.arc-notes--card, .arc-notes--side) .arc-notes__list > li {
+      break-inside: avoid;
+      margin-block-end: var(--s-4);
+    }
+
+    /* side: the notes in one column, the crop beside them. */
+    .arc-notes--side {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      grid-template-rows: repeat(var(--rows), auto) 1fr;
+      column-gap: var(--s-7);
+    }
+
+    .arc-notes--side > * {
+      grid-column: 1;
+    }
+
+    .arc-notes--side > .arc-title {
+      grid-column: 1 / -1;
+    }
+
+    .arc-notes--side > .arc-notes__pic {
+      grid-column: 2;
+      grid-row: 2 / span var(--rows);
+      align-self: start;
+    }
+  }
+
+  .arc-notes--side > .arc-notes__pic {
+    inline-size: min(100%, 22rem);
+  }
+
+  @container arc (width >= 40rem) {
+    .arc-notes--side > .arc-notes__pic {
+      inline-size: auto;
+    }
+  }
+
+  /* ---------- the care ladder (Ladder): rising blocks, then the rungs ---------- */
+
+  .arc-ladder {
+    gap: var(--s-6);
+  }
+
+  .arc-stairs {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    align-items: end;
+    gap: var(--s-2);
+  }
+
+  .arc-stair {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+
+  .arc-stair__t,
+  .arc-stair__names {
+    display: none;
+    text-wrap: balance;
+  }
+
+  .arc-stair__t {
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+  }
+
+  .arc-stair__names {
+    color: var(--text);
+    font-size: var(--t-tag);
+    line-height: 1.35;
+  }
+
+  /* Each block one step higher: a tread in the hue on top, the numeral in the hue. */
+  .arc-stair__block {
+    display: flex;
+    align-items: flex-start;
+    block-size: calc(2.25rem + (var(--i) - 1) * 1.25rem);
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--line);
+    border-block-start: 4px solid var(--region);
+    border-block-end: 0;
+    border-radius: var(--r-xs) var(--r-xs) 0 0;
+    background: var(--bg-soft);
+    color: var(--region-ink);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @container arc (width >= 36rem) {
+    .arc-stair__t,
+    .arc-stair__names {
+      display: block;
+    }
+
+    .arc-stair__block {
+      block-size: calc(4rem + (var(--i) - 1) * 2rem);
+      padding: var(--s-3) var(--s-4);
+      font-size: var(--t-h2);
+    }
+  }
+
+  .arc-rungs {
+    gap: var(--s-3);
+  }
+
+  @container arc (width >= 44rem) {
+    .arc-rungs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .arc-rung {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: var(--s-3) var(--s-4);
+    padding: var(--s-5);
+    border-block-start: 3px solid var(--region);
+    border-radius: 0 0 var(--r-card) var(--r-card);
+    background: var(--bg-soft);
+  }
+
+  .arc-rung__n {
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border: 2.5px solid var(--region);
+    border-radius: 50%;
+    color: var(--region-ink);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .arc-rung > .arc-step__title {
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .arc-rung > :is(.arc-step__text, .arc-chips) {
+    grid-column: 1 / -1;
+  }
+
+  .arc-rung > .arc-step__text {
+    font-size: var(--t-body);
+  }
+
+  /* ---------- urgent: the strip (UrgentStrip), first on map-led pages ---------- */
+
+  .arc-strip {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-6) var(--s-5);
+    border-block-start: 0.375rem solid var(--c-warm);
+    border-radius: var(--r-card);
+  }
+
+  .arc-strip__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .arc-strip__list {
+    display: grid;
+    align-items: start;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-body);
+    line-height: 1.45;
+  }
+
+  .arc-strip__list > li {
+    max-width: none;
+    padding: var(--s-4) var(--s-4) var(--s-4) var(--s-5);
+    border-inline-start: 3px solid var(--c-warm);
+    border-radius: var(--r-xs);
+    background: var(--bg-sunk);
+    color: var(--heading);
+  }
+
+  .arc-strip .arc-rest {
+    color: var(--text);
+  }
+
+  .arc-strip__tier {
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+  }
+
+  .arc-strip__list--emergency > li {
+    border: var(--border) solid var(--line-strong);
+    border-inline-start: 3px solid var(--c-warm);
+  }
+
+  .arc-strip__line {
+    padding-block-start: var(--s-4);
+    border-block-start: 1px solid var(--line);
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+  }
+
+  @container arc (width >= 44rem) {
+    .arc-strip {
+      padding: var(--s-7) var(--s-6);
+    }
+  }
+
+  /* ---------- the band (StoryBand): full bleed, at most one per page ---------- */
+
+  /*
+    Phones: the band runs to both screen edges (the article sits one gutter in from each). Wide screens,
+    beside the call panel: the article's width, rounded at both ends, with the same room inside on both
+    sides, so it sits in the column like every other block and the panel stays clear.
+  */
+  .arc-band {
+    --bleed-start: var(--gutter);
+    --bleed-end: var(--gutter);
+
+    margin-inline: calc(-1 * var(--bleed-start)) calc(-1 * var(--bleed-end));
+    padding-block: var(--section-tight);
+    padding-inline: var(--bleed-start) var(--bleed-end);
+  }
+
+  .arc-band--pair {
+    background: var(--bg-soft);
+  }
+
+  .arc-band__inner {
+    display: grid;
+    gap: var(--s-6);
+    align-items: center;
+  }
+
+  .arc-band__line {
+    max-width: 18em;
+    color: var(--heading);
+    font-size: var(--t-statement);
+    font-weight: var(--w-bold);
+    line-height: 1.1;
+    letter-spacing: var(--ls-display);
+    text-wrap: balance;
+  }
+
+  .arc-band--mid .arc-band__line {
+    font-size: var(--t-h2);
+  }
+
+  .arc-band--long .arc-band__line {
+    font-size: var(--t-h3);
+    line-height: 1.2;
+  }
+
+  .arc-band__fig {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    min-width: 0;
+  }
+
+  .arc-band__pics {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .arc-band--pair .arc-band__pics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .arc-band__tile {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+
+  /* Phones: the pair's two states one above the other, each at a readable size. */
+  @container arc (width < 30rem) {
+    .arc-band--pair .arc-band__pics {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .arc-band__svg {
+    border-radius: var(--r-card);
+    background: var(--c-stage);
+  }
+
+  /* The line band sits on the stage itself: no box of its own, and its edges fade into the band, so
+     no seam shows where the crop ends. */
+  .arc-band--line .arc-band__svg {
+    border-radius: 0;
+    background: none;
+    mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+    mask-composite: intersect;
+  }
+
+  .arc-band__state {
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-bold);
+  }
+
+  .arc-band__note {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  @media (width >= 64rem) {
+    .arc-band {
+      --bleed-start: 0px;
+      --bleed-end: 0px;
+
+      /* The same room on all four sides, so the tiles sit centred in the panel. */
+      padding: var(--s-7);
+      border-radius: var(--r-tile);
+    }
+
+    /* The line band: the close-up beside the line. */
+    .arc-band--line .arc-band__inner {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      column-gap: var(--s-7);
+    }
+
+    .arc-band--line .arc-band__fig {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .arc-band--line .arc-band__line {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  /* ---------- forced colours: tints drop out; edges carry the shapes, Highlight marks what is lit ---------- */
+
+  @media (forced-colors: active) {
+    .arc-items--tiles > li,
+    .arc-pair > .arc,
+    .arc-pair > .arc-check-host > .arc,
+    .arc-wall > .details,
+    .arc-wall > .details:first-of-type,
+    .arc-check--panel,
+    .arc-check__row,
+    .arc-check--tiles .arc-check__row,
+    .arc-rung,
+    .arc-strip__list > li,
+    .arc-band {
+      border: 1px solid CanvasText;
+    }
+
+    /* Phones drop the rows' boxes for dividers; here every row keeps its whole edge. */
+    .arc-check:not(.arc-check--tiles) .arc-check__row {
+      border: 1px solid CanvasText;
+    }
+
+    .arc-check__box {
+      forced-color-adjust: auto;
+    }
+
+    .arc-key,
+    .arc-num {
+      border-color: currentColor;
+    }
+
+    .arc-items--check > li:has(:checked) .arc-check__row {
+      border: 2px solid Highlight;
+    }
+
+    .arc-items--check > li:has(:checked) .arc-key {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    /* Pins and badges sit on the diagram, which keeps its own colours: they keep theirs too, and a lit
+       pin takes the system's Highlight. */
+    .arc-pin,
+    .arc-badge {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .arc-check:has(.arc-check__box[data-pin='A']:checked, li[data-pin='A']:is(:hover, :focus-within)) .arc-pin[data-pin='A'],
+    .arc-check:has(.arc-check__box[data-pin='B']:checked, li[data-pin='B']:is(:hover, :focus-within)) .arc-pin[data-pin='B'],
+    .arc-check:has(.arc-check__box[data-pin='C']:checked, li[data-pin='C']:is(:hover, :focus-within)) .arc-pin[data-pin='C'],
+    .arc-check:has(.arc-check__box[data-pin='D']:checked, li[data-pin='D']:is(:hover, :focus-within)) .arc-pin[data-pin='D'],
+    .arc-check:has(.arc-check__box[data-pin='E']:checked, li[data-pin='E']:is(:hover, :focus-within)) .arc-pin[data-pin='E'],
+    .arc-check:has(.arc-check__box[data-pin='F']:checked, li[data-pin='F']:is(:hover, :focus-within)) .arc-pin[data-pin='F'],
+    .arc-check:has(.arc-check__box[data-pin='G']:checked, li[data-pin='G']:is(:hover, :focus-within)) .arc-pin[data-pin='G'],
+    .arc-check:has(.arc-check__box[data-pin='H']:checked, li[data-pin='H']:is(:hover, :focus-within)) .arc-pin[data-pin='H'],
+    .arc-check .arc-pin--one {
+      border-color: Highlight;
+      outline-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    /* The legend's letter lights with its pin. */
+    .arc-check:has(.arc-check__box[data-pin='A']:checked, li[data-pin='A']:is(:hover, :focus-within)) .arc-check__legend > li[data-pin='A'] > .arc-key,
+    .arc-check:has(.arc-check__box[data-pin='B']:checked, li[data-pin='B']:is(:hover, :focus-within)) .arc-check__legend > li[data-pin='B'] > .arc-key,
+    .arc-check:has(.arc-check__box[data-pin='C']:checked, li[data-pin='C']:is(:hover, :focus-within)) .arc-check__legend > li[data-pin='C'] > .arc-key,
+    .arc-check:has(.arc-check__box[data-pin='D']:checked, li[data-pin='D']:is(:hover, :focus-within)) .arc-check__legend > li[data-pin='D'] > .arc-key,
+    .arc-check:has(.arc-check__box[data-pin='E']:checked, li[data-pin='E']:is(:hover, :focus-within)) .arc-check__legend > li[data-pin='E'] > .arc-key,
+    .arc-check:has(.arc-check__box[data-pin='F']:checked, li[data-pin='F']:is(:hover, :focus-within)) .arc-check__legend > li[data-pin='F'] > .arc-key,
+    .arc-check:has(.arc-check__box[data-pin='G']:checked, li[data-pin='G']:is(:hover, :focus-within)) .arc-check__legend > li[data-pin='G'] > .arc-key,
+    .arc-check:has(.arc-check__box[data-pin='H']:checked, li[data-pin='H']:is(:hover, :focus-within)) .arc-check__legend > li[data-pin='H'] > .arc-key {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .arc-badge--dashed {
+      border-style: dashed;
+    }
+
+    .arc-load__group::before,
+    .arc-group::before {
+      border-color: currentColor;
+    }
+
+    /* The ladder's blocks: each one an edge in the system's Highlight colour. */
+    .arc-stair__block {
+      forced-color-adjust: none;
+      border: 2px solid Highlight;
+      border-block-end: 0;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .arc-rung__n,
+    .arc-steps--track > .arc-step::before,
+    .arc-steps--rail > .arc-step::before {
+      border-color: currentColor;
+    }
+  }
+}
+
+/*
+  Motion. How the blocks arrive as they come into the window (src/fx/fx.ts gives each data-fx element
+  data-fx-seen once; headings use its "wipe" and list rows its "rise", see src/styles/motion.css). The
+  entrances below are this file's own. Each plays once, only on screen, with motion allowed, scripting on
+  and the effects running; with any of those missing the blocks are simply at rest. Words are never
+  dimmed: they move, grow or are unveiled.
+
+  These rules sit outside the components layer, beside motion.css, so a start state is never out-ranked
+  by a block's own layout rule.
+
+    data-fx="arc-step"    a step of a rail or a track: its numbered ring grows into place, its words
+                          rise, then the line draws on to the next step (down a rail, along a track).
+                          --arc-wait (set by the script in ServiceArticle.astro) holds a step until the
+                          line from the one before reaches it.
+    data-fx="arc-stairs"  the care ladder's blocks build up from the floor, lowest first.
+    the band              each drawing's frame shows as a dark tile until it is scanned; side by side,
+                          the right tile waits for the left (--scan-delay, see explain.css).
+*/
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.js:not([data-fx='off']) [data-fx='arc-step']:not([data-fx-seen='done']) {
+    --arc-line: 1 0;
+    --arc-origin: 50% 0;
+  }
+
+  @container arc (width >= 44rem) {
+    html.js:not([data-fx='off']) .arc-steps--track:not([data-cols='1']) > [data-fx='arc-step']:not([data-fx-seen='done']) {
+      --arc-line: 0 1;
+      --arc-origin: 0 50%;
+    }
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step']:not([data-fx-seen='done'])::after {
+    transform-origin: var(--arc-origin);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step']:not([data-fx-seen])::before {
+    scale: 0;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step']:not([data-fx-seen])::after {
+    scale: var(--arc-line);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step']:not([data-fx-seen]) > * {
+    translate: 0 0.9rem;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step'][data-fx-seen='']::before {
+    animation: arc-ring-in 0.45s var(--ease-out) var(--arc-wait, 0s) backwards;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step'][data-fx-seen='']::after {
+    animation: arc-line-draw 0.26s var(--ease) calc(var(--arc-wait, 0s) + 0.1s) backwards;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-step'][data-fx-seen=''] > * {
+    animation: arc-rise-in 0.6s var(--ease-out) calc(var(--arc-wait, 0s) + 0.04s) backwards;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-stairs']:not([data-fx-seen]) > .arc-stair {
+    translate: 0 0.5rem;
+    clip-path: inset(100% 0 0 0);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='arc-stairs'][data-fx-seen=''] > .arc-stair {
+    animation: arc-stair-up 0.6s var(--ease-out) calc((var(--i, 1) - 1) * 0.09s) backwards;
+  }
+
+  /* The band's frames: the tile's own shape and ground while the drawing is still to come. */
+  html.js:not([data-fx='off']) .arc-band--pair .arc-band__frame:not([data-fx-seen='done']) {
+    border-radius: var(--r-card);
+  }
+
+  html.js:not([data-fx='off']) .arc-band--pair .arc-band__frame:is(:not([data-fx-seen]), [data-fx-seen='']) {
+    background: var(--c-stage);
+  }
+
+  @container arc (width >= 30rem) {
+    html.js:not([data-fx='off']) .arc-band--pair .arc-band__tile + .arc-band__tile > .arc-band__frame {
+      --scan-delay: 0.5s;
+    }
+  }
+
+  /* The line band has no box of its own: its beam fades out at both ends, as the drawing's edges do. */
+  html.js:not([data-fx='off']) .arc-band--line .arc-band__frame::after {
+    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  }
+
+  /*
+    The self-check answers a tick: the box settles into place, and the letter it lights on the drawing
+    sends out one ring. The ring also answers pointing at a sign. Where the browser cannot ask an element
+    for its own lit state there is no ring; the letter still lights.
+  */
+  html.js:not([data-fx='off']) .arc-check__box:checked {
+    animation: arc-tick 0.28s var(--ease-out);
+  }
+
+  @container style(--lit: 1) {
+    html.js:not([data-fx='off']) .arc-pin:not(.arc-pin--one)::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border: 2px solid var(--c-azure-300);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      animation: arc-pin-lit 0.6s var(--ease-out);
+    }
+  }
+}
+
+@keyframes arc-ring-in {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes arc-line-draw {
+  from {
+    scale: var(--arc-line);
+  }
+}
+
+@keyframes arc-rise-in {
+  from {
+    translate: 0 0.9rem;
+  }
+}
+
+@keyframes arc-stair-up {
+  from {
+    translate: 0 0.5rem;
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes arc-tick {
+  from {
+    scale: 0.72;
+  }
+}
+
+@keyframes arc-pin-lit {
+  from {
+    scale: 0.8;
+    opacity: 0.9;
+  }
+  to {
+    scale: 1.7;
+    opacity: 0;
+  }
+}
+
+/*
+  The pointer light (data-fx-light, src/styles/motion.css) on the dark panels of a service page: the top
+  diagram, the line band and the zone map. The light is there only while the pointer is on the panel.
+  At rest the panel is not positioned, is not a stacking context of its own and carries no layer over
+  its drawing, so every thin line in it is drawn exactly as it is with no effects at all. The light
+  fades in under the pointer and leaves with it.
+*/
+@media screen and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html.js:not([data-fx='off']) :is(.xp--feature, .arc-band, .zone-map__stage)[data-fx-light]:not(:hover) {
+    position: static;
+    isolation: auto;
+  }
+
+  html.js:not([data-fx='off']) :is(.xp--feature, .arc-band, .zone-map__stage)[data-fx-light]:not(:hover)::after {
+    content: none;
+  }
+
+  html.js:not([data-fx='off']) :is(.xp--feature, .arc-band, .zone-map__stage)[data-fx-light]:hover::after {
+    animation: arc-light-in var(--dur) var(--ease) backwards;
+  }
+}
+
+@keyframes arc-light-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  html.js:not([data-fx='off']) .arc-pin:not(.arc-pin--one)::after {
+    content: none;
+  }
+}

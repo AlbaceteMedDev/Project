@@ -1,0 +1,287 @@
+---
+/**
+ * ArchExplorer. A slider from a flat arch through a neutral arch to a high arch, redrawing the
+ * footprint as a pressure print (src/finder/arch.ts, from the same standing pressure model as the
+ * finder's sole), with a sentence for each position.
+ *
+ * Without scripting it shows the three shapes as three still figures. With scripting, one figure and a
+ * native range input (arrow keys, Page Up and Down, Home and End all work).
+ *
+ * Props
+ *   headingLevel?   2 | 3. Default 2.
+ *   id?             id of the section. Default "arch".
+ */
+import { illustrationNote } from '../../data/media';
+import { ARCH_SHAPES, ARCH_VIEWBOX, archPaths } from '../../finder/arch';
+import SafetyNote from '../ui/SafetyNote.astro';
+
+interface Props {
+  headingLevel?: 2 | 3;
+  id?: string;
+}
+
+const { headingLevel = 2, id = 'arch' } = Astro.props;
+const Title = headingLevel === 2 ? 'h2' : 'h3';
+const figures = ARCH_SHAPES.map((shape) => ({ ...shape, paths: archPaths(shape.t) }));
+const neutral = figures[1]!;
+---
+
+<section class="arch" id={id} aria-labelledby={`${id}-title`}>
+  <div class="arch__intro">
+    <Title class:list={['arch__title', headingLevel === 2 ? 'h2' : 'h3']} id={`${id}-title`}>How arch height changes a footprint</Title>
+    <p class="arch__lead">
+      The print shows where a standing foot presses on the ground. Brighter means more pressure. Move the slider to
+      lower or raise the arch.
+    </p>
+  </div>
+
+  <ifa-arch class="arch__panel stage">
+    {/* with scripting: one figure and the slider */}
+    <div class="arch__live js-only" data-live>
+      <figure class="arch__figure">
+        <svg class="arch__print" viewBox={ARCH_VIEWBOX} role="img" aria-labelledby={`${id}-name`} data-print>
+          <path class="arch__sole" d={neutral.paths.sole} vector-effect="non-scaling-stroke" />
+          {neutral.paths.bands.map((d, i) => <path class={`arch__band arch__band--${i}`} d={d} data-band={i} />)}
+        </svg>
+      </figure>
+      <div class="arch__controls">
+        <label class="arch__label" for={`${id}-range`}>Arch height</label>
+        <input
+          class="arch__range"
+          id={`${id}-range`}
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="50"
+          aria-valuetext={neutral.name}
+          aria-describedby={`${id}-text`}
+          data-range
+        />
+        <div class="arch__ticks" aria-hidden="true">
+          <span>Flat</span><span>Neutral</span><span>High</span>
+        </div>
+        <p class="arch__name" id={`${id}-name`} data-name>{neutral.name}</p>
+        <p class="arch__text" id={`${id}-text`} data-text>{neutral.text}</p>
+      </div>
+    </div>
+
+    {/* without scripting: the three shapes */}
+    <ul class="arch__stills no-js-only" role="list">
+      {
+        figures.map((shape) => (
+          <li>
+            <figure class="arch__figure">
+              <svg class="arch__print" viewBox={ARCH_VIEWBOX} role="img" aria-label={`${shape.name}: ${shape.text}`}>
+                <path class="arch__sole" d={shape.paths.sole} vector-effect="non-scaling-stroke" />
+                {shape.paths.bands.map((d, i) => <path class={`arch__band arch__band--${i}`} d={d} />)}
+              </svg>
+              <figcaption>
+                <span class="arch__name">{shape.name}</span>
+                <span class="arch__text">{shape.text}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="arch__note">{illustrationNote}</p>
+  </ifa-arch>
+  <SafetyNote class="arch__safety" />
+</section>
+
+<script>
+  import { archPaths, describeArch } from '../../finder/arch';
+
+  class IfaArch extends HTMLElement {
+    private frame = 0;
+
+    connectedCallback(): void {
+      if (this.dataset.ready !== undefined) return;
+      this.dataset.ready = '';
+      const range = this.querySelector<HTMLInputElement>('[data-range]');
+      const name = this.querySelector<HTMLElement>('[data-name]');
+      const text = this.querySelector<HTMLElement>('[data-text]');
+      const bands = [...this.querySelectorAll<SVGPathElement>('[data-band]')];
+      if (!range || !name || !text) return;
+
+      const draw = () => {
+        this.frame = 0;
+        const t = Number(range.value) / 100;
+        const { bands: paths } = archPaths(t);
+        bands.forEach((band, i) => band.setAttribute('d', paths[i] ?? ''));
+        const words = describeArch(t);
+        name.textContent = words.name;
+        text.textContent = words.text;
+        range.setAttribute('aria-valuetext', words.name);
+      };
+      range.addEventListener('input', () => {
+        if (!this.frame) this.frame = requestAnimationFrame(draw);
+      });
+    }
+  }
+
+  customElements.define('ifa-arch', IfaArch);
+</script>
+
+<style>
+  .arch {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .arch__intro {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .arch__title {
+    text-wrap: balance;
+  }
+
+  .arch__lead {
+    max-width: min(var(--measure-lead), 44rem);
+    font-size: var(--t-body-lg);
+    line-height: var(--lh-snug);
+    text-wrap: pretty;
+  }
+
+  .arch__panel {
+    display: grid;
+    gap: var(--s-4);
+    padding: clamp(1rem, 0.5rem + 2vw, 2rem);
+    border-radius: var(--r-tile);
+  }
+
+  .arch__live {
+    display: grid;
+    gap: var(--s-5);
+    align-items: center;
+  }
+
+  @media (min-width: 48rem) {
+    .arch__live {
+      grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+      gap: var(--s-7);
+    }
+  }
+
+  .arch__figure {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: center;
+    margin: 0;
+  }
+
+  .arch__print {
+    width: 100%;
+    max-width: 16rem;
+    height: auto;
+    aspect-ratio: 540 / 1060;
+  }
+
+  .arch__sole {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1.5px;
+  }
+
+  .arch__band {
+    fill: var(--accent);
+  }
+
+  .arch__band--0 {
+    fill-opacity: 0.16;
+  }
+
+  .arch__band--1 {
+    fill-opacity: 0.3;
+  }
+
+  .arch__band--2 {
+    fill-opacity: 0.48;
+  }
+
+  .arch__band--3 {
+    fill: var(--link);
+    fill-opacity: 0.7;
+  }
+
+  .arch__band--4 {
+    fill: var(--heading);
+    fill-opacity: 0.85;
+  }
+
+  .arch__controls {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 30rem;
+  }
+
+  .arch__label {
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+  }
+
+  /* A native range input, sized for touch and drawn in the stage's colours. */
+  .arch__range {
+    width: 100%;
+    min-height: var(--target);
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .arch__ticks {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .arch__name {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-semibold);
+  }
+
+  .arch__text {
+    color: var(--text);
+    font-size: var(--t-body);
+    text-wrap: pretty;
+  }
+
+  .arch__stills {
+    display: grid;
+    gap: var(--s-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40rem) {
+    .arch__stills {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .arch__stills figcaption {
+    display: grid;
+    gap: var(--s-1);
+    text-align: center;
+  }
+
+  .arch__stills .arch__name {
+    font-size: var(--t-ui);
+  }
+
+  .arch__stills .arch__text {
+    font-size: var(--t-small);
+  }
+
+  .arch__note {
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+</style>

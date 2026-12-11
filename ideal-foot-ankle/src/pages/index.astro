@@ -1,0 +1,132 @@
+---
+// Home page (package H). The order follows the Intuitive conformance checklist; each section has its
+// own ground, and no two dark sections meet before the closing band:
+//   1  HeroStage                                   dark   (src/components/site/)
+//   2  Phone strip, offices in order               white
+//   3  "Start here." four product tiles            white  (home/ProductRow)
+//   4  Statement and figures, from data            white  (home/PracticeFigures)
+//   5  FootGuide + PressureGuide                   dark, read as one stage (src/components/finder/)
+//   6  "Care for the whole foot and ankle."        grey   (home/CareBento)
+//   7  "See inside the foot."                      dark   (home/SeeInside)
+//   8  "Read up before your visit."                white  (home/ReadUp)
+//   9  Lifestyle band, one practical line          picture (home/LifestyleBand)
+//  10  Doctors and insurance plans                 grey   (home/DoctorsPlans)
+//  11  Offices                                     white  (locations/OfficesBand)
+//      The closing band and the dark footer come from the layout.
+// The rendered scan and relief feet appear in the hero and in section 5 only; every tile and card
+// below uses a lifestyle picture or a service's diagram crop (home/pictures.ts).
+//
+// KEEP: FootGuide ("Tap where it hurts") and PressureGuide ("What your footprint can show") stay
+// directly after the phone strip, in that order. The owner asked for the scan and pressure images to
+// tell a patient which injury they may have; these two sections do that. Build the rest after them.
+// Amended by the home build: the two sections stay on the home page, together and in that order, as
+// its "where does it hurt" stage (they take the finder's place here; the full finder is on
+// /where-does-it-hurt/, linked from the hero and the first product tile). They now follow the products
+// row and the figures, because the conformance checklist puts the products row directly after the
+// phone strip, and the hero, a thin strip and a second dark stage in a row read as two dark sections
+// back to back. Do not drop them or split them apart.
+import CareBento from '../components/home/CareBento.astro';
+import DoctorsPlans from '../components/home/DoctorsPlans.astro';
+import LifestyleBand from '../components/home/LifestyleBand.astro';
+import PracticeFigures from '../components/home/PracticeFigures.astro';
+import ProductRow from '../components/home/ProductRow.astro';
+import ReadUp from '../components/home/ReadUp.astro';
+import SeeInside from '../components/home/SeeInside.astro';
+import FootGuide from '../components/finder/FootGuide.astro';
+import PressureGuide from '../components/finder/PressureGuide.astro';
+import OfficesBand from '../components/locations/OfficesBand.astro';
+import HeroStage from '../components/site/HeroStage.astro';
+import PhoneLink from '../components/ui/PhoneLink.astro';
+import { HOURS_LINE, officeNames } from '../components/ui/office';
+import { offices, practice } from '../data/practice';
+import Base from '../layouts/Base.astro';
+
+const intro = `${practice.name} is a podiatry practice with offices in ${officeNames()}.`;
+---
+
+<Base title={`${practice.name} | Podiatry in ${officeNames()}`} description={`${intro} Show us where it hurts and find the right visit.`} closing="compact">
+  <HeroStage />
+
+  <section class="phones" aria-labelledby="phones-title" data-home-section="phones">
+    <div class="wrap phones__in">
+      <h2 class="phones__title" id="phones-title">Call an office</h2>
+      <ul class="phones__list">
+        {
+          offices.map((office) => (
+            <li>
+              <PhoneLink office={office} variant="row" />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="phones__note">{HOURS_LINE}</p>
+    </div>
+  </section>
+
+  <ProductRow />
+  <PracticeFigures />
+
+  <div class="guides" data-home-section="guides">
+    <FootGuide />
+    <PressureGuide />
+  </div>
+
+  <CareBento />
+  <SeeInside />
+  <ReadUp />
+  <LifestyleBand />
+  <DoctorsPlans />
+
+  <!-- OfficesBand is its own labelled region; this wrapper only gives it the section spacing. -->
+  <div class="section offices" data-home-section="offices">
+    <div class="wrap">
+      <OfficesBand rail fx />
+    </div>
+  </div>
+</Base>
+
+<style>
+  /* A quiet strip on the page colour, right under the stage: the three numbers in office order. */
+  .phones {
+    border-block-end: 1px solid var(--line);
+  }
+
+  .phones__in {
+    display: grid;
+    gap: var(--s-2) var(--gutter);
+    padding-block: var(--s-5);
+  }
+
+  .phones__title {
+    color: var(--muted);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    line-height: var(--lh-snug, 1.3);
+  }
+
+  .phones__list {
+    display: grid;
+  }
+
+  .phones__note {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  @media (width >= 48rem) {
+    .phones__in {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .phones__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+
+    .phones__list :global(.phone--row) {
+      justify-content: flex-start;
+      border-top: 0;
+    }
+  }
+</style>

@@ -1,0 +1,291 @@
+---
+/**
+ * /contact/ (package D). The three offices with their numbers, where each one is, the request page,
+ * and a plain statement that this site has no contact form that sends data.
+ *
+ * Section rhythm: white (head), dark stage (the three numbers, large), white (addresses), soft grey
+ * (other ways in, no form). The closing band is left out: the numbers are the page.
+ */
+import Icon from '../components/ui/Icon.astro';
+import { addressCaution, cityLine, HOURS_LINE, officeNames, streetLine } from '../components/ui/office';
+import PageHead from '../components/ui/PageHead.astro';
+import PhoneLink from '../components/ui/PhoneLink.astro';
+import SafetyNote from '../components/ui/SafetyNote.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import Stage from '../components/ui/Stage.astro';
+import { directionsHref, offices, practice } from '../data/practice';
+import Base from '../layouts/Base.astro';
+
+/** True only when the practice has connected a system that receives requests. Both are null today. */
+const requestsAreSent = Boolean(practice.bookingEndpoint || practice.bookingUrl);
+const requestCopy = requestsAreSent
+  ? 'Use the request page to ask for a visit. The office calls you back to agree a time.'
+  : 'The request page sends nothing to the practice. It helps you get ready, and then you call the office.';
+---
+
+<Base
+  title="Contact"
+  description={`Phone numbers and addresses for the ${officeNames()} offices of ${practice.name}. This website has no contact form.`}
+  breadcrumbs={[{ label: 'Contact' }]}
+  hideClosing
+>
+  <section class="section contact-top" aria-labelledby="contact-title">
+    <div class="wrap contact-head">
+      <PageHead id="contact-title" title="Contact the practice" lead="Call the office you want to visit. Any office can help you find a time." />
+      <p class="contact-head__note">
+        <Icon name="info" />
+        <span>This website has no contact form. Nothing you type on it is sent to the practice.</span>
+      </p>
+    </div>
+  </section>
+
+  <Stage aria-labelledby="numbers-title" class="contact-numbers">
+    <h2 class="visually-hidden" id="numbers-title">Office phone numbers</h2>
+    <ul class="contact-numbers__list" role="list">
+      {
+        offices.map((office) => (
+          <li class="contact-number">
+            <h3 class="contact-number__name">{office.name}</h3>
+            <p class="contact-number__area">{office.region}</p>
+            <PhoneLink office={office} variant="display" class="contact-number__phone" />
+            <p class="contact-number__hours">{HOURS_LINE}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Stage>
+
+  <section class="section contact-visit" aria-labelledby="visit-title">
+    <div class="wrap">
+      <SectionHead fx="wipe" id="visit-title" title="Where the offices are" lead="Directions open in your own maps app. This page loads no map." />
+      <ul class="contact-visit__list" role="list">
+        {
+          offices.map((office) => {
+            const caution = addressCaution(office);
+            return (
+              <li class="contact-office">
+                <h3 class="contact-office__name">{office.name}</h3>
+                <address class="contact-office__address">
+                  {streetLine(office)}
+                  <br />
+                  {cityLine(office)}
+                </address>
+                {caution && (
+                  <p class="contact-office__caution">
+                    <Icon name="alert" />
+                    <span>{caution}</span>
+                  </p>
+                )}
+                <ul class="contact-office__links" role="list">
+                  <li>
+                    <a class="contact-office__link" href={directionsHref(office)} rel="noopener">
+                      <Icon name="directions" />
+                      Directions<span class="visually-hidden"> to the {office.name} office, in your maps app</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="contact-office__link" href={`/locations/${office.id}/`}>
+                      <Icon name="arrow-right" />
+                      About this office<span class="visually-hidden">: {office.name}</span>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band-soft contact-more" aria-labelledby="more-title">
+    <div class="wrap">
+      <SectionHead fx="wipe" id="more-title" title="More about getting in touch" />
+      <div class="contact-more__grid">
+        <div class="card card--page contact-more__card">
+          <h3 class="contact-more__title">Request an appointment</h3>
+          <p>{requestCopy}</p>
+          <p class="contact-more__action">
+            <a class="btn btn--secondary" href="/request-appointment/">Prepare a request</a>
+          </p>
+        </div>
+        <div class="card card--page contact-more__card">
+          <h3 class="contact-more__title">No contact form, no email</h3>
+          <p>This website has no contact form and no form of any kind that sends data. It does not publish an email address for messages. To reach the practice, call an office.</p>
+        </div>
+        <div class="card card--page contact-more__card">
+          <h3 class="contact-more__title">If you use a relay service</h3>
+          <p>If you are deaf, hard of hearing or have a speech disability, you can dial 711 to reach the relay service and ask it to call the office number for you.</p>
+        </div>
+      </div>
+      <SafetyNote urgentOnly class="contact-more__safety" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Head ---------- */
+  .contact-head {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .contact-head :global(.page-head) {
+    margin-block-end: 0;
+  }
+
+  .contact-head__note {
+    display: flex;
+    gap: var(--s-2);
+    align-items: start;
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .contact-head__note :global(.icon) {
+    flex: none;
+    margin-block-start: 0.2em;
+    color: var(--accent);
+  }
+
+  /* ---------- The three numbers, large, on the stage ---------- */
+  .contact-numbers__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--s-8) var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-number {
+    display: grid;
+    align-content: start;
+    gap: var(--s-1);
+    max-width: none;
+  }
+
+  .contact-number__area {
+    color: var(--muted);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+  }
+
+  .contact-number__name {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+  }
+
+  .contact-number :global(.contact-number__phone) {
+    margin-block: var(--s-3) var(--s-2);
+    font-size: var(--t-h2);
+  }
+
+  .contact-number__hours {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  /* ---------- Addresses ---------- */
+  .contact-visit__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--s-8) var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-office {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    max-width: none;
+  }
+
+  .contact-office__name {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+  }
+
+  .contact-office__address {
+    color: var(--text);
+    font-size: var(--t-body-lg);
+    font-style: normal;
+    line-height: 1.5;
+  }
+
+  .contact-office__caution {
+    display: flex;
+    gap: var(--s-2);
+    align-items: start;
+    color: var(--text);
+    font-size: var(--t-small);
+  }
+
+  .contact-office__caution :global(.icon) {
+    flex: none;
+    margin-block-start: 0.2em;
+    color: var(--alert);
+  }
+
+  .contact-office__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-office__links li {
+    max-width: none;
+  }
+
+  .contact-office__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: var(--target);
+    color: var(--link);
+    font-weight: var(--w-semibold);
+    text-decoration: none;
+  }
+
+  .contact-office__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* ---------- Other ways in ---------- */
+  .contact-more__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--gap);
+  }
+
+  .contact-more__card {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+  }
+
+  .contact-more__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  .contact-more__action {
+    margin-block-start: var(--s-2);
+  }
+
+  .contact-more :global(.contact-more__safety) {
+    margin-block-start: var(--s-7);
+  }
+</style>

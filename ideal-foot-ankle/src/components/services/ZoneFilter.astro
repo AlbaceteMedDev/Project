@@ -1,0 +1,283 @@
+---
+/**
+ * ZoneFilter. Narrows a list of service cards to one area of the foot.
+ *
+ * Without JavaScript the chips are plain links to #z-<zone>. Each fragment has a target span (rendered
+ * by this component inside the list, see `Targets`), and CSS with :target and :has() hides the cards
+ * and areas that do not match. With JavaScript (<ifa-zone-filter>) the same links filter in place: the
+ * cards that do not match get `hidden`, the active chip gets aria-current, one status line announces the
+ * result, and the address keeps the fragment so the view can be shared.
+ *
+ * Props
+ *   for       id of the element that holds the cards (items carry data-zones="<zone> <zone>").
+ *   noun?     What the list holds, singular and plural. Default ['condition', 'conditions'].
+ *   zones?    The zones to offer, in order. Default: every zone in src/data/zones.ts.
+ *   class?
+ *
+ * The list element must hold one empty target per chip, ids "z-all" and "z-<zone>" (FilterTargets.astro),
+ * and mark each group of cards with data-filter-group so an empty group can be hidden. The no-script
+ * rules live with the list (see src/pages/conditions/index.astro).
+ *
+ * Motion: when a reader changes the filter, and the browser can carry an element from one layout to the
+ * next (document.startViewTransition), the cards that stay glide to their new places, the ones that go
+ * are wiped away and the ones that come back rise in, in under half a second. Group titles move with
+ * their cards, and so does any element marked data-filter-follow="<list id>" after the list. Nothing is
+ * faded: the rest of the page is simply in its new place. The chip, the address and the status line
+ * change at once, and the page stays clickable throughout. With reduced motion, or without that browser
+ * support, the list simply updates. Opening the page already filtered plays nothing.
+ */
+import { zones as allZones, type ZoneId } from '../../data/zones';
+
+interface Props {
+  for: string;
+  noun?: [string, string];
+  zones?: ZoneId[];
+  class?: string;
+}
+
+const { for: listId, noun = ['condition', 'conditions'], zones = allZones.map((z) => z.id), class: className } = Astro.props;
+const shown = zones.map((id) => allZones.find((z) => z.id === id)!).filter(Boolean);
+---
+
+<ifa-zone-filter class:list={['zone-filter', className]} data-for={listId} data-singular={noun[0]} data-plural={noun[1]}>
+  <nav class="zone-filter__nav" aria-labelledby={`${listId}-filter-label`}>
+    <p class="zone-filter__label" id={`${listId}-filter-label`}>Show {noun[1]} for</p>
+    <ul class="zone-filter__chips">
+      <li>
+        <a class="tag tag--boxed zone-filter__chip" href="#z-all" data-zone="all">All areas</a>
+      </li>
+      {
+        shown.map((zone) => (
+          <li>
+            <a class="tag tag--boxed zone-filter__chip" href={`#z-${zone.id}`} data-zone={zone.id} data-label={zone.label}>
+              {zone.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <p class="visually-hidden" role="status" data-status></p>
+</ifa-zone-filter>
+
+<style>
+  .zone-filter {
+    display: block;
+  }
+
+  .zone-filter__nav {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .zone-filter__label {
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+  }
+
+  .zone-filter__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The chosen chip: filled, like a pressed control. */
+  .zone-filter__chip[aria-current='true'] {
+    border-color: var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+
+  .zone-filter__chip[aria-current='true']:hover {
+    border-color: var(--btn-hover-bg);
+    background: var(--btn-hover-bg);
+    color: var(--btn-hover-fg);
+  }
+
+  .zone-filter__chip:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .zone-filter__chip[aria-current='true'] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+</style>
+
+<style is:global>
+  /*
+    The glide when the filter changes (the root carries data-zf for its length; see the script below).
+    Every travelling picture is the element as it will be, at its own size, pinned to the top left of
+    its box: nothing is stretched and nothing is cross-faded, so words are never dimmed. The page under
+    the cards is in its new state at once. The pictures let the pointer through, so every control
+    underneath stays clickable.
+  */
+  html[data-zf]::view-transition {
+    pointer-events: none;
+  }
+
+  html[data-zf]::view-transition-group(*) {
+    animation-duration: var(--dur-zoom);
+    animation-timing-function: var(--ease-out);
+  }
+
+  html[data-zf]::view-transition-old(*) {
+    display: none;
+  }
+
+  html[data-zf]::view-transition-new(*) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: none;
+    object-position: 0 0;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  /* A card that goes is wiped away at once, so nothing glides over it; one that comes back rises in. */
+  html[data-zf]::view-transition-old(*):only-child {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: none;
+    object-position: 0 0;
+    animation: zf-leave 0.12s var(--ease) both;
+    mix-blend-mode: normal;
+  }
+
+  html[data-zf]::view-transition-new(*):only-child {
+    animation: zf-enter var(--dur-zoom) var(--ease-out) both;
+  }
+
+  @keyframes zf-leave {
+    to {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  @keyframes zf-enter {
+    from {
+      clip-path: inset(0 0 100% 0);
+      translate: 0 1.5rem;
+    }
+
+    to {
+      clip-path: inset(0 0 0 0);
+      translate: 0 0;
+    }
+  }
+</style>
+
+<script>
+  /** Filters the cards in place. The links keep working as links when this script does not run. */
+  class ZoneFilterElement extends HTMLElement {
+    private list: HTMLElement | null = null;
+    private chips: HTMLAnchorElement[] = [];
+    private status: HTMLElement | null = null;
+
+    connectedCallback() {
+      this.list = document.getElementById(this.dataset.for ?? '');
+      this.chips = [...this.querySelectorAll<HTMLAnchorElement>('a[data-zone]')];
+      this.status = this.querySelector<HTMLElement>('[data-status]');
+      if (!this.list) return;
+
+      this.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const chip = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[data-zone]');
+        if (!chip) return;
+        event.preventDefault();
+        this.apply(chip.dataset.zone ?? 'all', true);
+      });
+
+      window.addEventListener('hashchange', () => this.fromHash(true));
+      this.fromHash(false);
+    }
+
+    private fromHash(announce: boolean) {
+      const match = /^#z-([a-z-]+)$/.exec(window.location.hash);
+      this.apply(match?.[1] ?? 'all', announce);
+    }
+
+    /** Each change of the filter, counted: a glide that an even newer change cut short tidies nothing away. */
+    private turn = 0;
+
+    /**
+     * Shows the list in its new state. A change the reader made is carried from the old layout to the
+     * new one where the browser can do that and motion is allowed; otherwise the list simply updates.
+     */
+    private show(update: () => void, watched: boolean) {
+      const list = this.list!;
+      const root = document.documentElement;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.fx === 'off';
+      if (!watched || still || typeof document.startViewTransition !== 'function') return update();
+
+      // Nothing in the list is left part-way through its own entrance: the glide is the motion now.
+      for (const el of list.querySelectorAll<HTMLElement>('[data-fx]:not([data-fx-seen="done"])')) el.setAttribute('data-fx-seen', 'done');
+      // Each card, each group title and whatever follows the list travels under a name of its own,
+      // for the length of the glide only. The phone's bar of actions is named too: it sits over the
+      // page, and so it stays over the cards while they move.
+      const moving = [
+        ...list.querySelectorAll<HTMLElement>('[data-zones], [data-filter-group] > .section-head'),
+        ...document.querySelectorAll<HTMLElement>(`[data-filter-follow="${list.id}"], [data-dock]`),
+      ];
+      moving.forEach((el, i) => el.style.setProperty('view-transition-name', `zf-${i}`));
+      root.setAttribute('data-zf', '');
+      const turn = ++this.turn;
+      const tidy = () => {
+        if (turn !== this.turn) return;
+        for (const el of moving) el.style.removeProperty('view-transition-name');
+        root.removeAttribute('data-zf');
+      };
+      try {
+        const glide = document.startViewTransition(update);
+        glide.ready.catch(() => {});
+        glide.finished.then(tidy, tidy);
+      } catch {
+        update();
+        tidy();
+      }
+    }
+
+    private apply(requested: string, announce: boolean) {
+      const list = this.list;
+      if (!list) return;
+      const zone = this.chips.some((chip) => chip.dataset.zone === requested) ? requested : 'all';
+      const matches = (item: HTMLElement) => zone === 'all' || (item.dataset.zones ?? '').split(' ').includes(zone);
+      const items = [...list.querySelectorAll<HTMLElement>('[data-zones]')];
+      const count = items.filter(matches).length;
+
+      this.show(() => {
+        for (const item of items) item.hidden = !matches(item);
+        for (const group of list.querySelectorAll<HTMLElement>('[data-filter-group]')) {
+          group.hidden = !group.querySelector('[data-zones]:not([hidden])');
+        }
+      }, announce);
+      for (const chip of this.chips) {
+        if (chip.dataset.zone === zone) chip.setAttribute('aria-current', 'true');
+        else chip.removeAttribute('aria-current');
+      }
+
+      const hash = zone === 'all' ? '' : `#z-${zone}`;
+      if (window.location.hash !== hash && (hash || window.location.hash)) {
+        history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}${hash}`);
+      }
+
+      if (announce && this.status) {
+        const label = this.chips.find((chip) => chip.dataset.zone === zone)?.dataset.label;
+        const noun = count === 1 ? this.dataset.singular : this.dataset.plural;
+        this.status.textContent = zone === 'all' ? `Showing all ${count} ${noun}.` : `Showing ${count} ${noun} for ${label?.toLowerCase() ?? zone}.`;
+      }
+    }
+  }
+
+  if (!customElements.get('ifa-zone-filter')) customElements.define('ifa-zone-filter', ZoneFilterElement);
+</script>

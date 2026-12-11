@@ -1,0 +1,588 @@
+---
+/**
+ * /accessibility/ (package D). The accessibility statement: what the site does for keyboard, screen
+ * reader, zoom, colour and motion settings; what it cannot do yet; and how to report a problem by phone.
+ * The picture notes are quoted from the data files (illustrationNote, lifestyleDisclosure), not retyped.
+ *
+ * Section rhythm: white (head), soft grey (the visitor's own settings), white (the statement, with an
+ * "On this page" list beside it on wide screens), dark stage (known limits), white (report a problem),
+ * then the closing band.
+ */
+import SettingsReadout from '../components/patients/SettingsReadout.astro';
+import Icon from '../components/ui/Icon.astro';
+import { HOURS_LINE } from '../components/ui/office';
+import PageHead from '../components/ui/PageHead.astro';
+import PhoneLink from '../components/ui/PhoneLink.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import Stage from '../components/ui/Stage.astro';
+import { lifestyleDisclosure } from '../data/lifestyle';
+import { illustrationNote } from '../data/media';
+import { offices, practice } from '../data/practice';
+import Base from '../layouts/Base.astro';
+
+const contents = [
+  { id: 'keyboard', label: 'Keyboard' },
+  { id: 'screen-readers', label: 'Screen readers' },
+  { id: 'text-size', label: 'Text size and zoom' },
+  { id: 'colour', label: 'Colour and contrast' },
+  { id: 'motion', label: 'Motion and sound' },
+  { id: 'pictures', label: 'Pictures' },
+  { id: 'typeface', label: 'Typeface' },
+  { id: 'limits', label: 'Known limits' },
+  { id: 'report', label: 'Report a problem' },
+];
+
+const keys = [
+  { keys: ['Tab'], alt: ['Shift', 'Tab'], what: 'Move to the next control or link. With Shift, move back.' },
+  { keys: ['Enter'], what: 'Follow a link or press a button.' },
+  { keys: ['Space'], what: 'Press a button, or tick a box on the first-visit checklist.' },
+  { keys: ['/'], alt: ['Ctrl', 'K'], what: 'Open search from anywhere on a page. On a Mac, Command and K.' },
+  { keys: ['Esc'], what: 'Close the menu or search, or clear the area chosen in “Where does it hurt?”.' },
+  { keys: ['←', '→'], what: 'Move between the highlights on the home page once the list of highlights has focus.' },
+  { keys: ['↑', '↓'], alt: ['Home', 'End'], what: 'Move between the areas of the foot in “Where does it hurt?”.' },
+];
+---
+
+<Base
+  title="Accessibility"
+  description="How this website works with a keyboard, a screen reader, larger text and your device settings, what it cannot do yet, and how to report a problem by phone."
+  breadcrumbs={[{ label: 'Accessibility' }]}
+>
+  <section class="section a11y-top" aria-labelledby="a11y-title">
+    <div class="wrap a11y-head">
+      <PageHead id="a11y-title" title="Accessibility" lead="This website is meant to work for everyone who needs foot or ankle care, whatever device, settings or assistive technology you use." />
+      <div class="a11y-head__aim">
+        <p>
+          It is built to the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. Every page is checked with automated accessibility tests, and again at a width of 320 pixels to make sure it
+          reflows. No outside auditor has reviewed it yet.
+        </p>
+        <p>If something gets in your way, please tell the practice by phone. The last part of this page says how.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-soft a11y-settings" aria-labelledby="settings-title">
+    <div class="wrap a11y-settings__grid">
+      <div class="a11y-settings__set">
+        <SectionHead id="settings-title" title="Set the site up your way" lead="Make the text larger, or choose light or dark colours. Your choice applies to every page and is kept in this browser only. The same control is at the foot of every page." />
+        <div class="a11y-settings__controls">
+          <p class="js-only">
+            <button class="btn btn--primary" type="button" data-prefs-open><Icon name="text" />Text size and colours</button>
+          </p>
+          <p class="a11y-settings__nojs no-js-only">This control needs JavaScript. Use your browser’s zoom and your device’s light or dark setting instead.</p>
+        </div>
+      </div>
+      <div class="a11y-settings__now">
+        <h3 class="a11y-settings__now-title">What this site is following now</h3>
+        <SettingsReadout />
+      </div>
+    </div>
+  </section>
+
+  <section class="section a11y-doc" aria-labelledby="doc-title">
+    <div class="wrap a11y-doc__grid">
+      <nav class="a11y-toc" aria-labelledby="toc-title">
+        <h2 class="a11y-toc__title" id="toc-title">On this page</h2>
+        <ul role="list">
+          {
+            contents.map((item) => (
+              <li>
+                <a href={`#${item.id}`}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="a11y-doc__body">
+        <h2 class="visually-hidden" id="doc-title">What the site does</h2>
+
+        <section class="a11y-part" aria-labelledby="keyboard">
+          <h3 class="a11y-part__title" id="keyboard">Keyboard</h3>
+          <p>Everything on the site works with a keyboard alone. The first Tab on every page shows a “Skip to main content” link. The control that has focus always has a visible ring around it.</p>
+          <table class="a11y-keys">
+            <caption class="visually-hidden">Keys and what they do</caption>
+            <thead>
+              <tr>
+                <th scope="col">Keys</th>
+                <th scope="col">What they do</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                keys.map((row) => (
+                  <tr>
+                    <th scope="row">
+                      <span class="a11y-keys__set">
+                        {row.keys.map((key) => (
+                          <kbd>{key}</kbd>
+                        ))}
+                      </span>
+                      {row.alt && (
+                        <span class="a11y-keys__set">
+                          <span class="a11y-keys__or">or</span>
+                          {row.alt.map((key) => (
+                            <kbd>{key}</kbd>
+                          ))}
+                        </span>
+                      )}
+                    </th>
+                    <td>{row.what}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </section>
+
+        <section class="a11y-part" aria-labelledby="screen-readers">
+          <h3 class="a11y-part__title" id="screen-readers">Screen readers</h3>
+          <p>Each page has one main heading and a heading for every section, so you can move by headings. The header, the main content and the footer are marked as landmarks.</p>
+          <p>Buttons and links say what they do, and each phone link says which office it calls. When a tool changes what is on screen, such as the insurance plan check, the change is announced.</p>
+        </section>
+
+        <section class="a11y-part" aria-labelledby="text-size">
+          <h3 class="a11y-part__title" id="text-size">Text size and zoom</h3>
+          <p>Text follows your browser’s zoom and your device’s text size, and the “Text size and colours” control above makes it larger still. At 400% zoom, or on a screen 320 pixels wide, pages reflow into one column with no sideways scrolling.</p>
+          <p>Most buttons and links that stand on their own, and every tick box on the first-visit checklist, are at least 44 pixels high, so they are easier to tap.</p>
+        </section>
+
+        <section class="a11y-part" aria-labelledby="colour">
+          <h3 class="a11y-part__title" id="colour">Colour and contrast</h3>
+          <p>
+            The site has a light and a dark appearance. It follows your device unless you choose one with “Text size and colours”. Text keeps a contrast of at least 4.5 to 1 against its background in both, and colour is never the
+            only way something is shown.
+          </p>
+          <p>With a contrast theme turned on, for example in Windows, the site uses the colours your system sets.</p>
+        </section>
+
+        <section class="a11y-part" aria-labelledby="motion">
+          <h3 class="a11y-part__title" id="motion">Motion and sound</h3>
+          <p>
+            On the home page, the highlights move on by themselves only on wide screens, and only when your device does not ask for less motion or for data saving. They hold while the pointer or keyboard focus
+            is on them. The Pause control stops them; Play starts them again.
+          </p>
+          <p>The short films behind the highlights have no sound and no speech, so there is nothing to caption. When your device asks for less motion, no film plays and still pictures are shown instead.</p>
+        </section>
+
+        <section class="a11y-part" aria-labelledby="pictures">
+          <h3 class="a11y-part__title" id="pictures">Pictures</h3>
+          <p>Pictures that carry information have a text alternative. Pictures that only decorate are hidden from screen readers.</p>
+          <p>Drawings of feet, scans and pressure maps are made for this site. Next to each one is the line “{illustrationNote}”</p>
+          <p>{lifestyleDisclosure}</p>
+        </section>
+
+        <section class="a11y-part" aria-labelledby="typeface">
+          <h3 class="a11y-part__title" id="typeface">Typeface</h3>
+          <p>
+            The site uses one typeface, Albert Sans, chosen for clear letters at small and large sizes. It is served from this website, not from a font service, under
+            the <a href="/fonts/OFL-Albert-Sans.txt">SIL Open Font License<span class="visually-hidden"> (plain text)</span></a>.
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <Stage id="limits" aria-labelledby="limits-title" class="a11y-limits">
+    <SectionHead id="limits-title" title="Known limits" lead="What does not work as well as it should yet, and what to do instead." />
+    <ul class="a11y-limits__list" role="list">
+      <li>
+        <h3>Settings need JavaScript</h3>
+        <p>The “Text size and colours” control, the insurance plan check and keeping your ticks on the checklist need JavaScript. Without it, use your browser’s zoom, and read the full plan list on the New patients page.</p>
+      </li>
+      <li>
+        <h3>Dark appearance in older browsers</h3>
+        <p>Some browsers released before mid-2024 show only the light appearance, whatever you choose.</p>
+      </li>
+      <li>
+        <h3>The Call button in older browsers</h3>
+        <p>Where a browser cannot open the list of numbers in place, the Call button takes you to the Locations page, which lists every number.</p>
+      </li>
+      <li>
+        <h3>Directions open another site</h3>
+        <p>Directions links open a maps service outside this website, which has its own accessibility. The addresses are written out on the Contact and Locations pages.</p>
+      </li>
+      <li>
+        <h3>Phone only</h3>
+        <p>The practice can be reached by phone only. If you use a relay service, dial 711 and ask it to call an office number.</p>
+      </li>
+      <li>
+        <h3>The turning foot</h3>
+        <p>In “Where does it hurt?” the 3D foot is an extra. Everything it shows is also in the list of areas, which works with any browser.</p>
+      </li>
+    </ul>
+  </Stage>
+
+  <section class="section a11y-report" id="report" aria-labelledby="report-title">
+    <div class="wrap a11y-report__grid">
+      <div class="a11y-report__text">
+        <SectionHead id="report-title" title="Report a problem" lead="Call any office and say you are reporting a problem with the website." />
+        <p class="a11y-report__say-title">It helps to say</p>
+        <ul class="a11y-report__say" role="list">
+          <li><Icon name="check" />The page, by its title or address</li>
+          <li><Icon name="check" />What you were trying to do</li>
+          <li><Icon name="check" />What happened instead</li>
+          <li><Icon name="check" />What you use, for example a screen reader, zoom, a keyboard or a phone</li>
+        </ul>
+        <p>If the problem keeps you from information you need, the office can give it to you by phone.</p>
+      </div>
+      <div class="a11y-report__call">
+        <h3 class="a11y-report__call-title">{practice.name}</h3>
+        <ul class="a11y-report__list" role="list">
+          {
+            offices.map((office) => (
+              <li>
+                <PhoneLink office={office} variant="row" />
+              </li>
+            ))
+          }
+        </ul>
+        <p class="a11y-report__hours">{HOURS_LINE}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Head ---------- */
+  .a11y-head {
+    display: grid;
+    gap: var(--s-6) var(--gap);
+    align-items: end;
+  }
+
+  .a11y-head :global(.page-head) {
+    margin-block-end: 0;
+  }
+
+  .a11y-head__aim {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  @media (width >= 64rem) {
+    .a11y-head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+  }
+
+  /* ---------- Settings ---------- */
+  .a11y-settings__grid {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+  }
+
+  .a11y-settings__set {
+    display: grid;
+    align-content: start;
+    gap: var(--s-6);
+  }
+
+  .a11y-settings__set :global(.section-head) {
+    margin-block-end: 0;
+  }
+
+  .a11y-settings__now {
+    display: grid;
+    align-self: start;
+    align-content: start;
+    gap: var(--s-5);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--r-tile);
+    background: var(--bg);
+  }
+
+  .a11y-settings__now-title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  @media (width >= 64rem) {
+    .a11y-settings__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+  }
+
+  /* ---------- The statement ---------- */
+  .a11y-doc__grid {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+  }
+
+  .a11y-toc {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+  }
+
+  .a11y-toc__title {
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+  }
+
+  .a11y-toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .a11y-toc li {
+    max-width: none;
+  }
+
+  .a11y-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--link);
+    font-weight: var(--w-semibold);
+    text-decoration: none;
+  }
+
+  .a11y-toc a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (width >= 64rem) {
+    .a11y-doc__grid {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+
+    .a11y-toc {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--s-6));
+      align-self: start;
+    }
+
+    .a11y-toc ul {
+      flex-direction: column;
+    }
+
+    .a11y-toc a {
+      min-height: 2.75rem;
+      padding-inline-start: var(--s-4);
+      border-inline-start: 2px solid var(--line);
+    }
+
+    .a11y-toc a:hover {
+      border-inline-start-color: var(--accent);
+    }
+  }
+
+  .a11y-doc__body {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .a11y-part {
+    display: grid;
+    gap: var(--s-4);
+    scroll-margin-block-start: calc(var(--header-h) + var(--s-5));
+  }
+
+  .a11y-part__title {
+    color: var(--heading);
+    font-size: var(--t-h2);
+    font-weight: var(--w-bold);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .a11y-part p {
+    font-size: var(--t-body-lg);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* Keys: a plain two-column table; keys drawn as soft keycaps in the site's one typeface. */
+  .a11y-keys {
+    width: 100%;
+    max-width: 46rem;
+    margin-block-start: var(--s-3);
+    border-collapse: collapse;
+    font-size: var(--t-body);
+  }
+
+  .a11y-keys thead th {
+    padding-block-end: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+    text-align: start;
+  }
+
+  .a11y-keys tbody th,
+  .a11y-keys tbody td {
+    padding-block: var(--s-4);
+    border-block-start: 1px solid var(--line);
+    vertical-align: top;
+    text-align: start;
+  }
+
+  .a11y-keys tbody th {
+    width: 40%;
+    padding-inline-end: var(--s-4);
+    font-weight: var(--w-regular);
+  }
+
+  .a11y-keys__set {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+    align-items: center;
+  }
+
+  .a11y-keys__set + .a11y-keys__set {
+    margin-block-start: var(--s-2);
+  }
+
+  .a11y-keys__or {
+    margin-inline-end: var(--s-1);
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .a11y-keys kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.25rem;
+    min-height: 2rem;
+    padding: 0 0.6em;
+    border-radius: var(--r-xs);
+    background: var(--bg-sunk);
+    box-shadow: inset 0 -2px 0 var(--line);
+    color: var(--heading);
+    font: inherit;
+    font-weight: var(--w-semibold);
+  }
+
+  /* ---------- Known limits on the stage ---------- */
+  .a11y-limits {
+    scroll-margin-block-start: var(--header-h);
+  }
+
+  .a11y-limits__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--s-7) var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .a11y-limits__list li {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    max-width: none;
+  }
+
+  .a11y-limits__list h3 {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  /* ---------- Report a problem ---------- */
+  .a11y-report {
+    scroll-margin-block-start: var(--header-h);
+  }
+
+  .a11y-report__grid {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+  }
+
+  .a11y-report__text {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+  }
+
+  .a11y-report__text :global(.section-head) {
+    margin-block-end: var(--s-2);
+  }
+
+  .a11y-report__say-title {
+    color: var(--heading);
+    font-weight: var(--w-bold);
+  }
+
+  .a11y-report__say {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .a11y-report__say li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-2);
+    align-items: start;
+  }
+
+  .a11y-report__say :global(.icon) {
+    margin-block-start: 0.2em;
+    color: var(--accent);
+  }
+
+  .a11y-report__call {
+    display: grid;
+    align-self: start;
+    align-content: start;
+    gap: var(--s-4);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
+  }
+
+  .a11y-report__call-title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+  }
+
+  .a11y-report__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .a11y-report__list li {
+    max-width: none;
+  }
+
+  .a11y-report__list li + li {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .a11y-report__list :global(.phone--row) {
+    font-size: var(--t-body-lg);
+  }
+
+  .a11y-report__hours {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  @media (width >= 64rem) {
+    .a11y-report__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(22rem, 5fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+  }
+</style>

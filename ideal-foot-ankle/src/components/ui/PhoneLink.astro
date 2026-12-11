@@ -1,0 +1,40 @@
+---
+/**
+ * PhoneLink. One office number as one tel: link that shows the whole number. Data comes from practice.ts.
+ *
+ * Props
+ *   office     Office (from src/data/practice.ts)
+ *   variant?   'inline' (default) icon and number inside a sentence. It sits on the text baseline and does
+ *                        not change the line height; its 44px target comes from padding outside the line.
+ *              'line'    icon and number on a line of their own (a card, a footer column): a 44px box
+ *              'row'     office name left, number right, the whole row is the target; for lists of offices
+ *              'block'   full-width pill with icon, office name and number; the main action on small screens
+ *              'display' the number alone in display type, still one link
+ *   showOffice?  Show the office name. Default: true for 'row' and 'block', false otherwise.
+ *   icon?        Show the phone icon. Default: true for 'inline', 'line' and 'block'.
+ *   class?
+ *
+ * The accessible name is "Call <office> <number>". Carries data-office="<id>" for scripts.
+ */
+import { telHref, type Office } from '../../data/practice';
+import Icon from './Icon.astro';
+
+interface Props {
+  office: Office;
+  variant?: 'inline' | 'line' | 'row' | 'block' | 'display';
+  showOffice?: boolean;
+  icon?: boolean;
+  class?: string;
+}
+
+const { office, variant = 'inline', class: className } = Astro.props;
+const showOffice = Astro.props.showOffice ?? (variant === 'row' || variant === 'block');
+const icon = Astro.props.icon ?? (variant === 'inline' || variant === 'line' || variant === 'block');
+---
+
+<a class:list={['phone', variant !== 'inline' && `phone--${variant}`, className]} href={telHref(office.phone)} data-office={office.id}>
+  {icon && <Icon name="phone" />}
+  <span class="visually-hidden">Call{showOffice ? '' : ` ${office.name}`}</span>
+  {showOffice && <span class="phone__office">{office.name}</span>}
+  <span class="phone__number">{office.phone}</span>
+</a>

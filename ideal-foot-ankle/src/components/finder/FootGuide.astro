@@ -1,0 +1,1092 @@
+---
+/**
+ * FootGuide. "Tap where it hurts": the scan foot from five sides, with a marker on every spot in
+ * src/data/hotspots.ts. Choosing a marker opens its card: what you may feel, what it may be (most
+ * common first), what can help, how it may be checked, and the sign that means call the same day.
+ *
+ * Marker places come from src/finder/guide-views.ts (the finder bases' own projection), so a
+ * marker sits on the anatomy it names. Wound pages are linked only while woundCareShown is true.
+ *
+ * Without JavaScript  the first view with its markers as links, the first card, and a list of every spot:
+ *                     following a link shows that spot's card in place of the first (:target).
+ * Card length       on phones and tablets "What it may be" and "What can help" fold into one disclosure,
+ *                   so the first screen of a card is what you may feel and when to call; from 62rem
+ *                   the fold is always open and its summary is hidden.
+ * With JavaScript     a view switch, one card at a time, and a status line for screen readers. The
+ *                     markers leave the tab order then: the chip row is the keyboard path.
+ *
+ * Motion            the markers pulse twice once the picture is on screen, then rest. When a reader
+ *                   chooses a spot its card rises into place (never dimmed) and, where the card sits
+ *                   beside the picture, a thin line runs once from the marker to the card, then is gone.
+ *                   On a fine pointer the picture carries the soft pointer light (data-fx-light).
+ *
+ * Target spacing  on narrow screens the forefoot markers of the sole and top views sit closer than
+ *                 24px. The chip row under the picture offers every marker of the shown view as a 44px
+ *                 button: the equivalent control that WCAG 2.5.8 accepts.
+ *
+ * Props
+ *   only?    Hotspot ids to show (a service page passes the spots for its condition). Default: all.
+ *   title?   Section title.
+ *   lead?    Section lead.
+ *   start?   Hotspot id whose card opens first. Default: the first shown.
+ *   level?   Heading level of the section title. Default 2.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getEntry } from 'astro:content';
+import innerBase from '../../assets/media/finder-inner.webp';
+import outerBase from '../../assets/media/finder-outer.webp';
+import soleBase from '../../assets/media/finder-sole.webp';
+import topBase from '../../assets/media/finder-top.webp';
+import backBase from '../../assets/media/finder-back.webp';
+import { hotspots, linkSlug, shownSlugs, ILLUSTRATION_LINE, type Hotspot } from '../../data/hotspots';
+import { zones } from '../../data/zones';
+import { guideFrame, guidePercent, guideViews, haloPercent, type GuideView } from '../../finder/guide-views';
+import { servicePath, woundCareShown } from '../../lib/services';
+import Button from '../ui/Button.astro';
+import CallControl from '../ui/CallControl.astro';
+import SafetyNote from '../ui/SafetyNote.astro';
+
+interface Props {
+  only?: string[];
+  title?: string;
+  lead?: string;
+  start?: string;
+  level?: 2 | 3;
+}
+
+const {
+  only,
+  title = 'Tap where it hurts.',
+  lead = 'Each spot shows what you may feel there, what it may be, what can help, and when to call the same day.',
+  start,
+  level = 2,
+} = Astro.props;
+
+const spots: Hotspot[] = only ? hotspots.filter((h) => only.includes(h.id)) : hotspots;
+if (spots.length === 0) throw new Error('FootGuide: no hotspots to show');
+const first = spots.find((h) => h.id === start) ?? spots[0];
+
+const bases: Record<GuideView, ImageMetadata> = { inner: innerBase, outer: outerBase, sole: soleBase, top: topBase, back: backBase };
+const views = guideViews.filter((v) => spots.some((h) => h.views.includes(v.shows)));
+const firstView = views.find((v) => first.views.includes(v.shows)) ?? views[0];
+
+/* Each base is placed so its 4:3 window (GUIDE_CROP) fills the figure. */
+const pictures = await Promise.all(
+  views.map(async (v) => {
+    const widths = [640, 960, 1400, 2000];
+    const [avif, webp] = await Promise.all([
+      getImage({ src: bases[v.id], widths, format: 'avif' }),
+      getImage({ src: bases[v.id], widths, format: 'webp' }),
+    ]);
+    const f = guideFrame(v.id);
+    return { id: v.id, avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, src: webp.src, style: `--l:${f.left}%;--t:${f.top}%;--w:${f.width}%;--h:${f.height}%` };
+  }),
+);
+
+/* Resolve every slug a card names to a page link, or plain text when there is no page to show. */
+type Link = { title: string; href: string | null };
+const linkCache = new Map<string, Link>();
+async function linkFor(slug: string | null, fallback: string): Promise<Link> {
+  const shown = linkSlug(slug, woundCareShown);
+  if (!shown) return { title: fallback, href: null };
+  if (!linkCache.has(shown)) {
+    const entry = await getEntry('services', shown);
+    linkCache.set(shown, entry ? { title: entry.data.title, href: servicePath(entry) } : { title: fallback, href: null });
+  }
+  const hit = linkCache.get(shown)!;
+  return { title: fallback || hit.title, href: hit.href };
+}
+async function treatmentLinks(slugs: readonly string[]): Promise<Link[]> {
+  const out: Link[] = [];
+  for (const slug of shownSlugs(slugs, woundCareShown)) {
+    const entry = await getEntry('services', slug);
+    if (entry) out.push({ title: entry.data.title, href: servicePath(entry) });
+  }
+  return out;
+}
+
+const zoneLabel = (id: string) => zones.find((z) => z.id === id)?.label ?? '';
+const cards = await Promise.all(
+  spots.map(async (h) => ({
+    h,
+    zone: zoneLabel(h.zone),
+    mayBe: await Promise.all(h.mayBe.map(async (m) => ({ ...m, link: await linkFor(m.slug, m.name) }))),
+    helps: await treatmentLinks(h.helps),
+    checks: await treatmentLinks(h.checks ?? []),
+  })),
+);
+
+/* Markers per view. Labels open towards the middle of the picture. */
+const markers = views.map((v) => ({
+  view: v.id,
+  spots: spots
+    .filter((h) => h.views.includes(v.shows))
+    .map((h) => {
+      const [x, y] = guidePercent(v.id, h.anchor.at);
+      return { h, x, y, side: x > 62 ? 'start' : 'end', halo: haloPercent(v.id, h.radius) };
+    }),
+}));
+
+const uid = `guide-${Math.random().toString(36).slice(2, 8)}`;
+const H = level === 2 ? 'h2' : 'h3';
+const Hc = level === 2 ? 'h3' : 'h4';
+const Hs = level === 2 ? 'h4' : 'h5';
+---
+
+<section class="tap stage" aria-labelledby={`${uid}-title`}>
+  <div class="wrap tap__in">
+    <header class="tap__head">
+      <H class="tap__title" id={`${uid}-title`}>{title}</H>
+      <p class="tap__lead">{lead}</p>
+    </header>
+
+    <ifa-guide class="tap__grid" data-start={first.id} data-view={firstView.id}>
+      <div class="tap__visual">
+        <div class="tap__views" role="group" aria-label="Side of the foot" data-views hidden>
+          {
+            views.map((v) => (
+              <button class="tap__view" type="button" data-view-btn={v.id} aria-pressed={v.id === firstView.id ? 'true' : 'false'}>
+                {v.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="tap__figure" data-figure data-fx-light>
+          <div class="tap__clip">
+            {
+              pictures.map((p) => (
+                <picture class="tap__base" data-base={p.id} data-active={p.id === firstView.id ? '' : undefined} style={p.style}>
+                  <source type="image/avif" srcset={p.avif} sizes="(min-width: 62rem) 60rem, 140vw" />
+                  <img src={p.src} srcset={p.webp} sizes="(min-width: 62rem) 60rem, 140vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
+                </picture>
+              ))
+            }
+            {
+              markers.map((m) => (
+                <div class="tap__layer" data-layer={m.view} data-active={m.view === firstView.id ? '' : undefined} aria-hidden="true">
+                  {m.spots.map(({ h, x, y, halo }) => (
+                    <span class="tap__halo" data-halo={h.id} data-active={h.id === first.id ? '' : undefined} style={`--x:${x}%;--y:${y}%;--halo:${halo}%`} />
+                  ))}
+                </div>
+              ))
+            }
+          </div>
+          <span class="tap__leader" aria-hidden="true" data-leader></span>
+          {
+            markers.map((m) => (
+              <div class="tap__layer" data-layer={m.view} data-active={m.view === firstView.id ? '' : undefined}>
+                {m.spots.map(({ h, x, y, side }) => (
+                  <a
+                    class="tap__dot"
+                    href={`#${uid}-${h.id}`}
+                    data-dot={h.id}
+                    data-side={side}
+                    style={`--x:${x}%;--y:${y}%`}
+                    aria-current={h.id === first.id ? 'true' : undefined}
+                  >
+                    <span class="tap__core" aria-hidden="true" />
+                    <span class="tap__label">{h.label}</span>
+                  </a>
+                ))}
+              </div>
+            ))
+          }
+        </div>
+
+        <nav class="tap__index no-js-only" aria-label="Every spot">
+          <ul role="list">
+            {
+              spots.map((h) => (
+                <li>
+                  <a class="tap__pill" href={`#${uid}-${h.id}`}>
+                    {h.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <ul class="tap__chips" data-chips hidden>
+          {
+            markers.map((m) =>
+              m.spots.map(({ h }) => (
+                <li data-chip-view={m.view} hidden={m.view !== firstView.id}>
+                  <button class="tap__chip" type="button" data-chip={h.id} aria-pressed={h.id === first.id ? 'true' : 'false'}>
+                    {h.label}
+                  </button>
+                </li>
+              )),
+            )
+          }
+        </ul>
+        <p class="tap__note">{ILLUSTRATION_LINE}</p>
+      </div>
+
+      <div class="tap__cards">
+        {
+          cards.map(({ h, zone, mayBe, helps, checks }) => (
+            <article class="tap__card" id={`${uid}-${h.id}`} data-card={h.id} data-active={h.id === first.id ? '' : undefined} aria-labelledby={`${uid}-${h.id}-t`}>
+              <p class="tap__zone">{zone}</p>
+              <Hc class="tap__card-title" id={`${uid}-${h.id}-t`}>
+                {h.label}
+              </Hc>
+
+              <div class="tap__block">
+                <Hs class="tap__h">What you may feel</Hs>
+                <ul class="tap__feels">
+                  {h.feels.map((f) => (
+                    <li>{f}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <details class="tap__fold disclose">
+                <summary>What it may be, and what can help</summary>
+                <div class="tap__fold-body">
+              <div class="tap__block">
+                <Hs class="tap__h">What it may be</Hs>
+                <p class="tap__fine">Most common first.</p>
+                <ol class="tap__maybe">
+                  {mayBe.map((m) => (
+                    <li>
+                      <p class="tap__name">{m.link.href ? <a href={m.link.href}>{m.name}</a> : m.name}</p>
+                      <p>{m.what}</p>
+                      <p class="tap__tell">
+                        <span class="tap__tell-k">Sets it apart:</span> {m.tell}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              {(helps.length > 0 || checks.length > 0) && (
+                <div class="tap__block">
+                  {helps.length > 0 && (
+                    <>
+                      <Hs class="tap__h">What can help</Hs>
+                      <ul class="tap__links">
+                        {helps.map((l) => (
+                          <li>
+                            <a class="tap__pill" href={l.href}>
+                              {l.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {checks.length > 0 && (
+                    <p class="tap__checks">
+                      Your podiatrist may check it with{' '}
+                      {checks.map((l, i) => (
+                        <>
+                          {i > 0 && (i === checks.length - 1 ? ' or ' : ', ')}
+                          <a href={l.href}>{l.title}</a>
+                        </>
+                      ))}
+                      .
+                    </p>
+                  )}
+                  <p class="tap__fine">The right care depends on the cause. Your podiatrist will explain the options.</p>
+                </div>
+              )}
+                </div>
+              </details>
+
+              <div class:list={['tap__call', h.callNow.action === 'emergency' && 'is-emergency']}>
+                <Hs class="tap__h">{h.callNow.action === 'emergency' ? 'Call 911 or go to an emergency room if' : 'Call an office the same day if'}</Hs>
+                <p>{h.callNow.sign}</p>
+              </div>
+
+              <details class="tap__more disclose">
+                <summary>What lies under this spot</summary>
+                <ul>
+                  {h.structures.map((s) => (
+                    <li>{s}</li>
+                  ))}
+                </ul>
+              </details>
+              <details class="tap__more disclose">
+                <summary>Sources ({h.sources.length})</summary>
+                <ol class="tap__sources">
+                  {h.sources.map((s) => (
+                    <li>{s.url ? <a href={s.url} rel="noopener">{s.title}</a> : s.title}</li>
+                  ))}
+                </ol>
+              </details>
+
+              <div class="tap__actions">
+                <CallControl variant="onStage" label="Call an office" />
+                <Button href="/request-appointment/" variant="onStageSecondary" arrow={false}>
+                  Request an appointment
+                </Button>
+              </div>
+              <SafetyNote class="tap__safety" />
+            </article>
+          ))
+        }
+      </div>
+      <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
+    </ifa-guide>
+  </div>
+</section>
+
+<script>
+  /**
+   * <ifa-guide>: one view and one card at a time. Markers are links to their cards, so the guide still
+   * works as a list of links without this script.
+   */
+  class IfaGuide extends HTMLElement {
+    connectedCallback() {
+      this.classList.add('is-live');
+      // The chips are the keyboard path; the markers stay for pointer and touch.
+      this.querySelectorAll<HTMLElement>('[data-dot]').forEach((dot) => dot.setAttribute('tabindex', '-1'));
+      // The markers pulse a few times once the picture is on screen, then rest.
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          this.toggleAttribute('data-inview', true);
+        });
+        const fig = this.querySelector('[data-figure]');
+        if (fig) io.observe(fig);
+      }
+      this.querySelector<HTMLElement>('[data-views]')?.removeAttribute('hidden');
+      this.querySelector<HTMLElement>('[data-chips]')?.removeAttribute('hidden');
+      // A card's rise and the line to it play once for a choice, then their marks are taken away.
+      this.addEventListener('animationend', (event) => {
+        const el = event.target as HTMLElement;
+        if (el.hasAttribute('data-enter')) el.removeAttribute('data-enter');
+        if (el.hasAttribute('data-leader')) el.removeAttribute('data-on');
+      });
+      this.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        const viewBtn = target.closest<HTMLElement>('[data-view-btn]');
+        if (viewBtn) return this.setView(viewBtn.dataset.viewBtn!, true);
+        const dot = target.closest<HTMLElement>('[data-dot]');
+        const chip = target.closest<HTMLElement>('[data-chip]');
+        const id = dot?.dataset.dot ?? chip?.dataset.chip;
+        if (!id) return;
+        event.preventDefault();
+        this.select(id, true);
+      });
+      this.setView(this.dataset.view!, false);
+      this.select(this.dataset.start!, false);
+    }
+
+    private mark(selector: string, attr: string, match: (el: HTMLElement) => boolean) {
+      this.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+        if (attr === 'data-active') el.toggleAttribute('data-active', match(el));
+        else if (attr === 'aria-current') match(el) ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current');
+        else el.setAttribute(attr, String(match(el)));
+      });
+    }
+
+    setView(view: string, chooseFirst: boolean) {
+      this.dataset.view = view;
+      this.mark('[data-view-btn]', 'aria-pressed', (el) => el.dataset.viewBtn === view);
+      this.mark('[data-base]', 'data-active', (el) => el.dataset.base === view);
+      this.mark('[data-layer]', 'data-active', (el) => el.dataset.layer === view);
+      this.querySelectorAll<HTMLElement>('[data-chip-view]').forEach((li) => (li.hidden = li.dataset.chipView !== view));
+      if (!chooseFirst) return;
+      const current = this.dataset.spot && this.querySelector(`[data-layer="${view}"] [data-dot="${this.dataset.spot}"]`);
+      if (!current) {
+        const firstDot = this.querySelector<HTMLElement>(`[data-layer="${view}"] [data-dot]`);
+        if (firstDot) this.select(firstDot.dataset.dot!, false);
+      }
+      const label = this.querySelector<HTMLElement>(`[data-view-btn="${view}"]`)?.textContent?.trim();
+      this.status(`${label} view.`);
+    }
+
+    select(id: string, announce: boolean) {
+      this.dataset.spot = id;
+      this.mark('[data-dot]', 'aria-current', (el) => el.dataset.dot === id);
+      this.mark('[data-chip]', 'aria-pressed', (el) => el.dataset.chip === id);
+      this.mark('[data-card]', 'data-active', (el) => el.dataset.card === id);
+      this.mark('[data-halo]', 'data-active', (el) => el.dataset.halo === id);
+      // A choice the reader just made, with motion welcome: the card arrives and a line runs to it.
+      const lively = announce && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.fx !== 'off';
+      this.querySelectorAll<HTMLElement>('[data-card]').forEach((el) => el.toggleAttribute('data-enter', lively && el.dataset.card === id));
+      this.lead(lively ? id : null);
+      if (!announce) return;
+      const card = this.querySelector<HTMLElement>(`[data-card="${id}"]`);
+      const name = card?.querySelector('.tap__card-title')?.textContent?.trim();
+      this.status(`Showing ${name}.`);
+      if (card && window.matchMedia('(width < 62rem)').matches) {
+        const box = card.getBoundingClientRect();
+        if (box.top > window.innerHeight * 0.8 || box.bottom < 0) {
+          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          card.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+        }
+      }
+    }
+
+    /**
+     * One thin line from the chosen marker to its card, where the card sits beside the picture. Measured
+     * once, when the choice is made; the styles draw it and take it away.
+     */
+    lead(id: string | null) {
+      const line = this.querySelector<HTMLElement>('[data-leader]');
+      line?.removeAttribute('data-on');
+      const dot = id ? this.querySelector<HTMLElement>(`[data-layer][data-active] [data-dot="${id}"]`) : null;
+      const card = id ? this.querySelector<HTMLElement>(`[data-card="${id}"]`) : null;
+      const figure = line?.parentElement;
+      if (!line || !figure || !dot || !card) return;
+      const from = dot.getBoundingClientRect();
+      const to = card.getBoundingClientRect();
+      const box = figure.getBoundingClientRect();
+      const x = from.left + from.width / 2;
+      if (to.left <= box.right) return;
+      const y = Math.min(Math.max(from.top + from.height / 2, to.top + 16), to.bottom - 16);
+      line.style.setProperty('--x', `${Math.round(x - box.left)}px`);
+      line.style.setProperty('--y', `${Math.round(y - box.top)}px`);
+      line.style.setProperty('--len', `${Math.round(to.left - x)}px`);
+      // read once so that a line still fading from the last choice starts afresh
+      void line.offsetWidth;
+      line.setAttribute('data-on', '');
+    }
+
+    status(text: string) {
+      const el = this.querySelector<HTMLElement>('[data-status]');
+      if (el) el.textContent = text;
+    }
+  }
+  if (!customElements.get('ifa-guide')) customElements.define('ifa-guide', IfaGuide);
+</script>
+
+<style>
+  .tap__in {
+    display: grid;
+    gap: var(--s-6);
+    padding-block: var(--section);
+  }
+
+  .tap__head {
+    display: grid;
+    gap: var(--s-3);
+    max-width: var(--measure-lead, 40rem);
+  }
+
+  .tap__title {
+    color: var(--heading);
+    font-size: var(--t-h1);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+  }
+
+  .tap__lead {
+    color: var(--muted);
+    font-size: var(--t-lead);
+  }
+
+  .tap__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  @media (width >= 62rem) {
+    .tap__grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .tap__visual {
+      position: sticky;
+      top: calc(var(--header-h, 4rem) + var(--s-4));
+    }
+  }
+
+  /* ---- the picture ---- */
+
+  .tap__visual {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .tap__views,
+  .tap__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .tap__views[hidden],
+  .tap__chips[hidden] {
+    display: none;
+  }
+
+  .tap__view,
+  .tap__chip {
+    min-height: var(--target, 44px);
+    padding-inline: var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--t-small);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+
+  .tap__view:hover,
+  .tap__chip:hover {
+    border-color: var(--text);
+  }
+
+  .tap__view[aria-pressed='true'] {
+    background: var(--heading);
+    border-color: var(--heading);
+    color: var(--bg);
+  }
+
+  .tap__chip[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .tap__chip {
+    min-height: 2.5rem;
+    padding-inline: var(--s-3);
+  }
+
+  /*
+    The figure does not clip, so a marker's focus ring and label can reach past its edge; the pictures
+    and the glows sit in .tap__clip, which does. The section clips sideways so a label can never widen
+    the page.
+  */
+  .tap {
+    overflow-x: clip;
+  }
+
+  .tap__figure {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--r-tile);
+    background: var(--c-stage);
+    isolation: isolate;
+  }
+
+  .tap__clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    isolation: isolate;
+  }
+
+  .tap__base {
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+    height: var(--h);
+    display: none;
+  }
+
+  .tap__base[data-active] {
+    display: block;
+  }
+
+  .tap__base img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Without the script only the first view shows, its markers working as links. */
+  .tap__layer {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+
+  .tap__layer[data-active] {
+    display: block;
+  }
+
+  .tap__dot {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    translate: -50% -50%;
+    border-radius: 50%;
+    color: var(--text);
+    text-decoration: none;
+    z-index: 1;
+  }
+
+  .tap__dot[aria-current='true'] {
+    z-index: 2;
+  }
+
+  /* The sore area: a warm glow on the chosen spot, sized from the hotspot's tap radius. */
+  .tap__halo {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--halo);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 120 90 / 0.6), rgb(255 120 90 / 0.2) 60%, transparent);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity var(--dur) var(--ease),
+      scale var(--dur) var(--ease);
+  }
+
+  .tap__halo[data-active] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .tap__core {
+    position: relative;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--c-white);
+    box-shadow:
+      0 0 0 3px rgb(59 164 255 / 0.45),
+      0 0 14px 2px rgb(59 164 255 / 0.8);
+    transition:
+      transform var(--dur-fast) var(--ease),
+      background var(--dur-fast) var(--ease);
+  }
+
+  .tap__dot:hover .tap__core,
+  .tap__dot:focus-visible .tap__core {
+    transform: scale(1.25);
+  }
+
+  .tap__dot[aria-current='true'] .tap__core {
+    background: rgb(255 150 120);
+    box-shadow:
+      0 0 0 4px rgb(255 255 255 / 0.9),
+      0 0 22px 6px rgb(255 120 90 / 0.75);
+    transform: scale(1.2);
+  }
+
+  /* A ring that widens and fades: transform and opacity only, twice once the picture is in view. */
+  .tap__core::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgb(59 164 255 / 0.7);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /*
+    The pointer light on the picture (data-fx-light, src/styles/motion.css) is there only while the
+    pointer is on it: at rest no layer lies over the picture. It fades in and leaves with the pointer.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    :global(html.js:not([data-fx='off'])) .tap__figure[data-fx-light]:not(:hover)::after {
+      content: none;
+    }
+
+    :global(html.js:not([data-fx='off'])) .tap__figure[data-fx-light]:hover::after {
+      animation: guide-light-in var(--dur) var(--ease) backwards;
+    }
+  }
+
+  @keyframes guide-light-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tap__grid[data-inview] .tap__dot:not([aria-current='true']) .tap__core::after {
+      animation: guide-ring 2.4s var(--ease) 2;
+    }
+
+    /* A choice just made: its card rises into place, and a line runs to it from the marker. */
+    .is-live .tap__card[data-enter] {
+      animation: tap-rise var(--dur-enter) var(--ease-out) backwards;
+    }
+
+    /* --x, --y: the marker's place in the picture; --len: how far the card is (the script above). */
+    .tap__leader[data-on] {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      display: block;
+      inline-size: var(--len, 0);
+      block-size: 2px;
+      border-radius: 1px;
+      background: linear-gradient(to right, rgb(120 190 255 / 0.25), rgb(226 242 255 / 0.95));
+      pointer-events: none;
+      translate: var(--x, 0) var(--y, 0);
+      transform-origin: 0 50%;
+      animation: tap-lead 1s var(--ease-out) both;
+    }
+  }
+
+  /* The line to a chosen card: not there at rest. */
+  .tap__leader {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .tap__leader {
+      display: none !important;
+    }
+  }
+
+  @keyframes tap-rise {
+    from {
+      translate: 0 1.25rem;
+    }
+  }
+
+  @keyframes tap-lead {
+    from {
+      scale: 0 1;
+      opacity: 1;
+    }
+
+    45%,
+    70% {
+      scale: 1 1;
+      opacity: 1;
+    }
+
+    to {
+      scale: 1 1;
+      opacity: 0;
+    }
+  }
+
+  @keyframes guide-ring {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.6);
+    }
+  }
+
+  .tap__label {
+    position: absolute;
+    top: 50%;
+    left: calc(100% - 0.5rem);
+    translate: 0 -50%;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: var(--r-pill);
+    background: rgb(5 7 11 / 0.82);
+    color: var(--c-white);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    /* A name is either shown in full or not at all: it never passes through a fainter step. */
+    opacity: 0;
+  }
+
+  .tap__dot[data-side='start'] .tap__label {
+    left: auto;
+    right: calc(100% - 0.5rem);
+  }
+
+  .tap__dot:hover .tap__label,
+  .tap__dot:focus-visible .tap__label,
+  .tap__dot[aria-current='true'] .tap__label {
+    opacity: 1;
+  }
+
+  .tap__note {
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+
+  /* ---- the cards ---- */
+
+  .tap__cards {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .tap__card {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
+    scroll-margin-top: calc(var(--header-h, 4rem) + var(--s-4));
+  }
+
+  .is-live .tap__card:not([data-active]) {
+    display: none;
+  }
+
+  /* Without scripting: the first card, or the one a marker or the spot list points to. */
+  :global(html:not(.js)) .tap__card:not([data-active]):not(:target),
+  :global(html:not(.js)) .tap__cards:has(.tap__card:target) .tap__card:not(:target) {
+    display: none;
+  }
+
+  .tap__fold {
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-2);
+  }
+
+  .tap__fold > summary {
+    color: var(--text);
+  }
+
+  .tap__fold-body {
+    display: grid;
+    gap: var(--s-5);
+    padding-top: var(--s-3);
+  }
+
+  /* From 62rem the card sits beside a sticky picture, so the fold is always open. */
+  @media (width >= 62rem) {
+    .tap__fold {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .tap__fold > summary {
+      display: none;
+    }
+
+    .tap__fold::details-content {
+      content-visibility: visible;
+    }
+
+    .tap__fold-body {
+      padding-top: 0;
+    }
+  }
+
+  .tap__index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .tap__zone {
+    color: var(--accent);
+    font-size: var(--t-label);
+    font-weight: var(--w-semibold);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+  }
+
+  .tap__card-title {
+    color: var(--heading);
+    margin-top: calc(var(--s-4) * -1);
+    font-size: var(--t-h2);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+  }
+
+  .tap__block {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .tap__h {
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+  }
+
+  .tap__fine {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .tap__feels {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .tap__feels li {
+    padding-inline-start: var(--s-4);
+    border-inline-start: 2px solid var(--accent);
+    color: var(--text);
+    font-style: italic;
+  }
+
+  .tap__maybe {
+    display: grid;
+    gap: var(--s-4);
+    counter-reset: maybe;
+  }
+
+  .tap__maybe > li {
+    position: relative;
+    display: grid;
+    gap: var(--s-1);
+    padding-inline-start: 2.25rem;
+    counter-increment: maybe;
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .tap__maybe > li::before {
+    content: counter(maybe);
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    color: var(--text);
+    font-size: var(--t-fine);
+    font-weight: var(--w-semibold);
+  }
+
+  .tap__name {
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+  }
+
+  .tap__tell-k {
+    color: var(--text);
+    font-weight: var(--w-medium);
+  }
+
+  .tap__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .tap__pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-inline: var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    color: var(--text);
+    font-size: var(--t-small);
+    font-weight: var(--w-medium);
+    text-decoration: none;
+  }
+
+  .tap__pill:hover {
+    border-color: var(--accent);
+  }
+
+  .tap__checks {
+    font-size: var(--t-small);
+  }
+
+  .tap__call {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-4);
+    border-radius: var(--r-card);
+    background: rgb(255 140 90 / 0.1);
+    border: 1px solid rgb(255 140 90 / 0.35);
+  }
+
+  .tap__call.is-emergency {
+    background: rgb(255 90 90 / 0.14);
+    border-color: rgb(255 90 90 / 0.5);
+  }
+
+  .tap__more {
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-3);
+    font-size: var(--t-small);
+  }
+
+  .tap__more ul,
+  .tap__more ol {
+    display: grid;
+    gap: var(--s-1);
+    padding-inline-start: var(--s-5);
+    color: var(--muted);
+    list-style: disc;
+  }
+
+  .tap__more ol {
+    list-style: decimal;
+  }
+
+  .tap__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  .tap__safety {
+    font-size: var(--t-small);
+  }
+
+  /*
+    Phones: the view buttons and the spot chips each take one row that scrolls sideways (the next button
+    shows at the edge), so the picture and the open card come up sooner. Every button stays in the tab
+    order, and a focused one scrolls into view.
+  */
+  @media (width < 48rem) {
+    .tap__views,
+    .tap__chips {
+      flex-wrap: nowrap;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      padding-block: 2px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+
+    .tap__views > *,
+    .tap__chips > li {
+      flex: none;
+    }
+
+    .tap__view,
+    .tap__chip {
+      white-space: nowrap;
+    }
+  }
+
+  /*
+    Where the phone dock shows (under 48rem wide, 30rem tall or more), it carries the same two actions,
+    Call and Request an appointment, on screen the whole time the card is: the card's own pair is not
+    drawn there. The safety line stays.
+  */
+  @media (width < 48rem) and (height >= 30rem) {
+    :global(body.has-dock) .tap__actions {
+      display: none;
+    }
+  }
+</style>

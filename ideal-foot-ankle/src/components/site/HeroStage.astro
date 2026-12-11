@@ -1,0 +1,974 @@
+---
+/**
+ * HeroStage. The home page's opening stage: three chapters over dark, luminous media, upgraded by the
+ * <ifa-hero> custom element below. Used once, at the top of src/pages/index.astro. No props.
+ *
+ * Chapters (each: headline, one or two sentences, two buttons, the illustration line, media)
+ *   1  "Show us where it hurts."  -> the finder           scan loop    (hero-scan)
+ *   2  The offices                -> /locations/          relief loop  (hero-relief)
+ *   3  Bunions                    -> /conditions/bunions/ forefoot     (hero-forefoot)
+ * Posters (16:9, from 62rem) and portrait stills (phones) are imported from src/assets/media/ by the
+ * fixed names in build-spec section I; loops are referenced by URL in public/media/ (WebM, then MP4).
+ *
+ * Without JavaScript   chapter 1 over its poster with both buttons and its illustration line. The other
+ *                      chapters are in the HTML but invisible and inert, and keep their space so nothing
+ *                      moves when the script arrives. No pager, no film.
+ * With JavaScript      a pager with chapter names and progress, previous and next, and a Pause button
+ *                      (the first control after the chapter's own buttons). Inactive chapters are inert.
+ *   Film               only from 62rem (992px), never with Save-Data or reduced motion, and not before
+ *                      the page has loaded and the browser is idle. Only the active chapter's loop is
+ *                      fetched (made on activation, preload="none"), and only for chapter 1 or a chapter
+ *                      the visitor chose: the auto-advance shows the other chapters' posters, so it never
+ *                      starts a download by itself. The poster shows until the film plays. Loops are
+ *                      1280x720, about 0.25 to 0.6 MB each.
+ *   Auto-advance       about 9s per chapter, from 62rem without Save-Data or reduced motion. It holds while
+ *                      the pointer rests on the words or the controls, while keyboard focus is inside, while
+ *                      the tab is hidden or the stage is off screen, and stops for good on Pause or after any
+ *                      manual change. Play starts it again (stills only where film is not allowed).
+ *                      The current chapter's progress bar is the timer (Web Animations, --hero-interval).
+ *
+ * Contrast: every line of text sits on a shade of the stage colour of at least 72% (the --scrim token),
+ * tied to the text column, so it keeps 4.5:1 over any frame. The header lies over the top of the stage
+ * on this page; a band at the top keeps its white text at the same strength. [data-stage-sentinel] marks
+ * the stage's top edge for the header (see Header.astro).
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getEntry } from 'astro:content';
+import scanPoster from '../../assets/media/hero-scan-poster.webp';
+import scanPortrait from '../../assets/media/hero-scan-portrait.webp';
+import reliefPoster from '../../assets/media/hero-relief-poster.webp';
+import reliefPortrait from '../../assets/media/hero-relief-portrait.webp';
+import forefootPoster from '../../assets/media/hero-forefoot-poster.webp';
+import forefootPortrait from '../../assets/media/hero-forefoot-portrait.webp';
+import { illustrationNote } from '../../data/media';
+import { offices } from '../../data/practice';
+import Button from '../ui/Button.astro';
+import CallControl from '../ui/CallControl.astro';
+import { officeNames } from '../ui/office';
+
+const bunions = await getEntry('services', 'bunions');
+if (!bunions) throw new Error('HeroStage: the bunions service entry is missing');
+
+const countWord = (n: number) => ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][n] ?? String(n);
+
+interface Chapter {
+  name: string;
+  title: string;
+  text: string;
+  primary: { href: string; label: string };
+  secondary: { href: string; label: string } | { call: string };
+  poster: ImageMetadata;
+  portrait: ImageMetadata;
+  loop: string;
+  /** object-position of the poster (wide) and of the portrait still (narrow: it fills the top of the stage).
+      The films and posters put the subject in the right half of the frame, so the wide value keeps that
+      half inside the media box, which starts a third of the way across the stage. */
+  focus: [string, string];
+  /** Narrow screens: height of the still's window within the top of the stage (default 100%). A still
+      whose subject sits low gets a shorter window, so the subject rises clear of the words. */
+  narrowHeight?: string;
+}
+
+const chapters: Chapter[] = [
+  {
+    name: 'Where it hurts',
+    title: 'Show us where it hurts.',
+    text: 'Point to the spot on a foot. See the conditions and treatments that match, then call the office nearest you.',
+    primary: { href: '/where-does-it-hurt/', label: 'Where does it hurt?' },
+    secondary: { call: 'Call an office' },
+    poster: scanPoster,
+    portrait: scanPortrait,
+    loop: 'hero-scan',
+    focus: ['95% 50%', '50% 90%'],
+    narrowHeight: '76%',
+  },
+  {
+    name: `${countWord(offices.length)} offices`,
+    title: `${countWord(offices.length)} offices. One call away.`,
+    text: `Offices in ${officeNames()}. Call the one nearest you for today's hours.`,
+    primary: { href: '/locations/', label: 'Find an office' },
+    secondary: { call: 'Call an office' },
+    poster: reliefPoster,
+    portrait: reliefPortrait,
+    loop: 'hero-relief',
+    focus: ['95% 50%', '50% 15%'],
+  },
+  {
+    name: bunions.data.title,
+    title: `A closer look at ${bunions.data.title.toLowerCase()}.`,
+    text: bunions.data.summary,
+    primary: { href: `/conditions/${bunions.id}/`, label: `Read about ${bunions.data.title.toLowerCase()}` },
+    secondary: { href: '/conditions/', label: 'See all conditions' },
+    poster: forefootPoster,
+    portrait: forefootPortrait,
+    loop: 'hero-forefoot',
+    focus: ['95% 50%', '50% 8%'],
+  },
+];
+
+/* Responsive sources: AVIF then WebP, never wider than the file itself. */
+const widthsFor = (image: ImageMetadata, wanted: number[]) => [...new Set([...wanted.filter((w) => w < image.width), Math.min(image.width, Math.max(...wanted))])];
+const sourceSet = async (image: ImageMetadata, wanted: number[]) => {
+  const widths = widthsFor(image, wanted);
+  const [avif, webp] = await Promise.all([getImage({ src: image, widths, format: 'avif' }), getImage({ src: image, widths, format: 'webp' })]);
+  return { avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, fallback: webp.src, width: image.width, height: image.height };
+};
+
+const media = await Promise.all(
+  chapters.map(async (chapter) => ({
+    wide: await sourceSet(chapter.poster, [960, 1600, 2400]),
+    narrow: await sourceSet(chapter.portrait, [600, 900, 1200]),
+  })),
+);
+
+const total = chapters.length;
+const WIDE = '(min-width: 62rem)';
+---
+
+<ifa-hero class="hero stage" role="region" aria-roledescription="carousel" aria-label="Highlights" data-hero>
+  <span class="hero__sentinel" data-stage-sentinel aria-hidden="true"></span>
+
+  <div class="hero__media" aria-hidden="true" data-keep-colors>
+    {
+      chapters.map((chapter, k) => (
+        <div
+          class:list={['hero__frame', k === 0 && 'is-active']}
+          data-frame
+          data-webm={`/media/${chapter.loop}.webm`}
+          data-mp4={`/media/${chapter.loop}.mp4`}
+          style={`--focus-wide:${chapter.focus[0]};--focus-narrow:${chapter.focus[1]}${chapter.narrowHeight ? `;--narrow-h:${chapter.narrowHeight}` : ''}`}
+        >
+          <picture>
+            <source media={WIDE} type="image/avif" srcset={media[k].wide.avif} sizes="100vw" width={media[k].wide.width} height={media[k].wide.height} />
+            <source media={WIDE} type="image/webp" srcset={media[k].wide.webp} sizes="100vw" width={media[k].wide.width} height={media[k].wide.height} />
+            <source type="image/avif" srcset={media[k].narrow.avif} sizes="100vw" />
+            <img
+              src={media[k].narrow.fallback}
+              srcset={media[k].narrow.webp}
+              sizes="100vw"
+              width={media[k].narrow.width}
+              height={media[k].narrow.height}
+              alt=""
+              decoding="async"
+              {...(k === 0 ? { fetchpriority: 'high' } : { loading: 'lazy', fetchpriority: 'low' })}
+            />
+          </picture>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="wrap hero__body">
+    <div class="hero__copy" data-copy>
+      {
+        chapters.map((chapter, k) => {
+          const Title = k === 0 ? 'h1' : 'h2';
+          return (
+            <div
+              class:list={['hero__chapter', k === 0 && 'is-active']}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${k + 1} of ${total}`}
+              data-chapter
+              data-name={chapter.name}
+              inert={k === 0 ? undefined : true}
+            >
+              <Title class="hero__title">{chapter.title}</Title>
+              <p class="hero__text">{chapter.text}</p>
+              <div class="hero__actions">
+                <Button href={chapter.primary.href} variant="onStage">
+                  {chapter.primary.label}
+                </Button>
+                {'call' in chapter.secondary ? (
+                  <CallControl variant="onStageSecondary" label={chapter.secondary.call} />
+                ) : (
+                  <Button href={chapter.secondary.href} variant="onStageSecondary" arrow={false}>
+                    {chapter.secondary.label}
+                  </Button>
+                )}
+              </div>
+              <p class="hero__note">{illustrationNote}</p>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <div class="wrap hero__controls" data-controls>
+    <button class="hero__round" type="button" data-toggle>
+      <svg class="hero__icon hero__icon--pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+        <rect x="6.5" y="5" width="4" height="14" rx="1"></rect>
+        <rect x="13.5" y="5" width="4" height="14" rx="1"></rect>
+      </svg>
+      <svg class="hero__icon hero__icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+        <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"></path>
+      </svg>
+      <span class="visually-hidden" data-toggle-label>Pause highlights</span>
+    </button>
+
+    <div class="hero__pager" role="group" aria-label="Chapters" data-pager>
+      {
+        chapters.map((chapter, k) => (
+          <button class="hero__tab" type="button" data-tab aria-current={k === 0 ? 'true' : undefined}>
+            <span class="hero__tab-label">
+              <span class="visually-hidden">{`Chapter ${k + 1} of ${total}: `}</span>
+              {chapter.name}
+            </span>
+            <span class="hero__bar" aria-hidden="true">
+              <span class="hero__fill" data-fill></span>
+            </span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="hero__arrows">
+      <button class="hero__round" type="button" data-prev aria-label="Previous chapter">
+        <svg class="hero__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M15 6l-6 6 6 6"></path>
+        </svg>
+      </button>
+      <button class="hero__round" type="button" data-next aria-label="Next chapter">
+        <svg class="hero__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M9 6l6 6-6 6"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-status></p>
+</ifa-hero>
+
+<script>
+  /*
+   * <ifa-hero>: chapters, pager, previous / next, and one Pause control for the timer and the film.
+   * The markup already shows chapter 1 without this script; nothing here renders content.
+   */
+  const WIDE = window.matchMedia('(min-width: 62rem)');
+  const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
+  class IfaHero extends HTMLElement {
+    #index = 0;
+    #running = false;
+    #holds = new Set<string>();
+    #ready = false;
+    /** Film waits for the load event and an idle moment, so it never competes with the page itself. */
+    #filmReady = false;
+    /** Chapters whose film may be fetched: the first, and any the visitor chose. */
+    #filmChapters = new Set<number>([0]);
+    /** The timer: an animation of the current chapter's progress bar. Web Animations, so the site-wide
+        reduced-motion rule (which clamps CSS animations to nothing) cannot turn it into an instant loop. */
+    #timer: Animation | undefined;
+    chapters: HTMLElement[] = [];
+    frames: HTMLElement[] = [];
+    tabs: HTMLButtonElement[] = [];
+
+    connectedCallback() {
+      if (this.#ready) return;
+      this.#ready = true;
+
+      this.chapters = [...this.querySelectorAll<HTMLElement>('[data-chapter]')];
+      this.frames = [...this.querySelectorAll<HTMLElement>('[data-frame]')];
+      this.tabs = [...this.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+      const toggle = this.querySelector<HTMLButtonElement>('[data-toggle]');
+      const pager = this.querySelector<HTMLElement>('[data-pager]');
+      const copy = this.querySelector<HTMLElement>('[data-copy]');
+      const controls = this.querySelector<HTMLElement>('[data-controls]');
+      if (!toggle || !pager || !copy || !controls || this.chapters.length === 0) return;
+
+      // Motion starts on its own only where film is allowed; anywhere else the visitor can press Play.
+      this.#running = this.#motionAllowed;
+
+      toggle.addEventListener('click', () => {
+        this.#running = !this.#running;
+        this.#render();
+        this.#runTimer(false);
+      });
+      this.querySelector('[data-prev]')?.addEventListener('click', () => this.#go(this.#index - 1, true));
+      this.querySelector('[data-next]')?.addEventListener('click', () => this.#go(this.#index + 1, true));
+      this.tabs.forEach((tab, k) => tab.addEventListener('click', () => this.#go(k, true)));
+      pager.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        this.#go(this.#index + (event.key === 'ArrowRight' ? 1 : -1), true);
+        this.tabs[this.#index]?.focus();
+      });
+
+      // Hold the timer, not the film, while the pointer rests on the words or the controls.
+      for (const [area, reason] of [
+        [copy, 'pointer-copy'],
+        [controls, 'pointer-controls'],
+      ] as const) {
+        area.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'mouse') this.#hold(reason, true);
+        });
+        area.addEventListener('pointerleave', () => this.#hold(reason, false));
+      }
+      // Keyboard focus anywhere inside holds it too. A mouse press on Play must not leave it held.
+      this.addEventListener('focusin', (event) => this.#hold('focus', event.target instanceof Element && event.target.matches(':focus-visible')));
+      this.addEventListener('focusout', (event) => {
+        if (!(event.relatedTarget instanceof Node) || !this.contains(event.relatedTarget)) this.#hold('focus', false);
+      });
+      // Everything stops while the tab is hidden or the stage is off screen.
+      document.addEventListener('visibilitychange', () => this.#hold('hidden', document.hidden));
+      new IntersectionObserver(([entry]) => entry && this.#hold('offscreen', !entry.isIntersecting)).observe(this);
+
+      const onEnvironment = () => {
+        if (!this.#motionAllowed && REDUCE.matches) this.#running = false;
+        this.#render();
+        this.#runTimer(false);
+      };
+      WIDE.addEventListener('change', onEnvironment);
+      REDUCE.addEventListener('change', onEnvironment);
+
+      // Once the page has loaded, let the other chapters' stills load quietly so a change never shows a gap.
+      const prime = () => this.frames.forEach((frame) => frame.classList.add('is-primed'));
+      const filmLater = () => {
+        const go = () => {
+          this.#filmReady = true;
+          this.#syncFilm(false);
+        };
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(go, { timeout: 2500 });
+        else setTimeout(go, 1200);
+      };
+      const loaded = () => {
+        prime();
+        filmLater();
+      };
+      if (document.readyState === 'complete') loaded();
+      else window.addEventListener('load', loaded, { once: true });
+
+      this.classList.add('is-enhanced');
+      this.#render();
+      this.#runTimer(true);
+    }
+
+    get #motionAllowed() {
+      return WIDE.matches && !saveData() && !REDUCE.matches;
+    }
+
+    #hold(reason: string, on: boolean) {
+      if (on) this.#holds.add(reason);
+      else this.#holds.delete(reason);
+      this.classList.toggle('is-held', this.#holds.size > 0);
+      this.#runTimer(false);
+      this.#syncFilm(false);
+    }
+
+    /** Seconds per chapter, from --hero-interval on the element (CSS), in milliseconds. */
+    get #interval() {
+      const raw = getComputedStyle(this).getPropertyValue('--hero-interval').trim();
+      const value = parseFloat(raw);
+      if (!Number.isFinite(value) || value <= 0) return 9000;
+      return raw.endsWith('ms') ? value : value * 1000;
+    }
+
+    /*
+      Start, pause or resume the timer. fresh: start the current chapter's bar from zero.
+      Pause freezes the bar where it is; Play resumes it. A held stage (pointer, focus, hidden, off
+      screen) pauses it the same way.
+    */
+    #runTimer(fresh: boolean) {
+      if (fresh) {
+        this.#timer?.cancel();
+        this.#timer = undefined;
+      }
+      if (!this.#running) {
+        this.#timer?.pause();
+        return;
+      }
+      if (!this.#timer) {
+        const fill = this.tabs[this.#index]?.querySelector('[data-fill]');
+        if (!fill) return;
+        const timer = fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: this.#interval, easing: 'linear', fill: 'both' });
+        timer.onfinish = () => {
+          if (this.#timer === timer && this.#running) this.#go(this.#index + 1, false);
+        };
+        this.#timer = timer;
+      }
+      if (this.#holds.size > 0) this.#timer.pause();
+      else if (this.#timer.playState === 'paused') this.#timer.play();
+    }
+
+    #go(target: number, byVisitor: boolean) {
+      const n = this.chapters.length;
+      this.#index = ((target % n) + n) % n;
+      if (byVisitor) {
+        // Any manual change stops the auto-advance for good; Play starts it again.
+        this.#running = false;
+        this.#filmChapters.add(this.#index);
+        const status = this.querySelector('[data-status]');
+        const name = this.chapters[this.#index]?.dataset.name ?? '';
+        if (status) status.textContent = `Chapter ${this.#index + 1} of ${n}: ${name}`;
+      }
+      this.#render();
+      this.#runTimer(true);
+    }
+
+    #render() {
+      const i = this.#index;
+      this.chapters.forEach((chapter, k) => {
+        chapter.classList.toggle('is-active', k === i);
+        chapter.inert = k !== i;
+      });
+      this.frames.forEach((frame, k) => frame.classList.toggle('is-active', k === i));
+      this.frames[i]?.classList.add('is-primed');
+      this.tabs.forEach((tab, k) => {
+        if (k === i) tab.setAttribute('aria-current', 'true');
+        else tab.removeAttribute('aria-current');
+        tab.classList.toggle('is-done', k < i);
+      });
+
+      this.classList.toggle('is-running', this.#running);
+      const toggle = this.querySelector<HTMLButtonElement>('[data-toggle]');
+      const label = this.querySelector('[data-toggle-label]');
+      if (toggle) toggle.dataset.state = this.#running ? 'playing' : 'paused';
+      // The name changes between Pause and Play, so there is no aria-pressed.
+      if (label) label.textContent = this.#running ? 'Pause highlights' : 'Play highlights';
+      this.#syncFilm(true);
+    }
+
+    /* One <video> per chapter, made the first time that chapter may play. */
+    #film(frame: HTMLElement): HTMLVideoElement {
+      const existing = frame.querySelector('video');
+      if (existing) return existing;
+      const video = document.createElement('video');
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = 'none';
+      video.disablePictureInPicture = true;
+      video.tabIndex = -1;
+      video.setAttribute('aria-hidden', 'true');
+      for (const [key, type] of [
+        ['webm', 'video/webm'],
+        ['mp4', 'video/mp4'],
+      ] as const) {
+        const url = frame.dataset[key];
+        if (!url) continue;
+        const source = document.createElement('source');
+        source.src = url;
+        source.type = type;
+        video.append(source);
+      }
+      video.addEventListener('playing', () => video.classList.add('is-playing'));
+      video.addEventListener('error', () => video.classList.remove('is-playing'));
+      frame.append(video);
+      return video;
+    }
+
+    #syncFilm(restart: boolean) {
+      const play = this.#running && this.#motionAllowed && !this.#holds.has('hidden') && !this.#holds.has('offscreen');
+      this.frames.forEach((frame, k) => {
+        const active = k === this.#index;
+        const mayFetch = this.#filmReady && (this.#filmChapters.has(k) || frame.querySelector('video') !== null);
+        if (active && play && mayFetch) {
+          const video = this.#film(frame);
+          if (restart && video.paused && video.readyState > 0) video.currentTime = 0;
+          video.play().catch(() => {});
+          return;
+        }
+        const video = frame.querySelector('video');
+        if (!video || video.paused) return;
+        if (active) video.pause();
+        // An outgoing chapter keeps moving through the cross-fade, then stops.
+        else window.setTimeout(() => !frame.classList.contains('is-active') && video.pause(), 1000);
+      });
+    }
+  }
+
+  if (!customElements.get('ifa-hero')) customElements.define('ifa-hero', IfaHero);
+</script>
+
+<style>
+  /*
+    Height: the first screen under the header (and the preview ribbon and the phone dock), at least 35rem
+    and at most 56.25rem (900px). The stage starts under the header, which lies over it on this page.
+  */
+  .hero {
+    --hero-h: clamp(35rem, 100svh - var(--header-h) - var(--ribbon-h) - var(--dock-h), 56.25rem);
+    --copy-max: 36rem;
+    --hero-interval: 9s; /* time per chapter while the stage runs; the script reads it */
+
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: calc(var(--hero-h) + var(--header-h));
+    margin-block-start: calc(-1 * var(--header-h));
+    padding-block-start: var(--header-h);
+    overflow: clip;
+    isolation: isolate;
+  }
+
+  .hero__sentinel {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  /* ---- media ---- */
+  .hero__media,
+  .hero__frame {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero__media {
+    z-index: 0;
+    background: var(--c-stage);
+  }
+
+  /*
+    Narrow: the portrait still fills the top of the stage, above the words, and fades into the stage
+    at its foot. Each chapter's --focus-narrow brings its subject into that window.
+  */
+  @media (width < 62rem) {
+    .hero__media {
+      inset-block-end: auto;
+      height: 64%;
+      mask-image: linear-gradient(180deg, black 70%, transparent);
+    }
+
+    .hero__frame {
+      inset-block-end: auto;
+      height: var(--narrow-h, 100%);
+      mask-image: linear-gradient(180deg, black 80%, transparent);
+    }
+  }
+
+  .hero__frame {
+    opacity: 0;
+    transition: opacity var(--dur-fade) ease-in-out;
+  }
+
+  .hero__frame.is-active {
+    opacity: 1;
+  }
+
+  /* Other chapters' stills load only once the page has loaded (or when their chapter comes up). */
+  .hero__frame:not(.is-active, .is-primed) {
+    display: none;
+  }
+
+  .hero__frame :global(img),
+  .hero__frame :global(video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus-narrow, 50% 30%);
+  }
+
+  .hero__frame :global(video) {
+    opacity: 0;
+    transition: opacity 0.6s linear;
+  }
+
+  .hero__frame :global(video.is-playing) {
+    opacity: 1;
+  }
+
+  /* Shades: under the header at the top, under the controls at the bottom. */
+  .hero::before,
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .hero::before {
+    inset-block-start: 0;
+    height: calc(var(--header-h) + 5rem);
+    background: linear-gradient(180deg, var(--scrim-strong) 0, var(--scrim) var(--header-h), var(--scrim-none) 100%);
+  }
+
+  .hero::after {
+    inset-block-end: 0;
+    height: 12rem;
+    background: linear-gradient(0deg, var(--scrim-strong) 0, var(--scrim) 6.5rem, var(--scrim-none) 100%);
+  }
+
+  /* ---- words ---- */
+  .hero__body {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    align-items: end;
+    padding-block: var(--s-8) var(--s-5);
+  }
+
+  .hero__copy {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    max-width: var(--copy-max);
+  }
+
+  /*
+    The shade that belongs to the words: at least --scrim (72%) under every line, whatever the frame
+    behind. Phones: it rises from the bottom of the stage to 6rem above the first line. The stage clips it.
+  */
+  .hero__copy::before {
+    content: '';
+    position: absolute;
+    inset: -6rem -100vw -100vh;
+    z-index: -1;
+    background: linear-gradient(180deg, var(--scrim-none) 0, var(--scrim) 6rem, var(--scrim-strong) calc(6rem + 12rem));
+    pointer-events: none;
+  }
+
+  .hero__chapter {
+    display: grid;
+    grid-area: 1 / 1;
+    align-self: end;
+    align-content: end;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  /* No script: chapter 1 only. The others keep their space, so nothing moves when the script arrives. */
+  ifa-hero:not(:defined) .hero__chapter:not(:first-child) {
+    visibility: hidden;
+  }
+
+  .hero.is-enhanced .hero__chapter {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.5s var(--ease),
+      visibility 0s 0.5s;
+  }
+
+  .hero.is-enhanced .hero__chapter.is-active {
+    visibility: visible;
+    opacity: 1;
+    transition:
+      opacity 0.7s var(--ease) 0.25s,
+      visibility 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero.is-enhanced .hero__chapter,
+    .hero.is-enhanced .hero__chapter.is-active {
+      transition: none;
+    }
+  }
+
+  .hero__title {
+    max-width: 9.2em;
+    color: var(--c-stage-text);
+    font-size: var(--t-display);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-display);
+    text-wrap: balance;
+  }
+
+  .hero__text {
+    max-width: 31rem;
+    color: var(--c-stage-bright);
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-block-start: var(--s-2);
+  }
+
+  .hero__note {
+    max-width: none;
+    color: var(--c-stage-soft);
+    font-size: var(--t-fine);
+    line-height: 1.4;
+  }
+
+  /* ---- controls ---- */
+  .hero__controls {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding-block: 0 var(--s-5);
+  }
+
+  /* No script: no controls. Their row keeps its height, so the words do not move when the script arrives. */
+  ifa-hero:not(:defined) .hero__controls {
+    visibility: hidden;
+  }
+
+  .hero__round {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    padding: 0;
+    border: var(--border) solid var(--c-stage-border);
+    border-radius: var(--r-pill);
+    background: var(--scrim);
+    color: var(--c-stage-text);
+    cursor: pointer;
+    transition:
+      border-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .hero__round:hover {
+    border-color: var(--c-azure-300);
+    color: var(--c-azure-300);
+  }
+
+  .hero__icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .hero__icon--play,
+  .hero__round[data-state='paused'] .hero__icon--pause {
+    display: none;
+  }
+
+  .hero__round[data-state='paused'] .hero__icon--play {
+    display: block;
+  }
+
+  .hero__pager {
+    display: flex;
+    flex: 1 1 auto;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+
+  .hero__tab {
+    display: grid;
+    flex: 1 1 0;
+    align-content: center;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 13rem;
+    min-height: var(--target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-stage-soft);
+    font: inherit;
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    text-align: start;
+    cursor: pointer;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .hero__tab:hover,
+  .hero__tab[aria-current='true'] {
+    color: var(--c-stage-text);
+  }
+
+  /* Phones: bars only. The names stay in each button's accessible name. */
+  .hero__tab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .hero__bar {
+    display: block;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--c-stage-text) 30%, transparent);
+  }
+
+  .hero__fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--c-stage-text);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  .hero__tab[aria-current='true'] .hero__fill {
+    transform: scaleX(1);
+  }
+
+  .hero__tab.is-done .hero__fill {
+    transform: scaleX(1);
+    opacity: 0.5;
+  }
+
+  .hero__arrows {
+    display: flex;
+    flex: none;
+    gap: var(--s-2);
+  }
+
+  /* ---- wide: film from 62rem, words at the left, the subject at the right ---- */
+  @media (width >= 62rem) {
+    .hero {
+      --copy-max: 28rem;
+    }
+
+    /* The media starts a third of the way in and fades in from its left edge, so the subject never sits
+       under the words whatever the composition of the frame. */
+    .hero__media {
+      inset-inline-start: clamp(14rem, 30vw, 34rem);
+      mask-image: linear-gradient(90deg, transparent 0, black 30%);
+    }
+
+    .hero__frame :global(img),
+    .hero__frame :global(video) {
+      object-position: var(--focus-wide, 50% 50%);
+    }
+
+    .hero__body {
+      align-items: center;
+      padding-block: var(--s-6) var(--s-4);
+    }
+
+    .hero__chapter {
+      align-self: center;
+      align-content: center;
+      gap: var(--s-5);
+    }
+
+    .hero__chapter .hero__note {
+      margin-block-start: var(--s-1);
+    }
+
+    /* The shade runs from the left edge of the stage to 16rem past the words, at full strength under them. */
+    .hero__copy::before {
+      inset: -100vh -16rem -100vh -100vw;
+      background: linear-gradient(90deg, var(--scrim-strong) 0, var(--scrim-strong) 50%, var(--scrim) calc(100% - 16rem), var(--scrim-none) 100%);
+    }
+
+    .hero__tab-label {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: hidden;
+      clip-path: none;
+      text-overflow: ellipsis;
+    }
+
+    .hero__pager {
+      flex: 0 1 39rem;
+      margin-inline-end: auto;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .hero {
+      --copy-max: 36rem;
+    }
+  }
+
+  /* Short, wide windows: tighter rhythm so the whole chapter and the controls fit. */
+  @media (width >= 62rem) and (height < 50rem) {
+    .hero__chapter {
+      gap: var(--s-4);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hero__round {
+      border-color: ButtonText;
+    }
+
+    .hero__bar {
+      background: GrayText;
+    }
+
+    .hero__fill {
+      background: CanvasText;
+    }
+  }
+
+  /*
+    First paint. The first chapter's headline is unveiled from its top line down, and the words under it
+    rise into place behind it: plain CSS that starts with the first frame and is over within 0.6s, so the
+    first screen never waits for a script. It stands down when a page-to-page transition brings the page
+    in (the head script marks the root data-vt). Words move and are unveiled; they are never dimmed.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-vt])) .hero__chapter:first-child .hero__title {
+      animation: fx-unveil 0.5s var(--ease-out) backwards;
+    }
+
+    :global(html:not([data-vt])) .hero__chapter:first-child :is(.hero__text, .hero__actions, .hero__note) {
+      animation: fx-rise 0.5s var(--ease-out) backwards;
+    }
+
+    :global(html:not([data-vt])) .hero__chapter:first-child .hero__text {
+      animation-delay: 0.04s;
+    }
+
+    :global(html:not([data-vt])) .hero__chapter:first-child :is(.hero__actions, .hero__note) {
+      animation-delay: 0.08s;
+    }
+
+    /*
+      Scrolling away. The picture falls behind the page and the words leave a little ahead of it, so the
+      two part as the stage goes. Driven by the scroll position: at the top of the page both are exactly
+      where they rest, and there is no script and no layout in it. The distance is a number the scroll
+      position sets and `translate` reads: animating `translate` itself would have the browser draw both
+      on surfaces of their own from the start, and the picture would no longer match, pixel for pixel,
+      one that never moves. Longhands, because the build folds `animation` and `animation-timeline` into
+      a shorthand browsers reject.
+    */
+    @supports (animation-timeline: scroll()) {
+      :global(html.js:not([data-fx='off'])) .hero__media,
+      :global(html.js:not([data-fx='off'])) .hero__body {
+        translate: 0 calc(var(--hero-part) * 1rem);
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 100vh;
+      }
+
+      :global(html.js:not([data-fx='off'])) .hero__media {
+        animation-name: hero-media-part;
+      }
+
+      :global(html.js:not([data-fx='off'])) .hero__body {
+        animation-name: hero-copy-part;
+      }
+    }
+  }
+
+  /* In rem. A plain number, so that no tool can shorten its zero into something a browser refuses. */
+  @property --hero-part {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @keyframes hero-media-part {
+    to {
+      --hero-part: 7;
+    }
+  }
+
+  @keyframes hero-copy-part {
+    to {
+      --hero-part: -3.5;
+    }
+  }
+</style>

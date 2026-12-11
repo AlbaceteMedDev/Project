@@ -1,0 +1,1902 @@
+/*
+  Component classes. The components in src/components/ui/ are thin wrappers around these classes, so markup
+  written by a script (a custom element, a search result) can use the same classes and look the same.
+  Every interactive control is at least --target (44px) tall. Colours come from tokens.css only.
+
+  The frame is calm: white, cool grey and near-black, one sans, pills for controls, large radii for
+  panels and pictures, no shadows and no borders on cards. The pictures carry the display.
+*/
+
+@layer components {
+  /* ---------- Type ---------- */
+
+  /* The hero headline. Page titles use h1 (base.css) or .h1. */
+  .display {
+    color: var(--heading);
+    font-size: var(--t-display);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-display);
+    text-wrap: balance;
+  }
+
+  .h1 {
+    color: var(--heading);
+    font-size: var(--t-h1);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-display);
+    text-wrap: balance;
+  }
+
+  .h2 {
+    color: var(--heading);
+    font-size: var(--t-h2);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+    text-wrap: balance;
+  }
+
+  .h3 {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .h4 {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+  }
+
+  .lead {
+    max-width: var(--measure-lead);
+    color: var(--text);
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /*
+    Category label: "Condition", "Treatment", an office's area. The only uppercase text on the site.
+    It sits on --bg or --bg-soft, under a picture, never over one.
+  */
+  .label {
+    max-width: none;
+    color: var(--accent);
+    font-size: var(--t-label);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+  }
+
+  .fine {
+    color: var(--muted);
+    font-size: var(--t-fine);
+    line-height: 1.5;
+  }
+
+  /* ---------- Buttons: pills ---------- */
+
+  .btn {
+    --_bg: var(--btn-bg);
+    --_fg: var(--btn-fg);
+    --_bd: transparent;
+    --_bg-hover: var(--btn-hover-bg);
+    --_fg-hover: var(--btn-hover-fg);
+    --_bd-hover: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-height: var(--control-h);
+    padding: 0.625rem 1.5rem;
+    border: var(--border) solid var(--_bd);
+    border-radius: var(--r-pill);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-family: var(--font);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .btn:hover {
+    border-color: var(--_bd-hover);
+    background: var(--_bg-hover);
+    color: var(--_fg-hover);
+  }
+
+  /* An outline on the page surface. */
+  .btn--secondary {
+    --_bg: transparent;
+    --_fg: var(--heading);
+    --_bd: var(--line-strong);
+    --_bg-hover: transparent;
+    --_fg-hover: var(--link);
+    --_bd-hover: var(--accent);
+  }
+
+  /* On a dark stage or over a picture, in either colour scheme: white, then the light of the scan. */
+  .btn--on-stage {
+    --_bg: var(--c-stage-text);
+    --_fg: var(--c-ink);
+    --_bg-hover: var(--c-azure-300);
+    --_fg-hover: var(--c-ink);
+  }
+
+  .btn--on-stage-secondary {
+    --_bg: color-mix(in srgb, var(--c-stage) 35%, transparent);
+    --_fg: var(--c-stage-text);
+    --_bd: var(--c-stage-border);
+    --_bg-hover: color-mix(in srgb, var(--c-stage) 35%, transparent);
+    --_fg-hover: var(--c-azure-300);
+    --_bd-hover: var(--c-azure-300);
+  }
+
+  /* "Learn more" with an arrow: text, no pill. Still a 44px target. */
+  .btn--link {
+    --_bg: transparent;
+    --_fg: var(--heading);
+    --_bg-hover: transparent;
+    --_fg-hover: var(--link);
+    gap: 0.4em;
+    min-height: var(--target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-xs);
+    text-align: start;
+  }
+
+  .btn--link .icon:last-child,
+  .btn .btn__arrow {
+    transition: translate var(--dur) var(--ease);
+  }
+
+  .btn--link:hover .icon:last-child {
+    translate: 0.2em 0;
+  }
+
+  /* A press answers at once: the pill gives a little under the pointer, and an arrow leans forward on
+     hover. Only for people who have not asked for less motion; the click itself is never delayed. */
+  @media (prefers-reduced-motion: no-preference) {
+    .btn {
+      transition:
+        background-color var(--dur) var(--ease),
+        border-color var(--dur) var(--ease),
+        color var(--dur) var(--ease),
+        scale var(--dur-fast) var(--ease);
+    }
+
+    .btn:active:not(:disabled, [aria-disabled='true']) {
+      scale: 0.97;
+    }
+
+    .btn--link:active:not(:disabled, [aria-disabled='true']) {
+      scale: 1;
+    }
+
+    .btn:hover .btn__arrow {
+      translate: 0.2em 0;
+    }
+  }
+
+  .btn--lg {
+    min-height: 3.5rem;
+    padding-inline: 1.875rem;
+    font-size: var(--t-body);
+  }
+
+  .btn--sm {
+    min-height: var(--target);
+    padding: 0.5rem 1.125rem;
+    font-size: var(--t-small);
+  }
+
+  .btn--link:is(.btn--sm, .btn--lg) {
+    padding: 0;
+  }
+
+  .btn--full {
+    display: flex;
+    width: 100%;
+  }
+
+  /* A toggle in a set (text size, colour scheme): outlined when off, filled with the heading colour when on.
+     aria-pressed carries the state, so the look never disagrees with what assistive technology hears. */
+  .btn[aria-pressed] {
+    --_bg: transparent;
+    --_fg: var(--heading);
+    --_bd: var(--line-strong);
+    --_bg-hover: transparent;
+    --_fg-hover: var(--link);
+    --_bd-hover: var(--accent);
+  }
+
+  .btn[aria-pressed='true'] {
+    --_bg: var(--heading);
+    --_fg: var(--bg);
+    --_bd: var(--heading);
+    --_bg-hover: var(--heading);
+    --_fg-hover: var(--bg);
+    --_bd-hover: var(--heading);
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    --_bg: var(--bg-sunk);
+    --_fg: var(--muted);
+    --_bd: transparent;
+    --_bg-hover: var(--bg-sunk);
+    --_fg-hover: var(--muted);
+    --_bd-hover: transparent;
+    cursor: not-allowed;
+  }
+
+  .btn--link:disabled,
+  .btn--link[aria-disabled='true'] {
+    --_bg: transparent;
+    --_bg-hover: transparent;
+  }
+
+  .btn .icon {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  /* A round 44px button that holds one icon: close, search, previous, next. Give it an accessible name. */
+  .icon-btn {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    border-radius: var(--r-pill);
+    color: inherit;
+    transition:
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .icon-btn:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .icon-btn .icon {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  /* An underlined action in the heading colour, for the end of a section head or a short list of links. */
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: var(--target);
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+    transition:
+      color var(--dur) var(--ease),
+      text-decoration-color var(--dur) var(--ease);
+  }
+
+  .text-link:hover {
+    color: var(--link);
+    text-decoration-color: var(--accent);
+  }
+
+  /* ---------- Icon ---------- */
+
+  .icon {
+    display: inline-block;
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -0.2em;
+  }
+
+  /* ---------- Tags: small rounded labels for zones and kinds of care ---------- */
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    border: var(--border) solid transparent;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--heading) 7%, transparent);
+    color: var(--text);
+    font-size: var(--t-tag);
+    font-weight: var(--w-medium);
+    line-height: 1.25;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  a.tag,
+  button.tag {
+    min-height: var(--target);
+    padding-inline: 1rem;
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  a.tag:hover,
+  button.tag:hover {
+    border-color: var(--accent);
+    color: var(--link);
+  }
+
+  /* Outlined: for a tag on a surface that is already tinted. */
+  .tag--boxed {
+    border-color: var(--line-strong);
+    background: transparent;
+  }
+
+  /* A small mark in front of the label. Its shape carries the kind, so two tags differ by more than words. */
+  .tag__mark {
+    flex: none;
+    width: 0.625em;
+    height: 0.625em;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+  }
+
+  .tag__mark--half {
+    background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
+  }
+
+  .tag__mark--solid {
+    background: var(--accent);
+  }
+
+  .tag__mark--target {
+    background: radial-gradient(circle, var(--accent) 0 32%, transparent 36%);
+  }
+
+  .tag__mark--square {
+    border-radius: 1px;
+    background: var(--accent);
+    rotate: 45deg;
+    scale: 0.85;
+  }
+
+  /* ---------- Cards and callouts ---------- */
+
+  /* A plain panel: no border, no shadow, no rule. */
+  .card {
+    padding: var(--card-pad, clamp(1.5rem, 1rem + 2vw, 2.5rem));
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+    color: var(--text);
+  }
+
+  /* On a soft band the panel takes the page colour. */
+  .card--page {
+    background: var(--bg);
+  }
+
+  .card--tint {
+    background: var(--accent-soft);
+  }
+
+  .card--outline {
+    border: var(--border) solid var(--line);
+    background: transparent;
+  }
+
+  a.card {
+    display: block;
+    text-decoration: none;
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  a.card:hover {
+    background: var(--bg-sunk);
+  }
+
+  a.card--outline:hover {
+    border-color: var(--accent);
+    background: transparent;
+  }
+
+  /* A short note set off from the text: a soft panel with a bold first line. */
+  .callout {
+    display: grid;
+    gap: var(--s-1);
+    max-width: calc(var(--measure) + 2 * var(--s-5));
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--r-sm);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+
+  .callout__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    max-width: none;
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  .callout__title .icon {
+    color: var(--accent);
+  }
+
+  /* When to call now. */
+  .callout--urgent {
+    background: var(--accent-soft);
+    color: var(--heading);
+  }
+
+  /* Details the practice has not confirmed yet. */
+  .callout--unconfirmed {
+    border: var(--border) dashed var(--line-strong);
+    background: transparent;
+  }
+
+  /* ---------- Safety note: the two lines beside every tool ---------- */
+
+  .safety {
+    display: grid;
+    gap: var(--s-1);
+    max-width: var(--measure);
+    color: var(--text);
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+
+  .safety__kind {
+    color: var(--heading);
+    font-weight: var(--w-bold);
+  }
+
+  .safety--boxed {
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--r-sm);
+    background: var(--bg-soft);
+  }
+
+  /* ---------- Phone links: the whole number, one target ---------- */
+
+  /*
+    The default variant is inline, for running text: it sits on the sentence's baseline and leaves the
+    line height alone. Block padding on an inline box takes no part in the line box, so it makes the
+    target 44px tall (the glyph box is a little over 1.1em) without moving the lines around it.
+  */
+  .phone {
+    display: inline;
+    padding-block: max(0px, (var(--target) - 1.1em) / 2);
+    border-radius: var(--r-xs);
+    color: var(--heading);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--w-bold);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+    white-space: nowrap;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .phone > .icon {
+    margin-inline-end: 0.4em;
+    vertical-align: -0.15em;
+  }
+
+  /* The other variants are boxes of their own. */
+  .phone--row,
+  .phone--block,
+  .phone--display,
+  .phone--line {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: var(--target);
+    padding-block: 0;
+  }
+
+  :is(.phone--row, .phone--block, .phone--display, .phone--line) > .icon {
+    margin-inline-end: 0;
+  }
+
+  .phone:hover {
+    color: var(--link);
+  }
+
+  .phone__office {
+    font-weight: var(--w-regular);
+  }
+
+  .phone__office,
+  .phone__number {
+    white-space: nowrap;
+  }
+
+  /* On a line of its own the number needs no underline until it is pointed at. */
+  .phone--line,
+  .phone--display {
+    text-decoration-color: transparent;
+  }
+
+  :is(.phone--line, .phone--display):hover {
+    text-decoration-color: var(--accent);
+  }
+
+  /* A row: office name on the left, number on the right, the whole row is the target. */
+  .phone--row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--s-4);
+    min-height: 3.5rem;
+    padding-block: var(--s-2);
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+    white-space: normal;
+  }
+
+  .phone--row .phone__office {
+    font-weight: var(--w-bold);
+  }
+
+  .phone--row .phone__number {
+    font-size: 1.1765em;
+  }
+
+  /* A full-width pill carrying the number: the main action on small screens. */
+  .phone--block {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0;
+    min-height: 3.5rem;
+    padding: 0.5rem 1.5rem;
+    border: var(--border) solid var(--line-strong);
+    border-radius: var(--r-pill);
+    text-decoration: none;
+    white-space: normal;
+    transition:
+      border-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .phone--block:hover {
+    border-color: var(--accent);
+  }
+
+  /* The number set large. Still one link. */
+  .phone--display {
+    font-size: min(calc(clamp(1.375rem, 1rem + 1.6vw, 2.125rem) * var(--text-scale)), 8.5vw);
+    line-height: 1.1;
+    letter-spacing: var(--ls-heading);
+  }
+
+  /* ---------- Form fields ---------- */
+
+  .field {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .field__hint {
+    color: var(--muted);
+    font-size: var(--t-small);
+    line-height: 1.45;
+  }
+
+  .field__optional {
+    color: var(--muted);
+    font-weight: var(--w-regular);
+  }
+
+  .field__error {
+    display: none;
+    color: var(--alert);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    line-height: 1.45;
+  }
+
+  .field:has(:user-invalid) .field__error,
+  .field[data-invalid] .field__error {
+    display: block;
+  }
+
+  .field[data-invalid] :is(input, select, textarea) {
+    border-color: var(--alert);
+    border-width: 2px;
+  }
+
+  /* Select: the native control with our border and a drawn chevron. */
+  .select {
+    position: relative;
+    display: block;
+  }
+
+  .select select {
+    padding-inline-end: 2.75rem;
+    appearance: none;
+  }
+
+  .select::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 1.125rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-inline-end: 2px solid var(--heading);
+    border-block-end: 2px solid var(--heading);
+    translate: 0 -70%;
+    rotate: 45deg;
+    pointer-events: none;
+  }
+
+  /* Checkbox and radio rows: the label is the 44px target. */
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: var(--target);
+    padding-block: 0.625rem;
+    color: var(--text);
+    font-weight: var(--w-regular);
+    cursor: pointer;
+  }
+
+  .check input {
+    margin-block-start: 0.1em;
+  }
+
+  .check__hint {
+    display: block;
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  /* Choice chips: a radio or checkbox drawn as a pill. */
+  .choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--target);
+    padding: 0.5rem 1.125rem;
+    border: var(--border) solid var(--line-strong);
+    border-radius: var(--r-pill);
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    cursor: pointer;
+    transition:
+      background-color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .choice:hover {
+    border-color: var(--accent);
+  }
+
+  .choice input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* The marker slot is always there, so choosing a chip does not change its width: a ring, then a tick. */
+  .choice > span::before {
+    content: '';
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-inline-end: 0.5em;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 50%;
+    vertical-align: -0.1em;
+  }
+
+  /* Chosen: the fill of the primary button, with a tick. */
+  .choice:has(input:checked) {
+    border-color: var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+
+  .choice:has(input:checked) > span::before {
+    border: 0;
+    border-radius: 0;
+    background: var(--btn-fg);
+    clip-path: polygon(8% 52%, 22% 38%, 40% 56%, 78% 14%, 93% 28%, 41% 86%);
+  }
+
+  .choice:has(input:disabled) {
+    border-style: dashed;
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+  .choice:has(input:focus-visible) {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* ---------- Details (questions and answers) ---------- */
+
+  .details {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .details:first-of-type {
+    border-top: 1px solid var(--line);
+  }
+
+  .details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 3.75rem;
+    padding-block: var(--s-3);
+    color: var(--heading);
+    font-size: var(--t-body-lg);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+    list-style: none;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A chevron that turns over when the answer is open. */
+  .details > summary::after {
+    content: '';
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-inline-end: 0.25rem;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    translate: 0 -0.2rem;
+    rotate: 45deg;
+    transition:
+      rotate var(--dur) var(--ease),
+      translate var(--dur) var(--ease);
+  }
+
+  .details[open] > summary::after {
+    translate: 0 0.15rem;
+    rotate: 225deg;
+  }
+
+  .details > summary:hover {
+    color: var(--link);
+  }
+
+  .details__body {
+    max-width: var(--measure);
+    padding-block-end: var(--s-5);
+    color: var(--text);
+  }
+
+  /*
+    The answer opens and closes smoothly where the browser can animate a height to and from "auto".
+    Elsewhere it simply opens. Its size only ever changes on the reader's own click.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports selector(::details-content) and (interpolate-size: allow-keywords) {
+      .details {
+        interpolate-size: allow-keywords;
+      }
+
+      .details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--dur) var(--ease),
+          content-visibility var(--dur) allow-discrete;
+      }
+
+      .details[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+
+  .details__body > * + * {
+    margin-block-start: 0.75em;
+  }
+
+  /* ---------- Numbered list: steps joined by a line ---------- */
+
+  .numbered {
+    display: grid;
+    counter-reset: step var(--numbered-start, 0);
+  }
+
+  .numbered > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: var(--s-4);
+    padding-block-end: var(--s-6);
+    counter-increment: step;
+  }
+
+  .numbered > li:last-child {
+    padding-block-end: 0;
+  }
+
+  .numbered > li::before {
+    content: counter(step);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--bg-sunk);
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  /* The line that joins one step to the next. */
+  .numbered > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block: 2.25rem 0;
+    inset-inline-start: calc(1.125rem - 1px);
+    width: 2px;
+    background: var(--line);
+  }
+
+  .numbered > li > * {
+    grid-column: 2;
+  }
+
+  .numbered > li > :first-child {
+    padding-block-start: 0.3rem;
+  }
+
+  .numbered > li > * + * {
+    margin-block-start: var(--s-2);
+  }
+
+  /* ---------- Section head ---------- */
+
+  .section-head {
+    display: grid;
+    gap: var(--s-4) var(--gap);
+    margin-block-end: clamp(2rem, 1rem + 3vw, 3.5rem);
+  }
+
+  .section-head__main {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .section-head__aside {
+    color: var(--text);
+  }
+
+  /* With something at the right (a link, a short note) the head splits on wide screens. */
+  @media (width >= 62rem) {
+    .section-head--split {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    .section-head--split > .section-head__aside {
+      max-width: 24rem;
+      justify-self: end;
+    }
+  }
+
+  /* ---------- Page head: the top of every page below the home page ---------- */
+
+  .page-head {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    margin-block-end: clamp(2rem, 1rem + 3vw, 3.5rem);
+  }
+
+  /* Inside a stack the stack's gap sets the space below. */
+  .stack > .page-head {
+    margin-block-end: 0;
+  }
+
+  .page-head__title {
+    max-width: 16em;
+  }
+
+  .page-head > .lead {
+    max-width: min(var(--measure-lead), 46rem);
+  }
+
+  .page-head__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  /* ---------- Prose: long-form text rhythm ---------- */
+
+  .prose {
+    max-width: var(--measure);
+    font-size: var(--t-body-lg);
+    line-height: 1.65;
+  }
+
+  .prose > * + * {
+    margin-block-start: 1.1em;
+  }
+
+  .prose > :is(h2, h3, h4) {
+    margin-block-start: 2em;
+  }
+
+  .prose > :is(h2, h3, h4) + * {
+    margin-block-start: 0.6em;
+  }
+
+  .prose h2 {
+    font-size: calc(clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem) * var(--text-scale));
+    line-height: 1.2;
+  }
+
+  .prose h3 {
+    font-size: var(--t-h4);
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+  }
+
+  .prose h4 {
+    font-size: var(--t-body-lg);
+    letter-spacing: 0;
+  }
+
+  .prose :is(ul, ol) {
+    padding-inline-start: 1.25em;
+  }
+
+  .prose li + li {
+    margin-block-start: 0.4em;
+  }
+
+  .prose li::marker {
+    color: var(--accent);
+  }
+
+  .prose a {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  .prose a:hover {
+    color: var(--heading);
+  }
+
+  .prose--lead > p:first-child {
+    font-size: var(--t-lead);
+    line-height: 1.5;
+  }
+
+  /* ---------- Breadcrumbs ---------- */
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+    color: var(--muted);
+    font-size: var(--t-small);
+    line-height: 1.3;
+  }
+
+  .crumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--target);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    color: var(--line-strong);
+  }
+
+  /* Inline padding widens a short crumb ("Home") to a 44px target; the negative margin keeps the text where it was. */
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    border-radius: var(--r-xs);
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .crumbs a:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  .crumbs [aria-current] {
+    color: var(--text);
+  }
+
+  /* ---------- Stage: a full-width dark section, with a picture or a film behind the words ---------- */
+
+  /*
+    The .stage class (tokens.css) makes the surface dark and remaps the colour roles; .stage--2 is its
+    second tone. .stage-band adds the layers: media at the back, a scrim over it, the content in front.
+    The scrim is the stage colour. Under the words it never drops below --scrim (72%), which keeps
+    white and --c-stage-soft text above 4.5:1 even over a white frame of film (see contrast.mjs).
+  */
+  .stage-band {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-height: var(--stage-min, 0);
+    overflow: clip;
+  }
+
+  .stage-band__media,
+  .stage-band__scrim {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+  }
+
+  .stage-band__media :is(img, video, canvas, picture) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .stage-band__media :is(img, video) {
+    object-fit: cover;
+  }
+
+  .stage-band__scrim {
+    pointer-events: none;
+  }
+
+  .stage-band__content {
+    position: relative;
+    min-width: 0;
+    padding-block: var(--section);
+  }
+
+  .stage-band--bleed > .stage-band__content {
+    padding-block: 0;
+  }
+
+  /* Full: one strength over the whole stage. */
+  .stage-band--scrim-full > .stage-band__scrim {
+    background: var(--scrim);
+  }
+
+  /*
+    Start. Narrow screens: the words run the width of the stage, so the scrim covers all of it. Wide
+    screens: the words keep to a column 44rem wide at the start edge of the page column; the scrim is
+    at full strength to the end of that column and fades out over the next 20rem.
+  */
+  .stage-band--scrim-start > .stage-band__scrim {
+    background: linear-gradient(0deg, var(--scrim-strong) 0, var(--scrim) 100%);
+  }
+
+  @media (width >= 62rem) {
+    .stage-band--scrim-start > .stage-band__scrim {
+      --_column-end: calc(max(0px, (100% - var(--container)) / 2) + var(--gutter) + 44rem);
+      background: linear-gradient(90deg, var(--scrim-strong) 0, var(--scrim) var(--_column-end), var(--scrim-none) calc(var(--_column-end) + 20rem));
+    }
+
+    .stage-band--scrim-start .stage-band__column > * {
+      max-width: min(100%, 44rem);
+    }
+  }
+
+  /*
+    Bottom. The words sit at the foot of the stage. The scrim belongs to their block and ramps up
+    inside its top padding, so the first line always sits on at least --scrim, however long the text.
+  */
+  .stage-band--scrim-bottom > .stage-band__content {
+    align-self: end;
+    padding-block-start: calc(var(--section) + 2rem);
+    background: linear-gradient(180deg, var(--scrim-none) 0, var(--scrim) var(--section), var(--scrim-strong) 100%);
+  }
+
+  /* ---------- Media: one picture from the image pipeline ---------- */
+
+  .media {
+    display: block;
+    overflow: clip;
+    background: var(--c-stage);
+  }
+
+  .media > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media--card {
+    border-radius: var(--r-card);
+  }
+
+  .media--tile {
+    border-radius: var(--r-tile);
+  }
+
+  /* Fills a positioned parent: the back of a tile, a stage, a band. */
+  .media--fill {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---------- Media tile: a large rounded picture with its words on a scrim at the foot ---------- */
+
+  .tile {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-content: end;
+    min-height: 13rem;
+    overflow: clip;
+    border-radius: var(--r-tile);
+    background: var(--c-stage);
+    color: var(--c-stage-soft);
+    container-type: inline-size;
+  }
+
+  .tile__media {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+  }
+
+  .tile__media .media,
+  .tile__media img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .tile__media img {
+    object-fit: cover;
+    transition: scale var(--dur-zoom) var(--ease);
+  }
+
+  /*
+    The scrim belongs to the text block, not to the tile: it ramps up inside the block's top padding,
+    so the first line of text always sits on at least --scrim, however tall the tile or long the text.
+  */
+  .tile__text {
+    display: grid;
+    justify-items: start;
+    gap: 0.3rem;
+    padding: 4.5rem clamp(1.125rem, 6cqi, 1.875rem) clamp(1.125rem, 6cqi, 1.875rem);
+    background: linear-gradient(180deg, var(--scrim-none) 0, var(--scrim) 4rem, var(--scrim-strong) 100%);
+  }
+
+  .tile__title {
+    color: var(--c-stage-text);
+    font-size: calc(1.25rem * var(--text-scale));
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  /* The whole tile is the link: its hit area is stretched over the tile. */
+  .tile__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .tile__link::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .tile__line {
+    display: none;
+    max-width: 36rem;
+    color: var(--c-stage-bright);
+    font-size: var(--t-ui);
+    line-height: 1.45;
+  }
+
+  .tile__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-block-start: 0.4rem;
+    color: var(--c-stage-text);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+    transition: color var(--dur) var(--ease);
+  }
+
+  .tile__cta .icon {
+    transition: translate var(--dur) var(--ease);
+  }
+
+  /* A narrow tile keeps its title and the arrow; the line and the label come in when there is room. */
+  .tile__cta > span {
+    display: none;
+  }
+
+  @container (width >= 15rem) {
+    .tile__title {
+      font-size: var(--t-h3);
+    }
+
+    .tile__line {
+      display: block;
+    }
+
+    .tile__cta > span {
+      display: inline;
+    }
+  }
+
+  @container (width >= 36rem) {
+    .tile--lg .tile__title {
+      font-size: calc(clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem) * var(--text-scale));
+      letter-spacing: var(--ls-heading);
+    }
+
+    .tile--lg .tile__line {
+      font-size: var(--t-body-lg);
+    }
+
+    .tile--lg .tile__text {
+      padding-inline: 2.5rem;
+      padding-block-end: 2.5rem;
+    }
+  }
+
+  .tile:hover .tile__cta {
+    color: var(--c-azure-300);
+  }
+
+  .tile:hover .tile__cta .icon {
+    translate: 0.2em 0;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tile:hover .tile__media img {
+      scale: var(--zoom);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tile:has(.tile__link:focus-visible) .tile__media img {
+      scale: var(--zoom);
+    }
+  }
+
+  /* The focus ring goes round the whole tile. */
+  @supports selector(:has(a)) {
+    .tile:has(.tile__link:focus-visible) {
+      outline: var(--focus-w) solid var(--focus);
+      outline-offset: var(--focus-offset);
+    }
+
+    .tile__link:focus-visible {
+      outline: none;
+    }
+  }
+
+  /* Sizes: how much height a tile asks for outside a bento. */
+  .tile--md {
+    min-height: 15rem;
+  }
+
+  .tile--lg {
+    min-height: 20rem;
+  }
+
+  /*
+    Bento: a grid of tiles led by one large picture. Put a `lg` tile first, then `md` and `sm` tiles.
+    Phones: the large tile on its own row, the rest two to a row. From 45rem: six columns. From 68rem:
+    twelve columns in rows of equal height; the large tile takes seven columns and two rows.
+  */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  .bento > .tile {
+    min-height: 13.5rem;
+  }
+
+  .bento > .tile--lg {
+    grid-column: 1 / -1;
+    min-height: 21rem;
+  }
+
+  /* A tile left alone on the last row of a two-column bento takes the row. */
+  .bento > .tile--lg:first-child ~ .tile:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+
+  @media (width >= 45rem) {
+    .bento {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .bento > .tile {
+      grid-column: span 2;
+      min-height: 19rem;
+    }
+
+    .bento > .tile--md {
+      grid-column: span 3;
+    }
+
+    .bento > .tile--lg {
+      grid-column: 1 / -1;
+      min-height: 26rem;
+    }
+
+    .bento > .tile--lg:first-child ~ .tile:last-child:nth-child(even) {
+      grid-column: span 2;
+    }
+
+    .bento > .tile--lg:first-child ~ .tile--md:last-child:nth-child(even) {
+      grid-column: span 3;
+    }
+  }
+
+  @media (width >= 68rem) {
+    .bento {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: 19.5rem;
+    }
+
+    .bento > .tile {
+      grid-column: span 4;
+      min-height: 0;
+    }
+
+    .bento > .tile--md {
+      grid-column: span 5;
+    }
+
+    .bento > .tile--lg {
+      grid-column: span 7;
+      grid-row: span 2;
+      min-height: 0;
+    }
+
+    .bento > .tile--lg:first-child ~ .tile:last-child:nth-child(even) {
+      grid-column: span 4;
+    }
+
+    .bento > .tile--lg:first-child ~ .tile--md:last-child:nth-child(even) {
+      grid-column: span 5;
+    }
+  }
+
+  /* ---------- Story card: picture, category, title, two lines, "Read more" ---------- */
+
+  .story {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    min-width: 0;
+    color: var(--text);
+  }
+
+  .story__media {
+    aspect-ratio: 3 / 2;
+    margin-block-end: 0.6rem;
+    overflow: clip;
+    border-radius: var(--r-card);
+    background: var(--c-stage);
+  }
+
+  .story__media .story__art,
+  .story__media .story__art svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .story__media .story__art svg {
+    transition: scale var(--dur-zoom) var(--ease);
+  }
+
+  .story__media .media,
+  .story__media img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .story__media img {
+    object-fit: cover;
+    transition: scale var(--dur-zoom) var(--ease);
+  }
+
+  .story__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    transition: color var(--dur) var(--ease);
+  }
+
+  /* The whole card is the link: its hit area is stretched over the card. */
+  .story__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .story__link::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: var(--r-card);
+  }
+
+  .story__text {
+    display: -webkit-box;
+    max-width: none;
+    overflow: hidden;
+    font-size: var(--t-ui);
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .story__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-block-start: 0.25rem;
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+  }
+
+  .story__more .icon {
+    transition: translate var(--dur) var(--ease);
+  }
+
+  .story:hover .story__title {
+    color: var(--link);
+  }
+
+  .story:hover .story__more .icon {
+    translate: 0.2em 0;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .story:hover .story__media img,
+    .story:hover .story__media .story__art svg {
+      scale: var(--zoom);
+    }
+  }
+
+  @supports selector(:has(a)) {
+    .story:has(.story__link:focus-visible) {
+      outline: var(--focus-w) solid var(--focus);
+      outline-offset: 6px;
+      border-radius: var(--r-card);
+    }
+
+    .story__link:focus-visible {
+      outline: none;
+    }
+  }
+
+  /* A row of story cards: as many columns as fit. */
+  .stories {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--s-7) var(--gap);
+  }
+
+  /* ---------- Figures: large numerals, each with a label and a line or two of detail ---------- */
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-7) var(--gap);
+  }
+
+  @media (width >= 62rem) {
+    .figures {
+      grid-template-columns: repeat(var(--figures-columns, 4), minmax(0, 1fr));
+    }
+  }
+
+  .figure {
+    min-width: 0;
+  }
+
+  .figure__head {
+    max-width: none;
+  }
+
+  .figure__num {
+    display: block;
+    margin-inline-start: -0.04em;
+    color: var(--heading);
+    font-size: var(--t-figure);
+    font-weight: var(--w-bold);
+    font-variant-numeric: lining-nums;
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+
+  .figure__label {
+    display: block;
+    margin-block-start: var(--s-3);
+    color: var(--heading);
+    font-size: var(--t-figure-label);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  /* Each detail line is its own entry: a gap between entries, so one that wraps on a phone still reads as one. */
+  .figure__detail {
+    display: grid;
+    row-gap: 0.4em;
+    max-width: 17rem;
+    margin-block-start: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-small);
+    line-height: 1.4;
+  }
+
+  .figure__detail > span {
+    display: block;
+  }
+
+  .figure__detail a {
+    color: var(--link);
+    font-weight: var(--w-semibold);
+  }
+
+  .figure__detail a:hover {
+    color: var(--heading);
+  }
+
+  /* ---------- Statement: one or two sentences, very large; the second in the quiet tone ---------- */
+
+  .statement {
+    max-width: 21em;
+    color: var(--heading);
+    font-size: var(--t-statement);
+    font-weight: var(--w-bold);
+    line-height: 1.12;
+    letter-spacing: var(--ls-display);
+    text-wrap: balance;
+  }
+
+  .statement__soft {
+    color: var(--heading-soft);
+  }
+}
+
+@media (forced-colors: active) {
+  .btn,
+  .choice,
+  .tag {
+    border-color: ButtonText;
+  }
+
+  .btn--primary,
+  .btn--on-stage {
+    border-width: 2px;
+  }
+
+  .btn--link {
+    text-decoration: underline;
+  }
+
+  .btn[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .tag__mark {
+    border-color: CanvasText;
+  }
+
+  .tag__mark--solid,
+  .tag__mark--square {
+    background: CanvasText;
+  }
+
+  .tag__mark--half {
+    background: linear-gradient(90deg, CanvasText 50%, transparent 50%);
+  }
+
+  .tag__mark--target {
+    background: radial-gradient(circle, CanvasText 0 32%, transparent 36%);
+  }
+
+  .tag__mark {
+    forced-color-adjust: none;
+  }
+
+  .card,
+  .callout,
+  .safety--boxed {
+    border: 1px solid CanvasText;
+  }
+
+  .choice:has(input:checked) {
+    outline: 2px solid Highlight;
+  }
+
+  .choice > span::before {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  .choice:has(input:checked) > span::before {
+    background: CanvasText;
+  }
+
+  .numbered > li::before {
+    border: 1px solid CanvasText;
+  }
+
+  /* Pictures and their scrims keep their colours, so the words on them stay readable. */
+  .tile,
+  .stage-band,
+  .stage-band__scrim,
+  .tile__text {
+    forced-color-adjust: none;
+  }
+
+  .tile {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media print {
+  .btn {
+    border: 1px solid;
+    background: none;
+    color: inherit;
+  }
+
+  .details > summary::after {
+    content: none;
+  }
+
+  .card,
+  .callout,
+  .safety--boxed {
+    background: none;
+  }
+
+  .card,
+  .callout {
+    border: 1px solid;
+  }
+}
+
+@layer components {
+  /* CallControl: a popover button where the Popover API exists, a link to /locations/ where it does not. */
+  .call-control--button {
+    display: none;
+  }
+
+  @supports selector(:popover-open) {
+    .call-control--button {
+      display: inline-flex;
+    }
+
+    .call-control--button.btn--full {
+      display: flex;
+    }
+
+    .call-control--link {
+      display: none;
+    }
+  }
+}
+
+/*
+  Dark scheme: the stage (#05070b) and the dark page (#0d0f13) are almost the same colour, so a stage
+  that sits on the page carries a hairline edge. Full-width bands get a line above and below; rounded
+  panels (give them the class .stage-panel) get a line all round. The safety box on service pages is raised one clear step above the page.
+  Unlayered on purpose: these must win over the components' own scoped rules.
+*/
+@media (prefers-color-scheme: dark) {
+  html:not([data-scheme='light']) :is(section, footer, div).stage:not(.stage .stage, .stage-panel, .svc-urgent) {
+    box-shadow:
+      inset 0 1px 0 var(--c-stage-edge),
+      inset 0 -1px 0 var(--c-stage-edge);
+  }
+
+  html:not([data-scheme='light']) .stage-panel {
+    outline: 1px solid var(--c-stage-edge);
+    outline-offset: -1px;
+  }
+
+  html:not([data-scheme='light']) .svc-urgent {
+    --bg: var(--c-stage-raised);
+    outline: 1px solid var(--c-stage-edge);
+    outline-offset: -1px;
+  }
+}
+
+html[data-scheme='dark'] :is(section, footer, div).stage:not(.stage .stage, .stage-panel, .svc-urgent) {
+  box-shadow:
+    inset 0 1px 0 var(--c-stage-edge),
+    inset 0 -1px 0 var(--c-stage-edge);
+}
+
+html[data-scheme='dark'] .stage-panel {
+  outline: 1px solid var(--c-stage-edge);
+  outline-offset: -1px;
+}
+
+html[data-scheme='dark'] .svc-urgent {
+  --bg: var(--c-stage-raised);
+  outline: 1px solid var(--c-stage-edge);
+  outline-offset: -1px;
+}
+
+/*
+  Forced colours (Windows High Contrast): the system paints every toggle the same, so the pressed one is
+  drawn in the system highlight colours. Shared by the explainer switch, the finder's view and place
+  buttons, the guides' chips and pattern buttons and the preference buttons. The colours are !important
+  because each component's own pressed rule (a scoped, more specific selector) sets a background and a
+  colour too, and with forced-color-adjust: none those would show instead: white on the white Canvas.
+  Text inside the button (a place's hint line, for example) takes the button's colour.
+*/
+@media (forced-colors: active) {
+  [aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    border-color: Highlight !important;
+    outline: 2px solid CanvasText;
+    outline-offset: 1px;
+  }
+
+  [aria-pressed='true'] * {
+    color: inherit !important;
+  }
+
+  button[aria-pressed='false'] {
+    border: 1px solid ButtonText;
+  }
+
+  /*
+    A stage band keeps its authored dark colours (see .stage-band above). In forced light themes the
+    system Highlight is a dark navy and ButtonText is black, both close to the stage's near-black ground.
+    A pressed toggle there keeps the Highlight fill, like every other pressed toggle, and gains a white
+    edge and ring so its shape shows on the stage; the others get a light edge. This holds in forced
+    light and forced dark alike, because the ground is the same in both.
+  */
+  .stage-band [aria-pressed='true'] {
+    border-color: #fff !important;
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .stage-band button[aria-pressed='false'] {
+    border-color: rgb(255 255 255 / 0.72);
+  }
+}
+
+/*
+  Disclosure: a <details class="disclose"> whose summary carries a chevron that turns down when open and
+  an underline on hover and keyboard focus. Shared by the guides' cards, the explainer's sources and the
+  sources on service pages. Unlayered so it wins over a component's own summary rule.
+*/
+details.disclose > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target, 44px);
+  cursor: pointer;
+  list-style: none;
+  font-weight: var(--w-semibold);
+  text-decoration-line: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+details.disclose > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.disclose > summary::before {
+  content: '';
+  flex: none;
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  margin-inline: 0.15em 0.1em;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: translateX(-0.1em) rotate(-45deg);
+  transition: transform var(--dur-fast, 150ms) var(--ease, ease);
+}
+
+details.disclose[open] > summary::before {
+  transform: translateY(-0.12em) rotate(45deg);
+}
+
+details.disclose > summary:hover,
+details.disclose > summary:focus-visible {
+  text-decoration-line: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details.disclose > summary::before {
+    transition: none;
+  }
+}

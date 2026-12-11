@@ -1,0 +1,990 @@
+---
+/**
+ * PressureGuide. "What your footprint can show": the pressure print of the sole with a heat glow for
+ * each region, and a switch between the patterns in src/data/pressure-patterns.ts. Each pattern's card
+ * says what it means, where the load moves against a typical foot, which spots it can make sore,
+ * and what can help.
+ *
+ * Levels are drawing values on one scale shared by every pattern; they are never shown as numbers.
+ * The glow positions come from src/finder/pressure-regions.ts on the finder-sole base.
+ *
+ * Without JavaScript  the typical pattern and its card, with the other patterns as links: following one
+ *                     shows its card in place of the first (:target), so the section stays short.
+ * With JavaScript     a pattern switch, one card at a time, glows that ease between patterns.
+ * Motion              the print is scanned into view once, left to right behind a thin beam, as the
+ *                     diagrams on the service pages are (data-fx="scan", src/fx/fx.ts). When a reader
+ *                     chooses a pattern its card rises into place; it is never dimmed.
+ *
+ * Props
+ *   only?      Pattern ids to show. Default: all.
+ *   start?     Pattern whose card opens first. Default: the first shown.
+ *   archLink?  Add a line pointing to the flat feet page, where a slider moves between arch heights.
+ *   print?     Draw the footprint as a pressure-plate print instead of the rendered foot: a grid of sensor
+ *              cells, lit where the sole touches the plate (one smooth outline for the heel, the outer
+ *              midfoot band and the ball, and five separate toe pads), with its outline and the same glows.
+ *              Each pattern has its own print (a flat foot fills the inner arch, a high arch narrows the
+ *              midfoot band), and the glows are drawn only inside the print. /where-does-it-hurt/ uses it,
+ *              because the finder above it already shows the rendered sole. The note under it then says it
+ *              is a diagram.
+ */
+import { getImage } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import soleBase from '../../assets/media/finder-sole.webp';
+import { hotspots, linkSlug, shownSlugs, ILLUSTRATION_LINE } from '../../data/hotspots';
+import { pressurePatterns, pressureRegions, type PressureRegion } from '../../data/pressure-patterns';
+import { heat, pressFrame, regionBox, regionShape, PRESS_CROP } from '../../finder/pressure-regions';
+import { basePixel } from '../../finder/guide-views';
+import { PX_PER_UNIT } from '../../finder/views';
+import { DIAGRAM_NOTE } from '../../explain/render';
+import { servicePath, woundCareShown } from '../../lib/services';
+import Button from '../ui/Button.astro';
+import CallControl from '../ui/CallControl.astro';
+import SafetyNote from '../ui/SafetyNote.astro';
+
+interface Props {
+  only?: string[];
+  start?: string;
+  archLink?: boolean;
+  print?: boolean;
+}
+const { only, start, archLink = false, print = false } = Astro.props;
+
+const patterns = only ? pressurePatterns.filter((p) => only.includes(p.id)) : pressurePatterns;
+if (patterns.length === 0) throw new Error('PressureGuide: no patterns to show');
+const first = patterns.find((p) => p.id === start) ?? patterns[0];
+
+const widths = [640, 960, 1400, 2000];
+const [avif, webp] = await Promise.all([getImage({ src: soleBase, widths, format: 'avif' }), getImage({ src: soleBase, widths, format: 'webp' })]);
+const f = pressFrame();
+const frame = `--l:${f.left}%;--t:${f.top}%;--w:${f.width}%;--h:${f.height}%`;
+const boxes = Object.fromEntries(pressureRegions.map((r) => [r, regionBox(r)]));
+
+const pages = async (slugs: readonly string[]) => {
+  const out: { title: string; href: string }[] = [];
+  for (const slug of shownSlugs(slugs, woundCareShown)) {
+    const entry = await getEntry('services', slug);
+    if (entry) out.push({ title: entry.data.title, href: servicePath(entry) });
+  }
+  return out;
+};
+const list = (items: string[]) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+
+const cards = await Promise.all(
+  patterns.map(async (p) => ({
+    p,
+    higher: list(p.load.filter((l) => l.vsTypical === 'higher').map((l) => regionShape[l.region].name)),
+    lower: list(p.load.filter((l) => l.vsTypical === 'lower').map((l) => regionShape[l.region].name)),
+    spots: p.linkedTo.hotspots.map((id) => hotspots.find((h) => h.id === id)?.label).filter(Boolean) as string[],
+    read: await pages(p.linkedTo.slugs.filter((s) => linkSlug(s, woundCareShown))),
+    helps: await pages(p.helps),
+  })),
+);
+
+const uid = `press-${Math.random().toString(36).slice(2, 8)}`;
+const plate = `${PRESS_CROP.x} ${PRESS_CROP.y} ${PRESS_CROP.w} ${PRESS_CROP.h}`;
+/*
+  The print each pattern leaves on the plate, in foot lengths in the model frame of the sole view (x across,
+  positive toward the big toe; z from the back of the heel), fitted to the pads of the rendered sole.
+
+  The sole is one smooth closed curve through its points: from the back of the heel along the outer border (one
+  long curve that widens gradually to the head of the fifth metatarsal), across the front of the ball to the head
+  of the first, then back along the inner border to the heel. In a typical foot the inner border is concave: the
+  inner arch does not touch the plate. A flat foot fills it in; a high arch leaves a narrow band along the outer
+  border. The toe pads stay separate from the ball, as on a real plate: the big toe's is the largest and the
+  others get smaller toward the fifth.
+*/
+type Pt = readonly [number, number];
+/** A toe pad: centre x and z, half-width, half-length, and tilt in degrees (positive leans the tip toward the little toe). */
+type Toe = readonly [number, number, number, number, number];
+
+const OUTER: Pt[] = [
+  [-0.01, 0],
+  [-0.075, 0.022],
+  [-0.118, 0.075],
+  [-0.134, 0.15],
+  [-0.139, 0.23],
+  [-0.147, 0.32],
+  [-0.162, 0.41],
+  [-0.177, 0.5],
+  [-0.191, 0.585],
+  [-0.203, 0.66], // head of the fifth metatarsal
+  [-0.196, 0.715],
+  [-0.16, 0.752],
+  [-0.1, 0.779],
+  [-0.03, 0.797],
+  [0.05, 0.808],
+  [0.125, 0.812],
+  [0.18, 0.796],
+  [0.209, 0.757], // head of the first metatarsal
+];
+const HEEL_INNER: Pt[] = [
+  [0.112, 0.11],
+  [0.095, 0.055],
+  [0.055, 0.015],
+];
+const SOLE = {
+  typical: [
+    ...OUTER,
+    [0.208, 0.71],
+    [0.182, 0.674],
+    [0.125, 0.648],
+    [0.06, 0.624],
+    [0.012, 0.587],
+    [-0.011, 0.528],
+    [-0.018, 0.462], // the inner edge of the midfoot band, under the arch
+    [-0.012, 0.397],
+    [0.008, 0.336],
+    [0.045, 0.28],
+    [0.085, 0.228],
+    [0.107, 0.17],
+    ...HEEL_INNER,
+  ],
+  flat: [
+    ...OUTER,
+    [0.208, 0.71],
+    [0.188, 0.672],
+    [0.165, 0.63],
+    [0.138, 0.57],
+    [0.112, 0.5],
+    [0.098, 0.43],
+    [0.098, 0.36],
+    [0.105, 0.29],
+    [0.113, 0.22],
+    [0.116, 0.165],
+    ...HEEL_INNER,
+  ],
+  high: [
+    ...OUTER,
+    [0.2, 0.712],
+    [0.165, 0.684],
+    [0.1, 0.664],
+    [0.03, 0.645],
+    [-0.04, 0.622],
+    [-0.095, 0.585],
+    [-0.125, 0.52],
+    [-0.131, 0.45],
+    [-0.124, 0.38],
+    [-0.098, 0.315],
+    [-0.04, 0.265],
+    [0.03, 0.225],
+    [0.08, 0.185],
+    [0.104, 0.14],
+    [0.1, 0.075],
+    [0.07, 0.03],
+    [0.03, 0.006],
+  ],
+} satisfies Record<string, Pt[]>;
+
+const TOES_TYPICAL: Toe[] = [
+  [0.13, 0.918, 0.05, 0.064, 0], // big toe
+  [0.031, 0.922, 0.031, 0.038, 2],
+  [-0.039, 0.902, 0.028, 0.034, 8],
+  [-0.097, 0.866, 0.025, 0.03, 14],
+  [-0.146, 0.821, 0.021, 0.026, 22],
+];
+const TOES = {
+  typical: TOES_TYPICAL,
+  // The big toe leans toward the second, which it crowds a little.
+  bunion: [[0.112, 0.912, 0.049, 0.062, 20], [0.026, 0.92, 0.03, 0.037, 4], ...TOES_TYPICAL.slice(2)],
+  // Clawed toes touch with less of their tips.
+  high: TOES_TYPICAL.map(([x, z, rx, rz, tilt]) => [x, z + 0.008, rx * 0.86, rz * 0.82, tilt] as const),
+} satisfies Record<string, Toe[]>;
+
+/*
+  Where a glow sits on a print when its region's usual place (src/finder/pressure-regions.ts) is not on the print.
+  Under a typical arch the inner midfoot carries its load along the inner edge of the band; under a high arch the
+  band itself moves out. The smaller toes' glow follows their row, from the second toe pad to the fifth.
+*/
+type Print = { sole: Pt[]; toes: readonly Toe[]; glow: Partial<Record<PressureRegion, Pt>> };
+const archEdge: Pt = [-0.03, 0.45];
+const PRINTS: Record<string, Print> = {
+  typical: { sole: SOLE.typical, toes: TOES.typical, glow: { 'midfoot-medial': archEdge } },
+  planus: { sole: SOLE.flat, toes: TOES.typical, glow: {} },
+  cavus: { sole: SOLE.high, toes: TOES.high, glow: { 'midfoot-lateral': [-0.15, 0.43], 'midfoot-medial': [-0.13, 0.47] } },
+  'forefoot-overload': { sole: SOLE.typical, toes: TOES.typical, glow: { 'midfoot-medial': archEdge } },
+  bunion: { sole: SOLE.typical, toes: TOES.bunion, glow: { 'midfoot-medial': archEdge, hallux: [0.11, 0.912] } },
+  'diabetic-neuropathic': { sole: SOLE.typical, toes: TOES.typical, glow: { 'midfoot-medial': archEdge } },
+};
+const printOf = (id: string) => PRINTS[id] ?? PRINTS.typical;
+
+const at = ([x, z]: Pt) => basePixel('sole', [x, 0, z]);
+const n0 = (v: number) => Math.round(v);
+/** A closed curve through the points (Catmull-Rom, written as cubic Bezier segments), in base pixels. */
+function smoothPath(points: Pt[]): string {
+  const p = points.map(at);
+  const n = p.length;
+  const xy = (q: readonly number[]) => `${n0(q[0])} ${n0(q[1])}`;
+  let d = `M${xy(p[0])}`;
+  for (let i = 0; i < n; i++) {
+    const [a, b, c, e] = [p[(i - 1 + n) % n], p[i], p[(i + 1) % n], p[(i + 2) % n]];
+    d += `C${xy([b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6])} ${xy([c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6])} ${xy(c)}`;
+  }
+  return `${d}Z`;
+}
+const toePad = ([x, z, rx, rz, tilt]: Toe) => {
+  const [cx, cy] = at([x, z]);
+  // The sole view mirrors x, so a tip that leans toward the little toe turns clockwise on screen.
+  return { cx: n0(cx), cy: n0(cy), rx: n0(rx * PX_PER_UNIT), ry: n0(rz * PX_PER_UNIT), turn: `rotate(${tilt} ${n0(cx)} ${n0(cy)})` };
+};
+
+/* One drawing per distinct print; patterns that leave the same print share it (their `art`). */
+const drawn: { sole: string; toes: ReturnType<typeof toePad>[]; mask: string }[] = [];
+const shapes = (print ? patterns : []).map((p) => {
+  const shape = printOf(p.id);
+  const sole = smoothPath(shape.sole);
+  const toes = shape.toes.map(toePad);
+  const same = drawn.findIndex((d) => d.sole === sole && JSON.stringify(d.toes) === JSON.stringify(toes));
+  if (same !== -1) return { id: p.id, art: same };
+  // The same print as an image, for the glows' mask: filled, a little wider than the outline, with a soft edge.
+  const svg =
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${plate}' preserveAspectRatio='none'>` +
+    `<filter id='s' x='-5%' y='-5%' width='110%' height='110%'><feGaussianBlur stdDeviation='6'/></filter>` +
+    `<g fill='#fff' stroke='#fff' stroke-width='12' filter='url(#s)'><path d='${sole}'/>` +
+    toes.map((t) => `<ellipse cx='${t.cx}' cy='${t.cy}' rx='${t.rx}' ry='${t.ry}' transform='${t.turn}'/>`).join('') +
+    `</g></svg>`;
+  const mask = `url("data:image/svg+xml,${svg.replace(/%/g, '%25').replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+  drawn.push({ sole, toes, mask });
+  return { id: p.id, art: drawn.length - 1 };
+});
+
+/* The smaller toes' row: its centre and the angle from the second toe pad to the fifth. */
+const [t2, t5] = [TOES.typical[1], TOES.typical[4]];
+const [toe2, toe5] = [at([t2[0], t2[1]]), at([t5[0], t5[1]])];
+const toeRow: Pt = [(t2[0] + t5[0]) / 2, (t2[1] + t5[1]) / 2];
+const toeTurn = Math.round((Math.atan2(toe5[1] - toe2[1], toe5[0] - toe2[0]) * 180) / Math.PI);
+const toeBox = {
+  w: Math.round(((Math.hypot(toe5[0] - toe2[0], toe5[1] - toe2[1]) + 2 * 0.06 * PX_PER_UNIT) / PRESS_CROP.w) * 10000) / 100,
+  h: Math.round(((2 * 0.042 * PX_PER_UNIT) / PRESS_CROP.h) * 10000) / 100,
+};
+
+/** Where a region's glow sits on a pattern's print, as percentages of the window. */
+const onWindow = (p: Pt) => {
+  const [x, y] = at(p);
+  return { x: Math.round(((x - PRESS_CROP.x) / PRESS_CROP.w) * 10000) / 100, y: Math.round(((y - PRESS_CROP.y) / PRESS_CROP.h) * 10000) / 100 };
+};
+const glowOn = (id: string, r: PressureRegion) => {
+  const p = printOf(id).glow[r] ?? (r === 'lesser-toes' ? toeRow : null);
+  return p ? onWindow(p) : { x: boxes[r].x, y: boxes[r].y };
+};
+const firstIndex = patterns.indexOf(first);
+---
+
+<section class="press stage" aria-labelledby={`${uid}-title`}>
+  <div class="wrap press__in">
+    <header class="press__head">
+      <h2 class="press__title" id={`${uid}-title`}>What your footprint can show.</h2>
+      <p class="press__lead">
+        The shape of a foot changes where it carries weight. Choose a pattern to see where the load moves, which spots it can make sore, and what
+        can help.
+      </p>
+    </header>
+
+    <ifa-press class="press__grid" data-start={first.id}>
+      <div class="press__visual">
+        <div class="press__switch" role="group" aria-label="Pressure pattern" data-switch hidden>
+          {
+            patterns.map((p) => (
+              <button class="press__btn" type="button" data-pattern-btn={p.id} aria-pressed={p.id === first.id ? 'true' : 'false'}>
+                {p.label}
+              </button>
+            ))
+          }
+        </div>
+        <nav class="press__index no-js-only" aria-label="Pressure patterns">
+          <ul role="list">
+            {
+              patterns.map((p) => (
+                <li>
+                  <a class="press__pill" href={`#${uid}-c-${p.id}`}>
+                    {p.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class:list={['press__figure', print && 'press__figure--print']} data-fx="scan">
+          {
+            print ? (
+              <svg class="press__print" viewBox={plate} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <pattern id={`${uid}-cells`} width="25" height="25" patternUnits="userSpaceOnUse" x={PRESS_CROP.x} y={PRESS_CROP.y}>
+                    <rect class="press__cell" x="3" y="3" width="19" height="19" rx="3" />
+                  </pattern>
+                  <pattern id={`${uid}-cells-on`} width="25" height="25" patternUnits="userSpaceOnUse" x={PRESS_CROP.x} y={PRESS_CROP.y}>
+                    <rect class="press__cell press__cell--on" x="3" y="3" width="19" height="19" rx="3" />
+                  </pattern>
+                  {drawn.map((d, k) => (
+                    <>
+                      <g id={`${uid}-print-${k}`}>
+                        <path d={d.sole} />
+                        {d.toes.map((t) => (
+                          <ellipse cx={t.cx} cy={t.cy} rx={t.rx} ry={t.ry} transform={t.turn} />
+                        ))}
+                      </g>
+                      <mask id={`${uid}-contact-${k}`} maskUnits="userSpaceOnUse" x={PRESS_CROP.x} y={PRESS_CROP.y} width={PRESS_CROP.w} height={PRESS_CROP.h}>
+                        <use href={`#${uid}-print-${k}`} fill="white" />
+                      </mask>
+                    </>
+                  ))}
+                </defs>
+                <rect x={PRESS_CROP.x} y={PRESS_CROP.y} width={PRESS_CROP.w} height={PRESS_CROP.h} fill={`url(#${uid}-cells)`} />
+                <g class="press__shapes">
+                  {shapes.map((s) => (
+                    <g class="press__shape" data-shape={s.id} data-art={s.art} data-active={s.id === first.id ? '' : undefined}>
+                      <rect x={PRESS_CROP.x} y={PRESS_CROP.y} width={PRESS_CROP.w} height={PRESS_CROP.h} fill={`url(#${uid}-cells-on)`} mask={`url(#${uid}-contact-${s.art})`} />
+                      <use class="press__outline" href={`#${uid}-print-${s.art}`} />
+                    </g>
+                  ))}
+                </g>
+              </svg>
+            ) : (
+              <picture class="press__base" style={frame}>
+                <source type="image/avif" srcset={avif.srcSet.attribute} sizes="(min-width: 62rem) 62rem, 180vw" />
+                <img src={webp.src} srcset={webp.srcSet.attribute} sizes="(min-width: 62rem) 62rem, 180vw" alt="" width="2000" height="2000" loading="lazy" decoding="async" />
+              </picture>
+            )
+          }
+          <div
+            class="press__heat"
+            aria-hidden="true"
+            data-heat
+            style={print ? [...drawn.map((d, k) => `--print-${k}:${d.mask}`), ...shapes.map((s, i) => `--mask-${i}:var(--print-${s.art})`), `--mask-now:var(--mask-${firstIndex})`].join(';') : undefined}
+          >
+            {
+              pressureRegions.map((r) => {
+                const b = boxes[r];
+                const loads = Object.fromEntries(patterns.map((p) => [p.id, p.load.find((l) => l.region === r)!]));
+                const now = loads[first.id];
+                // On the print a glow can move with the pattern's outline: slot n then holds its place on the nth print.
+                const places = patterns.map((p) => glowOn(p.id, r));
+                const size = print && r === 'lesser-toes' ? `--gw:${toeBox.w}%;--gh:${toeBox.h}%;--turn:${toeTurn}deg` : `--gw:${b.w}%;--gh:${b.h}%`;
+                const place = print
+                  ? `--x-now:${places[firstIndex].x}%;--y-now:${places[firstIndex].y}%;${places.map((q, i) => `--x-${i}:${q.x}%;--y-${i}:${q.y}%`).join(';')}`
+                  : `--x:${b.x}%;--y:${b.y}%`;
+                return (
+                  <span
+                    class="press__glow"
+                    data-region={r}
+                    data-levels={JSON.stringify(Object.fromEntries(patterns.map((p) => [p.id, [heat(loads[p.id].level), loads[p.id].level, loads[p.id].vsTypical]])))}
+                    style={`${place};${size};--c-now:${heat(now.level)};--lv-now:${now.level};${patterns
+                      .map((p, i) => `--c-${i}:${heat(loads[p.id].level)};--lv-${i}:${loads[p.id].level}`)
+                      .join(';')}`}
+                    data-shift={now.vsTypical}
+                  />
+                );
+              })
+            }
+          </div>
+        </div>
+
+        <div class="press__legend" aria-hidden="true">
+          <span>Less load</span>
+          <span class="press__ramp"></span>
+          <span>More load</span>
+        </div>
+        <p class="press__note">
+          {print ? `${DIAGRAM_NOTE} The outline is where each kind of sole touches a pressure plate.` : ILLUSTRATION_LINE} The glow shows the direction of change
+          reported in studies, not measured values.
+        </p>
+        {
+          archLink && (
+            <p class="press__arch">
+              To move between a flat and a high arch step by step, use the slider on <a href="/conditions/flat-feet-high-arches/">Flat feet and high arches</a>.
+            </p>
+          )
+        }
+      </div>
+
+      <div class="press__cards">
+        {
+          cards.map(({ p, higher, lower, spots, read, helps }) => (
+            <article class="press__card" id={`${uid}-c-${p.id}`} data-card={p.id} data-active={p.id === first.id ? '' : undefined} aria-labelledby={`${uid}-${p.id}`}>
+              <p class="press__kicker">Pressure pattern</p>
+              <h3 class="press__card-title" id={`${uid}-${p.id}`}>
+                {p.label}
+              </h3>
+              <p class="press__what">{p.what}</p>
+
+              {(higher || lower) && (
+                <dl class="press__shift">
+                  {higher && (
+                    <div>
+                      <dt>More load under</dt>
+                      <dd>{higher}</dd>
+                    </div>
+                  )}
+                  {lower && (
+                    <div>
+                      <dt>Less load under</dt>
+                      <dd>{lower}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+
+              {spots.length > 0 && (
+                <div class="press__block">
+                  <h4 class="press__h">Spots it can make sore</h4>
+                  <ul class="press__tags">
+                    {spots.map((s) => (
+                      <li>{s}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(read.length > 0 || helps.length > 0) && (
+                <div class="press__block">
+                  {read.length > 0 && (
+                    <>
+                      <h4 class="press__h">Read about it</h4>
+                      <ul class="press__links">
+                        {read.map((l) => (
+                          <li>
+                            <a class="press__pill" href={l.href}>
+                              {l.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {helps.length > 0 && (
+                    <>
+                      <h4 class="press__h">What can help</h4>
+                      <ul class="press__links">
+                        {helps.map((l) => (
+                          <li>
+                            <a class="press__pill" href={l.href}>
+                              {l.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              )}
+
+              <details class="press__more disclose">
+                <summary>How this picture was drawn</summary>
+                <p>{p.loadBasis}</p>
+              </details>
+              <details class="press__more disclose">
+                <summary>Sources ({p.sources.length})</summary>
+                <ol>
+                  {p.sources.map((s) => (
+                    <li>{s.url ? <a href={s.url} rel="noopener">{s.title}</a> : s.title}</li>
+                  ))}
+                </ol>
+              </details>
+
+              <div class="press__actions">
+                <CallControl variant="onStage" label="Call an office" />
+                <Button href="/request-appointment/" variant="onStageSecondary" arrow={false}>
+                  Request an appointment
+                </Button>
+              </div>
+              <SafetyNote class="press__safety" />
+            </article>
+          ))
+        }
+      </div>
+      <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
+    </ifa-press>
+  </div>
+</section>
+
+<script>
+  /**
+   * <ifa-press>: one pattern at a time. The glows take their colour and size from data-levels. On the print the
+   * pattern's outline shows, and the glows are masked to it and move to their places on it.
+   */
+  class IfaPress extends HTMLElement {
+    connectedCallback() {
+      this.classList.add('is-live');
+      this.querySelector<HTMLElement>('[data-switch]')?.removeAttribute('hidden');
+      this.addEventListener('click', (event) => {
+        const btn = (event.target as HTMLElement).closest<HTMLElement>('[data-pattern-btn]');
+        if (btn) this.show(btn.dataset.patternBtn!, true);
+      });
+      this.addEventListener('animationend', (event) => (event.target as HTMLElement).removeAttribute?.('data-enter'));
+      this.show(this.dataset.start!, false);
+    }
+
+    show(id: string, announce: boolean) {
+      this.querySelectorAll<HTMLElement>('[data-pattern-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.patternBtn === id)));
+      this.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => c.toggleAttribute('data-active', c.dataset.card === id));
+      // A pattern the reader just chose, with motion welcome: its card rises into place, once.
+      const lively = announce && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.fx !== 'off';
+      this.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => c.toggleAttribute('data-enter', lively && c.dataset.card === id));
+      // On the print, slot n holds the nth pattern's outline, glow mask and glow places.
+      const shapes = [...this.querySelectorAll<SVGGElement>('[data-shape]')];
+      const slot = shapes.findIndex((s) => s.dataset.shape === id);
+      this.querySelectorAll<HTMLElement>('[data-region]').forEach((g) => {
+        const levels = JSON.parse(g.dataset.levels || '{}') as Record<string, [string, number, string]>;
+        const hit = levels[id];
+        if (!hit) return;
+        g.style.setProperty('--c', hit[0]);
+        g.style.setProperty('--lv', String(hit[1]));
+        g.dataset.shift = hit[2];
+        if (slot !== -1) {
+          g.style.setProperty('--x', `var(--x-${slot})`);
+          g.style.setProperty('--y', `var(--y-${slot})`);
+        }
+      });
+      if (slot !== -1) {
+        // Patterns that leave the same print share its first drawing, so switching between them changes nothing.
+        const lead = shapes.find((s) => s.dataset.art === shapes[slot].dataset.art);
+        shapes.forEach((s) => s.toggleAttribute('data-active', s === lead));
+        this.querySelector<HTMLElement>('[data-heat]')?.style.setProperty('--mask', `var(--mask-${slot})`);
+      }
+      if (announce) {
+        const name = this.querySelector(`[data-card="${id}"] .press__card-title`)?.textContent?.trim();
+        const status = this.querySelector<HTMLElement>('[data-status]');
+        if (status) status.textContent = `Showing ${name}.`;
+      }
+    }
+  }
+  if (!customElements.get('ifa-press')) customElements.define('ifa-press', IfaPress);
+</script>
+
+<style>
+  .press__in {
+    display: grid;
+    gap: var(--s-6);
+    padding-block: var(--section);
+    border-top: 1px solid var(--line);
+  }
+
+  .press__head {
+    display: grid;
+    gap: var(--s-3);
+    max-width: var(--measure-lead, 40rem);
+  }
+
+  .press__title {
+    color: var(--heading);
+    font-size: var(--t-h1);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+  }
+
+  .press__lead {
+    color: var(--muted);
+    font-size: var(--t-lead);
+  }
+
+  .press__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  @media (width >= 62rem) {
+    .press__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .press__visual {
+      position: sticky;
+      top: calc(var(--header-h, 4rem) + var(--s-4));
+    }
+  }
+
+  .press__visual {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .press__switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .press__switch[hidden] {
+    display: none;
+  }
+
+  .press__btn {
+    min-height: var(--target, 44px);
+    padding-inline: var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--t-small);
+    font-weight: var(--w-medium);
+    cursor: pointer;
+  }
+
+  .press__btn:hover {
+    border-color: var(--heading);
+  }
+
+  .press__btn[aria-pressed='true'] {
+    background: var(--heading);
+    border-color: var(--heading);
+    color: var(--bg);
+  }
+
+  .press__figure {
+    position: relative;
+    width: min(100%, calc(min(68vh, 46rem) * 0.75));
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: var(--r-tile);
+    background: var(--c-stage);
+    isolation: isolate;
+  }
+
+  .press__base {
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+    height: var(--h);
+  }
+
+  .press__base img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The print: the plate's sensor cells, brighter inside the sole, and the sole's outline. */
+  .press__print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .press__cell {
+    fill: var(--c-azure-300);
+    fill-opacity: 0.06;
+  }
+
+  .press__cell--on {
+    fill-opacity: 0.2;
+  }
+
+  .press__outline {
+    fill: none;
+    stroke: var(--c-azure-300);
+    stroke-width: 5;
+    stroke-linejoin: round;
+    opacity: 0.75;
+  }
+
+  /* One print per pattern; the pattern shown draws its own. */
+  .press__shape {
+    opacity: 0;
+    transition: opacity 600ms var(--ease);
+  }
+
+  .press__shape[data-active] {
+    opacity: 1;
+  }
+
+  .press__heat {
+    position: absolute;
+    inset: 0;
+    filter: blur(5px) saturate(1.2);
+  }
+
+  /* On the print the glows show only where the sole touches the plate, and on its edge. */
+  .press__figure--print .press__heat {
+    mask-image: var(--mask, var(--mask-now));
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+
+  .press__figure--print .press__glow {
+    --x: var(--x-now);
+    --y: var(--y-now);
+  }
+
+  /* One glow per region: colour and size follow the drawing level. */
+  .press__glow {
+    --c: var(--c-now);
+    --lv: var(--lv-now);
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--gw) * (1 + 0.5 * var(--lv)));
+    height: calc(var(--gh) * (1 + 0.5 * var(--lv)));
+    translate: -50% -50%;
+    rotate: var(--turn, 0deg);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 45%, transparent) 55%, transparent);
+    mix-blend-mode: screen;
+    opacity: calc(0.35 + 0.6 * var(--lv));
+    transition:
+      left 600ms var(--ease),
+      top 600ms var(--ease),
+      width 600ms var(--ease),
+      height 600ms var(--ease),
+      opacity 600ms var(--ease),
+      background 600ms var(--ease);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press__glow,
+    .press__shape {
+      transition: none;
+    }
+  }
+
+  /* A pattern just chosen: its card rises into place, once. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .is-live .press__card[data-enter] {
+      animation: press-rise var(--dur-enter) var(--ease-out) backwards;
+    }
+  }
+
+  @keyframes press-rise {
+    from {
+      translate: 0 1.25rem;
+    }
+  }
+
+  .press__legend {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+
+  .press__ramp {
+    flex: 0 1 12rem;
+    height: 0.5rem;
+    border-radius: var(--r-pill);
+    background: linear-gradient(90deg, rgb(40 90 255), rgb(47 211 255) 35%, rgb(255 225 77) 60%, rgb(255 138 61) 80%, rgb(255 59 59));
+  }
+
+  .press__note {
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+
+  .press__cards {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .press__card {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
+  }
+
+  .is-live .press__card:not([data-active]) {
+    display: none;
+  }
+
+  /* Without scripting: the first card, or the one a pattern link points to. */
+  :global(html:not(.js)) .press__card:not([data-active]):not(:target),
+  :global(html:not(.js)) .press__cards:has(.press__card:target) .press__card:not(:target) {
+    display: none;
+  }
+
+  /*
+    ... and the glows follow the card shown: slot n holds the levels of the nth pattern (and on the print, the
+    glow's place on the nth print; off the print the inline --x and --y win, so those two do nothing there).
+  */
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(1):target) .press__glow { --c: var(--c-0); --lv: var(--lv-0); --x: var(--x-0); --y: var(--y-0); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(2):target) .press__glow { --c: var(--c-1); --lv: var(--lv-1); --x: var(--x-1); --y: var(--y-1); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(3):target) .press__glow { --c: var(--c-2); --lv: var(--lv-2); --x: var(--x-2); --y: var(--y-2); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(4):target) .press__glow { --c: var(--c-3); --lv: var(--lv-3); --x: var(--x-3); --y: var(--y-3); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(5):target) .press__glow { --c: var(--c-4); --lv: var(--lv-4); --x: var(--x-4); --y: var(--y-4); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(6):target) .press__glow { --c: var(--c-5); --lv: var(--lv-5); --x: var(--x-5); --y: var(--y-5); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(7):target) .press__glow { --c: var(--c-6); --lv: var(--lv-6); --x: var(--x-6); --y: var(--y-6); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(8):target) .press__glow { --c: var(--c-7); --lv: var(--lv-7); --x: var(--x-7); --y: var(--y-7); }
+
+  /* ... the print shows the nth pattern's outline, and its glows are masked to it. */
+  :global(html:not(.js)) .press__grid:has(.press__card:target) .press__shape { opacity: 0; }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(1):target) .press__shape:nth-child(1) { opacity: 1; }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(2):target) .press__shape:nth-child(2) { opacity: 1; }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(3):target) .press__shape:nth-child(3) { opacity: 1; }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(4):target) .press__shape:nth-child(4) { opacity: 1; }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(5):target) .press__shape:nth-child(5) { opacity: 1; }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(6):target) .press__shape:nth-child(6) { opacity: 1; }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(7):target) .press__shape:nth-child(7) { opacity: 1; }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(8):target) .press__shape:nth-child(8) { opacity: 1; }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(1):target) .press__heat { --mask: var(--mask-0); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(2):target) .press__heat { --mask: var(--mask-1); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(3):target) .press__heat { --mask: var(--mask-2); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(4):target) .press__heat { --mask: var(--mask-3); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(5):target) .press__heat { --mask: var(--mask-4); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(6):target) .press__heat { --mask: var(--mask-5); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(7):target) .press__heat { --mask: var(--mask-6); }
+  :global(html:not(.js)) .press__grid:has(.press__card:nth-child(8):target) .press__heat { --mask: var(--mask-7); }
+
+  .press__card {
+    scroll-margin-top: calc(var(--header-h, 4rem) + var(--s-4));
+  }
+
+  .press__index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .press__arch {
+    color: var(--muted);
+    font-size: var(--t-small);
+    max-width: var(--measure);
+  }
+
+  .press__kicker {
+    color: var(--accent);
+    font-size: var(--t-label);
+    font-weight: var(--w-semibold);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+  }
+
+  .press__card-title {
+    margin-top: calc(var(--s-4) * -1);
+    color: var(--heading);
+    font-size: var(--t-h2);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--ls-heading);
+  }
+
+  .press__what {
+    font-size: var(--t-body-lg, var(--t-body));
+  }
+
+  .press__shift {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .press__shift div {
+    display: grid;
+    gap: var(--s-1);
+    padding-inline-start: var(--s-4);
+    border-inline-start: 2px solid rgb(255 138 61);
+  }
+
+  .press__shift div + div {
+    border-inline-start-color: rgb(47 211 255);
+  }
+
+  .press__shift dt,
+  .press__h {
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .press__block {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .press__tags,
+  .press__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .press__tags li {
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--r-pill);
+    background: var(--bg-sunk);
+    font-size: var(--t-small);
+  }
+
+  .press__pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-inline: var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    color: var(--text);
+    font-size: var(--t-small);
+    font-weight: var(--w-medium);
+    text-decoration: none;
+  }
+
+  .press__pill:hover {
+    border-color: var(--accent);
+  }
+
+  .press__more {
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .press__more summary {
+    color: var(--text);
+  }
+
+  .press__more ol {
+    display: grid;
+    gap: var(--s-1);
+    padding-inline-start: var(--s-5);
+    list-style: decimal;
+  }
+
+  .press__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  .press__safety {
+    font-size: var(--t-small);
+  }
+
+  /*
+    Phones: the pattern buttons take one row that scrolls sideways (the next one shows at the edge), and
+    the footprint is drawn a little smaller, so the card comes up sooner.
+  */
+  @media (width < 48rem) {
+    .press__switch {
+      flex-wrap: nowrap;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      padding-block: 2px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+
+    .press__btn {
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .press__figure {
+      width: min(100%, 17.5rem);
+      justify-self: center;
+    }
+  }
+
+  /* Where the phone dock shows, it carries Call and Request: the card's own pair is not drawn there. */
+  @media (width < 48rem) and (height >= 30rem) {
+    :global(body.has-dock) .press__actions {
+      display: none;
+    }
+  }
+</style>

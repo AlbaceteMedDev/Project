@@ -1,0 +1,232 @@
+---
+/**
+ * CareTrack. "Care, from a first look to surgery": diagnostics, then non-surgical care, then surgical
+ * care, as three stops on one line. Horizontal from 48rem, vertical below. Each stop carries the same
+ * marker as its KindTag (open ring, half ring, diamond), its name as a link to the group on the
+ * treatments page, the group's short description and how many services it holds. Order comes from
+ * the list itself; there are no numerals.
+ *
+ * Motion: the track sits in the first window, so it draws itself with the first frame, with no script:
+ * each marker grows into place and the line runs on to the next, one stop after another, all within
+ * 0.6s. The words never move.
+ *
+ * Props
+ *   level?   Heading level of the title: 2 (default) | 3. The stops sit one level lower.
+ *   class?
+ */
+import { getByGroup, groupMeta, type ServiceGroup } from '../../lib/services';
+import SectionHead from '../ui/SectionHead.astro';
+
+interface Props {
+  level?: 2 | 3;
+  class?: string;
+}
+
+const { level = 2, class: className } = Astro.props;
+const order: ServiceGroup[] = ['diagnostic', 'nonsurgical', 'surgical'];
+const stops = await Promise.all(order.map(async (group) => ({ group, meta: groupMeta[group], count: (await getByGroup(group)).length })));
+const Stop = `h${level + 1}` as 'h3' | 'h4';
+const noun = (group: ServiceGroup, n: number) => (group === 'diagnostic' ? (n === 1 ? 'test' : 'tests') : n === 1 ? 'treatment' : 'treatments');
+---
+
+<section class:list={['care-track', className]} aria-labelledby="care-track-title">
+  <SectionHead
+    id="care-track-title"
+    level={level}
+    title="Care, from a first look to surgery"
+    lead="Most foot and ankle problems are approached conservatively first. Your podiatrist will recommend what fits after an exam."
+  />
+  <ol class="care-track__list">
+    {
+      stops.map(({ group, meta, count }, k) => (
+        <li class="care-track__stop" data-kind={group} style={`--k:${k}`}>
+          <span class:list={['care-track__mark', `care-track__mark--${group}`]} aria-hidden="true" />
+          <Stop class="care-track__title">
+            <a href={`/treatments/#group-${group}`}>{meta.plural}</a>
+          </Stop>
+          <p class="care-track__text">{meta.blurb}</p>
+          <p class="care-track__count">
+            {count} {noun(group, count)}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .care-track {
+    display: grid;
+    gap: var(--s-7);
+  }
+
+  .care-track > :global(.section-head) {
+    margin-block-end: 0;
+  }
+
+  .care-track__list {
+    --mark: 1.5rem;
+
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .care-track__stop {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding-inline-start: calc(var(--mark) + var(--s-5));
+    padding-block-end: var(--s-7);
+  }
+
+  .care-track__stop:last-child {
+    padding-block-end: 0;
+  }
+
+  /* The line between stops: vertical on phones. */
+  .care-track__stop:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--mark) + var(--s-2));
+    bottom: var(--s-2);
+    left: calc(var(--mark) / 2 - 1px);
+    width: 2px;
+    border-radius: 1px;
+    background: var(--line-strong);
+  }
+
+  .care-track__mark {
+    position: absolute;
+    top: 0.55rem;
+    left: 0;
+    width: var(--mark);
+    height: var(--mark);
+    box-sizing: border-box;
+    border: 3px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .care-track__mark--nonsurgical {
+    background: linear-gradient(90deg, var(--accent) 50%, var(--bg) 50%);
+  }
+
+  .care-track__mark--surgical {
+    border-radius: 2px;
+    background: var(--accent);
+    rotate: 45deg;
+    scale: 0.85;
+  }
+
+  .care-track__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  /* A link outside a sentence is a target: at least 44px tall. */
+  .care-track__title a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .care-track__title a:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  .care-track__text {
+    max-width: 22em;
+    text-wrap: pretty;
+  }
+
+  .care-track__count {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  @media (width >= 48rem) {
+    .care-track__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+
+    .care-track__stop {
+      padding-block: calc(var(--mark) + var(--s-5)) 0;
+      padding-inline: 0 var(--s-5);
+    }
+
+    .care-track__mark {
+      top: 0;
+    }
+
+    /* The line between stops: horizontal from 48rem, from this mark to the next. */
+    .care-track__stop:not(:last-child)::after {
+      top: calc(var(--mark) / 2 - 1px);
+      right: calc(-1 * var(--gap));
+      bottom: auto;
+      left: calc(var(--mark) + var(--s-3));
+      width: auto;
+      height: 2px;
+    }
+  }
+
+  /* First paint: marker, line, marker, line, marker. Over 0.54s after the first frame. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .care-track__mark {
+      animation: care-mark 0.3s var(--ease-out) calc(var(--k, 0) * 0.12s) backwards;
+    }
+
+    .care-track__stop:not(:last-child)::after {
+      transform-origin: 0 0;
+      animation: care-line 0.24s var(--ease) calc(var(--k, 0) * 0.12s + 0.1s) backwards;
+    }
+  }
+
+  @keyframes care-mark {
+    from {
+      scale: 0;
+    }
+  }
+
+  /* The line runs down the page on a phone and across it from 48rem: --care-from is its start. */
+  @keyframes care-line {
+    from {
+      scale: var(--care-from, 1 0);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .care-track__list {
+      --care-from: 0 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .care-track__mark {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas;
+    }
+
+    .care-track__mark--nonsurgical {
+      background: linear-gradient(90deg, CanvasText 50%, Canvas 50%);
+    }
+
+    .care-track__mark--surgical {
+      background: CanvasText;
+    }
+
+    .care-track__stop:not(:last-child)::after {
+      background: CanvasText;
+    }
+  }
+</style>

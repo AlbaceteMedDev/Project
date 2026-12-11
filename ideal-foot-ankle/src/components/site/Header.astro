@@ -1,0 +1,442 @@
+---
+/**
+ * Header. The sticky bar at the top of every page: logo, primary links, search, Call (opens the call
+ * sheet), Request an appointment, and a Menu control where the links do not fit.
+ *
+ * Props
+ *   overStage?   The page opens with a dark stage that runs under the bar (the home hero). Default:
+ *                true on "/" only. While the top of that stage is on screen the bar is clear with
+ *                white text; once the page has moved it is the ordinary solid bar. The stage marks its
+ *                top edge with [data-stage-sentinel]. Without JavaScript the bar is always solid.
+ *
+ * The bar follows the colour scheme (white in light, near-black in dark), has a hairline under it and
+ * is exactly --header-h tall (64 to 76px).
+ *
+ * Widths (default text size)
+ *   62.5rem and up   logo, five links, search, Call, Request an appointment
+ *                    (under 74rem the Request label shows as "Request"; under 85rem the name logo
+ *                    sets on two lines)
+ *   45 to 62.5rem    logo, search, Call, Request an appointment, Menu
+ *   25 to 45rem      logo, search, Call, Menu
+ *   under 25rem      logo, Call, Menu (search is in the menu sheet)
+ * With the text size set to Large the links show from 100rem. Set to Larger they never show: the bar
+ * is at most 90rem wide and cannot hold them, so the Menu layout is kept at every width.
+ *
+ * In windows under 30rem tall (a phone on its side, 400% zoom) the bar scrolls away with the page.
+ * Without JavaScript the Menu control is a link to the footer navigation and Call is a link to /locations/.
+ */
+import Button from '../ui/Button.astro';
+import CallControl from '../ui/CallControl.astro';
+import Icon from '../ui/Icon.astro';
+import Logo from './Logo.astro';
+import { isCurrent, primaryNav } from './nav';
+
+interface Props {
+  overStage?: boolean;
+}
+
+const pathname = Astro.url.pathname;
+const { overStage = pathname === '/' } = Astro.props;
+---
+
+<header class="site-header" id="site-header" data-over-stage={overStage ? '' : undefined} data-noprint>
+  <div class="wrap site-header__bar">
+    <Logo />
+
+    <nav class="site-nav" aria-label="Primary">
+      <ul class="site-nav__list">
+        {
+          primaryNav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <button class="site-header__icon site-header__search js-only" type="button" data-search-open aria-label="Search" aria-haspopup="dialog">
+        <Icon name="search" size="1.375rem" />
+      </button>
+      <CallControl variant="secondary" size="sm" class="site-header__call" />
+      <Button href="/request-appointment/" variant="primary" size="sm" class="site-header__request">
+        <span>Request<span class="site-header__more"> an appointment</span></span>
+      </Button>
+      <a class="site-header__icon site-header__menu" href="#footer-nav" data-menu-open aria-label="Menu">
+        <Icon name="menu" size="1.5rem" />
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  // The bar stays clear only while the top edge of the stage is on screen.
+  const header = document.querySelector<HTMLElement>('.site-header[data-over-stage]');
+  if (header) {
+    const sentinel = document.querySelector('[data-stage-sentinel]');
+    if (sentinel && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        if (entry) header.toggleAttribute('data-over-stage', entry.isIntersecting);
+      }).observe(sentinel);
+    } else {
+      header.removeAttribute('data-over-stage');
+    }
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-header);
+    height: var(--header-h);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--heading);
+    transition:
+      background-color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  /*
+    Over the stage: clear, with the stage's own roles, so the links, the buttons and the focus ring read
+    as they do on any dark stage. The stage lays a shade under the bar that keeps this text at 4.5:1.
+    The colour scheme is left alone because the bar has no background of its own here. The list mirrors
+    `.stage` in tokens.css.
+  */
+  :global(html.js) .site-header[data-over-stage] {
+    --heading: var(--c-stage-text);
+    --text: var(--c-stage-text);
+    --muted: var(--c-stage-soft);
+    --line: var(--c-stage-line);
+    --line-strong: var(--c-stage-border);
+    --bg-sunk: var(--c-stage-3);
+    --link: var(--c-azure-300);
+    --accent: var(--c-azure-300);
+    --focus: var(--c-azure-300);
+    --btn-bg: var(--c-white);
+    --btn-fg: var(--c-ink);
+    --btn-hover-bg: var(--c-azure-300);
+    --btn-hover-fg: var(--c-ink);
+
+    border-bottom-color: transparent;
+    background: transparent;
+  }
+
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 100%;
+  }
+
+  .site-header :global(.logo) {
+    margin-inline-end: auto;
+  }
+
+  /* A logo file for every surface fills the bar but for 10px above and below it (44 to 56px). */
+  .site-header :global(.logo--plain) {
+    --logo-plain-h: calc(var(--header-h) - 1.25rem);
+  }
+
+  /* ---- links ---- */
+  .site-nav {
+    display: none;
+    margin-inline: clamp(1rem, -2.5rem + 5.6vw, 3.5rem) auto;
+  }
+
+  .site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, -2rem + 4.4vw, 2rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    border-radius: var(--r-xs);
+    background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 calc(100% - 0.5rem) / 0 2px;
+    color: var(--text);
+    font-size: var(--t-small);
+    font-weight: var(--w-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-size var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .site-nav a:hover,
+  .site-nav a[aria-current='page'] {
+    background-size: 100% 2px;
+    color: var(--heading);
+  }
+
+  /* ---- actions ---- */
+  .site-header__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--s-1);
+  }
+
+  .site-header__actions :global(.btn) {
+    white-space: nowrap;
+  }
+
+  .site-header__icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--target);
+    height: var(--target);
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--heading);
+    cursor: pointer;
+    transition:
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .site-header__icon:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .site-header__menu {
+    margin-inline-end: -0.625rem;
+  }
+
+  .site-header__search,
+  .site-header :global(.site-header__request) {
+    display: none;
+  }
+
+  /* Phones: the name logo sets on two lines so Call keeps its label. */
+  @media (width < 30rem) {
+    .site-header :global(.logo) {
+      --logo-text-max: min-content;
+      --logo-h: 2rem;
+    }
+
+    .site-header :global(.site-header__call) {
+      padding-inline: 0.875rem;
+    }
+  }
+
+  @media (width >= 25rem) {
+    :global(html.js) .site-header__search {
+      display: inline-grid;
+    }
+  }
+
+  @media (width >= 45rem) {
+    .site-header__actions {
+      gap: var(--s-2);
+    }
+
+    .site-header :global(.site-header__request) {
+      display: inline-flex;
+    }
+  }
+
+  @media (width >= 62.5rem) {
+    .site-nav {
+      display: block;
+    }
+
+    .site-header__menu {
+      display: none;
+    }
+
+    .site-header :global(.logo) {
+      margin-inline-end: 0;
+    }
+  }
+
+  /* Where the links have just come in, the bar is tight: a two-line name and a short Request label. */
+  @media (62.5rem <= width < 85rem) {
+    .site-header :global(.logo) {
+      --logo-text-max: min-content;
+    }
+  }
+
+  @media (62.5rem <= width < 74rem) {
+    .site-header__more {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* Large text: the bar holds less, so the links start later. */
+  @media (width < 100rem) {
+    :global(html[data-text='large']) .site-nav {
+      display: none;
+    }
+
+    :global(html[data-text='large']) .site-header__menu {
+      display: inline-grid;
+    }
+
+    :global(html[data-text='large']) .site-header :global(.logo) {
+      margin-inline-end: auto;
+    }
+  }
+
+  /* Larger text: five links never fit the bar, so the Menu layout is kept at every width. */
+  :global(html[data-text='larger']) .site-nav {
+    display: none;
+  }
+
+  :global(html[data-text='larger']) .site-header__menu {
+    display: inline-grid;
+  }
+
+  :global(html[data-text='larger']) .site-header :global(.logo) {
+    margin-inline-end: auto;
+  }
+
+  :global(html[data-text]) .site-header__more {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  @media (width < 56rem) {
+    :global(html[data-text]) .site-header :global(.site-header__request) {
+      display: none;
+    }
+  }
+
+  @media (width < 40rem) {
+    :global(html[data-text]) .site-header :global(.logo) {
+      --logo-text-max: min-content;
+      --logo-text-size: 1rem;
+    }
+  }
+
+  @media (width < 30rem) {
+    :global(html[data-text]) .site-header__search {
+      display: none;
+    }
+  }
+
+  /* Short windows: the bar scrolls with the page. base.css drops the matching scroll padding. */
+  @media (height < 30rem) {
+    .site-header {
+      position: relative;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .site-header {
+      border-bottom-color: CanvasText;
+    }
+
+    .site-nav a[aria-current='page'] {
+      text-decoration: underline;
+    }
+  }
+
+  /*
+    The current page's underline draws in from the left as the page opens. A strip in the bar's own
+    colour lies over the line and is drawn back off it; at rest the strip has no width. Plain CSS that
+    starts with the first frame and is over within 0.6s. The animation runs on the bar, as a number the
+    strip reads its width from: the links are not shown at every width, and an animation of their own
+    would start again each time they came back.
+  */
+  @property --nav-cover {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  /* In rem. A plain number, so that no tool can shorten its zero into something a browser refuses. */
+  @property --header-lift {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .site-header__bar:has(.site-nav a[aria-current='page']) {
+      animation: nav-draw 0.45s var(--ease-out) 0.1s backwards;
+    }
+
+    .site-nav a[aria-current='page'] {
+      position: relative;
+    }
+
+    .site-nav a[aria-current='page']::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: calc(0.5rem - 1px);
+      block-size: 4px;
+      background: var(--bg);
+      pointer-events: none;
+      transform-origin: 100% 50%;
+      scale: var(--nav-cover) 1;
+    }
+
+    /*
+      Once the page has scrolled a little the bar tightens: the header slides up by half a rem, taking
+      its lower edge and hairline with it, and its contents come back down by half as much, so they
+      stay centred in what still shows. Nothing is resized, so nothing on the page moves. Driven by the
+      scroll position, with no script; at the top of the page the bar is exactly as it rests. The lift
+      is a number the scroll position sets on the header and both `translate`s read: animating
+      `translate` itself would have the browser draw the bar on a surface of its own from the start,
+      and its edges would no longer match, pixel for pixel, a bar that never moves. None of it applies
+      while the bar lies clear over the home stage: there it is the baseline's bar, untouched.
+      Longhands, because the build folds `animation` and `animation-timeline` into a shorthand
+      browsers reject.
+    */
+    @supports (animation-timeline: scroll()) {
+      :global(html.js:not([data-fx='off'])) .site-header:not([data-over-stage]) {
+        animation-name: header-tighten;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 5rem;
+        translate: 0 calc(var(--header-lift) * 1rem);
+      }
+
+      :global(html.js:not([data-fx='off'])) .site-header:not([data-over-stage]) .site-header__bar {
+        translate: 0 calc(var(--header-lift) * -0.5rem);
+      }
+    }
+  }
+
+  @keyframes nav-draw {
+    from {
+      --nav-cover: 1;
+    }
+  }
+
+  @keyframes header-tighten {
+    to {
+      --header-lift: -0.5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .site-nav a[aria-current='page']::after {
+      display: none;
+    }
+  }
+</style>

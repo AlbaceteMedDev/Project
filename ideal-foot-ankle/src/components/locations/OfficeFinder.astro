@@ -1,0 +1,346 @@
+---
+/**
+ * OfficeFinder. "Which office is nearest?" on a dark stage. Two ways in:
+ *   - "Use my location": the browser is asked for a position only after this press. The position is
+ *     used on this device to measure three straight-line distances and is then dropped; it is never
+ *     sent anywhere or stored.
+ *   - Area quick-picks: the five neighbourhoods the site has a page for. With JavaScript they sort the
+ *     list in place (toggle buttons); without it they are links to the area pages, which list the
+ *     offices by distance.
+ * The list (DistanceList) starts in the practice's own order. After a choice the nearest office moves to
+ * the top and its number appears above the list as one white pill; the cards below the finder carry all
+ * three numbers, so the rows do not repeat them. Distances are labelled approximate. "Make this my
+ * office" on each row stores the choice through setOffice (see ./mine.ts). The urgent-care line sits
+ * beside the tool, as on every interactive tool.
+ *
+ * Props
+ *   id?        id of the stage, for links such as /locations/#find. Default "find".
+ *   title?     The h2. Default "Which office is nearest?"
+ */
+import { areas, offices, telHref } from '../../data/practice';
+import Button from '../ui/Button.astro';
+import SafetyNote from '../ui/SafetyNote.astro';
+import Stage from '../ui/Stage.astro';
+import DistanceList from './DistanceList.astro';
+import { DISTANCE_NOTE } from './distance';
+
+interface Props {
+  id?: string;
+  title?: string;
+}
+
+const { id = 'find', title = 'Which office is nearest?' } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<Stage id={id} aria-labelledby={titleId} class="finder-stage">
+  <ifa-office-finder class="finder">
+    <div class="finder__ask">
+      <h2 class="h2" id={titleId}>{title}</h2>
+      <p class="finder__lead">
+        Measure from where you are, or pick your neighbourhood. The nearest office moves to the top of the list, with its number.
+      </p>
+
+      <div class="finder__locate js-only" data-locate-block>
+        <Button variant="primary" icon="pin" data-locate>Use my location</Button>
+        <p class="finder__fine">
+          Your browser asks you first. The position is used on this device to measure the three distances, then dropped. Nothing is sent or stored.
+        </p>
+      </div>
+
+      <div class="finder__areas" role="group" aria-labelledby={`${id}-areas`}>
+        <p class="finder__areas-title" id={`${id}-areas`}>
+          <span class="js-only">Or pick your area</span><span class="no-js-only">Pick your area to see the offices nearest it</span>
+        </p>
+        <ul class="finder__picks" role="list">
+          {
+            areas.map((area) => (
+              <li>
+                <Button variant="secondary" size="sm" class="js-only" aria-pressed="false" data-area={area.id}>
+                  {area.name}
+                </Button>
+                <a class="btn btn--secondary btn--sm no-js-only" href={`/areas/${area.id}/`}>
+                  {area.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <SafetyNote urgentOnly class="finder__safety" />
+    </div>
+
+    <div class="finder__result">
+      <p class="finder__status" role="status" data-status>Listed in the practice's own order until you choose.</p>
+      {
+        offices.map((office) => (
+          <div class="finder__call" data-call-for={office.id} hidden>
+            <Button href={telHref(office.phone)} variant="primary" icon="phone" data-office={office.id} class="finder__num">
+              <span class="visually-hidden">Call {office.name} </span>{office.phone}
+            </Button>
+          </div>
+        ))
+      }
+      <DistanceList rows={offices.map((office) => ({ office, miles: null }))} phones={false} label="The three offices" />
+      <p class="finder__fine js-only">{DISTANCE_NOTE}</p>
+      <p class="finder__more js-only" data-area-more hidden>
+        <a href={`/areas/${areas[0].id}/`} data-area-link><span>More about the offices near <span data-area-name>{areas[0].name}</span></span></a>
+      </p>
+      <p class="finder__mine" data-mine-any hidden>
+        Your office on this device: <strong data-mine-name></strong>.
+      </p>
+    </div>
+  </ifa-office-finder>
+</Stage>
+
+<script>
+  import { areas } from '../../data/practice';
+  import { formatMiles, rankOffices } from './distance';
+
+  type Point = { lat: number; lng: number };
+
+  class OfficeFinder extends HTMLElement {
+    #list: HTMLOListElement | null = null;
+    #status: HTMLElement | null = null;
+    #locate: HTMLButtonElement | null = null;
+
+    connectedCallback(): void {
+      this.#list = this.querySelector('[data-dist]');
+      this.#status = this.querySelector('[data-status]');
+      this.#locate = this.querySelector('button[data-locate]');
+
+      if (!('geolocation' in navigator)) {
+        const block = this.querySelector<HTMLElement>('[data-locate-block]');
+        if (block) block.hidden = true;
+      }
+
+      this.#locate?.addEventListener('click', () => this.#useLocation());
+      for (const button of this.querySelectorAll<HTMLButtonElement>('button[data-area]')) {
+        button.addEventListener('click', () => this.#useArea(button));
+      }
+    }
+
+    #setPressed(active: HTMLButtonElement | null): void {
+      for (const button of this.querySelectorAll<HTMLButtonElement>('button[data-area]')) {
+        button.setAttribute('aria-pressed', String(button === active));
+      }
+    }
+
+    #say(text: string): void {
+      if (this.#status) this.#status.textContent = text;
+    }
+
+    /** The nearest office's number, as one pill above the list. */
+    #showCall(officeId: string): void {
+      for (const el of this.querySelectorAll<HTMLElement>('[data-call-for]')) el.hidden = el.dataset.callFor !== officeId;
+    }
+
+    #showAreaLink(area: (typeof areas)[number] | null): void {
+      const more = this.querySelector<HTMLElement>('[data-area-more]');
+      const link = this.querySelector<HTMLAnchorElement>('[data-area-link]');
+      const name = this.querySelector<HTMLElement>('[data-area-name]');
+      if (!more || !link || !name) return;
+      more.hidden = !area;
+      if (area) {
+        link.href = `/areas/${area.id}/`;
+        name.textContent = area.name;
+      }
+    }
+
+    /** Sort the rows nearest first and draw each line. Nothing about the point is kept. */
+    #rank(point: Point): ReturnType<typeof rankOffices> {
+      const ranked = rankOffices(point);
+      const list = this.#list;
+      if (!list) return ranked;
+      const max = Math.max(...ranked.map((r) => r.miles), 0.5);
+      // Move the existing rows, so a focused "Make this my office" keeps its focus where moveBefore exists.
+      const movable = list as HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
+      const move = (row: HTMLElement) => (movable.moveBefore ? movable.moveBefore(row, null) : list.append(row));
+      ranked.forEach(({ office, miles }, index) => {
+        const row = list.querySelector<HTMLElement>(`[data-office="${office.id}"]`);
+        if (!row) return;
+        row.style.setProperty('--d', (miles / max).toFixed(3));
+        row.dataset.miles = miles.toFixed(2);
+        row.classList.toggle('is-nearest', index === 0);
+        const text = row.querySelector('[data-miles-text]');
+        if (text) text.textContent = formatMiles(miles);
+        const tag = row.querySelector<HTMLElement>('[data-nearest-tag]');
+        if (tag) tag.hidden = index !== 0;
+        move(row);
+      });
+      return ranked;
+    }
+
+    #useArea(button: HTMLButtonElement): void {
+      const area = areas.find((a) => a.id === button.dataset.area);
+      if (!area) return;
+      this.#setPressed(button);
+      const [nearest] = this.#rank(area);
+      this.#showCall(nearest.office.id);
+      this.#showAreaLink(area);
+      this.#say(`Nearest to ${area.name}: ${nearest.office.name}, ${formatMiles(nearest.miles)} in a straight line.`);
+    }
+
+    #useLocation(): void {
+      const button = this.#locate;
+      if (!button || !('geolocation' in navigator)) return;
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      this.#say('Waiting for your browser to share your location.');
+      const done = () => {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+      };
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          done();
+          const [nearest] = this.#rank({ lat: position.coords.latitude, lng: position.coords.longitude });
+          this.#showCall(nearest.office.id);
+          this.#setPressed(null);
+          this.#showAreaLink(null);
+          this.#say(`Nearest to you: ${nearest.office.name}, ${formatMiles(nearest.miles)} in a straight line.`);
+        },
+        (error) => {
+          done();
+          this.#say(
+            error.code === error.PERMISSION_DENIED
+              ? 'Your location was not shared, so nothing was measured. Pick your area instead, or call any office.'
+              : 'Your location could not be found just now. Pick your area instead, or call any office.',
+          );
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+      );
+    }
+  }
+
+  if (!customElements.get('ifa-office-finder')) customElements.define('ifa-office-finder', OfficeFinder);
+</script>
+
+<style>
+  .finder {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+  }
+
+  @media (width >= 62rem) {
+    .finder {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+    }
+  }
+
+  .finder__ask {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+  }
+
+  .finder__lead {
+    color: var(--text);
+    font-size: var(--t-lead);
+    line-height: 1.45;
+  }
+
+  .finder__locate {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-2);
+    margin-block-start: var(--s-2);
+  }
+
+  .finder__locate[hidden] {
+    display: none;
+  }
+
+  .finder__fine {
+    color: var(--muted);
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+
+  .finder__areas {
+    display: grid;
+    gap: var(--s-2);
+    margin-block-start: var(--s-3);
+  }
+
+  .finder__areas-title {
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .finder__picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .finder__picks > li {
+    max-width: none;
+  }
+
+  .finder__ask :global(.finder__safety) {
+    margin-block-start: var(--s-3);
+  }
+
+  .finder__result {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    padding: clamp(1.25rem, 0.8rem + 1.6vw, 2.25rem);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
+  }
+
+  .finder__status {
+    min-height: 1.5em;
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+  }
+
+  .finder__call[hidden] {
+    display: none;
+  }
+
+  /* The office's name is in the status line just above, so the pill shows the number alone. */
+  .finder__call :global(.finder__num) {
+    font-size: var(--t-lead);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .finder__more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+
+  .finder__more[hidden],
+  .finder__mine[hidden] {
+    display: none;
+  }
+
+  .finder__mine {
+    color: var(--text);
+    font-size: var(--t-small);
+  }
+
+  @media (forced-colors: active) {
+    .finder__result {
+      border: 1px solid CanvasText;
+    }
+
+    /*
+      The chosen area is drawn with an outline, not by its fill alone. The stage keeps its dark colours,
+      so the outline is white: the system Highlight can be as dark as the stage in forced light themes.
+    */
+    .finder__picks :global(.btn[aria-pressed='true']) {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+</style>

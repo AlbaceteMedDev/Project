@@ -1,0 +1,126 @@
+---
+/**
+ * ServiceIndex. The index of care: every service in the given groups, each linking to its page. Wound
+ * care is never listed here (use the wound care hub).
+ *
+ * Props
+ *   groups?    ServiceGroup[]. Default: diagnostics, non-surgical care, surgical care, conditions.
+ *   variant?   'full' (default): one full-width section per group, its title, a short lead and story
+ *                cards; sections alternate between the page colour and the soft band, starting with
+ *                `startBand`. No picture appears twice across the groups.
+ *              'compact': titles only, as lists of links under each group's name (for menus, the
+ *                footer of a page, the finder).
+ *   startBand?  'page' (default) | 'soft'. The band of the first section ('full' only).
+ *   level?     Heading level of the group titles: 2 (default) | 3. Card titles sit one level lower.
+ *   enter?     'full' only. Each group's title is unveiled and its cards rise as the group comes into the
+ *              window (src/fx/fx.ts). Only where the whole index sits below the first screen.
+ *   class?
+ */
+import { getByGroup, groupMeta, servicePath, shortTitle, type ServiceGroup } from '../../lib/services';
+import KindTag from './KindTag.astro';
+import ServiceCards from './ServiceCards.astro';
+import SectionHead from '../ui/SectionHead.astro';
+
+interface Props {
+  groups?: ServiceGroup[];
+  variant?: 'full' | 'compact';
+  startBand?: 'page' | 'soft';
+  level?: 2 | 3;
+  enter?: boolean;
+  class?: string;
+}
+
+const { groups = ['diagnostic', 'nonsurgical', 'surgical', 'condition'], variant = 'full', startBand = 'page', level = 2, enter = false, class: className } = Astro.props;
+const shown = groups.filter((g) => g !== 'wound');
+const sections = [];
+for (const group of shown) {
+  const items = await getByGroup(group);
+  if (items.length === 0) continue;
+  sections.push({ group, meta: groupMeta[group], items });
+}
+const Heading = `h${level}` as 'h2' | 'h3';
+const cardLevel = (level + 1) as 3 | 4;
+---
+
+{
+  variant === 'full' ? (
+    sections.map(({ group, meta, items }, index) => (
+      <section
+        class:list={['section', 'svc-index', (index % 2 === 0) === (startBand === 'soft') && 'band-soft', className]}
+        id={`group-${group}`}
+        aria-labelledby={`group-${group}-title`}
+      >
+        <div class="wrap svc-index__inner">
+          <SectionHead id={`group-${group}-title`} level={level} title={meta.plural} lead={meta.blurb} fx={enter ? 'wipe' : undefined}>
+            <KindTag slot="aside" group={group} />
+          </SectionHead>
+          <ServiceCards services={items} level={cardLevel} enter={enter} />
+        </div>
+      </section>
+    ))
+  ) : (
+    <div class:list={['svc-compact', className]}>
+      {sections.map(({ group, meta, items }) => (
+        <section class="svc-compact__group" aria-labelledby={`compact-${group}-title`}>
+          <Heading class="svc-compact__title" id={`compact-${group}-title`}>
+            {meta.plural}
+          </Heading>
+          <ul class="svc-compact__list">
+            {items.map((s) => (
+              <li>
+                <a href={servicePath(s)}>{shortTitle(s)}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .svc-index__inner {
+    display: grid;
+    gap: var(--s-7);
+  }
+
+  .svc-index__inner > :global(.section-head) {
+    margin-block-end: 0;
+  }
+
+  .svc-compact {
+    display: grid;
+    gap: var(--s-7);
+  }
+
+  .svc-compact__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .svc-compact__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    column-gap: var(--gap);
+    margin: var(--s-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .svc-compact__list a {
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+    border-top: 1px solid var(--line);
+    color: var(--heading);
+    text-decoration: none;
+  }
+
+  .svc-compact__list a:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+</style>

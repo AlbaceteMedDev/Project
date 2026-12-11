@@ -1,0 +1,135 @@
+---
+/**
+ * DoctorsPlans. Two calm columns on the light grey band: the practice's doctors as a list of names with
+ * their degree, each linking to /doctors/; and the insurance plans the practice lists, as tags, with
+ * the confirm line and a link to the plan check on the new patients page. Names, degrees and plans
+ * come only from src/data/practice.ts. No portraits, no bios, no specialties.
+ *
+ * Props
+ *   id?   Prefix for the two heading ids. Default "people".
+ */
+import { doctors } from '../../data/practice';
+import InsuranceList from '../patients/InsuranceList.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'people' } = Astro.props;
+---
+
+<section class="section band-soft people" aria-labelledby={`${id}-doctors`} data-home-section="people">
+  <div class="wrap people__grid">
+    <div class="people__col">
+      <h2 class="h2 people__title" id={`${id}-doctors`} data-fx="wipe">Podiatrists at the practice.</h2>
+      <p class="people__lead">Each is a Doctor of Podiatric Medicine (DPM).</p>
+      <ul class="people__list" role="list" data-fx-group>
+        {
+          doctors.map((d) => (
+            <li data-fx="rise">
+              <a class="people__doctor" href="/doctors/">
+                <span>
+                  {d.name}, {d.degree}
+                </span>
+                <Icon name="arrow-right" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="people__col">
+      <h2 class="h2 people__title" id={`${id}-plans`} data-fx="wipe">Insurance plans the practice lists.</h2>
+      <InsuranceList variant="compact" labelledby={`${id}-plans`} />
+      <div class="people__check">
+        <Button href="/new-patients/#insurance" iconEnd="arrow-right">Check your plan</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .people__grid {
+    display: grid;
+    gap: var(--s-9) var(--s-9);
+  }
+
+  .people__col {
+    display: grid;
+    align-content: start;
+    gap: var(--s-5);
+    min-width: 0;
+  }
+
+  .people__title {
+    text-wrap: balance;
+  }
+
+  .people__lead {
+    color: var(--text);
+    font-size: var(--t-lead);
+  }
+
+  .people__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .people__doctor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: calc(var(--target) + var(--s-4));
+    padding-block: var(--s-3);
+    border-block-end: 1px solid var(--line);
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .people__list li:first-child .people__doctor {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .people__doctor :global(.icon) {
+    flex: none;
+    color: var(--muted);
+    transition:
+      translate var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .people__doctor:hover {
+    color: var(--link);
+  }
+
+  .people__doctor:hover :global(.icon) {
+    color: var(--link);
+  }
+
+  /* The arrow moves only for people who have not asked for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .people__doctor:hover :global(.icon) {
+      translate: 0.2em 0;
+    }
+  }
+
+  .people__check {
+    display: flex;
+  }
+
+  @media (width >= 62rem) {
+    .people__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

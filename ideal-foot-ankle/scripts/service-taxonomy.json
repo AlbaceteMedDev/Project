@@ -1,0 +1,613 @@
+{
+ "achilles-tendinitis": {
+  "title": "Achilles tendinitis",
+  "group": "condition",
+  "order": 90,
+  "source": "current-site",
+  "zones": [
+   "achilles",
+   "heel"
+  ],
+  "related": [
+   "shockwave-therapy",
+   "laser-therapy",
+   "tenex",
+   "prp-injections",
+   "diagnostic-ultrasound",
+   "custom-orthotics"
+  ]
+ },
+ "amniotic-injections": {
+  "title": "Amniotic injections",
+  "group": "nonsurgical",
+  "order": 340,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "plantar-fasciitis",
+   "tendon-injuries",
+   "arthritis"
+  ]
+ },
+ "ankle-arthroscopy": {
+  "title": "Ankle arthroscopy",
+  "group": "surgical",
+  "order": 250,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "ankle-sprains",
+   "arthritis",
+   "sports-injuries"
+  ]
+ },
+ "ankle-sprains": {
+  "title": "Ankle sprains",
+  "group": "condition",
+  "order": 80,
+  "source": "current-site",
+  "zones": [
+   "ankle"
+  ],
+  "related": [
+   "digital-x-ray",
+   "diagnostic-ultrasound",
+   "kinesiology-taping",
+   "laser-therapy",
+   "ankle-arthroscopy"
+  ]
+ },
+ "arterial-wounds": {
+  "title": "Arterial wounds of the foot",
+  "shortTitle": "Arterial wounds",
+  "group": "wound",
+  "order": 430,
+  "source": "planned",
+  "zones": [
+   "toes",
+   "heel",
+   "skin"
+  ],
+  "related": [
+   "wound-care",
+   "diabetic-foot-ulcers",
+   "venous-ulcers",
+   "diabetic-foot-care",
+   "skin-infections"
+  ]
+ },
+ "arthritis": {
+  "title": "Arthritis of the foot and ankle",
+  "shortTitle": "Arthritis",
+  "group": "condition",
+  "order": 120,
+  "source": "current-site",
+  "zones": [
+   "big-toe-joint",
+   "ankle",
+   "top"
+  ],
+  "related": [
+   "custom-orthotics",
+   "laser-therapy",
+   "kinesiology-taping",
+   "digital-x-ray",
+   "ankle-arthroscopy"
+  ]
+ },
+ "athletes-foot": {
+  "title": "Athlete's foot",
+  "group": "condition",
+  "order": 180,
+  "source": "legacy-domain",
+  "zones": [
+   "skin",
+   "toes"
+  ],
+  "related": []
+ },
+ "bunion-surgery": {
+  "title": "Minimally invasive bunion surgery",
+  "shortTitle": "Bunion surgery",
+  "group": "surgical",
+  "order": 210,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "bunions"
+  ]
+ },
+ "bunions": {
+  "title": "Bunions",
+  "group": "condition",
+  "order": 40,
+  "source": "current-site",
+  "zones": [
+   "big-toe-joint"
+  ],
+  "related": [
+   "bunion-surgery",
+   "custom-orthotics",
+   "kinesiology-taping",
+   "digital-x-ray"
+  ]
+ },
+ "custom-orthotics": {
+  "title": "Custom orthotics",
+  "group": "nonsurgical",
+  "order": 310,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "flat-feet-high-arches",
+   "plantar-fasciitis",
+   "heel-pain",
+   "bunions",
+   "mortons-neuroma",
+   "arthritis"
+  ]
+ },
+ "diabetic-foot-care": {
+  "title": "Diabetic foot care",
+  "group": "condition",
+  "order": 150,
+  "source": "current-site",
+  "zones": [
+   "skin",
+   "toenails"
+  ],
+  "related": [
+   "vitamin-b12-injections",
+   "custom-orthotics",
+   "ingrown-toenail-removal"
+  ]
+ },
+ "diabetic-foot-ulcers": {
+  "title": "Diabetic foot ulcers",
+  "group": "wound",
+  "order": 410,
+  "source": "planned",
+  "zones": [
+   "ball",
+   "toes",
+   "heel",
+   "skin"
+  ],
+  "related": [
+   "wound-care",
+   "diabetic-foot-care",
+   "custom-orthotics",
+   "digital-x-ray",
+   "skin-infections",
+   "arterial-wounds"
+  ]
+ },
+ "diagnostic-ultrasound": {
+  "title": "Diagnostic ultrasound",
+  "shortTitle": "Ultrasound",
+  "group": "diagnostic",
+  "order": 370,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "tendon-injuries",
+   "plantar-fasciitis",
+   "mortons-neuroma",
+   "achilles-tendinitis",
+   "sports-injuries"
+  ]
+ },
+ "digital-x-ray": {
+  "title": "Digital X-ray",
+  "group": "diagnostic",
+  "order": 360,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "fractures",
+   "bunions",
+   "heel-spurs",
+   "arthritis",
+   "ankle-sprains"
+  ]
+ },
+ "flat-feet-high-arches": {
+  "title": "Flat feet and high arches",
+  "shortTitle": "Flat feet & high arches",
+  "group": "condition",
+  "order": 110,
+  "source": "current-site",
+  "zones": [
+   "arch"
+  ],
+  "related": [
+   "custom-orthotics",
+   "kinesiology-taping",
+   "digital-x-ray"
+  ]
+ },
+ "fractures": {
+  "title": "Foot and ankle fractures",
+  "shortTitle": "Fractures",
+  "group": "condition",
+  "order": 140,
+  "source": "current-site",
+  "zones": [
+   "toes",
+   "ball",
+   "top",
+   "ankle"
+  ],
+  "related": [
+   "digital-x-ray"
+  ]
+ },
+ "fungal-nails": {
+  "title": "Fungal nails",
+  "group": "condition",
+  "order": 70,
+  "source": "current-site",
+  "zones": [
+   "toenails"
+  ],
+  "related": [
+   "laser-fungal-nail-treatment"
+  ]
+ },
+ "hammertoe-surgery": {
+  "title": "Hammertoe surgery",
+  "group": "surgical",
+  "order": 220,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "hammertoes"
+  ]
+ },
+ "hammertoes": {
+  "title": "Hammertoes",
+  "group": "condition",
+  "order": 50,
+  "source": "current-site",
+  "zones": [
+   "toes"
+  ],
+  "related": [
+   "hammertoe-surgery",
+   "kinesiology-taping",
+   "custom-orthotics",
+   "digital-x-ray"
+  ]
+ },
+ "heel-pain": {
+  "title": "Heel pain",
+  "group": "condition",
+  "order": 10,
+  "source": "current-site",
+  "zones": [
+   "heel"
+  ],
+  "related": [
+   "shockwave-therapy",
+   "custom-orthotics",
+   "laser-therapy",
+   "digital-x-ray",
+   "diagnostic-ultrasound",
+   "heel-spur-surgery"
+  ]
+ },
+ "heel-spur-surgery": {
+  "title": "Heel spur surgery",
+  "group": "surgical",
+  "order": 230,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "heel-spurs",
+   "heel-pain"
+  ]
+ },
+ "heel-spurs": {
+  "title": "Heel spurs",
+  "group": "condition",
+  "order": 30,
+  "source": "current-site",
+  "zones": [
+   "heel"
+  ],
+  "related": [
+   "digital-x-ray",
+   "shockwave-therapy",
+   "custom-orthotics",
+   "heel-spur-surgery"
+  ]
+ },
+ "ingrown-toenail-removal": {
+  "title": "Ingrown toenail removal",
+  "group": "surgical",
+  "order": 260,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "ingrown-toenails",
+   "diabetic-foot-care"
+  ]
+ },
+ "ingrown-toenails": {
+  "title": "Ingrown toenails",
+  "group": "condition",
+  "order": 60,
+  "source": "current-site",
+  "zones": [
+   "toenails"
+  ],
+  "related": [
+   "ingrown-toenail-removal"
+  ]
+ },
+ "kinesiology-taping": {
+  "title": "Kinesiology taping",
+  "group": "nonsurgical",
+  "order": 320,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "flat-feet-high-arches",
+   "bunions",
+   "hammertoes",
+   "arthritis",
+   "ankle-sprains",
+   "sports-injuries"
+  ]
+ },
+ "laser-fungal-nail-treatment": {
+  "title": "Laser treatment for fungal nails",
+  "shortTitle": "Fungal nail laser",
+  "group": "nonsurgical",
+  "order": 300,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "fungal-nails"
+  ]
+ },
+ "laser-therapy": {
+  "title": "Class IV laser therapy",
+  "shortTitle": "Laser therapy",
+  "group": "nonsurgical",
+  "order": 290,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "achilles-tendinitis",
+   "plantar-fasciitis",
+   "tendon-injuries",
+   "ankle-sprains",
+   "arthritis"
+  ]
+ },
+ "mortons-neuroma": {
+  "title": "Morton's neuroma",
+  "group": "condition",
+  "order": 100,
+  "source": "current-site",
+  "zones": [
+   "ball",
+   "toes"
+  ],
+  "related": [
+   "custom-orthotics",
+   "diagnostic-ultrasound"
+  ]
+ },
+ "plantar-fasciitis-surgery": {
+  "title": "Plantar fasciitis surgery",
+  "group": "surgical",
+  "order": 240,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "plantar-fasciitis",
+   "heel-pain"
+  ]
+ },
+ "plantar-fasciitis": {
+  "title": "Plantar fasciitis",
+  "group": "condition",
+  "order": 20,
+  "source": "current-site",
+  "zones": [
+   "heel",
+   "arch"
+  ],
+  "related": [
+   "shockwave-therapy",
+   "laser-therapy",
+   "custom-orthotics",
+   "kinesiology-taping",
+   "prp-injections",
+   "tenex",
+   "plantar-fasciitis-surgery"
+  ]
+ },
+ "plantar-warts": {
+  "title": "Plantar warts",
+  "group": "condition",
+  "order": 170,
+  "source": "legacy-domain",
+  "zones": [
+   "skin",
+   "ball",
+   "heel"
+  ],
+  "related": []
+ },
+ "pressure-injuries": {
+  "title": "Pressure injuries of the heel and foot",
+  "shortTitle": "Pressure injuries",
+  "group": "wound",
+  "order": 420,
+  "source": "planned",
+  "zones": [
+   "heel",
+   "ankle",
+   "skin"
+  ],
+  "related": [
+   "wound-care",
+   "diabetic-foot-ulcers",
+   "arterial-wounds",
+   "skin-infections",
+   "digital-x-ray"
+  ]
+ },
+ "prp-injections": {
+  "title": "PRP injections",
+  "group": "nonsurgical",
+  "order": 330,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "tendon-injuries",
+   "plantar-fasciitis",
+   "achilles-tendinitis",
+   "sports-injuries"
+  ]
+ },
+ "shockwave-therapy": {
+  "title": "Shockwave therapy (EPAT)",
+  "shortTitle": "Shockwave therapy",
+  "group": "nonsurgical",
+  "order": 280,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "plantar-fasciitis",
+   "heel-pain",
+   "achilles-tendinitis"
+  ]
+ },
+ "skin-infections": {
+  "title": "Skin infections of the foot",
+  "shortTitle": "Skin infections",
+  "group": "condition",
+  "order": 160,
+  "source": "current-site",
+  "zones": [
+   "skin"
+  ],
+  "related": []
+ },
+ "sports-injuries": {
+  "title": "Sports injuries",
+  "group": "condition",
+  "order": 130,
+  "source": "current-site",
+  "zones": [
+   "ankle",
+   "achilles",
+   "ball",
+   "top"
+  ],
+  "related": [
+   "digital-x-ray",
+   "diagnostic-ultrasound",
+   "kinesiology-taping",
+   "shockwave-therapy",
+   "laser-therapy",
+   "prp-injections",
+   "ankle-arthroscopy"
+  ]
+ },
+ "stiff-big-toe-joint": {
+  "title": "Stiff big toe joint",
+  "group": "condition",
+  "order": 190,
+  "source": "legacy-domain",
+  "zones": [
+   "big-toe-joint"
+  ],
+  "related": [
+   "custom-orthotics",
+   "digital-x-ray"
+  ]
+ },
+ "tendon-injuries": {
+  "title": "Tendon injuries",
+  "group": "condition",
+  "order": 200,
+  "source": "legacy-domain",
+  "zones": [
+   "achilles",
+   "ankle",
+   "arch",
+   "top"
+  ],
+  "related": [
+   "tenex",
+   "diagnostic-ultrasound",
+   "prp-injections",
+   "shockwave-therapy",
+   "laser-therapy",
+   "kinesiology-taping"
+  ]
+ },
+ "tenex": {
+  "title": "Tenex tendon procedure",
+  "shortTitle": "Tenex",
+  "group": "surgical",
+  "order": 270,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "achilles-tendinitis",
+   "plantar-fasciitis",
+   "tendon-injuries"
+  ]
+ },
+ "venous-ulcers": {
+  "title": "Venous ulcers near the ankle",
+  "shortTitle": "Venous ulcers",
+  "group": "wound",
+  "order": 440,
+  "source": "planned",
+  "zones": [
+   "ankle",
+   "skin"
+  ],
+  "related": [
+   "wound-care",
+   "arterial-wounds",
+   "skin-infections"
+  ]
+ },
+ "vitamin-b12-injections": {
+  "title": "Vitamin B12 injections",
+  "shortTitle": "B12 injections",
+  "group": "nonsurgical",
+  "order": 350,
+  "source": "current-site",
+  "zones": [],
+  "related": [
+   "diabetic-foot-care"
+  ]
+ },
+ "wound-care": {
+  "title": "Wound care",
+  "group": "wound",
+  "order": 400,
+  "source": "planned",
+  "zones": [
+   "skin"
+  ],
+  "related": [
+   "diabetic-foot-ulcers",
+   "pressure-injuries",
+   "arterial-wounds",
+   "venous-ulcers",
+   "diabetic-foot-care",
+   "skin-infections",
+   "digital-x-ray"
+  ]
+ }
+}

@@ -1,0 +1,49 @@
+---
+/**
+ * Stage. A full-width dark section: dark in both colour schemes, with every colour role remapped,
+ * so buttons, links, tags and focus rings placed on it need no second set of styles. A picture, a
+ * film or a canvas can sit behind the words; a scrim in the stage colour then lies between the two,
+ * and under the words it never drops below 72%, which keeps white and secondary text above 4.5:1
+ * on any frame (checked in src/styles/contrast.mjs).
+ *
+ * Props
+ *   tone?    'stage' (default, true dark) | 'stage-2' (one step lighter: a panel beside a stage)
+ *   bleed?   The content fills the stage from edge to edge with no padding; the caller lays it out.
+ *            Default false: the content sits in the page column with section padding.
+ *   scrim?   How the scrim lies over the media. Ignored without media.
+ *            'start' (default)  wide screens: full strength under a text column at the start edge
+ *                               (the content is held to 44rem), fading to nothing beyond it;
+ *                               narrow screens: over the whole stage
+ *            'bottom'           the content sits at the foot of the stage on its own scrim, which
+ *                               fades out above it
+ *            'full'             over the whole stage
+ *   as?      'section' (default) | 'div' | 'header' | 'footer' | 'aside'
+ *   class?   Set --stage-min on it (or in style) to give the stage a minimum height.
+ *   Other attributes pass through (id, aria-labelledby, style).
+ *
+ * Slots
+ *   media     Behind the words: a Media or Lifestyle with `fill`, a <video>, a <canvas>. Decorative
+ *             media takes alt="" or aria-hidden.
+ *   default   The words and controls, in front.
+ */
+interface Props {
+  tone?: 'stage' | 'stage-2';
+  bleed?: boolean;
+  scrim?: 'start' | 'bottom' | 'full';
+  as?: 'section' | 'div' | 'header' | 'footer' | 'aside';
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const { tone = 'stage', bleed = false, scrim = 'start', as: Element = 'section', class: className, ...rest } = Astro.props;
+const hasMedia = Astro.slots.has('media');
+---
+
+<Element
+  class:list={['stage', tone === 'stage-2' && 'stage--2', 'stage-band', hasMedia && `stage-band--scrim-${scrim}`, bleed && 'stage-band--bleed', className]}
+  {...rest}
+>
+  {hasMedia && <div class="stage-band__media"><slot name="media" /></div>}
+  {hasMedia && scrim !== 'bottom' && <div class="stage-band__scrim" aria-hidden="true" />}
+  <div class="stage-band__content">{bleed ? <slot /> : <div class="wrap stage-band__column"><slot /></div>}</div>
+</Element>
