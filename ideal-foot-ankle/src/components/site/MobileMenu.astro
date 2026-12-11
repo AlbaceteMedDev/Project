@@ -155,6 +155,10 @@ const pathname = Astro.url.pathname;
     min-height: var(--header-h);
   }
 
+  .menu__top :global(.logo--tile) {
+    --logo-tile-h: calc(var(--header-h) - 1rem);
+  }
+
   .menu__top :global(.logo) {
     --logo-h: 2rem;
   }

@@ -13,7 +13,7 @@ it up in the header, the menu and the footer.
 | --- | --- |
 | `logo.svg` | Preferred. The logo as a vector file. |
 | `logo.png` | Used when there is no `logo.svg`. Transparent background, at least 800px wide. |
-| `logo-on-dark.svg` or `logo-on-dark.png` | Optional. A version the practice already has for dark backgrounds. |
+| `logo-on-dark.svg` or `logo-on-dark.png` | Optional beside a main file: a version the practice already has for dark backgrounds. On its own: a logo drawn on its own dark background, shown as a tile everywhere (see below). |
 
 Rules
 
@@ -24,6 +24,11 @@ Rules
 - On a dark surface (the footer, the header in the dark colour scheme, the header over the home
   stage) the logo sits on a white rounded plate. If an on-dark file exists it is shown there instead,
   without a plate.
+- Only a `logo-on-dark` file, no `logo` file: the logo was supplied on its own dark background. It is
+  shown whole, as it is, on every surface: a square-cornered tile with no plate, set a little taller
+  than a plain logo because its height includes its own margin (48 to 60px in the bar, 72px in the
+  footer). The current file is the one the practice supplied: 326 x 134 px, gold on #131C1A. An SVG or
+  a larger PNG would be sharper and is the next file to ask for.
 - The component that draws the logo is `src/components/site/Logo.astro`. It is the only place that
   reads these files. Its `height` prop sets the height in CSS pixels (40 in the header and the menu,
   44 in the footer).
