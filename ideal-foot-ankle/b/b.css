@@ -457,10 +457,6 @@ kbd { font: 500 .8rem/1 var(--sans); padding: 4px 6px; border-radius: 6px; borde
   .zone-btn { padding: 11px 16px; }
   .zone-panel { grid-area: 2 / 3; padding: 28px 30px; }
 }
-@media (min-width: 1200px) and (max-height: 766px) { /* the foot is at its smallest here, so the plate gives up 34px of padding to end on a 720px screen */
-  .foot-stage { gap: 10px; padding-block: 10px; }
-  .foot-stage::before { padding-bottom: 8px; }
-}
 @media (max-width: 720px) {
   .finder { padding-block: 56px 64px; scroll-margin-top: -68px; }
   .finder-head { margin-bottom: 20px; }
@@ -476,19 +472,10 @@ kbd { font: 500 .8rem/1 var(--sans); padding: 4px 6px; border-radius: 6px; borde
   .foot { grid-area: 2 / 1; }
   .zone-list { grid-area: 2 / 2; gap: 0; }
   .gait { grid-area: 3 / 1 / auto / -1; }
-  .foot-cap { grid-area: 4 / 1 / auto / -1; place-self: start center; max-width: none; }
+  .foot-cap { grid-area: 4 / 1 / auto / -1; justify-self: center; max-width: none; }
   .finder .zone-panel { grid-row: 5; padding-top: 22px; }
-  .cap-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* first sentence only under the foot; the rest is still read aloud */
-  .foot-stage::before { content: attr(data-lead); grid-area: 4 / 1 / auto / -1; visibility: hidden; font-size: .92rem; } /* an unseen copy of the longest first sentence holds the caption's row, so Skin and Bones leave the answer where it is */
+  .cap-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* one line under the foot; still read aloud */
 }
-
-/* Miniature of the same foot (window.__foot.glyph in b.js): a gold dot and halo on one area, or the whole sole tinted (.all).
-   Everything it draws is inside its box; a link that carries it may set another width and height (ratio 44:92). */
-.fglyph { display: block; width: 44px; height: 92px; }
-.fglyph .g-sole { fill: #E3E8DF; stroke: currentColor; stroke-width: 11; stroke-linejoin: round; paint-order: stroke; } /* stroke under the fill: one clean outline, about 1px */
-.fglyph .g-halo { fill: var(--gold-lt); opacity: .55; }
-.fglyph .g-dot { fill: var(--gold); stroke: #fff; stroke-width: 6; }
-.fglyph.all .g-sole { fill: var(--gold-lt); stroke: var(--gold); }
 
 /* X-ray glass. In the drawing: dark film and a second copy of the bones (.xbones, never .bones), clipped to a circle
    that b.js moves. Over it: an aria-hidden ring the same size, moved by transform (a small box, so little is redrawn).
@@ -659,10 +646,6 @@ kbd { font: 500 .8rem/1 var(--sans); padding: 4px 6px; border-radius: 6px; borde
 .off-btn .dist { color: var(--gold-ink); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: .95rem; }
 .off-btn .addr { grid-column: 1 / -1; color: var(--ink-2); }
 .off-btn[aria-pressed="true"] { padding-left: 16px; box-shadow: inset 3px 0 0 var(--gold); }
-@media (max-width: 349px) { /* too narrow for name and tag side by side (the tag's longest word was pushed past the screen edge) */
-  .off-btn { grid-template-columns: minmax(0, 1fr); }
-  .off-btn .tag { text-align: left; }
-}
 .off-links { display: flex; flex-wrap: wrap; gap: 0 22px; padding: 0 0 12px; }
 .off-btn[aria-pressed="true"] ~ .off-links { padding-left: 16px; }
 .off-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration-thickness: 1px; text-underline-offset: 5px; font-weight: 600; font-size: 1rem; }

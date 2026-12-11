@@ -286,12 +286,11 @@ const finder = (function finder() {
   const dot = svg.querySelector('.cop-dot'), copPath = svg.querySelector('.cop-path');
   const CAP = {
     skin: 'Sole of the right foot. <span class="cap-x">The big toe is on the inner side.</span> <span class="cap-lens">' + (fineHover ? 'Move the magnifying glass to see the bones underneath.' : 'The glass shows the bones under the area you choose.') + '</span>',
-    bones: 'The foot has 26 bones: 7 tarsal bones in the heel, ankle and midfoot, 5 long metatarsals and 14 in the toes, plus two small sesamoids under the big toe. <span class="cap-x">The gold band is the plantar fascia, the ligament behind most heel pain.</span>',
+    bones: 'The foot has 26 bones: 7 tarsal bones in the heel, ankle and midfoot, 5 long metatarsals and 14 in the toes, plus two small sesamoids under the big toe. The gold band is the plantar fascia, the ligament behind most heel pain.',
     stand: 'Standing still, your weight rests on the heel and the ball of the foot. The inner arch carries almost none.',
   };
   let view = 'skin', mode = 'stand', phase = 0, playing = !reduceMotion, raf = 0, last = 0;
-  stage.dataset.sizer = CAP.bones.replace(/<.+?>/g, ''); // the plate reserves room for its longest caption, so views do not resize it
-  stage.dataset.lead = CAP.bones.split(' <')[0]; // phones show first sentences only: this is the longest of them
+  stage.dataset.sizer = CAP.bones; // the plate reserves room for its longest caption, so views do not resize it
   const bell = (t, c, w) => Math.exp(-((t - c) * (t - c)) / (2 * w * w));
   const PERIOD = 3600, STANCE = .62; // stance is about 60% of a walking step; slowed down to follow
   function walkLoads(t) {
@@ -356,8 +355,8 @@ const finder = (function finder() {
   views.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
   gait.addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
   playBtn.addEventListener('click', () => setPlaying(!playing));
-  phaseIn.addEventListener('input', () => { const v = phaseIn.value / 100; if (playing) setPlaying(false); phase = v; paint(); }); // read first: pausing repaints the slider at the old phase
-  new IntersectionObserver(([en]) => { lensSeen(en.isIntersecting); cancelAnimationFrame(raf); if (en.isIntersecting && view === 'pressure' && mode === 'walk' && playing) { last = 0; raf = requestAnimationFrame(tick); } }).observe(foot); // cancel first: never two loops, so Pause always stops it
+  phaseIn.addEventListener('input', () => { if (playing) setPlaying(false); phase = phaseIn.value / 100; paint(); });
+  new IntersectionObserver(([en]) => { lensSeen(en.isIntersecting); if (!en.isIntersecting) cancelAnimationFrame(raf); else if (view === 'pressure' && mode === 'walk' && playing) { last = 0; raf = requestAnimationFrame(tick); } }).observe(foot);
   if (reduceMotion) setPlaying(false);
 
   /* X-ray glass: a ring that shows the bones under the skin. It follows a mouse over the foot and rides to the chosen
@@ -409,10 +408,10 @@ const finder = (function finder() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && foot.hasAttribute('data-lens')) { quiet = true; foot.removeAttribute('data-lens'); } });
   lensPlace(lx, ly); cap.innerHTML = CAP.skin;
 
-  /* Arrival. The first time the whole sole is in clear view the foot takes one step, heel to toe: the Pressure view's own
-     layers shown through the skin for 1.6s (#foot[data-step]), each spot swelling as the load passes it (.hot[data-load]).
-     Never again on that visit, and not at all with reduced motion. Then the spots pulse twice (as on every later arrival,
-     until an area is chosen) and the compass turns once. stepped: 0 not yet, 1 stepping, 2 done. */
+  /* Arrival. The first time most of the foot is on screen it takes one step, heel to toe: the Pressure view's own layers
+     shown through the skin for 1.6s (#foot[data-step]), each spot swelling as the load passes it (.hot[data-load]). Never
+     again on that visit, and not at all with reduced motion. Then the spots pulse twice (as on every later arrival, until
+     an area is chosen) and the compass turns once. stepped: 0 not yet, 1 stepping, 2 done. */
   const hots = $$('.hot', foot), TREAD = { achilles: 0, heel: .1, ankle: .28, arch: .38, ball: .66, bunion: .76, toes: .84, nails: .92 }; // how far into the step the load is when each spot answers
   let chosen = false, ratio = 0, stepped = reduceMotion ? 2 : 0, step0 = 0, stepRaf = 0, stepT = 0;
   const pulse = () => { if (stepped > 1 && ratio >= .4 && !chosen) foot.dataset.pulse = ''; else delete foot.dataset.pulse; };
@@ -432,23 +431,13 @@ const finder = (function finder() {
     if (stepped < 2) { stepped = 2; pulse(); }
   }
   const stepStop = () => { if (stepped === 1) stepEnd(); };
-  // The clear part of the screen: from under the header to the dock (phones) or the end of the screen
-  const clear = () => { const bar = $('.top'), dock = $('.dock'); return [bar ? bar.getBoundingClientRect().bottom : 0, dock && getComputedStyle(dock).position === 'fixed' ? dock.getBoundingClientRect().top : innerHeight]; };
-  /* The step starts once the sole, from the tip of the big toe (y 60 in the drawing) to the end of the heel (465), is all
-     in the clear, so the heel strike is never under the dock or off the screen. A foot too tall for that starts at 60% in view. */
-  function arrive() {
-    if (stepped) return removeEventListener('scroll', arrive);
-    if (!ratio) return;
-    const r = foot.getBoundingClientRect(), k = r.height / VB[3], a = r.top + (60 - VB[1]) * k, b = r.top + (465 - VB[1]) * k, [top, end] = clear();
-    if (b - a > end - top ? ratio < .6 : a < top || b > end) return;
-    stepped = 1; step0 = performance.now(); foot.dataset.step = 1; if (ptr) lensFree(); // the glass waits at its resting place
-    stepRaf = requestAnimationFrame(stepFrame); stepT = setTimeout(stepStop, 2500); // the timer ends it even if frames stop coming
-  }
-  if (!stepped) addEventListener('scroll', arrive, { passive: true }); // only until the step has been taken or ruled out
   new IntersectionObserver(([en]) => {
     ratio = en.intersectionRatio;
     if (ratio >= .4) root.dataset.seen = '';
-    if (en.isIntersecting) arrive(); else stepStop();
+    if (!stepped && ratio >= .6) {
+      stepped = 1; step0 = performance.now(); foot.dataset.step = 1; if (ptr) lensFree(); // the glass waits at its resting place
+      stepRaf = requestAnimationFrame(stepFrame); stepT = setTimeout(stepStop, 2500); // the timer ends it even if frames stop coming
+    } else if (!en.isIntersecting) stepStop();
     pulse();
   }, { threshold: [0, .4, .6] }).observe(foot);
   // Using the finder ends the step at once, and so does leaving the tab: nothing is ever left half-way
@@ -473,13 +462,13 @@ const finder = (function finder() {
      (phones) or the plate (wider) just under the header first. Then scroll only as far as the answer's title
      needs to clear the dock, and never so far that the chosen spot slips under the header. */
   function land(far) {
-    const h = panel.querySelector('h3'); if (!h) return;
-    const [top, end] = clear(), floor = end - 10;
+    const h = panel.querySelector('h3'), bar = $('.top'), dock = $('.dock'); if (!h) return;
+    const top = bar ? bar.getBoundingClientRect().bottom : 0;
+    const floor = (dock && getComputedStyle(dock).position === 'fixed' ? dock.getBoundingClientRect().top : innerHeight) - 10;
     const spot = (foot.querySelector('[aria-pressed="true"]') || foot).getBoundingClientRect();
     // the title's resting place, from the panel's own box (the new answer is still fading in)
     const tTop = panel.getBoundingClientRect().top + parseFloat(getComputedStyle(panel).paddingTop), tEnd = tTop + h.offsetHeight;
     let dy = far ? views.getBoundingClientRect().top - top - (innerWidth > 720 ? 62 : 10) : 0;
-    if (far && innerWidth > 720) { const s = stage.getBoundingClientRect(); dy += Math.max(0, Math.min(s.top - dy - top - 8, s.bottom - dy - end + 4)); } // closer to the header, as near as 8px, if the plate would otherwise end below the screen
     if (tEnd - dy > floor) dy = Math.max(dy, Math.min(tEnd - floor, spot.top - top - 8));
     else if (tTop - dy < top + 12) dy = tTop - top - 12;
     if (Math.abs(dy) > 2) scrollBy({ top: dy, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -489,9 +478,6 @@ const finder = (function finder() {
     ptr = null; setZone(id); land(true);
     const h = panel.querySelector('h3'); if (focus && h) h.focus({ preventScroll: true });
   }
-  /* A miniature of this drawing for links elsewhere on the page: a gold dot with a halo on the area, or the whole sole
-     tinted (class "all") for the area with no single spot. Returns markup with no ids; styled by .fglyph in b.css. */
-  const glyph = id => { const p = POS[id]; return `<svg class="fglyph${p ? '' : ' all'}" viewBox="12 24 236 494" aria-hidden="true" focusable="false">${toeEl('g-sole')}<path class="g-sole" d="${SOLE}"/>${p ? `<circle class="g-halo" cx="${p[0]}" cy="${p[1]}" r="46"/><circle class="g-dot" cx="${p[0]}" cy="${p[1]}" r="22"/>` : ''}</svg>`; };
   // A tap on the foot that misses every spot picks the nearest one within about 40px; further away it does nothing
   function nearest(e) {
     const r = foot.getBoundingClientRect(), k = r.width / VB[2]; let best = 40, id;
@@ -506,7 +492,7 @@ const finder = (function finder() {
   const near = on => e => { const b = e.target.closest && e.target.closest('.zone-btn, .hot'); if (b) $$(`.zone-btn[data-zone="${b.dataset.zone}"], .hot[data-zone="${b.dataset.zone}"]`, root).forEach(x => x.toggleAttribute('data-near', on)); };
   ['pointerover', 'focusin'].forEach(t => root.addEventListener(t, near(true)));
   ['pointerout', 'focusout'].forEach(t => root.addEventListener(t, near(false)));
-  return { setZone, setView, setMode, show, glyph };
+  return { setZone, setView, setMode, show };
 })();
 window.__setZone = finder.setZone;
 window.__foot = finder;
