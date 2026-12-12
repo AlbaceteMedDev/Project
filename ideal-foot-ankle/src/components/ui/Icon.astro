@@ -1,0 +1,33 @@
+---
+/**
+ * Icon. A stroke icon that takes the text colour and scales with the font size.
+ *
+ * Props
+ *   name    IconName (see ./icons.ts): phone, arrow-right, arrow-down, arrow-up-right, chevron-right,
+ *           chevron-down, close, search, menu, pin, directions, check, plus, minus, info, alert, print,
+ *           calendar, external, sun, moon, text
+ *   size?   CSS length for width and height. Default 1.15em.
+ *   label?  Accessible name. Without it the icon is decorative (aria-hidden).
+ *   class?
+ */
+import { icons, type IconName } from './icons';
+
+interface Props {
+  name: IconName;
+  size?: string;
+  label?: string;
+  class?: string;
+}
+
+const { name, size, label, class: className } = Astro.props;
+---
+
+<svg
+  class:list={['icon', className]}
+  viewBox="0 0 24 24"
+  style={size ? `width:${size};height:${size}` : undefined}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"><path d={icons[name]}></path></svg
+>

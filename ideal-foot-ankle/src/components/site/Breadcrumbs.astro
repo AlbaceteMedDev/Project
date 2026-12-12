@@ -1,0 +1,27 @@
+---
+/**
+ * Site breadcrumbs: the ui/Breadcrumbs trail inside the page column, placed by the layout between the
+ * header and <main>. Props: items ({ label; href?: string }[]).
+ */
+import Trail from '../ui/Breadcrumbs.astro';
+
+interface Props {
+  items: { label: string; href?: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="wrap site-crumbs"><Trail items={items} /></div>
+
+<style>
+  .site-crumbs {
+    padding-block-start: var(--s-4);
+  }
+
+  @media (width < 48rem) {
+    .site-crumbs {
+      padding-block-start: var(--s-3);
+    }
+  }
+</style>

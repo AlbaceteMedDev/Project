@@ -1,0 +1,18 @@
+---
+/**
+ * NumberedList. Steps: each number in a small disc, the discs joined by a line. Put <li> elements in
+ * the slot; each li can hold a heading and paragraphs.
+ *
+ * Props
+ *   start?   First number. Default 1.
+ *   class?
+ */
+interface Props {
+  start?: number;
+  class?: string;
+}
+
+const { start = 1, class: className } = Astro.props;
+---
+
+<ol class:list={['numbered', className]} start={start} style={start !== 1 ? `--numbered-start:${start - 1}` : undefined}><slot /></ol>

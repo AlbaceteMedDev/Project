@@ -1,0 +1,156 @@
+---
+/**
+ * ReadUp. "Read up before your visit.": four story cards, two conditions and two treatments. Each card
+ * is one link: a picture, the category, the title, one line and "Read more". The line is the service's
+ * first "at a glance" fact, word for word, so it is short and never cut off.
+ *
+ * Pictures: the service's first card picture from service-media.ts (pictureFor). Where that is one of
+ * the shared renders, the card shows the service's diagram crop instead, marked "Diagram, not to
+ * scale." Order (D diagram, L lifestyle): D L L D. Columns: one, two from 40rem, four from 64rem; never
+ * three, so a diagram never sits above a diagram.
+ *
+ * Props
+ *   id?   id of the section heading. Default "read-title".
+ */
+import '../../styles/explain.css';
+import { getEntry } from 'astro:content';
+import { servicePath } from '../../lib/services';
+import { pictureFor } from '../services/service-media';
+import { categoryOf } from '../services/service-helpers';
+import SectionHead from '../ui/SectionHead.astro';
+import StoryCard from '../ui/StoryCard.astro';
+import { D, L, artOf, picAttrs, type HomePicture } from './pictures';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'read-title' } = Astro.props;
+
+const slugs = ['plantar-fasciitis', 'ankle-sprains', 'laser-therapy', 'kinesiology-taping'] as const;
+const sizes = '(min-width: 90rem) 320px, (min-width: 64rem) 22vw, (min-width: 40rem) 45vw, 100vw';
+
+const cards = await Promise.all(
+  slugs.map(async (slug, i) => {
+    const s = await getEntry('services', slug);
+    if (!s) throw new Error(`ReadUp: the ${slug} service entry is missing`);
+    const ref = pictureFor(slug);
+    const pic: HomePicture = ref.kind === 'lifestyle' ? L(ref.id) : D(slug);
+    const first = s.data.atAGlance[0] ?? s.data.summary;
+    return {
+      href: servicePath(s),
+      category: categoryOf(s.data.group),
+      title: s.data.title,
+      text: /[.!?]$/.test(first) ? first : `${first}.`,
+      pic,
+      art: pic.kind === 'diagram' ? artOf(slug, `home-read-${i}`) : undefined,
+    };
+  }),
+);
+---
+
+<section class="section read" aria-labelledby={id} data-home-section="read-up">
+  <div class="wrap">
+    <SectionHead title="Read up before your visit." id={id} lead="Two common conditions and two treatments, each in plain language." fx="wipe" />
+    <ul class="read__grid" role="list" data-pic-grid="read-up" data-fx-group>
+      {
+        cards.map((c) => (
+          <li class="read__item" {...picAttrs(c.pic)} data-fx="rise">
+            {c.pic.kind === 'lifestyle' ? (
+              <StoryCard as="div" href={c.href} category={c.category} title={c.title} text={c.text} lifestyle={c.pic.id} sizes={sizes} fx />
+            ) : (
+              <StoryCard as="div" href={c.href} category={c.category} title={c.title} text={c.text} art={c.art} fx />
+            )}
+            {c.art && <p class="fine read__note">Diagram, not to scale.</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .read__grid {
+    display: grid;
+    gap: var(--s-8) var(--gap);
+    margin: var(--s-7) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /*
+    Phones: the list becomes a row that scrolls sideways, one item and the edge of the next in view,
+    so the section stays about one screen tall. Every item is still a link in reading order.
+  */
+  @media (width < 40rem) {
+    .read__grid {
+      position: relative;
+      grid-auto-flow: column;
+      grid-auto-columns: 84%;
+      grid-template-columns: none;
+      gap: var(--s-4);
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      padding-block-end: var(--s-3);
+      overflow-x: auto;
+      /* The items rise no further than the room under them, so the row never scrolls up and down. */
+      --fx-rise: var(--s-3);
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+    }
+
+    .read__item {
+      scroll-snap-align: start;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .read__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .read__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .read__item {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+
+  /* The line is short by design: show all of it, never a clipped third line. */
+  .read__item :global(.story__text) {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
+
+  .read__note {
+    max-width: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .read__grid {
+      --zoom: 1.03;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-scheme='light'])) .read__item :global(.story__media) {
+      outline: 1px solid var(--line);
+      outline-offset: -1px;
+    }
+  }
+
+  :global(html[data-scheme='dark']) .read__item :global(.story__media) {
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+</style>

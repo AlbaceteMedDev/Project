@@ -1,0 +1,840 @@
+---
+/**
+ * Explainer. The diagram at the top of a service page: what happens inside (conditions), how it works
+ * (treatments) or what it shows (tests). A switch flips between the two states (healthy and the
+ * condition, or before and during a treatment); numbered markers on the diagram match the notes beside
+ * it. With scripting and motion the diagram is drawn in the first state; once most of its drawing is on
+ * screen (or the drawing fills half the window) it is scanned in, left to right behind a beam, and then
+ * moves to the second state, so the change plays out once. With reduced motion it simply shows the
+ * second state, as it does when the reader arrives below it (an anchor, a restored scroll position).
+ * Both lists of notes share one box, so the switch never changes the height of the page.
+ *
+ * The first window never waits. The short script that follows the drawing in the markup runs as the page
+ * is parsed and marks the figure one of two ways. data-wait: the drawing is wholly below the first
+ * window; it starts unseen and is scanned in when the reader scrolls to it. data-first: some of the
+ * drawing is in the first window; the stylesheet alone passes the beam over it as the page appears, in
+ * about half a second, and no script is waited for. A figure with neither mark is simply whole.
+ *
+ * Motion (all of it once, none with reduced motion; the rules are at the end of this file and in
+ * explain.css). The scan: the beam crosses, the drawing appears behind it, and each numbered marker,
+ * key and leader settles as the beam passes it. A change of state: light spreads from where the problem
+ * sits, the shapes nearest it change first, the old words leave and the new ones arrive (by a wipe or by
+ * size, never dimmed), and the notes beside the drawing rise into place line by line. Pointing at a
+ * marker lights its note, and pointing at a note lights its marker.
+ *
+ * Narrow containers (under 34rem) get a compact crop drawn for phones: labels become lettered keys
+ * listed under the picture, and markers that would touch are pushed apart with a leader to their spot.
+ * The crop is fitted to the art around the markers (compactFrame in src/explain/render.ts) and spans the
+ * stage from edge to edge, through its padding; the markers stay inside the padding.
+ *
+ * Without the script there is no switch: both lists of notes show, each under its state's name, and
+ * the diagram shows the second state, so the first list carries no marker numbers.
+ *
+ * Props
+ *   slug   The service slug; the scene comes from src/explain/scenes.
+ *   id?    Element id. Default `xp-<slug>`.
+ */
+import '../../styles/explain.css';
+import { sceneFor } from '../../explain';
+import { DIAGRAM_NOTE, eyebrow, partsList, pointsOf, sceneSvg, spotIn } from '../../explain/render';
+import type { XState } from '../../explain/types';
+import { problemAt } from '../services/teach';
+
+interface Props {
+  slug: string;
+  id?: string;
+}
+
+const { slug, id = `xp-${slug}` } = Astro.props;
+const scene = sceneFor(slug);
+if (!scene) throw new Error(`Explainer: no scene for "${slug}".`);
+const states: XState[] = ['a', 'b'];
+const svg = sceneSvg(scene, { uid: id, variant: 'feature' });
+const compact = sceneSvg(scene, { uid: `${id}-c`, variant: 'compact' });
+const keys = partsList(scene);
+/* Where the problem sits (teach.ts): the light that marks a change of state spreads from here. */
+const problem = problemAt(scene);
+const spot = (variant: 'feature' | 'compact') => {
+  const at = spotIn(scene, variant, problem);
+  return `--ig-x:${at.x}%;--ig-y:${at.y}%`;
+};
+---
+
+<ifa-explain>
+  <figure class="xp xp--feature stage-panel" id={id} data-state="b" data-kind={scene.kind} data-ig={problem.join(' ')} aria-labelledby={`${id}-cap`} data-fx-light>
+    <div class="xp__bar">
+      <p class="xp__eyebrow" id={`${id}-cap`}>{eyebrow[scene.kind]}</p>
+      <div class="xp__switch js-only" role="group" aria-label="Show">
+        {
+          states.map((s) => (
+            <button type="button" class="xp__opt" data-set={s} aria-pressed={s === 'b' ? 'true' : 'false'} aria-controls={id}>
+              {scene.states[s]}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <div class="xp__body">
+      <div class="xp__art">
+        <div class="xp__wide" style={spot('feature')}><Fragment set:html={svg} /><span class="xp__ig" aria-hidden="true"><i></i></span></div>
+        <div class="xp__tall" style={spot('compact')}><Fragment set:html={compact} /><span class="xp__ig" aria-hidden="true"><i></i></span></div>
+        {/* Runs as the page is parsed, before the drawing is painted: marks the figure data-wait when the drawing on show is wholly below the first window, data-first when some of it is inside. */}
+        <script is:inline>
+          (function (art) {
+            var fig = art && art.closest('.xp');
+            if (!fig) return;
+            for (var i = 0; i < art.children.length; i += 1) {
+              var box = art.children[i].getBoundingClientRect();
+              if (box.height > 0) {
+                fig.setAttribute(box.top >= window.innerHeight ? 'data-wait' : 'data-first', '');
+                return;
+              }
+            }
+          })(document.currentScript.parentElement);
+        </script>
+        {
+          keys.length > 0 && (
+            <ol class="xp__parts" aria-label="Parts named on the diagram">
+              {keys.map((k) => (
+                <li data-only={k.state}>
+                  <span class="xp__key" aria-hidden="true">
+                    {k.key}
+                  </span>
+                  {k.text}
+                </li>
+              ))}
+            </ol>
+          )
+        }
+      </div>
+      <div class="xp__notes">
+        {
+          states.map((s) => (
+            <div class="xp__state" data-for={s}>
+              <p class="xp__state-name">{scene.states[s]}</p>
+              <ol class="xp__points">
+                {pointsOf(scene, s).map((p) => (
+                  <li data-n={p.n} style={`--n:${p.n}`}>
+                    <span class="xp__n" aria-hidden="true">
+                      {p.n}
+                    </span>
+                    {p.text}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <figcaption class="xp__foot">
+      <span>{DIAGRAM_NOTE}</span>
+      <span>View: {scene.viewName}.</span>
+      <details class="xp__sources disclose">
+        <summary>Sources ({scene.sources.length})</summary>
+        <ul>{scene.sources.map((s) => <li>{s}</li>)}</ul>
+      </details>
+    </figcaption>
+  </figure>
+</ifa-explain>
+
+<script>
+  /* True while entrances may play: motion allowed, and the page's effects have not been switched off. */
+  const fxOn = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.fx !== 'off';
+
+  class IfaExplain extends HTMLElement {
+    connectedCallback() {
+      const fig = this.querySelector<HTMLElement>('.xp');
+      if (!fig || fig.dataset.live) return;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Where the diagram plays, it starts in state a. The state goes on before data-live, so no style is
+      // ever worked out with data-live and no state (which draws state b) and nothing starts to fade.
+      if (!still && 'IntersectionObserver' in window) fig.dataset.state = 'a';
+      fig.dataset.live = 'true';
+      const buttons = [...fig.querySelectorAll<HTMLButtonElement>('[data-set]')];
+      const notes = fig.querySelector<HTMLElement>('.xp__notes');
+      let touched = false;
+      const set = (state: string) => {
+        fig.dataset.state = state;
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.set === state));
+      };
+      /**
+       * A change the reader watches (the play-through, or a press): the stylesheet plays it while
+       * data-switched is on the figure, and the mark comes off again once the change has been drawn, so
+       * nothing plays a second time when the window later swaps the wide drawing for the tall one.
+       */
+      let drawn = 0;
+      const change = (state: string) => {
+        if (fig.dataset.state !== state) {
+          fig.toggleAttribute('data-switched', true);
+          window.clearTimeout(drawn);
+          drawn = window.setTimeout(() => fig.removeAttribute('data-switched'), 1800);
+        }
+        set(state);
+      };
+      for (const b of buttons)
+        b.addEventListener('click', () => {
+          // The notes are announced only after a press, never while the diagram plays on its own.
+          if (!touched) notes?.setAttribute('aria-live', 'polite');
+          touched = true;
+          change(b.dataset.set!);
+        });
+      this.pair(fig);
+      if (still || !('IntersectionObserver' in window)) {
+        fig.toggleAttribute('data-inview', true);
+        return;
+      }
+      /** The entrance is over, or was never due: the diagram is simply there (data-past). */
+      const rest = () => {
+        fig.toggleAttribute('data-past', true);
+        fig.toggleAttribute('data-inview', true);
+      };
+      // The stylesheet already draws state a until data-live is set, so this changes nothing on screen.
+      set('a');
+      /** Is the drawing still to be scanned in (data-wait, set while the page was parsed; see the markup)? */
+      const waits = fig.hasAttribute('data-wait');
+      const frames = [...fig.querySelectorAll<HTMLElement>('.xp__wide, .xp__tall')];
+      // A page opened at an anchor shows its reader some other place first: nothing plays here, and
+      // the diagram is simply there in its second state.
+      if (window.location.hash.length > 1) {
+        rest();
+        set('b');
+        return;
+      }
+      // A drawing in the first window had the beam passed over it by the stylesheet as the page
+      // appeared. Once that is over the figure is marked, so it is not drawn again if the window later
+      // swaps the wide drawing for the tall one.
+      if (!waits) window.setTimeout(() => fig.toggleAttribute('data-past', true), 700);
+      // Start when most of the diagram shows, or when it fills half the window (a tall one on a phone).
+      // The watched area reaches far above the window, so a drawing the reader never saw is noticed
+      // there too: a scroll position was restored, or a jump carried the reader past it. Then nothing
+      // plays.
+      const io = new IntersectionObserver(
+        () => {
+          // Of the two drawings only the one this width uses has a box.
+          const box = frames.map((frame) => frame.getBoundingClientRect()).find((rect) => rect.height > 0);
+          if (!box) return;
+          if (box.bottom <= 0) {
+            io.disconnect();
+            rest();
+            if (!touched) set('b');
+            return;
+          }
+          const whole = fig.getBoundingClientRect();
+          const showing = Math.min(whole.bottom, window.innerHeight) - Math.max(whole.top, 0);
+          if (showing < whole.height * 0.45 && showing < window.innerHeight * 0.5) return;
+          io.disconnect();
+          const lively = fxOn();
+          const scanned = waits && lively;
+          if (lively) this.spread(fig);
+          fig.toggleAttribute('data-inview', true);
+          if (waits && !lively) fig.toggleAttribute('data-past', true);
+          // With the scan-in, the first state holds for a beat after the beam leaves the drawing. By
+          // then every part of the entrance has been drawn, and the figure is marked as at rest.
+          const time = getComputedStyle(fig).getPropertyValue('--dur-scan').trim();
+          const scan = (parseFloat(time) || 1.25) * (time.endsWith('ms') ? 1 : 1000);
+          window.setTimeout(
+            () => {
+              rest();
+              if (!touched) change('b');
+            },
+            scanned ? scan + 650 : 900,
+          );
+        },
+        // Steps of a twentieth of each box's height, so the moment enough of it shows is not missed.
+        { rootMargin: '100000px 0px 0px 0px', threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+      );
+      io.observe(fig);
+      for (const frame of frames) io.observe(frame);
+      // Reached by keyboard before it was seen (a press of Tab can stop on its switch while most of it
+      // is still below the window): it is shown whole at once, in its second state, and nothing plays.
+      fig.addEventListener(
+        'focusin',
+        () => {
+          if (!waits) fig.toggleAttribute('data-past', true);
+          if (fig.hasAttribute('data-inview')) return;
+          io.disconnect();
+          rest();
+          if (!touched) set('b');
+        },
+        { once: true },
+      );
+    }
+
+    /**
+     * How far each shape that changes with the state sits from the problem, as --ig (0 beside it, 1 at
+     * the far corner of the view). The stylesheet delays each shape's change by it, so the change
+     * spreads outward from the problem. Measured once, on the drawing on show.
+     */
+    private spread(fig: HTMLElement) {
+      const [px, py] = (fig.dataset.ig ?? '').split(' ').map(Number);
+      if (!Number.isFinite(px) || !Number.isFinite(py)) return;
+      for (const svg of fig.querySelectorAll<SVGSVGElement>('.xp-svg')) {
+        if (svg.getClientRects().length === 0) continue;
+        const view = svg.viewBox.baseVal;
+        const far = Math.hypot(view.width, view.height) || 1;
+        for (const el of svg.querySelectorAll<SVGGraphicsElement>('.x-art :is(.only-a, .only-b)')) {
+          try {
+            const box = el.getBBox();
+            const d = Math.hypot(box.x + box.width / 2 - px, box.y + box.height / 2 - py) / far;
+            el.style.setProperty('--ig', String(Math.round(Math.min(1, d * 1.6) * 100) / 100));
+          } catch {
+            // A shape that is not drawn has no box; it changes with no delay.
+          }
+        }
+      }
+    }
+
+    /** Pointing at a numbered marker lights its note, and the other way round (data-hot on the figure). */
+    private pair(fig: HTMLElement) {
+      const numberAt = (target: EventTarget | null) => (target instanceof Element ? target.closest<HTMLElement | SVGElement>('.x-mark[data-n], .xp__points > li[data-n]')?.dataset.n : undefined);
+      fig.addEventListener('pointerover', (event) => {
+        const n = numberAt(event.target);
+        if (n) fig.dataset.hot = n;
+        else delete fig.dataset.hot;
+      });
+      fig.addEventListener('pointerleave', () => delete fig.dataset.hot);
+    }
+  }
+  if (!customElements.get('ifa-explain')) customElements.define('ifa-explain', IfaExplain);
+</script>
+
+<style>
+  ifa-explain {
+    display: block;
+  }
+
+  .xp--feature {
+    --xp-pad: clamp(1rem, 2.5vw, 1.75rem);
+    margin: 0;
+    padding: var(--xp-pad);
+    border-radius: var(--r-tile);
+    background: var(--c-stage);
+    color: var(--c-stage-soft);
+  }
+
+  .xp__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: 1rem;
+  }
+
+  .xp__eyebrow {
+    margin: 0;
+    color: var(--c-azure-300);
+    font-size: var(--t-small);
+    font-weight: var(--w-bold, 700);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .xp__switch {
+    display: inline-flex;
+    padding: 0.25rem;
+    border: 1px solid var(--c-stage-line);
+    border-radius: 999px;
+    background: var(--c-stage-2);
+  }
+
+  .xp__opt {
+    min-block-size: 2.75rem;
+    padding: 0.4rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--c-stage-soft);
+    font: inherit;
+    font-size: var(--t-small);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .xp__opt[aria-pressed='true'] {
+    background: var(--c-stage-text);
+    color: var(--c-ink);
+  }
+
+  .xp__opt:focus-visible {
+    outline: 2px solid var(--c-azure-300);
+    outline-offset: 2px;
+  }
+
+  .xp__body {
+    display: grid;
+    gap: 1.25rem 2rem;
+  }
+
+  .xp__art {
+    container: xpart / inline-size;
+    min-width: 0;
+  }
+
+  /* Wide containers draw the full view with text labels; narrow ones the compact crop with keys. */
+  .xp__tall,
+  .xp__parts {
+    display: none;
+  }
+
+  @container xpart (width < 34rem) {
+    .xp__wide {
+      display: none;
+    }
+    .xp__tall,
+    .xp__parts {
+      display: block;
+    }
+    /* The phone picture runs through the stage's padding to its edges; its art fades out where it is cut. */
+    .xp__tall {
+      margin-inline: calc(-1 * var(--xp-pad));
+    }
+    /*
+      Cut edges, guide lines and the frames of magnified insets keep their wide-view weight (1.5px on
+      screen) instead of thinning to a hairline with the smaller drawing.
+    */
+    .xp__tall :global(.x-cut) {
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  .xp__parts {
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+    columns: 2 9rem;
+    column-gap: 1.25rem;
+    color: var(--c-stage-soft);
+    font-size: var(--t-small);
+  }
+
+  .xp__parts li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding-block: 0.15rem;
+    break-inside: avoid;
+  }
+
+  /*
+    A key drawn in the other state only stays in the list, in the quieter text colour with a dashed ring,
+    so the list never changes height and every line still reads at 4.5:1.
+  */
+  .xp[data-switched] .xp__parts li {
+    transition: color 0.3s ease;
+  }
+
+  .xp[data-state='a'] .xp__parts [data-only='b'],
+  .xp[data-state='b'] .xp__parts [data-only='a'] {
+    color: var(--c-stage-mute);
+  }
+
+  .xp[data-state='a'] .xp__parts [data-only='b'] .xp__key,
+  .xp[data-state='b'] .xp__parts [data-only='a'] .xp__key {
+    border-style: dashed;
+    border-color: var(--c-stage-mute);
+    color: var(--c-stage-mute);
+  }
+
+  .xp__key {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border: 1.5px solid var(--c-stage-text);
+    border-radius: 50%;
+    color: var(--c-stage-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /*
+    Wide view: numbered markers are drawn at 20 units in a view scaled to 1100 units wide, so on screen
+    they measure 20 * (art width) / 1100 px. Between 34rem and the full width they stay at 1.
+  */
+
+  /*
+    Compact view: markers and keys are drawn for a 280px picture (a 13px marker radius there), the picture
+    on a 320px phone. The picture is the container plus the stage's padding (2rem on a phone), so on wider
+    pictures each band scales them down by about 280 / (widest picture in the band), and the radius stays
+    between about 12 and 14.5px.
+  */
+  @container xpart (width < 34rem) {
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 0.5;
+    }
+  }
+  @container xpart (width < 30rem) {
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 0.57;
+    }
+  }
+  @container xpart (width < 26rem) {
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 0.65;
+    }
+  }
+  @container xpart (width < 23rem) {
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 0.75;
+    }
+  }
+  @container xpart (width < 20rem) {
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 0.86;
+    }
+  }
+  @container xpart (width < 17.5rem) {
+    .xp__tall :global(:is(.x-mark, .x-key)) {
+      --mk: 1;
+    }
+  }
+
+  .xp__state-name {
+    margin: 0 0 0.6rem;
+    color: var(--c-stage-text);
+    font-weight: 700;
+  }
+
+  /*
+    With the script both lists share one grid cell and only one is visible, so the box keeps the height of
+    the longer list and the page does not move when the state changes. Before the script starts (with
+    motion) the first list shows, as the diagram does.
+  */
+  :global(html.js) .xp__notes {
+    display: grid;
+  }
+
+  :global(html.js) .xp__state {
+    grid-area: 1 / 1;
+  }
+
+  .xp[data-live][data-state='a'] .xp__state[data-for='b'],
+  .xp[data-live][data-state='b'] .xp__state[data-for='a'] {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .xp:not([data-live]) .xp__state[data-for='b'] {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .xp:not([data-live]) .xp__state[data-for='a'] {
+      visibility: hidden;
+    }
+  }
+
+  /* Without the script both lists show, one under the other; the diagram shows only the second state. */
+  :global(html:not(.js)) .xp__state + .xp__state {
+    margin-block-start: 1.25rem;
+  }
+
+  :global(html:not(.js)) .xp__state[data-for='a'] .xp__n {
+    display: none;
+  }
+
+  :global(html:not(.js)) .xp__state[data-for='a'] .xp__points li {
+    grid-template-columns: 1fr;
+  }
+
+  .xp__points {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .xp__points li {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    color: var(--c-stage-bright);
+    line-height: 1.55;
+  }
+
+  .xp__n {
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 50%;
+    background: var(--c-stage-text);
+    color: var(--c-ink);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .xp__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-block-start: 1.25rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--c-stage-line);
+    color: var(--c-stage-mute);
+    font-size: var(--t-small);
+  }
+
+  .xp__sources summary {
+    min-height: 2.75rem;
+    color: var(--c-azure-300);
+  }
+
+  .xp__sources ul {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.1rem;
+  }
+
+  /* Phones: the switch spans the bar as two equal segments, and long state names wrap inside them. */
+  @media (width < 40rem) {
+    .xp__switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      inline-size: 100%;
+      border-radius: 1.4rem;
+    }
+
+    .xp__opt {
+      padding-inline: 0.6rem;
+      border-radius: 1.15rem;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .xp__body {
+      grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr);
+      align-items: center;
+    }
+  }
+</style>
+
+
+<style is:global>
+  /*
+    Motion on the top diagram, beyond the scan itself (explain.css). Only on screen, with motion allowed,
+    scripting on and the effects running; everywhere else the diagram is simply at rest.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /*
+      The scan. Each numbered marker and lettered key grows into place, each label's dot with it, and
+      each leader draws out from its spot, as the beam passes it (--st, from src/explain/render.ts: the
+      share of the scan's time at which the beam reaches it). The drawing's clip already keeps them
+      unseen until then; nothing here takes them out of reach of the pointer.
+    */
+    html.js:not([data-fx='off']) .xp--feature[data-wait][data-inview]:not([data-past]) .xp-svg :is(.x-mark, .x-key) {
+      animation: xp-mark-in 0.5s var(--ease-out) calc(var(--st, 0) * var(--dur-scan)) backwards;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-wait][data-inview]:not([data-past]) .xp-svg .x-label > circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: xp-mark-in 0.4s var(--ease-out) calc(var(--st, 0) * var(--dur-scan)) backwards;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-wait][data-inview]:not([data-past]) .xp-svg :is(.x-label > line, .x-lead) {
+      animation: xp-lead-draw 0.5s var(--ease-out) calc(var(--st, 0) * var(--dur-scan) + 0.08s) backwards;
+    }
+
+    /*
+      A change of state the reader watches (data-switched: the play-through after the scan, or a press).
+      The shapes nearest the problem change first (--ig, set by the script: 0 beside the problem, 1 far
+      from it), so the change spreads outward from it.
+    */
+    html.js:not([data-fx='off']) .xp--feature[data-switched] .xp-svg .x-art :is(.only-a, .only-b) {
+      transition-delay: calc(var(--ig, 0) * 0.45s);
+    }
+
+    /* The old words leave at once, by a wipe or by size; the new ones arrive after them. Never dimmed. */
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='a'] .xp-svg .x-label.only-b,
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp-svg .x-label.only-a {
+      animation: xp-label-off 0.22s var(--ease);
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='a'] .xp-svg .x-label.only-a,
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp-svg .x-label.only-b {
+      animation: xp-label-on 0.45s var(--ease-out) 0.3s backwards;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='a'] .xp-svg :is(.x-mark, .x-key).only-b,
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp-svg :is(.x-mark, .x-key).only-a {
+      animation: xp-mark-off 0.2s var(--ease);
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='a'] .xp-svg :is(.x-mark, .x-key).only-a,
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp-svg :is(.x-mark, .x-key).only-b {
+      animation: xp-mark-on 0.45s var(--ease-out) 0.3s backwards;
+    }
+
+    /*
+      The light: a thin ring that widens from the problem and is gone, once, each time the second state
+      arrives. Warm where the second state is the problem, the tool's blue where it is the treatment.
+      It is drawn inside the drawing's own box and fades out toward the box's edges, so it never ends
+      on a hard line and never crosses the words around the drawing. Its box, and the frame's hold on
+      it, exist only while the ring plays (data-switched): at rest neither is there.
+    */
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] :is(.xp__wide, .xp__tall) {
+      position: relative;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp__ig {
+      display: block;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature .xp__ig {
+      --ring: 255 150 84;
+
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: clip;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+      mask-composite: intersect;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature:not([data-kind='inside']) .xp__ig {
+      --ring: 96 178 255;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature .xp__ig > i {
+      position: absolute;
+      inset-inline-start: var(--ig-x, 50%);
+      inset-block-start: var(--ig-y, 50%);
+      inline-size: 78%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgb(var(--ring) / 0) 89%, rgb(var(--ring) / 0.6) 95.5%, rgb(var(--ring) / 0) 100%);
+      translate: -50% -50%;
+      scale: 0;
+      opacity: 0;
+    }
+
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp__ig > i {
+      animation: xp-ignite 1s var(--ease-out) 0.05s backwards;
+    }
+
+    /* The notes beside the drawing: the list that arrives rises into place, a line at a time. */
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='a'] .xp__state[data-for='a'] :is(.xp__state-name, .xp__points > li),
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp__state[data-for='b'] :is(.xp__state-name, .xp__points > li) {
+      animation: xp-note-rise 0.5s var(--ease-out) calc(var(--n, 0) * var(--dur-step)) backwards;
+    }
+  }
+
+  /* Pointing at a marker lights its note, and pointing at a note lights its marker (at once: no fade). */
+  .xp--feature[data-hot='1'] .xp-svg .x-mark[data-n='1'] circle:not(.x-anchor),
+  .xp--feature[data-hot='2'] .xp-svg .x-mark[data-n='2'] circle:not(.x-anchor),
+  .xp--feature[data-hot='3'] .xp-svg .x-mark[data-n='3'] circle:not(.x-anchor),
+  .xp--feature[data-hot='4'] .xp-svg .x-mark[data-n='4'] circle:not(.x-anchor),
+  .xp--feature[data-hot='5'] .xp-svg .x-mark[data-n='5'] circle:not(.x-anchor),
+  .xp--feature[data-hot='6'] .xp-svg .x-mark[data-n='6'] circle:not(.x-anchor) {
+    fill: var(--c-azure-300);
+  }
+
+  .xp--feature[data-hot='1'] .xp__points > li[data-n='1'] .xp__n,
+  .xp--feature[data-hot='2'] .xp__points > li[data-n='2'] .xp__n,
+  .xp--feature[data-hot='3'] .xp__points > li[data-n='3'] .xp__n,
+  .xp--feature[data-hot='4'] .xp__points > li[data-n='4'] .xp__n,
+  .xp--feature[data-hot='5'] .xp__points > li[data-n='5'] .xp__n,
+  .xp--feature[data-hot='6'] .xp__points > li[data-n='6'] .xp__n {
+    outline: 2px solid var(--c-azure-300);
+    outline-offset: 2px;
+    background: var(--c-azure-300);
+  }
+
+  @keyframes xp-mark-in {
+    from {
+      scale: 0;
+    }
+  }
+
+  @keyframes xp-lead-draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* A marker or key of the state that leaves stays drawn in full while it shrinks, then is gone (explain.css). */
+  @keyframes xp-mark-off {
+    from {
+      opacity: 1;
+      scale: 1;
+    }
+    to {
+      opacity: 1;
+      scale: 0;
+    }
+  }
+
+  @keyframes xp-mark-on {
+    from {
+      scale: 0;
+    }
+  }
+
+  /* A label is wiped across its own box (the leader, the dot and the words), a little beyond its edges. */
+  @keyframes xp-label-off {
+    from {
+      opacity: 1;
+      clip-path: inset(-25% -25% -25% -25%);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(-25% -25% -25% 100%);
+    }
+  }
+
+  @keyframes xp-label-on {
+    from {
+      clip-path: inset(-25% 100% -25% -25%);
+    }
+    to {
+      clip-path: inset(-25% -25% -25% -25%);
+    }
+  }
+
+  @keyframes xp-ignite {
+    from {
+      scale: 0.04;
+      opacity: 0.7;
+    }
+    45% {
+      opacity: 0.55;
+    }
+    to {
+      scale: 1;
+      opacity: 0;
+    }
+  }
+
+  @keyframes xp-note-rise {
+    from {
+      translate: 0 0.75rem;
+    }
+  }
+
+  /* The ring's box exists only while the ring plays: never at rest, in print, with reduced motion or in forced colours. */
+  .xp__ig {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    html.js:not([data-fx='off']) .xp--feature[data-switched][data-state='b'] .xp__ig {
+      display: none;
+    }
+  }
+</style>

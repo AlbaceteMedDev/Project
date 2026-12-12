@@ -1,0 +1,86 @@
+---
+/**
+ * ArcUrgent. "When to be seen promptly" (or "When to call today") as a dark panel, in one of the
+ * archetype looks (archetypes.ts). The items come in two tiers: the ones under the heading, then the
+ * ones that already send the reader to emergency care (they name 911, emergency care or an emergency
+ * room), under the label "Emergency care". The urgent-care line closes the panel.
+ *
+ *   band    the full width, items in two columns
+ *   split   the heading on the left, the items on the right
+ * The strip look (first on map-led pages) is UrgentStrip.astro.
+ *
+ * Both tiers are direct children of the <section>, so its items are its `section > ul > li`.
+ *
+ * Props
+ *   section   Section (archetypes.ts), the urgent one
+ *   look      UrgentLook
+ *   class?
+ */
+import SafetyNote from '../ui/SafetyNote.astro';
+import { leadOf, tiersOf, type Section, type UrgentLook } from './archetypes';
+
+interface Props {
+  section: Section;
+  look: Exclude<UrgentLook, 'strip'>;
+  class?: string;
+}
+
+const { section, look, class: className } = Astro.props;
+const { prompt, emergency } = tiersOf(section.items ?? []);
+const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const body = section.body ? paragraphs(section.body) : [];
+/* Children beside the heading in the split look (plus one flexible row). */
+const rows = (prompt.length ? 1 : 0) + (emergency.length ? 2 : 0) + body.length + 1;
+---
+
+<section
+  class:list={['svc-urgent', 'arc-urgent', `arc-urgent--${look}`, 'stage', 'stage--2', className]}
+  aria-labelledby={section.id}
+  data-kind="urgent"
+  style={`--rows: ${rows}; --span: ${rows + 1}`}
+>
+  <h2 class="arc-urgent__title" id={section.id}>{section.heading}</h2>
+  {
+    prompt.length > 0 && (
+      <ul class="arc-urgent__list">
+        {prompt.map((item) => {
+          const { lead, rest } = leadOf(item);
+          return (
+            <li>
+              {rest ? (
+                <span class="arc-item">
+                  <span class="arc-lead">{lead}</span> <span class="arc-rest">{rest}</span>
+                </span>
+              ) : (
+                <span class="arc-item">{lead}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+  {emergency.length > 0 && <h3 class="arc-urgent__tier">Emergency care</h3>}
+  {
+    emergency.length > 0 && (
+      <ul class="arc-urgent__list arc-urgent__list--emergency">
+        {emergency.map((item) => {
+          const { lead, rest } = leadOf(item);
+          return (
+            <li>
+              {rest ? (
+                <span class="arc-item">
+                  <span class="arc-lead">{lead}</span> <span class="arc-rest">{rest}</span>
+                </span>
+              ) : (
+                <span class="arc-item">{lead}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+  {body.map((p) => <p>{p}</p>)}
+  <SafetyNote urgentOnly class="svc-urgent__line arc-urgent__line" />
+</section>

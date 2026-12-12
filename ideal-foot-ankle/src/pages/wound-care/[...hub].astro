@@ -1,0 +1,29 @@
+---
+/**
+ * The wound care hub at /wound-care/. It builds only while woundCareShown is true (a preview build, or
+ * once the practice offers wound care). An index.astro would build in every case, so the hub is a rest
+ * route whose only path is the folder itself, and none when wound care is not shown.
+ *
+ * Shows the hub service ('wound-care'): its sections, the wound types as story cards, and the care
+ * journeys of the wound cases in See inside. The calm note (WOUND_CARE_NOTE) shows until the practice
+ * confirms the service.
+ */
+import ServiceArticle from '../../components/services/ServiceArticle.astro';
+import { getWoundCare, type Service } from '../../lib/services';
+
+export async function getStaticPaths() {
+  const wound = await getWoundCare();
+  const hub = wound.find((s) => s.id === 'wound-care');
+  if (!hub) return [];
+  return [{ params: { hub: undefined }, props: { service: hub, types: wound.filter((s) => s.id !== 'wound-care') } }];
+}
+
+interface Props {
+  service: Service;
+  types: Service[];
+}
+
+const { service, types } = Astro.props;
+---
+
+<ServiceArticle service={service} types={types} />

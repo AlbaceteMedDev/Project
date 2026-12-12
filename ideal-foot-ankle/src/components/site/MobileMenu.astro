@@ -1,0 +1,286 @@
+---
+/**
+ * MobileMenu. The menu sheet opened by the header's Menu control, where the bar has no room for the links.
+ *
+ * No props. With JavaScript the Menu control opens this <dialog> as a modal (the page behind is inert,
+ * focus stays inside, Escape closes it, aria-expanded stays in step). Without JavaScript the Menu control
+ * is a plain link to the footer navigation, which lists the same destinations.
+ *
+ * Contents, in order: the logo with Search and Close; the five primary links at 24px bold; Request an
+ * appointment; the three office numbers, each one tap target; the hours line.
+ *
+ * Below 62.5rem the sheet covers the whole window. Above that (the Menu control stays on wide screens
+ * when the text size is set to Large or Larger) it is a panel at the right edge.
+ * On short screens the rows tighten so the Request button is reached without scrolling.
+ */
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { HOURS_LINE } from '../ui/office';
+import CallList from './CallList.astro';
+import Logo from './Logo.astro';
+import { isCurrent, primaryNav } from './nav';
+
+const pathname = Astro.url.pathname;
+---
+
+<dialog class="menu" id="site-menu" aria-labelledby="site-menu-title" data-noprint>
+  <div class="menu__inner">
+    <div class="menu__top">
+      <Logo link={false} />
+      <h2 class="visually-hidden" id="site-menu-title">Menu</h2>
+      <div class="menu__tools">
+        <button class="icon-btn js-only" type="button" data-search-open aria-label="Search">
+          <Icon name="search" />
+        </button>
+        <form method="dialog">
+          <button class="icon-btn menu__close" type="submit" aria-label="Close menu" autofocus>
+            <Icon name="close" />
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <nav aria-label="Menu">
+      <ul class="menu__links">
+        {
+          primaryNav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <Button href="/request-appointment/" variant="primary" full>Request an appointment</Button>
+
+    <section class="menu__calls" aria-labelledby="site-menu-calls">
+      <h2 class="visually-hidden" id="site-menu-calls">Call an office</h2>
+      <CallList />
+      <p class="fine menu__hours">{HOURS_LINE}</p>
+    </section>
+  </div>
+</dialog>
+
+<script>
+  // Upgrade the Menu link to a dialog opener. If anything here fails, the link still goes to the footer navigation.
+  const dialog = document.getElementById('site-menu');
+  const openers = document.querySelectorAll<HTMLElement>('[data-menu-open]');
+
+  if (dialog instanceof HTMLDialogElement && typeof dialog.showModal === 'function') {
+    const setExpanded = (value: boolean) => openers.forEach((el) => el.setAttribute('aria-expanded', String(value)));
+
+    openers.forEach((opener) => {
+      opener.setAttribute('role', 'button');
+      opener.setAttribute('aria-haspopup', 'dialog');
+      opener.setAttribute('aria-controls', dialog.id);
+      opener.setAttribute('aria-expanded', 'false');
+      opener.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (!dialog.open) dialog.showModal();
+        setExpanded(true);
+      });
+      opener.addEventListener('keydown', (event) => {
+        if (event.key === ' ') {
+          event.preventDefault();
+          opener.click();
+        }
+      });
+    });
+
+    dialog.addEventListener('close', () => setExpanded(false));
+
+    dialog.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      // A press on the backdrop, a link or the search control closes the menu.
+      if (target === dialog || target.closest('a[href], [data-search-open]')) dialog.close();
+    });
+
+    // The menu belongs to the layouts that show a Menu control: close it if the window grows into the
+    // full navigation (62.5rem, or 100rem with large text) and no opener is on screen any more.
+    const closeIfNoOpener = () => {
+      if (dialog.open && [...openers].every((el) => el.getClientRects().length === 0)) dialog.close();
+    };
+    for (const query of ['(width >= 62.5rem)', '(width >= 100rem)']) window.matchMedia(query).addEventListener('change', closeIfNoOpener);
+  }
+</script>
+
+<style>
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    overflow-y: auto;
+    background: var(--bg);
+    color: var(--text);
+    opacity: 0;
+    translate: 0 -0.5rem;
+    transition:
+      opacity var(--dur-fast) var(--ease),
+      translate var(--dur) var(--ease),
+      overlay var(--dur),
+      display var(--dur);
+    transition-behavior: allow-discrete;
+  }
+
+  .menu[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .menu[open] {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+
+  .menu__inner {
+    display: grid;
+    gap: var(--s-5);
+    padding: 0 var(--gutter) calc(var(--s-7) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The top row is the header's own height, so the logo and Close sit where the bar had them. */
+  .menu__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-height: var(--header-h);
+  }
+
+  .menu__top :global(.logo--plain) {
+    --logo-plain-h: calc(var(--header-h) - 1.25rem);
+  }
+
+  .menu__top :global(.logo) {
+    --logo-h: 2rem;
+  }
+
+  .menu__tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--s-1);
+    margin-inline-end: -0.625rem;
+    color: var(--heading);
+  }
+
+  .menu__close {
+    background: var(--bg-sunk);
+  }
+
+  .menu__links {
+    margin: calc(-1 * var(--s-3)) 0 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .menu__links a {
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding-block: var(--s-2);
+    border-bottom: 1px solid var(--line);
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    letter-spacing: var(--ls-heading);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .menu__links a:hover {
+    color: var(--link);
+  }
+
+  .menu__links a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .menu__calls {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .menu__calls :global(.call-list) {
+    border-block: 1px solid var(--line);
+  }
+
+  @media (width < 30rem) {
+    .menu__top :global(.logo) {
+      --logo-text-max: min-content;
+    }
+  }
+
+  /* Wide windows: a panel at the right edge, over a dimmed page. */
+  @media (width >= 62.5rem) {
+    .menu {
+      inset: 0 0 0 auto;
+      width: min(100%, 30rem);
+      border-inline-start: 1px solid var(--line);
+      translate: 1rem 0;
+    }
+
+    .menu[open] {
+      translate: 0 0;
+    }
+
+    @starting-style {
+      .menu[open] {
+        translate: 1rem 0;
+      }
+    }
+
+    .menu__inner {
+      padding-inline: var(--s-6);
+    }
+  }
+
+  /* Short screens: tighter rows, so the Request button and the first number need no scrolling. */
+  @media (height < 44rem) {
+    .menu__inner {
+      gap: var(--s-4);
+    }
+
+    .menu__links a {
+      min-height: 3rem;
+      padding-block: var(--s-1);
+    }
+
+    .menu__calls :global(.call-row) {
+      min-height: 3.5rem;
+      padding-block: var(--s-2);
+    }
+  }
+
+  /* The shortest phones (320 by 568): one more step. */
+  @media (height < 36rem) {
+    .menu__inner {
+      gap: var(--s-3);
+    }
+
+    .menu__top {
+      min-height: 3.5rem;
+    }
+
+    .menu__links {
+      margin-block-start: calc(-1 * var(--s-2));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .menu {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

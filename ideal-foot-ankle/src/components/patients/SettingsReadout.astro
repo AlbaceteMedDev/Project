@@ -1,0 +1,138 @@
+---
+/**
+ * SettingsReadout (package D, /accessibility/). Says, in words, which of the visitor's own settings
+ * this site is following right now: reduced motion, the colour scheme, contrast themes (forced
+ * colours) and the site's text size. It updates when a setting changes (media query listeners, and a
+ * watch on html[data-text] / html[data-scheme]).
+ *
+ * Without JavaScript it says that the browser's own zoom and the device's colour scheme still apply.
+ * It reads nothing from storage itself; it goes through lib/client/state.ts.
+ *
+ * Props
+ *   class?
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['readout', className]}>
+  <p class="readout__nojs no-js-only">
+    With JavaScript off, this list cannot be filled in. Your browser’s zoom and your device’s light or dark setting still apply to every page.
+  </p>
+  <ifa-settings-readout class="js-only">
+    <dl class="readout__list">
+      <div class="readout__row">
+        <dt>Motion</dt>
+        <dd data-readout="motion">Checking…</dd>
+      </div>
+      <div class="readout__row">
+        <dt>Light or dark</dt>
+        <dd data-readout="scheme">Checking…</dd>
+      </div>
+      <div class="readout__row">
+        <dt>Contrast theme</dt>
+        <dd data-readout="contrast">Checking…</dd>
+      </div>
+      <div class="readout__row">
+        <dt>Text size</dt>
+        <dd data-readout="text">Checking…</dd>
+      </div>
+    </dl>
+  </ifa-settings-readout>
+</div>
+
+<script>
+  import { getScheme, getTextSize } from '../../lib/client/state';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const dark = window.matchMedia('(prefers-color-scheme: dark)');
+  const forced = window.matchMedia('(forced-colors: active)');
+
+  const textWords = { default: 'Default', large: 'Large', larger: 'Larger' } as const;
+
+  class SettingsReadout extends HTMLElement {
+    #observer: MutationObserver | null = null;
+    #onChange = () => this.render();
+
+    connectedCallback() {
+      for (const query of [reduce, dark, forced]) query.addEventListener('change', this.#onChange);
+      this.#observer = new MutationObserver(() => this.render());
+      this.#observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-text', 'data-scheme'] });
+      this.render();
+    }
+
+    disconnectedCallback() {
+      for (const query of [reduce, dark, forced]) query.removeEventListener('change', this.#onChange);
+      this.#observer?.disconnect();
+    }
+
+    #set(name: string, text: string) {
+      const cell = this.querySelector<HTMLElement>(`[data-readout="${name}"]`);
+      if (cell && cell.textContent !== text) cell.textContent = text;
+    }
+
+    render() {
+      this.#set(
+        'motion',
+        reduce.matches
+          ? 'Your device asks for less motion. The home page highlights do not move on by themselves and no films play.'
+          : 'No request for less motion. On wide screens the home page highlights move on by themselves until you press Pause.',
+      );
+
+      const scheme = getScheme();
+      const device = dark.matches ? 'dark' : 'light';
+      this.#set(
+        'scheme',
+        scheme === 'auto'
+          ? `Following your device, which is set to ${device}.`
+          : `${scheme === 'dark' ? 'Dark' : 'Light'}, chosen on this site. Your device is set to ${device}.`,
+      );
+
+      this.#set(
+        'contrast',
+        forced.matches ? 'On. The site draws with the colours your system chooses.' : 'Off. If you turn one on, the site uses its colours.',
+      );
+
+      const text = getTextSize();
+      this.#set('text', text === 'default' ? 'Default. Browser zoom and your device’s text size also apply.' : `${textWords[text]}, chosen on this site.`);
+    }
+  }
+
+  if (!customElements.get('ifa-settings-readout')) customElements.define('ifa-settings-readout', SettingsReadout);
+</script>
+
+<style>
+  .readout__list {
+    display: grid;
+    margin: 0;
+  }
+
+  .readout__row {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .readout__row:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .readout__row dt {
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .readout__row dd {
+    max-width: var(--measure);
+    margin: 0;
+  }
+
+  .readout__nojs {
+    color: var(--text);
+  }
+</style>

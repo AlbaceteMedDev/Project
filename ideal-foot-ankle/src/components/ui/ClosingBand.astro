@@ -1,0 +1,301 @@
+---
+/**
+ * ClosingBand. The dark stage that closes every page. It is typographic: no picture, so nothing in it
+ * repeats from page to page except the words and the numbers. The layout renders it unless a page sets
+ * `hideClosing`, and passes the page's `closing` mode.
+ *
+ * Modes
+ *   'full' (default)   "Call the office nearest you.": the three office numbers as large rows in office
+ *                      order (each row one tap target showing the office and its whole number), the
+ *                      request link and the hours line.
+ *   'compact'          For pages that already show the office numbers above the band (home, /locations/,
+ *                      the office and area pages): no numbers and no hours line (the footer right below
+ *                      carries it). The band offers the request form instead. Pages set it through
+ *                      Base's `closing` prop.
+ *
+ * Props
+ *   mode?           'full' (default) | 'compact'
+ *   headingLevel?   2 (default) | 3
+ *   class?
+ *
+ * The band is dark in both colour schemes. From 62rem the heading and the actions sit side by side; below
+ * that they stack. The soft azure light at the band's edge is drawn in CSS and is decorative.
+ *
+ * Hooks: [data-closing-band] on the root (with data-mode), [data-request-action] on the request link (the
+ * mobile dock steps aside while either is on screen); each number row carries data-office="<id>".
+ */
+import { offices, practice, telHref } from '../../data/practice';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { HOURS_LINE } from './office';
+
+interface Props {
+  mode?: 'full' | 'compact';
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+
+const { mode = 'full', headingLevel = 2, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const compact = mode === 'compact';
+const requestLead = practice.bookingEndpoint
+  ? 'Answer five short questions, check your answers, then send them to the office.'
+  : 'Answer five short questions to get a summary you can read out when you call.';
+---
+
+<section class:list={['closing stage', compact && 'closing--compact', className]} aria-labelledby="closing-title" data-closing-band data-mode={mode} data-noprint data-fx-light="own">
+  <div class="wrap closing__in">
+    <div class="closing__copy">
+      {
+        compact ? (
+          <>
+            <Heading class="closing__title" id="closing-title">
+              Not ready to call yet?
+            </Heading>
+            <p class="closing__lead">{requestLead}</p>
+          </>
+        ) : (
+          <>
+            <Heading class="closing__title" id="closing-title">
+              Call the office nearest you.
+            </Heading>
+            <p class="closing__lead">Choose an office and call to arrange a visit.</p>
+          </>
+        )
+      }
+    </div>
+
+    <div class="closing__actions">
+      {
+        compact ? (
+          <div class="closing__cta">
+            <Button href="/request-appointment/" variant="onStage" iconEnd="arrow-right" data-request-action>
+              Prepare a request
+            </Button>
+            <Button href="/new-patients/" variant="link">
+              What happens at a first visit
+            </Button>
+          </div>
+        ) : (
+          <>
+            <ul class="closing__phones">
+              {offices.map((office) => (
+                <li>
+                  <a class="closing__row" href={telHref(office.phone)} data-office={office.id}>
+                    <span class="closing__office">
+                      <span class="visually-hidden">Call </span>
+                      {office.name}
+                    </span>
+                    <span class="closing__number">{office.phone}</span>
+                    <Icon name="phone" class="closing__icon" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <Button href="/request-appointment/" variant="link" data-request-action>
+              Or request an appointment
+            </Button>
+          </>
+        )
+      }
+      {!compact && <p class="closing__fine">{HOURS_LINE}</p>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .closing {
+    position: relative;
+    overflow: clip;
+    isolation: isolate;
+  }
+
+  /* Decorative light: a soft azure glow at the far edge and a hairline across the top. No picture. */
+  .closing::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60rem 30rem at 100% 0%, rgb(59 164 255 / 0.2), transparent 70%),
+      radial-gradient(40rem 24rem at 0% 100%, rgb(59 164 255 / 0.08), transparent 70%);
+    pointer-events: none;
+  }
+
+  .closing::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(124 196 255 / 0.55) 30%, rgb(124 196 255 / 0.55) 70%, transparent);
+    pointer-events: none;
+  }
+
+  /*
+    Pointer light. Both of the band's own pseudo-elements are taken, so the glow that follows a mouse is
+    drawn by the inner wrapper, placed against the band. It is invisible until the band is hovered.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .closing__in::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(18rem circle at var(--fx-x, 50%) var(--fx-y, 0%), rgb(120 190 255 / 0.1), transparent 70%);
+      opacity: 0;
+      transition: opacity var(--dur) var(--ease);
+    }
+
+    .closing:hover .closing__in::after {
+      opacity: 1;
+    }
+  }
+
+  .closing__in {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+    padding-block: var(--section);
+  }
+
+  .closing__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .closing__title {
+    max-width: 11em;
+    color: var(--heading);
+    font-size: var(--t-display);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-display);
+    text-wrap: balance;
+  }
+
+  .closing--compact .closing__title {
+    font-size: var(--t-h1);
+  }
+
+  .closing__lead {
+    max-width: 30em;
+    color: var(--c-stage-bright);
+    font-size: var(--t-lead);
+    line-height: 1.5;
+  }
+
+  .closing__actions {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    justify-items: start;
+  }
+
+  /* The three numbers: one row each, a hairline between, the whole row is the tap target. */
+  .closing__phones {
+    display: grid;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block: 1px solid var(--c-stage-line);
+  }
+
+  .closing__phones > li + li {
+    border-block-start: 1px solid var(--c-stage-line);
+  }
+
+  .closing__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+    min-height: 4.5rem;
+    padding-block: var(--s-3);
+    color: var(--heading);
+    text-decoration: none;
+  }
+
+  .closing__office {
+    color: var(--c-stage-soft);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+  }
+
+  .closing__number {
+    font-size: calc(clamp(1.375rem, 1.1rem + 1vw, 2rem) * var(--text-scale));
+    font-weight: var(--w-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .closing__row :global(.closing__icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--accent);
+    transition: translate var(--dur-fast) var(--ease);
+  }
+
+  .closing__row:hover .closing__number {
+    color: var(--link);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .closing__row:hover :global(.closing__icon) {
+      translate: 0.25rem 0;
+    }
+  }
+
+  .closing__row:focus-visible {
+    outline: var(--focus-w, 3px) solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--r-card, 12px);
+  }
+
+  .closing__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+  }
+
+  .closing__fine {
+    color: var(--c-stage-soft);
+    font-size: var(--t-fine);
+    line-height: 1.5;
+  }
+
+  /* Narrow phones: the office name sits above its number. */
+  @media (width < 26rem) {
+    .closing__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 0;
+    }
+
+    .closing__office {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (width >= 62rem) {
+    .closing__in {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      padding-block: var(--s-9, 6rem);
+    }
+
+    .closing--compact .closing__in {
+      align-items: center;
+      padding-block: var(--section);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .closing::before,
+    .closing::after,
+    .closing__in::after {
+      display: none;
+    }
+  }
+</style>

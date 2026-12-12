@@ -1,0 +1,69 @@
+---
+/**
+ * Field. A labelled text input or textarea: fully bordered, label at body size in sentence case, the
+ * hint above the control and wired with aria-describedby. The error shows after the visitor has
+ * interacted and the value is invalid (:user-invalid), or when data-invalid is set on the wrapper by
+ * a script.
+ *
+ * Error contract (lib/client/fields.ts, loaded by this component): the control names its error text in
+ * data-error. At the moment the error becomes visible the script sets aria-invalid="true" and adds the
+ * error id to aria-describedby; when the value is valid again it removes both. A valid field is
+ * therefore never described by its error text. Hand-written fields inside a `.field` wrapper get the
+ * same behaviour if they carry data-error="<id of the error text>".
+ *
+ * Props
+ *   label          Visible label
+ *   name           Form field name
+ *   id?            Defaults to "f-<name>"
+ *   type?          'text' (default) | 'email' | 'tel' | 'search' | 'url' | 'number' | 'date' | 'time'
+ *   multiline?     Render a <textarea>
+ *   rows?          Textarea rows. Default 4.
+ *   hint?          Help text under the label
+ *   error?         Message shown when the value is invalid
+ *   required?      Marks the control required
+ *   optional?      Adds "(optional)" to the label
+ *   autocomplete?, inputmode?, placeholder?, value?, maxlength?, pattern?
+ *   class?
+ */
+interface Props {
+  label: string;
+  name: string;
+  id?: string;
+  type?: 'text' | 'email' | 'tel' | 'search' | 'url' | 'number' | 'date' | 'time';
+  multiline?: boolean;
+  rows?: number;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  optional?: boolean;
+  autocomplete?: string;
+  inputmode?: 'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search';
+  placeholder?: string;
+  value?: string;
+  maxlength?: number;
+  pattern?: string;
+  class?: string;
+}
+
+const { label, name, type = 'text', multiline = false, rows = 4, hint, error, required = false, optional = false, autocomplete, inputmode, placeholder, value, maxlength, pattern, class: className } = Astro.props;
+const id = Astro.props.id ?? `f-${name}`;
+const describedBy = hint ? `${id}-hint` : undefined;
+const errorId = error ? `${id}-error` : undefined;
+---
+
+<div class:list={['field', className]}>
+  <label for={id}>{label}{optional && <span class="field__optional"> (optional)</span>}</label>
+  {hint && <p class="field__hint" id={`${id}-hint`}>{hint}</p>}
+  {
+    multiline ? (
+      <textarea id={id} name={name} rows={rows} required={required} autocomplete={autocomplete} placeholder={placeholder} maxlength={maxlength} aria-describedby={describedBy} data-error={errorId}>{value}</textarea>
+    ) : (
+      <input id={id} name={name} type={type} required={required} autocomplete={autocomplete} inputmode={inputmode} placeholder={placeholder} value={value} maxlength={maxlength} pattern={pattern} aria-describedby={describedBy} data-error={errorId} />
+    )
+  }
+  {error && <p class="field__error" id={errorId}>{error}</p>}
+</div>
+
+<script>
+  import '../../lib/client/fields';
+</script>

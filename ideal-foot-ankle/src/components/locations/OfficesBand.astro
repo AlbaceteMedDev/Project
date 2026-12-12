@@ -1,0 +1,86 @@
+---
+/**
+ * OfficesBand. "Three offices. Call the one nearest you." and the three office cards, always in the
+ * order of practice.ts (Astoria, Floral Park, Manhattan). The cards share their rows, so names,
+ * addresses and numbers line up across the row. No wrapper or section padding: place it inside your
+ * own section and `.wrap`. On a `.band-soft` section the cards take the page colour.
+ *
+ * Props
+ *   headingLevel?   2 | 3. Default 2. Office names are set one level below.
+ *   title?          The heading. Default "Three offices. Call the one nearest you."
+ *   lead?           One sentence under the heading. Default: none.
+ *   id?             id of the heading. Default "offices-title". Give a second band on a page its own.
+ *   anchors?        Put the office id on each card (#astoria, #floral-park, #manhattan). For /locations/.
+ *   rail?           On phones, the cards sit in one row that scrolls sideways, one card in view and the
+ *                   edge of the next, instead of a tall stack. For the home page.
+ *   fx?             The heading is unveiled and the cards rise one after another as the band comes into
+ *                   the window (src/fx/fx.ts). Only where the band sits below the first screen.
+ */
+import { offices } from '../../data/practice';
+import SectionHead from '../ui/SectionHead.astro';
+import OfficeCard from './OfficeCard.astro';
+
+interface Props {
+  headingLevel?: 2 | 3;
+  title?: string;
+  lead?: string;
+  id?: string;
+  anchors?: boolean;
+  rail?: boolean;
+  fx?: boolean;
+}
+
+const { headingLevel = 2, title = 'Three offices. Call the one nearest you.', lead, id = 'offices-title', anchors = false, rail = false, fx = false } = Astro.props;
+const cardLevel = (headingLevel + 1) as 3 | 4;
+---
+
+<section class="offices-band" aria-labelledby={id}>
+  <SectionHead level={headingLevel} id={id} title={title} lead={lead} fx={fx ? 'wipe' : undefined} />
+  <div class:list={['offices-band__grid', rail && 'offices-band__grid--rail']} data-fx-group={fx ? '' : undefined}>
+    {offices.map((office) => <OfficeCard office={office} headingLevel={cardLevel} id={anchors ? office.id : undefined} aligned fx={fx} />)}
+  </div>
+</section>
+
+<style>
+  .offices-band__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+  }
+
+  @media (width < 40rem) {
+    /* position: relative keeps absolutely placed descendants (visually hidden text) inside the scroller. */
+    .offices-band__grid--rail {
+      position: relative;
+      grid-auto-flow: column;
+      grid-auto-columns: 86%;
+      grid-template-columns: none;
+      gap: var(--s-4);
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      padding-block-end: var(--s-3);
+      /* The cards rise no further than the room under them, so the row never scrolls up and down. */
+      --fx-rise: var(--s-3);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+    }
+
+    .offices-band__grid--rail > :global(*) {
+      scroll-snap-align: start;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .offices-band__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 62rem) {
+    .offices-band__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

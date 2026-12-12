@@ -1,0 +1,384 @@
+/*
+  Design tokens. The only file in the project that may contain a colour value.
+
+  The frame is neutral white, cool grey and near-black and follows the colour scheme. Stages (hero,
+  finder, closing band, footer, picture tiles) are true dark in both schemes. The one accent is azure,
+  the colour of the scan light.
+
+  How colour is written here
+    --c-*            the raw palette, as hex
+    role tokens      --bg, --text, --accent ... written once as light values for browsers without
+                     light-dark() (they stay light) and again as light / dark pairs in the @supports
+                     block below. Change a value in both places.
+    .stage           remaps every role token to the stage palette, in both schemes
+
+  `node src/styles/contrast.mjs` reads this file, checks every text and control pair in both schemes
+  and on a stage, and fails if the two blocks disagree.
+
+  User overrides, set before first paint by the inline script in layouts/Base.astro:
+    html[data-scheme="light" | "dark"]   forces a scheme
+    html[data-text="large" | "larger"]   scales every type token (see --text-scale)
+*/
+
+@layer reset, base, components, utilities;
+
+:root {
+  color-scheme: light;
+
+  /* ---- raw palette ---- */
+  --c-white: #ffffff;
+  --c-grey-50: #f4f5f7;
+  --c-grey-100: #e9ebef;
+  --c-grey-200: #d9dce2;
+  --c-grey-400: #a3a8b1;
+  --c-grey-500: #636872;
+  --c-grey-700: #33363d;
+  --c-ink: #0f1114;
+  --c-stage: #05070b; /* true dark: hero, finder, closing, footer */
+  --c-stage-2: #0c0f15; /* panels on a stage */
+  --c-stage-3: #171b24; /* raised controls on a stage */
+  --c-stage-raised: #1b2029; /* a stage panel on the dark-scheme page: one clear step above it */
+  --c-stage-edge: #343b48; /* the hairline that separates a stage from the dark-scheme page */
+  --c-stage-line: #2a303c; /* dividers on a stage */
+  --c-stage-border: #a3a8b1; /* control boundaries on a stage, and outlines over pictures */
+  --c-stage-text: #ffffff;
+  --c-stage-bright: #e6e9ee; /* lead text over media */
+  --c-stage-soft: #c5cad3; /* secondary text on a stage */
+  --c-stage-mute: #99a0ac; /* tertiary text on a stage */
+
+  --c-warm: #ff8a3d; /* the problem in a diagram; the rule over the urgent-signs panel. Decoration only, never text */
+  --c-azure-200: #b9deff;
+  --c-azure-300: #7cc4ff; /* links and focus on a stage */
+  --c-azure-400: #3ba4ff; /* the luminous accent */
+  --c-azure-500: #1285ee; /* focus ring on white */
+  --c-azure-600: #0b6fd3; /* button hover on white, white label */
+  --c-azure-700: #085aad; /* links on white */
+
+  /* Region hues: one per area of the foot on the service pages (see [data-region] below). Each has a
+     text colour on dark (300), a mark colour on dark (400) and a text and mark colour on light (700).
+     None is azure: azure is the accent and the link colour, so a hued numeral or chip never reads as a
+     link (contrast.mjs fails a region hue that equals the link or accent colour). */
+  --c-teal-300: #5fd3c3;
+  --c-teal-400: #2fb4a2;
+  --c-teal-700: #0a6b61;
+  --c-violet-300: #b9abff;
+  --c-violet-400: #9480ff;
+  --c-violet-700: #5a40cc;
+  --c-green-300: #7fd6a0;
+  --c-green-400: #3fb86c;
+  --c-green-700: #1a6e3a;
+  --c-rose-300: #ff9fc4;
+  --c-rose-400: #f0669e;
+  --c-rose-700: #ad2359;
+  --c-plum-300: #e2a8f0;
+  --c-plum-400: #c873dc;
+  --c-plum-700: #852a99;
+
+  /* ---- role colours: the frame follows the colour scheme, stages do not ---- */
+  --bg: #ffffff; /* page */
+  --bg-soft: #f4f5f7; /* alternate bands, cards */
+  --bg-sunk: #e9ebef; /* wells, pressed and selected controls */
+  --line: #d9dce2; /* decorative hairlines only; never the sole boundary of a control */
+  --line-strong: #7a808b; /* control and field boundaries; 3:1 on every surface */
+  --heading: #0f1114;
+  --heading-soft: #7c818b; /* the quiet half of a statement; large text only (3:1) */
+  --text: #33363d;
+  --muted: #636872;
+  --link: #085aad;
+  --accent: #0b6fd3;
+  --accent-soft: #e6f1fd; /* tint panels, selected rows */
+  --alert: #b42318; /* form errors only: a status colour, not an accent */
+  --focus: #1285ee;
+  --btn-bg: #17191d;
+  --btn-fg: #ffffff;
+  --btn-hover-bg: #0b6fd3;
+  --btn-hover-fg: #ffffff;
+  --selection-bg: #b9deff;
+  --selection-fg: #0f1114;
+
+  /* Translucent layers. Scrims are the stage colour at three strengths; text over a picture sits on one. */
+  --scrim-strong: rgb(5 7 11 / 0.9);
+  --scrim: rgb(5 7 11 / 0.72);
+  --scrim-none: rgb(5 7 11 / 0);
+  --backdrop: rgb(5 7 11 / 0.5); /* dialog and popover backdrops */
+}
+
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    color-scheme: light dark;
+
+    --bg: light-dark(#ffffff, #0d0f13);
+    --bg-soft: light-dark(#f4f5f7, #14171d);
+    --bg-sunk: light-dark(#e9ebef, #1a1e26);
+    --line: light-dark(#d9dce2, #2b303a);
+    --line-strong: light-dark(#7a808b, #7d8490);
+    --heading: light-dark(#0f1114, #f4f5f7);
+    --heading-soft: light-dark(#7c818b, #8a909b);
+    --text: light-dark(#33363d, #c9cdd5);
+    --muted: light-dark(#636872, #9aa0ab);
+    --link: light-dark(#085aad, #7cc4ff);
+    --accent: light-dark(#0b6fd3, #3ba4ff);
+    --accent-soft: light-dark(#e6f1fd, #10233a);
+    --alert: light-dark(#b42318, #ff9a8f);
+    --focus: light-dark(#1285ee, #7cc4ff);
+    --btn-bg: light-dark(#17191d, #f4f5f7);
+    --btn-fg: light-dark(#ffffff, #0f1114);
+    --btn-hover-bg: light-dark(#0b6fd3, #7cc4ff);
+    --btn-hover-fg: light-dark(#ffffff, #0f1114);
+    --selection-bg: light-dark(#b9deff, #3ba4ff);
+    --selection-fg: light-dark(#0f1114, #0f1114);
+    --backdrop: light-dark(rgb(5 7 11 / 0.5), rgb(5 7 11 / 0.7));
+  }
+
+  html[data-scheme='light'] {
+    color-scheme: light;
+  }
+
+  html[data-scheme='dark'] {
+    color-scheme: dark;
+  }
+}
+
+/*
+  A stage is dark in both colour schemes. Inside it every role token points at the stage palette, so
+  buttons, links, tags, fields and focus outlines keep working without a second set of component
+  styles. A role added above needs a line here.
+*/
+.stage {
+  color-scheme: dark;
+
+  --bg: #05070b;
+  --bg-soft: #0c0f15;
+  --bg-sunk: #171b24;
+  --line: #2a303c;
+  --line-strong: #a3a8b1;
+  --heading: #ffffff;
+  --heading-soft: #99a0ac;
+  --text: #c5cad3;
+  --muted: #99a0ac;
+  --link: #7cc4ff;
+  --accent: #3ba4ff;
+  --accent-soft: #171b24;
+  --alert: #ff9a8f;
+  --focus: #7cc4ff;
+  --btn-bg: #ffffff;
+  --btn-fg: #0f1114;
+  --btn-hover-bg: #7cc4ff;
+  --btn-hover-fg: #0f1114;
+  --selection-bg: #3ba4ff;
+  --selection-fg: #0f1114;
+
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* The second stage tone: a panel that sits on a stage, or a band beside one. */
+.stage--2 {
+  --bg: #0c0f15;
+  --bg-soft: #171b24;
+}
+
+/*
+  Region hues. A service page sets data-region from its body zones: heel and arch, the forefoot (toes,
+  big-toe joint, ball), the ankle (ankle, Achilles, top of the foot), nails and skin, and wound care.
+    --region        marks: list markers, step treads, lit zones on a map. 3:1 on every surface
+    --region-ink    words in the hue: step numerals, group labels, chips. 4.5:1 on bg, bg-soft and
+                    bg-sunk, in both schemes and on a stage
+  A region hue marks things (treads, numerals, group labels, chips, rings, map fills); it is never a panel
+  background. Azure stays the action and link colour, and warm stays urgent-only.
+  Like the role tokens: a light fallback, then light / dark pairs. They are not remapped on a stage:
+  light-dark() follows the stage's dark colour-scheme, so a stage inside a page shows the dark values.
+  `node src/styles/contrast.mjs` checks every region.
+*/
+[data-region='ankle'] {
+  --region: var(--c-plum-700);
+  --region-ink: var(--c-plum-700);
+}
+
+[data-region='heel'] {
+  --region: var(--c-teal-700);
+  --region-ink: var(--c-teal-700);
+}
+
+[data-region='forefoot'] {
+  --region: var(--c-violet-700);
+  --region-ink: var(--c-violet-700);
+}
+
+[data-region='skin'] {
+  --region: var(--c-green-700);
+  --region-ink: var(--c-green-700);
+}
+
+[data-region='wound'] {
+  --region: var(--c-rose-700);
+  --region-ink: var(--c-rose-700);
+}
+
+@supports (color: light-dark(#fff, #000)) {
+  [data-region='ankle'] {
+    --region: light-dark(var(--c-plum-700), var(--c-plum-400));
+    --region-ink: light-dark(var(--c-plum-700), var(--c-plum-300));
+  }
+
+  [data-region='heel'] {
+    --region: light-dark(var(--c-teal-700), var(--c-teal-400));
+    --region-ink: light-dark(var(--c-teal-700), var(--c-teal-300));
+  }
+
+  [data-region='forefoot'] {
+    --region: light-dark(var(--c-violet-700), var(--c-violet-400));
+    --region-ink: light-dark(var(--c-violet-700), var(--c-violet-300));
+  }
+
+  [data-region='skin'] {
+    --region: light-dark(var(--c-green-700), var(--c-green-400));
+    --region-ink: light-dark(var(--c-green-700), var(--c-green-300));
+  }
+
+  [data-region='wound'] {
+    --region: light-dark(var(--c-rose-700), var(--c-rose-400));
+    --region-ink: light-dark(var(--c-rose-700), var(--c-rose-300));
+  }
+}
+
+:root {
+  /* ---- type: one family. The fallback faces are metric-matched in fonts.css. ---- */
+  --font: 'Albert Sans', 'Albert Sans Fallback', 'Albert Sans Fallback Roboto', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-semibold: 600;
+  --w-bold: 700;
+
+  /*
+    Type scale. Every size is a rem value times --text-scale, so browser zoom, the operating system
+    text size and the site's own text-size control all scale it. The root font size is never set.
+    Floor: --t-fine and --t-label never render below 13px.
+  */
+  --text-scale: 1;
+  --t-display: calc(clamp(2.75rem, 1.55rem + 3.9vw, 4.5rem) * var(--text-scale)); /* 44 to 72: hero headline */
+  --t-h1: calc(clamp(2.5rem, 1.6rem + 3.2vw, 4rem) * var(--text-scale)); /* 40 to 64: page titles */
+  --t-h2: calc(clamp(2rem, 1.45rem + 1.9vw, 3rem) * var(--text-scale)); /* 32 to 48: section titles */
+  --t-h3: calc(1.5rem * var(--text-scale)); /* 24: card titles */
+  --t-h4: calc(1.25rem * var(--text-scale)); /* 20: headings inside text, questions */
+  --t-statement: calc(clamp(1.875rem, 0.9rem + 3.6vw, 4rem) * var(--text-scale)); /* 30 to 64 */
+  --t-figure: calc(clamp(4.5rem, 2.6rem + 6.4vw, 8rem) * var(--text-scale)); /* 72 to 128: numerals */
+  --t-figure-label: calc(clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem) * var(--text-scale)); /* 20 to 26: the label beside a numeral */
+  --t-lead: calc(clamp(1.125rem, 1rem + 0.5vw, 1.5rem) * var(--text-scale)); /* 18 to 24 */
+  --t-body: calc(1.0625rem * var(--text-scale)); /* 17 */
+  --t-body-lg: calc(1.1875rem * var(--text-scale)); /* 19: article copy */
+  --t-ui: calc(1rem * var(--text-scale)); /* 16: buttons, card text */
+  --t-small: calc(0.9375rem * var(--text-scale)); /* 15: hints, captions, footer */
+  --t-tag: calc(0.875rem * var(--text-scale)); /* 14: tags, breadcrumbs */
+  --t-fine: calc(max(13px, 0.8125rem) * var(--text-scale)); /* 13: the floor */
+  --t-label: calc(max(13px, 0.8125rem) * var(--text-scale)); /* 13 bold capitals: card categories only */
+
+  --lh-tight: 1.08;
+  --lh-heading: 1.16;
+  --lh-snug: 1.35;
+  --lh-body: 1.6;
+  --ls-display: -0.022em;
+  --ls-heading: -0.015em;
+  --ls-label: 0.08em; /* 1px at 13px */
+
+  /* ---- space ---- */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --section: clamp(4.5rem, 2.5rem + 6.5vw, 7.5rem); /* 72 to 120 between sections */
+  --section-tight: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); /* 40 to 72: the top of a page, compact bands */
+  --gutter: clamp(1.25rem, 0.2rem + 4.4vw, 5rem); /* 20 to 80: page margin */
+  --container: 90rem; /* 1440 */
+  --container-narrow: 46rem; /* a single column of text or a form */
+  --gap: clamp(1rem, 0.7rem + 1vw, 1.5rem); /* grid gap, 16 to 24 */
+  /*
+    Line length, in em of the text it caps: 33em of body text sets about 70 characters, 26em of lead
+    about 55. Deliberately not in ch: a ch is the width of the zero in whichever face is showing, so a
+    ch measure changes width when the web font arrives and every paragraph reflows. base.css caps every
+    paragraph at --measure.
+  */
+  --measure: 33em; /* longest comfortable line of running text */
+  --measure-lead: 26em; /* leads and other large running text */
+  --header-h: clamp(4rem, 3.6rem + 1.2vw, 4.75rem); /* 64 to 76 */
+  --ribbon-h: 0rem;
+  --dock-h: 0rem; /* set by the dock while it is on screen */
+
+  /* ---- shape ---- */
+  --r-pill: 999px;
+  --r-tile: 1.75rem; /* 28: tiles, stage panels */
+  --r-card: 1.25rem; /* 20: cards, pictures */
+  --r-sm: 0.75rem; /* 12: fields, list rows, small panels */
+  --r-xs: 0.375rem; /* 6: tick boxes, focus rings on bare links */
+  --target: 2.75rem; /* 44 minimum target */
+  --control-h: 3rem; /* 48: buttons and fields */
+  --border: 1.5px;
+  --focus-w: 3px;
+  --focus-offset: 3px;
+
+  /* ---- motion ---- */
+  --dur-fast: 0.2s;
+  --dur: 0.3s;
+  --dur-zoom: 0.45s; /* picture zoom on hover */
+  --dur-fade: 1s; /* hero chapter cross-fade */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* entrances: quick start, long settle */
+  --ease-scan: cubic-bezier(0.45, 0, 0.2, 1); /* the scan beam and what it unveils */
+  --dur-enter: 0.7s; /* one element settling into place */
+  --dur-scan: 1.25s; /* the beam crossing a diagram */
+  --dur-step: 60ms; /* between neighbours in a group */
+  --zoom: 1.04;
+
+  /* ---- layers ---- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-header: 50;
+  --z-dock: 55;
+  --z-over: 60;
+}
+
+/* The site's text-size control. Fluid sizes keep their shape; everything grows together. */
+html[data-text='large'] {
+  --text-scale: 1.125;
+}
+
+html[data-text='larger'] {
+  --text-scale: 1.25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0s;
+    --dur: 0s;
+    --dur-zoom: 0s;
+    --dur-fade: 0s;
+    --dur-enter: 0s;
+    --dur-scan: 0s;
+    --dur-step: 0ms;
+    --zoom: 1;
+  }
+}
+
+/* The page is white in print, whatever the scheme on screen. */
+@media print {
+  /* The second selector outranks a stored html[data-scheme='dark'], so dark roles never print. */
+  html,
+  html[data-scheme] {
+    color-scheme: only light;
+  }
+
+  :root {
+    --bg: white;
+    --bg-soft: white;
+    --bg-sunk: white;
+    --heading: black;
+    --text: black;
+    --muted: black;
+    --link: black;
+  }
+}

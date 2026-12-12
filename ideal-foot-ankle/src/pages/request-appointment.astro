@@ -1,0 +1,235 @@
+---
+/**
+ * /request-appointment/ (package E). The request builder on a soft panel, with the office numbers and
+ * the urgent-care line on a dark panel beside it (under it on phones), then what to have ready when you
+ * call.
+ *
+ * Section rhythm: white (head, builder and call panel), soft grey (what to have ready), then the footer.
+ * Picture: one lifestyle picture in the soft section (treadmill: shoes, not barefoot). No render of a foot.
+ * Links in: /request-appointment/?zone=<zoneId>&office=<officeId>&topic=<serviceSlug>.
+ */
+import RequestBuilder from '../components/request/RequestBuilder.astro';
+import Lifestyle from '../components/ui/Lifestyle.astro';
+import { HOURS_LINE, officeNames } from '../components/ui/office';
+import PageHead from '../components/ui/PageHead.astro';
+import PhoneLink from '../components/ui/PhoneLink.astro';
+import SafetyNote from '../components/ui/SafetyNote.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import { offices, practice } from '../data/practice';
+import Base from '../layouts/Base.astro';
+
+const lead = practice.bookingEndpoint
+  ? 'Answer five short questions, check your answers, then send them to the office. Nothing is sent until you choose to send it.'
+  : practice.bookingUrl
+    ? 'Answer five short questions to get a summary for online booking or for a call. Nothing you enter here is sent, or kept beyond this browser session.'
+    : 'Answer five short questions to get a summary you can read out when you call. Nothing you enter here is sent, or kept beyond this browser session.';
+---
+
+<Base
+  title="Request an appointment"
+  description={`Prepare an appointment request for the ${officeNames('or')} office: five short questions and a summary to read out when you call.`}
+  breadcrumbs={[{ label: 'Request an appointment' }]}
+  hideClosing
+  hideDock
+>
+  <section class="section" aria-labelledby="request-title">
+    <div class="wrap">
+      <PageHead title="Request an appointment" id="request-title" lead={lead} />
+
+      <div class="req-layout">
+        <div class="req-main">
+          <RequestBuilder />
+        </div>
+
+        <aside class="req-call stage" aria-labelledby="req-call-title">
+          <h2 class="req-call__title" id="req-call-title">Rather talk to someone?</h2>
+          <p>Calling is the quickest way to arrange a visit.</p>
+          <ul class="req-call__list">
+            {offices.map((office) => (
+              <li><PhoneLink office={office} variant="row" /></li>
+            ))}
+          </ul>
+          <p class="req-call__hours">{HOURS_LINE}</p>
+          <SafetyNote class="req-call__safety" />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-soft" aria-labelledby="ready-title">
+    <div class="wrap">
+      <div class="req-ready">
+        <div class="req-ready__media">
+          <Lifestyle fx="settle" id="treadmill" fill radius="tile" sizes="(min-width: 64rem) 36vw, calc(100vw - 2.5rem)" widths={[480, 800, 1200]} />
+        </div>
+        <div class="req-ready__text">
+          <SectionHead fx="wipe" title="What to have ready when you call" id="ready-title" lead="A few things make the call shorter, whether you use the summary above or not." />
+          <ul class="req-tips">
+            <li>
+              <h3>Where it hurts, and since when</h3>
+              <p>
+                Say which part of the foot or ankle it is, when it started and what makes it worse. If you are not sure
+                what to call the area, <a href="/where-does-it-hurt/">Where does it hurt?</a> helps you name it.
+              </p>
+            </li>
+            <li>
+              <h3>Your insurance card</h3>
+              <p>
+                Keep it in front of you to read out the plan name and member number. See the{' '}
+                <a href="/new-patients/#insurance">plans the practice lists</a>. Confirm your plan with the office before your visit.
+              </p>
+            </li>
+            <li>
+              <h3>Diabetes and your medicines</h3>
+              <p>
+                Say if you have diabetes, and keep a list of the medicines you take. If you have diabetes and notice a
+                wound or a sign of infection on your foot, call the office promptly instead of waiting for your next visit.
+              </p>
+            </li>
+            <li>
+              <h3>Earlier X-rays or reports</h3>
+              <p>
+                If you have earlier X-rays of the same foot, bring the images or the report so they can be compared.{' '}
+                <a href="/treatments/digital-x-ray/">How a digital X-ray works</a>.
+              </p>
+            </li>
+          </ul>
+          <p class="req-ready__more"><a href="/new-patients/">What happens at a first visit</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .req-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+    margin-block-start: var(--s-7);
+  }
+
+  @media (min-width: 64rem) {
+    .req-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+      gap: var(--s-7);
+      align-items: start;
+    }
+
+    .req-call {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--s-5));
+    }
+  }
+
+  /* The call panel: a dark panel with the three numbers and the urgent-care line. */
+  .req-call {
+    display: grid;
+    gap: var(--s-4);
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    border-radius: var(--r-tile);
+    /* A hairline inside the edge keeps the panel apart from the page in the dark scheme. */
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .req-call__title {
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-heading);
+    text-wrap: balance;
+  }
+
+  .req-call__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .req-call__list li:last-child :global(.phone--row) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .req-call__hours {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .req-call :global(.req-call__safety) {
+    padding-block-start: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+
+  /* What to have ready: the picture beside the text on wide screens, above it on phones. */
+  .req-ready {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+
+  .req-ready__media {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    border-radius: var(--r-tile);
+    overflow: clip;
+  }
+
+  @media (min-width: 64rem) {
+    .req-ready {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--s-8);
+      align-items: stretch;
+    }
+
+    .req-ready__media {
+      aspect-ratio: auto;
+      min-height: 28rem;
+    }
+  }
+
+  .req-ready__text {
+    display: grid;
+    gap: var(--s-6);
+    align-content: start;
+  }
+
+  .req-tips {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6) var(--s-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .req-tips {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .req-tips li {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    max-width: none;
+  }
+
+  .req-tips h3 {
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: var(--lh-snug);
+    text-wrap: balance;
+  }
+
+  .req-tips p {
+    font-size: var(--t-body);
+    text-wrap: pretty;
+  }
+
+  .req-ready__more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    font-weight: var(--w-semibold);
+  }
+</style>

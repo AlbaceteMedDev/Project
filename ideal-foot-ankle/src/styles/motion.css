@@ -1,0 +1,351 @@
+/*
+  Motion: page-to-page view transitions, entrances, the pointer light, first-paint unveils, the frame's
+  small responses, reduced-motion handling.
+  Nothing readable is ever dimmed: words arrive by moving and by being unveiled, never by fading. Only
+  aria-hidden ornaments, beams, glows and pictures may fade. Start states apply on screen only, so a
+  printed page never catches an element part-way through its entry.
+*/
+
+/* Cross-document view transitions: the opt-in rule is inline in the head of Base.astro, so it applies
+   from the first style pass. The names and timings below only shape the transition. */
+
+@supports (view-transition-name: none) {
+  /* One element per page carries each name: the header, and the single h1. */
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  main h1 {
+    view-transition-name: page-title;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+    animation-timing-function: var(--ease);
+  }
+
+  /* The header holds still above the cross-fade. */
+  ::view-transition-group(site-header) {
+    z-index: 2;
+    animation-duration: 0s;
+  }
+
+  ::view-transition-old(site-header) {
+    display: none;
+  }
+
+  ::view-transition-new(site-header) {
+    animation: none;
+  }
+
+  /*
+    The page title travels from where it was on the last page to where it is on this one. When a card was
+    followed (data-vt-title, see src/fx/fx.ts) the card's title is the one that leaves, so it travels to
+    the new h1 and grows into it: --vt-title, set by the head script in Base.astro, is the size of the
+    title that left divided by the size of the one arriving. Each snapshot keeps its own shape and is
+    pinned to the top left corner of the travelling box; titles differ in length from page to page.
+  */
+  ::view-transition-group(page-title) {
+    animation-duration: 0.36s;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  ::view-transition-old(page-title),
+  ::view-transition-new(page-title) {
+    inline-size: auto;
+    block-size: auto;
+    transform-origin: 0 0;
+  }
+
+  ::view-transition-old(page-title) {
+    animation:
+      0.1s linear both vt-out,
+      0.36s cubic-bezier(0.65, 0, 0.35, 1) both vt-title-old;
+  }
+
+  ::view-transition-new(page-title) {
+    animation:
+      0.1s linear both vt-in,
+      0.36s cubic-bezier(0.65, 0, 0.35, 1) both vt-title-new;
+  }
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-title-old {
+  to {
+    scale: calc(1 / var(--vt-title, 1));
+  }
+}
+
+@keyframes vt-title-new {
+  from {
+    scale: var(--vt-title, 1);
+  }
+}
+
+/*
+  Entrances (src/fx/fx.ts). An element with data-fx waits in a start state and settles once, when it comes
+  into the window and the script gives it data-fx-seen. Start states apply only on screen, with motion
+  allowed, with scripting on and while the root is not marked data-fx="off" (the watchdog in the head of
+  Base.astro). Everywhere else the element is simply at rest.
+
+    data-fx="rise"     moves up a short way into place (--fx-rise, 1.5rem unless the parent sets less)
+    data-fx="wipe"     text is unveiled from its baseline upward (headings)
+    data-fx="settle"   a picture inside a clipped frame eases down from a slight zoom (put it on the
+                       picture, with overflow hidden on its frame)
+    data-fx="scan"     a frame that holds a drawing or a scan picture: what is inside is revealed left to
+                       right behind a thin bright beam, as the diagrams on the service pages are. Put it
+                       on the frame; words beside or under the frame are never part of it
+    data-fx="draw"     a thin line (a rule, a rail, an underline) draws itself from its start edge
+    data-fx="fade"     aria-hidden ornaments and art only
+    data-fx            with no value: nothing to see, but the element is told when it is in the window
+                       (a counter starts then)
+
+  Words are never dimmed: rise, wipe and settle keep opacity at 1. A group (data-fx-group on the parent)
+  settles its children one --dur-step after another, up to eight steps.
+*/
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Until the entrance is over ("done"), it owns the element's transitions; after it, they are the element's own. */
+  html.js:not([data-fx='off']) [data-fx]:not([data-fx-seen='done'], [data-fx-seen='past']) {
+    transition-property: translate, scale, clip-path, opacity;
+    transition-duration: var(--dur-enter);
+    transition-timing-function: var(--ease-out);
+    transition-delay: calc(min(var(--fx-i, 0), 8) * var(--dur-step));
+  }
+
+  html.js:not([data-fx='off']) [data-fx='rise']:not([data-fx-seen]) {
+    translate: 0 var(--fx-rise, 1.5rem);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='wipe']:not([data-fx-seen]) {
+    translate: 0 0.35em;
+    clip-path: inset(0 0 100% 0);
+  }
+
+  /* The clip opens to a little beyond the box (descenders, a focus ring) and is dropped once the entrance is over. */
+  html.js:not([data-fx='off']) [data-fx='wipe'][data-fx-seen=''] {
+    clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='settle']:not([data-fx-seen]) {
+    scale: 1.08;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='settle']:not([data-fx-seen='done']) {
+    transition-duration: calc(var(--dur-enter) * 1.6);
+  }
+
+  html.js:not([data-fx='off']) [data-fx='draw']:not([data-fx-seen]) {
+    scale: 0 1;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='draw']:not([data-fx-seen='done']) {
+    transform-origin: 0 50%;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='fade']:not([data-fx-seen]) {
+    opacity: 0;
+  }
+
+  /*
+    Already passed on the way down the page, or reached by the keyboard first: at rest at once, nothing
+    plays. The attribute is named twice so that this outweighs a component's own transition list for
+    the one painted frame it lasts.
+  */
+  html.js [data-fx][data-fx-seen='past'][data-fx-seen='past'] {
+    transition: none;
+  }
+
+  /*
+    Scan. Until the frame is in the window what it holds is shown dimmed and a beam rests at its left
+    edge. Once any of it is in the window the beam crosses, at once and only once, and the drawing
+    brightens behind it. The look (colours, beam width, timing)
+    is the one on the service pages' diagrams (components/explain/Explainer.astro). While it waits and
+    plays, the frame clips the beam; before and after, the frame is as its own styles make it.
+  */
+  :where(html.js:not([data-fx='off']) [data-fx='scan']:not([data-fx-seen='past'], [data-fx-seen='done'])) {
+    position: relative;
+    overflow: clip;
+  }
+
+  /*
+    While it waits, what the frame holds is shown dimmed, never as an empty frame (and a lazy picture
+    still loads). The mask is twice as wide as the frame plus a little: its left half lets the drawing
+    through whole, its right half at 30%, with a soft edge between. Sliding it from right to left behind
+    the beam brightens the drawing; at its end the frame shows only the whole half.
+  */
+  html.js:not([data-fx='off']) [data-fx='scan']:not([data-fx-seen='past'], [data-fx-seen='done']) > * {
+    mask-image: linear-gradient(to right, #000 47.6%, rgb(0 0 0 / 0.3) 52.4%);
+    mask-size: 210% 100%;
+    mask-repeat: no-repeat;
+    mask-position: 100% 0;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='scan'][data-fx-seen=''] > * {
+    mask-position: 0 0;
+    animation: fx-scan-art 0.9s cubic-bezier(0.25, 0.6, 0.25, 1) backwards;
+  }
+
+  /* The beam: a box as wide as the frame whose bright line sits 1rem inside its right edge. */
+  html.js:not([data-fx='off']) [data-fx='scan']:not([data-fx-seen='past'], [data-fx-seen='done'])::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-start: 1rem;
+    inline-size: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+      to right,
+      transparent calc(100% - 9rem),
+      rgb(70 150 255 / 0.2) calc(100% - 1rem - 2px),
+      rgb(226 242 255 / 0.95) calc(100% - 1rem - 2px),
+      rgb(226 242 255 / 0.95) calc(100% - 1rem),
+      rgb(120 190 255 / 0.28) calc(100% - 1rem),
+      transparent
+    );
+    opacity: 0;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='scan']:not([data-fx-seen])::after {
+    translate: -100% 0;
+    opacity: 0.6;
+  }
+
+  html.js:not([data-fx='off']) [data-fx='scan'][data-fx-seen='']::after {
+    animation:
+      fx-scan-beam 0.9s cubic-bezier(0.25, 0.6, 0.25, 1) backwards,
+      fx-scan-out 0.35s linear 0.7s backwards;
+  }
+
+  /*
+    Pointer light (data-fx-light): a soft glow that follows the pointer over a dark panel, in the panel's
+    own stacking context. It is a plain, faint layer with no blend mode: a blend mode would make the
+    browser draw the whole panel through an extra surface even while the light is off. A panel whose
+    ::after is already in use draws the light itself and says so with data-fx-light="own".
+  */
+  @media (hover: hover) and (pointer: fine) {
+    html.js:not([data-fx='off']) [data-fx-light]:not([data-fx-light='own']) {
+      position: relative;
+      isolation: isolate;
+    }
+
+    html.js:not([data-fx='off']) [data-fx-light]:not([data-fx-light='own'])::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(18rem circle at var(--fx-x, 50%) var(--fx-y, 0%), rgb(120 190 255 / 0.18), transparent 70%);
+      opacity: 0;
+      transition: opacity var(--dur) var(--ease);
+    }
+
+    html.js:not([data-fx='off']) [data-fx-light]:not([data-fx-light='own']):hover::after {
+      opacity: 1;
+    }
+  }
+
+  /*
+    First paint. The page title is unveiled as the page opens: a plain CSS animation that starts with the
+    first frame and is over within 0.6s, so nothing above the fold waits for a script. It stands down
+    when a page-to-page transition is carrying the title in (the head script marks the root data-vt).
+  */
+  html:not([data-vt]) .page-head__title {
+    animation: fx-unveil 0.5s var(--ease-out) backwards;
+  }
+}
+
+@keyframes fx-scan-art {
+  from {
+    mask-position: 100% 0;
+  }
+
+  to {
+    mask-position: 0 0;
+  }
+}
+
+@keyframes fx-scan-beam {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes fx-scan-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fx-unveil {
+  from {
+    translate: 0 0.35em;
+    clip-path: inset(0 -0.3em 100% -0.3em);
+  }
+
+  to {
+    translate: 0 0;
+    clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
+  }
+}
+
+@keyframes fx-rise {
+  from {
+    translate: 0 0.75rem;
+  }
+}
+
+/*
+  Print. The start states are screen only, so on paper everything is where it rests; and nothing is caught
+  on its way there by a transition of its own.
+*/
+@media print {
+  [data-fx],
+  [data-fx='scan'] > * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-fx-light]::after,
+  [data-fx='scan']::after {
+    display: none !important;
+  }
+}
+
+/* Reduced motion: no animation or transition runs for longer than a frame. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

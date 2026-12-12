@@ -1,0 +1,17 @@
+---
+import ServiceArticle from '../../components/services/ServiceArticle.astro';
+import { getTreatments, type Service } from '../../lib/services';
+
+export async function getStaticPaths() {
+  const services = await getTreatments();
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+---
+
+<ServiceArticle service={service} />

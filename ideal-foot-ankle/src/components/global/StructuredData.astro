@@ -1,0 +1,53 @@
+---
+/**
+ * StructuredData. Organisation JSON-LD for the practice, on every page: a MedicalClinic with the Podiatric
+ * specialty and its three offices as departments, in office order (Astoria, Floral Park, Manhattan).
+ * Every value comes from src/data/practice.ts.
+ *
+ * Left out on purpose: opening hours (not confirmed), ratings and reviews (none are published here),
+ * coordinates (approximate), and the street of an office whose address is not confirmed (Astoria: its
+ * town, state and country only, until practice.ts lists the address as confirmed).
+ *
+ * Props
+ *   extra?   object[]  Further JSON-LD objects to emit after the organisation.
+ */
+import { offices, practice } from '../../data/practice';
+import { absoluteUrl, jsonLdString } from '../../lib/seo';
+
+interface Props {
+  extra?: object[];
+}
+
+const { extra = [] } = Astro.props;
+
+const organisation = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalClinic',
+  '@id': `${absoluteUrl('/')}#practice`,
+  name: practice.name,
+  alternateName: [...practice.alsoKnownAs],
+  description: practice.descriptor,
+  url: absoluteUrl('/'),
+  medicalSpecialty: 'Podiatric',
+  department: offices.map((office) => {
+    const confirmed = office.status.address === 'listed';
+    return {
+      '@type': 'MedicalClinic',
+      '@id': `${absoluteUrl(`/locations/${office.id}/`)}#office`,
+      name: `${practice.name}, ${office.name}`,
+      url: absoluteUrl(`/locations/${office.id}/`),
+      medicalSpecialty: 'Podiatric',
+      telephone: office.phone,
+      address: {
+        '@type': 'PostalAddress',
+        ...(confirmed ? { streetAddress: office.suite ? `${office.street}, ${office.suite}` : office.street, postalCode: office.zip } : {}),
+        addressLocality: office.city,
+        addressRegion: office.state,
+        addressCountry: 'US',
+      },
+    };
+  }),
+};
+---
+
+{[organisation, ...extra].map((item) => <script type="application/ld+json" is:inline set:html={jsonLdString(item)} />)}

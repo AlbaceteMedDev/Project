@@ -1,0 +1,25 @@
+---
+/**
+ * Card. A plain panel with a 20px radius: no border, no shadow, no rule.
+ *
+ * Props
+ *   tone?   'soft' (default: the soft grey, for cards on the page) | 'page' (the page colour, for cards
+ *           on a soft band) | 'tint' (the pale accent) | 'outline' (no fill, a hairline)
+ *   as?     'div' (default) | 'article' | 'section' | 'li'
+ *   href?   Makes the whole card one link (<a>); keep the content to text
+ *   class?  Set --card-pad on it to change the padding.
+ *   Other attributes pass through.
+ */
+interface Props {
+  tone?: 'soft' | 'page' | 'tint' | 'outline';
+  as?: 'div' | 'article' | 'section' | 'li';
+  href?: string;
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const { tone = 'soft', as = 'div', href, class: className, ...rest } = Astro.props;
+const Element = href ? 'a' : as;
+---
+
+<Element class:list={['card', tone !== 'soft' && `card--${tone}`, className]} href={href} {...rest}><slot /></Element>

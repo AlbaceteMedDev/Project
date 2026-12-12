@@ -1,0 +1,80 @@
+---
+/**
+ * AreaHeadCopy. The words at the top of an area page: the h1 "Podiatry near <area>", a lead that names
+ * the area with its borough or county and the nearest office with its approximate straight-line
+ * distance, then the nearest office's number as one pill and a link down to the three offices. No
+ * capitals above the heading. Works on the page surface and on a dark stage (the role tokens follow).
+ * Used by src/pages/areas/[area].astro, which places the area's picture around it.
+ *
+ * Props
+ *   area      An area from practice.ts
+ *   nearest   The nearest office and its distance in miles (rankOffices(area)[0])
+ */
+import type { Office } from '../../data/practice';
+import { telHref } from '../../data/practice';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import PageHead from '../ui/PageHead.astro';
+import { formatMiles } from './distance';
+import type { Area } from './locations';
+
+interface Props {
+  area: Area;
+  nearest: { office: Office; miles: number };
+}
+
+const { area, nearest } = Astro.props;
+const lead = `${area.name}, ${area.region}. The nearest of the practice's three offices is ${nearest.office.name}, ${formatMiles(nearest.miles)} away in a straight line.`;
+---
+
+<div class="ahc">
+  <PageHead title={`Podiatry near ${area.name}`} id="area-title" lead={lead} />
+  <div class="ahc__call">
+    <Button href={telHref(nearest.office.phone)} variant="primary" icon="phone" data-office={nearest.office.id} class="ahc__num">
+      <span class="visually-hidden">Call {nearest.office.name} </span>{nearest.office.phone}
+    </Button>
+    <a class="ahc__jump" href="#area-offices-title">
+      <Icon name="arrow-down" />
+      All three offices, nearest first
+    </a>
+  </div>
+</div>
+
+<style>
+  .ahc {
+    display: grid;
+    gap: var(--s-5);
+    min-width: 0;
+  }
+
+  .ahc :global(.page-head) {
+    margin-block-end: 0;
+  }
+
+  .ahc__call {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+  }
+
+  /* The lead just above names the office, so the pill shows its number alone. */
+  .ahc__call :global(.ahc__num) {
+    font-size: var(--t-lead);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ahc__jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: var(--target);
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .ahc__jump :global(.icon) {
+    color: var(--accent);
+  }
+</style>

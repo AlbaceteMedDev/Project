@@ -1,0 +1,78 @@
+---
+/**
+ * StoryCard. A picture on top, then on the page surface: the category in the accent, a bold title,
+ * two or three lines of text and "Read more". The whole card is one link. The category label is
+ * never set over the picture.
+ *
+ * Put cards in a `<ul class="stories">` for a row that wraps, or in any grid of your own.
+ *
+ * Props
+ *   href        Where the card goes.
+ *   category    "Condition", "Treatment", an office's area. Shown in capitals.
+ *   title       The card's heading.
+ *   text        A short summary; cut off after three lines.
+ *   more?       The words beside the arrow. Default "Read more". Decorative: the title is the link text.
+ *   level?      Heading level of the title: 2 | 3 (default) | 4
+ *   as?         'li' (default) | 'div' | 'article'
+ *   lifestyle?  A picture id from src/data/lifestyle.ts, or
+ *   src? alt?   an imported image with its text alternative ("" when decorative).
+ *   art?        SVG markup for a diagram (src/explain tileArt), in place of a picture.
+ *   focus?      Focal point for `src` (lifestyle pictures bring their own).
+ *   fx?         The picture arrives as the card comes into the window: a photograph settles from a slight
+ *               zoom, a diagram is scanned in (src/fx/fx.ts). Only for cards below the first screen.
+ *   sizes?      The picture's `sizes`. The default suits four cards across.
+ *   loading?    'lazy' (default) | 'eager'
+ *   class?
+ */
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+import Lifestyle from './Lifestyle.astro';
+import Media from './Media.astro';
+
+interface Props {
+  href: string;
+  category: string;
+  title: string;
+  text: string;
+  more?: string;
+  level?: 2 | 3 | 4;
+  as?: 'li' | 'div' | 'article';
+  lifestyle?: string;
+  src?: ImageMetadata;
+  alt?: string;
+  focus?: string;
+  art?: string;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fx?: boolean;
+  class?: string;
+}
+
+const { href, category, title, text, more = 'Read more', level = 3, as: Element = 'li', lifestyle, src, alt, focus, art, loading, fx = false, class: className } = Astro.props;
+const settle = fx ? 'settle' : undefined;
+
+if (!lifestyle && !src && !art) throw new Error(`StoryCard "${title}": pass lifestyle, src or art.`);
+if (src && alt === undefined) throw new Error(`StoryCard "${title}": src needs alt (use "" for a decorative picture).`);
+
+const sizes = Astro.props.sizes ?? '(min-width: 90rem) 320px, (min-width: 72rem) 22vw, (min-width: 40rem) 45vw, 100vw';
+const widths = [320, 480, 640, 960];
+const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
+---
+
+<Element class:list={['story', className]}>
+  <div class="story__media" data-fx={fx && art ? 'scan' : undefined}>
+    {
+      art ? (
+        <div class="story__art xp" data-state="b" set:html={art} />
+      ) : lifestyle ? (
+        <Lifestyle id={lifestyle} aspect="3:2" sizes={sizes} widths={widths} loading={loading} fx={settle} />
+      ) : (
+        src && <Media src={src} alt={alt ?? ''} aspect="3:2" focus={focus} sizes={sizes} widths={widths} loading={loading} fx={settle} />
+      )
+    }
+  </div>
+  <p class="label">{category}</p>
+  <Heading class="story__title"><a class="story__link" href={href} data-vt-title>{title}</a></Heading>
+  <p class="story__text">{text}</p>
+  <span class="story__more" aria-hidden="true">{more}<Icon name="arrow-right" /></span>
+</Element>

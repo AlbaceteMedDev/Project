@@ -1,0 +1,3 @@
+# Baked volume, loop frames and draft renders. Rebuilt by shoot.mjs.
+.cache/
+node_modules/

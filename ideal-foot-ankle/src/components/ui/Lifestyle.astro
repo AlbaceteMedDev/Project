@@ -1,0 +1,48 @@
+---
+/**
+ * Lifestyle. One picture from the lifestyle set (src/data/lifestyle.ts), by id. It finds the file in
+ * src/assets/lifestyle/, takes the text alternative and the focal point from the manifest and hands
+ * them to Media. An id that is not in the manifest, or has no file, stops the build.
+ *
+ * Read the placement rules at the top of src/data/lifestyle.ts before using a picture: no names,
+ * quotes or outcome captions; no before-and-after pairs; neighbours differ in subject, scale and tone.
+ *
+ * Props
+ *   id              The picture's id, for example 'runner-lacing'.
+ *   sizes           As for Media.
+ *   aspect?         'w:h'. Default: the shape recorded in the manifest.
+ *   focus?          CSS object-position for this placement, for example '50% 55%'. Default: the focal
+ *                   point recorded in the manifest. Use it where a slot crops the picture tighter than
+ *                   usual and the manifest's point would put the subject at the edge.
+ *   widths?, loading?, fetchpriority?, radius?, fill?, fx?, class?   As for Media.
+ *   decorative?     Give the picture an empty text alternative. Only where words right beside it
+ *                   already say what it shows and the description would be noise.
+ */
+import type { ImageMetadata } from 'astro';
+import { getLifestyle } from '../../data/lifestyle';
+import Media from './Media.astro';
+
+interface Props {
+  id: string;
+  sizes: string;
+  aspect?: string;
+  focus?: string;
+  widths?: number[];
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  radius?: 'tile' | 'card' | 'none';
+  fill?: boolean;
+  fx?: 'settle';
+  decorative?: boolean;
+  class?: string;
+}
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/lifestyle/*.jpg', { eager: true });
+
+const { id, aspect, focus, decorative = false, ...rest } = Astro.props;
+const picture = getLifestyle(id); // throws on an unknown id
+const file = files[`../../assets/lifestyle/${id}.jpg`];
+if (!file) throw new Error(`Lifestyle: src/assets/lifestyle/${id}.jpg is missing.`);
+---
+
+<Media src={file.default} alt={decorative ? '' : picture.alt} aspect={aspect ?? picture.aspect} focus={focus ?? picture.focus} {...rest} />

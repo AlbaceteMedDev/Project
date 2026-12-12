@@ -1,0 +1,12 @@
+{
+  "name": "ideal-foot-ankle-media",
+  "private": true,
+  "type": "module",
+  "description": "Renders the site's scan and pressure-relief pictures and hero loops. Uses playwright and sharp from the site's node_modules; needs ffmpeg on the PATH for the loops.",
+  "scripts": {
+    "shoot": "node shoot.mjs",
+    "stills": "node shoot.mjs --stills-only",
+    "loops": "node shoot.mjs --loops-only",
+    "list": "node shoot.mjs --list"
+  }
+}

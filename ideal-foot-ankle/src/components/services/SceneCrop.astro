@@ -1,0 +1,95 @@
+---
+/**
+ * SceneCrop. A crop of the page's own explainer diagram, in one of its two states, drawn as a <use> copy
+ * of the art ServiceArticle puts on the page once (sceneArt in src/explain/render.ts). So a crop costs a
+ * few attributes, not a second drawing. The box comes from teach.ts (cropAround and the boxes built on
+ * it), framed on the problem.
+ *
+ * Art only: the labels, markers and text alternative stay with the full diagram above, so the picture is
+ * hidden from assistive technology. The caption is the diagram line, or its short form on small crops.
+ * An SVG overlay (arrows, a ring) is drawn in the scene's own coordinates, over the art. HTML markers
+ * (the self-check's pins, the load picture's numbers) go in the default slot: the frame is positioned
+ * and keeps the box's own shape, so a marker placed at pctIn(box, point) sits on that point.
+ *
+ * Motion: the drawing is scanned into its frame once, as the frame comes into the window (data-fx on the
+ * frame; the scan itself is in src/styles/explain.css). The caption under it is never hidden.
+ *
+ * Props
+ *   art       The art id passed to sceneArt (the copy draws `#<art>-art`)
+ *   box       The crop: x, y, width, height in the scene's coordinates
+ *   state     'a' or 'b': which of the scene's two states the copy shows
+ *   overlay?  SVG markup drawn over the art, in the scene's coordinates
+ *   note?     'full' (default): the diagram line. 'short': "Diagram, not to scale." for small crops
+ *   fit?      'slice' (default): fill the frame. 'meet': show the whole box
+ *   class?
+ */
+import { DIAGRAM_NOTE, artVars, type Box } from '../../explain/render';
+import type { XState } from '../../explain/types';
+import { DIAGRAM_SHORT } from './teach';
+import '../../styles/explain.css';
+
+interface Props {
+  art: string;
+  box: Box;
+  state: XState;
+  overlay?: string;
+  note?: 'full' | 'short';
+  fit?: 'slice' | 'meet';
+  class?: string;
+}
+
+const { art, box, state, overlay, note = 'full', fit = 'slice', class: className } = Astro.props;
+const marked = Astro.slots.has('default');
+---
+
+<figure class:list={['scene-crop', 'xp', `scene-crop--${note}`, className]}>
+  <div class="scene-crop__frame" data-fx="xp-scan">
+    <svg
+      class="xp-svg scene-crop__svg"
+      viewBox={box.join(' ')}
+      preserveAspectRatio={`xMidYMid ${fit}`}
+      aria-hidden="true"
+      focusable="false"
+      style={`${artVars(art)};--xp-k:${state === 'b' ? 1 : 0}`}><use href={`#${art}-art`} />{overlay && <Fragment set:html={overlay} />}</svg>
+    {marked && <slot />}
+  </div>
+  <figcaption class="scene-crop__note">{note === 'short' ? DIAGRAM_SHORT : DIAGRAM_NOTE}</figcaption>
+</figure>
+
+<style>
+  .scene-crop {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    min-width: 0;
+    align-content: start;
+  }
+
+  .scene-crop__frame {
+    position: relative;
+    overflow: clip;
+    border-radius: var(--r-card);
+    background: var(--c-stage);
+    box-shadow: inset 0 0 0 1px var(--c-stage-line);
+  }
+
+  .scene-crop__svg {
+    display: block;
+  }
+
+  .scene-crop__note {
+    color: var(--muted);
+    font-size: var(--t-small);
+    line-height: 1.45;
+  }
+
+  .scene-crop--short .scene-crop__note {
+    font-size: var(--t-fine);
+  }
+
+  @media (forced-colors: active) {
+    .scene-crop__frame {
+      outline: 1px solid CanvasText;
+    }
+  }
+</style>

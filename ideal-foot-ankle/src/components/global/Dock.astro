@@ -1,0 +1,255 @@
+---
+/**
+ * Dock. The fixed Call / Request bar on narrow screens (under 48rem wide and at least 30rem tall), shown
+ * from first paint. The layout renders it unless a page sets hideDock; <body class="has-dock"> and the
+ * footer's ::after reserve --dock-h of room for it (base.css), so the page's last line is never under it.
+ *
+ * Call: with an office remembered (lib/client/state.ts, "ifa:office"), a tel: link that dials that office
+ * and names it. With none, the call sheet (CallControl: a popover button, or a link to /locations/ where the
+ * Popover API is missing). Without JavaScript the call sheet is used.
+ *
+ * Steps aside (slides down, and is inert) while any of these is in view, so it never covers what it repeats:
+ *   [data-request-action]          an in-content request control (service pages, new patients, closing band)
+ *   [data-closing-band]            the closing band
+ *   #site-footer                   the footer
+ *   [data-hero] .hero__actions     the home stage's own buttons
+ *   [data-hero] [data-controls]    the home stage's pause, chapter and arrow controls
+ *   [data-dock-hide]               anything else a page marks
+ * It does not step aside while focus is inside it. On a page with the home stage it starts aside (with
+ * JavaScript), so it does not flash over the stage's buttons before the first check.
+ *
+ * Kept from the first version:
+ *   the label shortens to "Request" where "Request appointment" would not fit (narrow screens with a
+ *   larger text size); the full name stays in the accessibility tree. The label is one element, so the
+ *   button's icon gap does not open a second space inside it;
+ *   the dock is not shown in windows under 30rem tall (base.css stops reserving room for it there);
+ *   data-dock on the root (base.css exempts its controls from the scroll padding).
+ * No props.
+ */
+import Button from '../ui/Button.astro';
+import CallControl from '../ui/CallControl.astro';
+import Icon from '../ui/Icon.astro';
+import { offices, telHref } from '../../data/practice';
+---
+
+<nav class="dock" aria-label="Quick actions" data-dock data-noprint>
+  <ifa-dock class="dock__row">
+    <div class="dock__call" data-dock-sheet>
+      <CallControl full />
+    </div>
+    {
+      offices.map((office) => (
+        <a class="btn btn--secondary btn--full dock__call dock__direct" href={telHref(office.phone)} data-dock-office={office.id} hidden>
+          <Icon name="phone" />
+          <span>
+            Call<span class="dock__office"> {office.name}</span>
+            <span class="visually-hidden"> {office.phone}</span>
+          </span>
+        </a>
+      ))
+    }
+    <Button href="/request-appointment/" variant="primary" full class="dock__request">
+      <span>Request<span class="dock__more"> appointment</span></span>
+    </Button>
+  </ifa-dock>
+</nav>
+
+<script>
+  import { getOffice } from '../../lib/client/state';
+
+  const HIDE_WHEN_SEEN = [
+    '[data-request-action]',
+    '[data-closing-band]',
+    '#site-footer',
+    '[data-hero] .hero__actions',
+    '[data-hero] [data-controls]',
+    '[data-dock-hide]',
+  ].join(', ');
+
+  class Dock extends HTMLElement {
+    nav!: HTMLElement;
+    seen = new Set<Element>();
+    lastWidth = -1;
+
+    connectedCallback() {
+      const nav = this.closest<HTMLElement>('[data-dock]');
+      if (!nav) return;
+      this.nav = nav;
+
+      this.showOffice();
+      document.addEventListener('ifa:office', () => this.showOffice());
+      // state.ts turns a change made in another tab into the same 'ifa:office' event.
+      window.addEventListener('storage', (event) => {
+        if (event.key === null) this.showOffice();
+      });
+
+      // Step aside while something it repeats, or must not cover, is on screen.
+      const targets = [...document.querySelectorAll(HIDE_WHEN_SEEN)].filter((el) => !nav.contains(el));
+      if ('IntersectionObserver' in window && targets.length > 0) {
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) this.seen.add(entry.target);
+            else this.seen.delete(entry.target);
+          }
+          this.apply();
+        });
+        targets.forEach((el) => io.observe(el));
+      } else {
+        nav.dataset.state = 'shown';
+      }
+      nav.addEventListener('focusout', () => requestAnimationFrame(() => this.apply()));
+
+      // Shorten labels only as far as the row needs, at the current width and text size.
+      if ('ResizeObserver' in window) {
+        new ResizeObserver((entries) => {
+          const width = Math.round(entries[0]?.contentRect.width ?? 0);
+          if (width !== this.lastWidth) {
+            this.lastWidth = width;
+            this.fit();
+          }
+        }).observe(nav);
+      }
+      new MutationObserver(() => this.fit()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-text'] });
+      void document.fonts?.ready.then(() => this.fit());
+    }
+
+    apply() {
+      const hide = this.seen.size > 0 && !this.nav.contains(document.activeElement);
+      this.nav.dataset.state = hide ? 'aside' : 'shown';
+      this.nav.inert = hide;
+    }
+
+    showOffice() {
+      const id = getOffice();
+      let direct = false;
+      for (const link of this.querySelectorAll<HTMLElement>('[data-dock-office]')) {
+        link.hidden = link.dataset.dockOffice !== id;
+        if (!link.hidden) direct = true;
+      }
+      const sheet = this.querySelector<HTMLElement>('[data-dock-sheet]');
+      if (sheet) sheet.hidden = direct;
+      this.fit();
+    }
+
+    /** Full labels first; then "Request"; then "Call" alone (the link still dials the remembered office). */
+    fit() {
+      if (getComputedStyle(this.nav).display === 'none') return;
+      const steps = ['', 'short', 'short bare'];
+      for (const step of steps) {
+        this.dataset.fit = step;
+        if (!this.overflows()) return;
+      }
+    }
+
+    /** True when the row, or the label of any button in it, needs more room than its padding leaves. */
+    overflows(): boolean {
+      if (this.scrollWidth > this.clientWidth + 1) return true;
+      return [...this.querySelectorAll<HTMLElement>('.btn')].some((button) => {
+        if (button.offsetParent === null) return false;
+        const style = getComputedStyle(button);
+        const room = button.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const used = [...button.children].reduce((sum, child) => sum + child.getBoundingClientRect().width, 0) + parseFloat(style.columnGap || '0') * Math.max(0, button.children.length - 1);
+        return used > room + 0.5;
+      });
+    }
+  }
+
+  if (!customElements.get('ifa-dock')) customElements.define('ifa-dock', Dock);
+</script>
+
+<style>
+  .dock {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-dock);
+    min-height: var(--dock-h);
+    padding: var(--s-2) var(--gutter) calc(var(--s-2) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    transition:
+      translate var(--dur) var(--ease),
+      visibility var(--dur);
+    transition-behavior: allow-discrete;
+  }
+
+  .dock__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-2);
+    align-items: center;
+    min-height: calc(var(--dock-h) - 2 * var(--s-2));
+  }
+
+  .dock__call[hidden] {
+    display: none;
+  }
+
+  .dock :global(.btn) {
+    padding-inline: 1rem;
+    white-space: nowrap;
+  }
+
+  /* Aside: slid below the window edge and out of the tab order (the script also sets inert). */
+  .dock[data-state='aside'] {
+    visibility: hidden;
+    translate: 0 calc(100% + 1px);
+  }
+
+  /* With the home stage on the page, start aside until the first check, so it never flashes over the stage. */
+  :global(html.js) body:has([data-hero] .hero__actions) .dock:not([data-state]) {
+    visibility: hidden;
+    translate: 0 calc(100% + 1px);
+    transition: none;
+  }
+
+  /* Visually hidden, still read: " appointment" and the office name, where the row needs the room. */
+  .dock__row[data-fit~='short'] .dock__more,
+  .dock__row[data-fit~='bare'] .dock__office {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Where the whole label cannot fit, " appointment" is hidden from sight only (before any script runs). */
+  @media (width < 19rem) {
+    .dock__more {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width < 21.5rem) {
+    :global(html[data-text='large']) .dock__more {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width < 23rem) {
+    :global(html[data-text='larger']) .dock__more {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width >= 48rem), (height < 30rem) {
+    .dock {
+      display: none;
+    }
+  }
+</style>

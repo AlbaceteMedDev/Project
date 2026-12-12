@@ -1,0 +1,342 @@
+---
+/**
+ * InsuranceChecker. Type the name of a plan and see at once whether it is on the list the practice
+ * publishes (src/data/practice.ts, matched through ./plans.ts).
+ *
+ *   A match      names the listed plan(s) and ends with "Confirm your plan with the office before your
+ *                visit."
+ *   No match     says the plan is not on the list the practice publishes and to call an office to ask,
+ *                with the Call control, and ends with the same confirm line.
+ *   The wording is always "plans the practice lists" or "the list the practice publishes", never
+ *   "we accept".
+ *
+ * Props
+ *   id?      id of the text field; also the prefix of the other ids. Default "plan-check". Give each
+ *            checker on a page its own.
+ *   class?
+ *
+ * Behaviour (the <ifa-plan-check> element below)
+ *   - filters as you type; the visible result is not a live region, a short polite sentence is, and it
+ *     waits until typing pauses (Enter says it at once);
+ *   - Escape empties the field; ?plan=<name> in the address fills it on load;
+ *   - marks the matching rows of any InsuranceList on the page (data-match).
+ * Without JavaScript the field is not shown; a sentence points to the full list instead.
+ * The field sits in a <search> landmark of its own; give the section around it a heading.
+ */
+import CallControl from '../ui/CallControl.astro';
+import Icon from '../ui/Icon.astro';
+import { CONFIRM_LINE, NOT_LISTED_LINE, planEntries } from './plans';
+
+interface Props {
+  id?: string;
+  class?: string;
+}
+
+const { id = 'plan-check', class: className } = Astro.props;
+const count = planEntries.length;
+---
+
+<div class:list={['plan-check', className]}>
+  <p class="plan-check__nojs no-js-only">
+    Look for your plan in the list of the {count} plans the practice lists. If your plan is not there, call an office to ask about it.
+    <strong>{CONFIRM_LINE}</strong>
+  </p>
+
+  <ifa-plan-check class="plan-check__tool js-only" data-id={id}>
+    <search class="plan-check__search">
+      <label class="plan-check__label" for={id}>The name of your plan</label>
+      <p class="plan-check__hint" id={`${id}-hint`}>As it is printed on your card, for example Aetna, Medicare or 1199.</p>
+      <div class="plan-check__box">
+        <Icon name="search" />
+        <input
+          id={id}
+          type="search"
+          name="plan"
+          autocomplete="off"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          aria-describedby={`${id}-hint`}
+          aria-controls={`${id}-result`}
+          data-input
+        />
+      </div>
+    </search>
+
+    <div class="plan-check__result" id={`${id}-result`}>
+      <p class="plan-check__idle" data-state="idle">Start typing to look through the {count} plans the practice lists.</p>
+
+      <div class="plan-check__panel" data-state="match" hidden>
+        <p class="plan-check__verdict">
+          <span class="plan-check__icon plan-check__icon--yes"><Icon name="check" /></span>
+          <span data-match-lead>On the list the practice publishes:</span>
+        </p>
+        <ul class="plan-check__matches" role="list" data-matches></ul>
+        <p class="plan-check__note">One insurer can offer several plans, so ask about the exact plan on your card.</p>
+        <p class="plan-check__confirm"><strong>{CONFIRM_LINE}</strong></p>
+      </div>
+
+      <div class="plan-check__panel" data-state="none" hidden>
+        <p class="plan-check__verdict">
+          <span class="plan-check__icon"><Icon name="info" /></span>
+          <span>&ldquo;<span data-query></span>&rdquo; {NOT_LISTED_LINE}</span>
+        </p>
+        <div class="plan-check__actions">
+          <CallControl label="Call an office" variant="primary" size="sm" />
+        </div>
+        <p class="plan-check__confirm"><strong>{CONFIRM_LINE}</strong></p>
+      </div>
+    </div>
+
+    <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-announce></p>
+  </ifa-plan-check>
+</div>
+
+<script>
+  import { CONFIRM_LINE, NOT_LISTED_LINE, matchPlans } from './plans';
+
+  class PlanCheck extends HTMLElement {
+    #input!: HTMLInputElement;
+    #announce!: HTMLElement;
+    #timer = 0;
+    #last = '';
+
+    connectedCallback() {
+      const input = this.querySelector<HTMLInputElement>('[data-input]');
+      const announce = this.querySelector<HTMLElement>('[data-announce]');
+      if (!input || !announce) return;
+      this.#input = input;
+      this.#announce = announce;
+
+      input.addEventListener('input', () => this.#update(false));
+      input.addEventListener('keydown', (event) => {
+        if (typeof event.key !== 'string') return;
+        if (event.key === 'Escape' && input.value) {
+          event.preventDefault();
+          event.stopPropagation(); // do not also close a dialog around the page
+          input.value = '';
+          this.#update(true);
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          this.#update(true);
+        }
+      });
+
+      try {
+        const preset = new URLSearchParams(location.search).get('plan');
+        if (preset) {
+          input.value = preset.slice(0, 80);
+          this.#update(false);
+        }
+      } catch {
+        /* an address that cannot be read leaves the field empty */
+      }
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.#timer);
+    }
+
+    /** Show the result for the current text; `now` says it at once instead of after a pause. */
+    #update(now: boolean) {
+      const query = this.#input.value.trim();
+      const found = matchPlans(query);
+      const state = !query ? 'idle' : found.length ? 'match' : 'none';
+
+      this.querySelectorAll<HTMLElement>('[data-state]').forEach((panel) => {
+        panel.hidden = panel.dataset.state !== state;
+      });
+
+      if (state === 'match') {
+        const list = this.querySelector<HTMLElement>('[data-matches]');
+        if (list) {
+          list.replaceChildren(
+            ...found.map((name) => {
+              const item = document.createElement('li');
+              item.className = 'plan-check__match';
+              item.textContent = name;
+              return item;
+            }),
+          );
+        }
+        const lead = this.querySelector<HTMLElement>('[data-match-lead]');
+        if (lead) lead.textContent = found.length === 1 ? 'On the list the practice publishes:' : `${found.length} plans on the list the practice publishes match:`;
+      }
+      if (state === 'none') {
+        const echo = this.querySelector<HTMLElement>('[data-query]');
+        if (echo) echo.textContent = query;
+      }
+
+      // Mark the matching rows of any plan list on the page.
+      const matched = new Set<string>(found);
+      document.querySelectorAll<HTMLElement>('[data-plan-list] [data-plan]').forEach((row) => {
+        row.toggleAttribute('data-match', matched.has(row.dataset.plan ?? ''));
+      });
+
+      const sentence =
+        state === 'idle'
+          ? ''
+          : state === 'match'
+            ? `${found.length === 1 ? `${found[0]} is` : `${found.length} plans are`} on the list the practice publishes. ${CONFIRM_LINE}`
+            : `${query} ${NOT_LISTED_LINE} ${CONFIRM_LINE}`;
+      clearTimeout(this.#timer);
+      const say = () => {
+        if (sentence === this.#last) return;
+        this.#last = sentence;
+        this.#announce.textContent = sentence;
+      };
+      if (now) say();
+      else this.#timer = window.setTimeout(say, 600);
+    }
+  }
+
+  if (!customElements.get('ifa-plan-check')) customElements.define('ifa-plan-check', PlanCheck);
+</script>
+
+<style>
+  .plan-check {
+    display: grid;
+    gap: var(--s-4);
+    max-width: 36rem;
+  }
+
+  .plan-check__nojs {
+    color: var(--text);
+  }
+
+  .plan-check__nojs strong {
+    display: block;
+    margin-block-start: var(--s-2);
+    color: var(--heading);
+  }
+
+  .plan-check__tool {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .plan-check__search {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .plan-check__label {
+    color: var(--heading);
+    font-size: var(--t-body-lg);
+    font-weight: var(--w-bold);
+  }
+
+  .plan-check__hint {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  /* A large pill field with the search glass inside it. */
+  .plan-check__box {
+    position: relative;
+    margin-block-start: var(--s-2);
+
+    > :global(.icon) {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 1.25rem;
+      color: var(--muted);
+      translate: 0 -50%;
+      pointer-events: none;
+    }
+
+    > input {
+      min-height: 3.5rem;
+      padding-inline: 3.25rem 1.25rem;
+      border-radius: var(--r-pill);
+      font-size: max(1rem, var(--t-body-lg));
+    }
+  }
+
+  .plan-check__result {
+    min-height: 7.5rem;
+  }
+
+  .plan-check__idle {
+    color: var(--muted);
+  }
+
+  .plan-check__panel {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .plan-check__verdict {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    max-width: none;
+    color: var(--heading);
+    font-size: var(--t-body-lg);
+    font-weight: var(--w-bold);
+    line-height: 1.4;
+  }
+
+  .plan-check__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--bg-sunk);
+    color: var(--heading);
+    font-size: var(--t-small);
+  }
+
+  .plan-check__icon--yes {
+    background: var(--accent);
+    color: var(--btn-fg);
+  }
+
+  .plan-check__matches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0 0 0 calc(1.75rem + var(--s-3));
+    list-style: none;
+
+    > :global(.plan-check__match) {
+      max-width: none;
+      padding: 0.5rem 1rem;
+      border-radius: var(--r-pill);
+      background: var(--accent-soft);
+      color: var(--heading);
+      font-weight: var(--w-semibold);
+      box-shadow: inset 0 0 0 var(--border) var(--accent);
+    }
+  }
+
+  .plan-check__actions,
+  .plan-check__note,
+  .plan-check__confirm {
+    padding-inline-start: calc(1.75rem + var(--s-3));
+  }
+
+  .plan-check__note {
+    color: var(--text);
+    font-size: var(--t-small);
+  }
+
+  .plan-check__confirm {
+    color: var(--heading);
+    font-size: var(--t-body);
+  }
+
+  @media (forced-colors: active) {
+    .plan-check__icon {
+      border: 1px solid CanvasText;
+    }
+
+    .plan-check__matches > :global(.plan-check__match) {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

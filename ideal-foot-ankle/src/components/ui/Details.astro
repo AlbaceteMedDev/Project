@@ -1,0 +1,26 @@
+---
+/**
+ * Details. One question-and-answer row built on <details>; works without JavaScript.
+ *
+ * Props
+ *   summary   The question or label
+ *   open?     Start open
+ *   name?     Give several Details the same name to let only one be open at a time
+ *   id?, class?
+ * Slot: the answer.
+ */
+interface Props {
+  summary: string;
+  open?: boolean;
+  name?: string;
+  id?: string;
+  class?: string;
+}
+
+const { summary, open = false, name, id, class: className } = Astro.props;
+---
+
+<details class:list={['details', className]} open={open} name={name} id={id}>
+  <summary>{summary}</summary>
+  <div class="details__body"><slot /></div>
+</details>

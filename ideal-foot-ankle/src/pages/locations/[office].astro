@@ -1,0 +1,310 @@
+---
+/**
+ * /locations/<office>/: one office. The head is a dark stage with that office's abstract still (never
+ * presented as the office: "Illustration." sits under it) and the number as a white pill. Each office
+ * arranges the still differently: Astoria at the end of the row, Floral Park at the start, Manhattan
+ * behind the words. Then: what to know before going (no transit or parking details are invented; the
+ * practice has published none in practice.ts), the other two offices as compact cards on the soft band,
+ * and the neighbourhoods by distance. The number shows once in the content (the white pill in the head);
+ * the closing band and the footer carry all three. JSON-LD for the office, without hours.
+ * Owned by package C. Facts come from src/data/practice.ts only.
+ */
+import AreasStrip from '../../components/locations/AreasStrip.astro';
+import OfficeCard from '../../components/locations/OfficeCard.astro';
+import OfficeHeadCopy from '../../components/locations/OfficeHeadCopy.astro';
+import { DIRECTIONS_NOTE, STILL_NOTE, formatMiles, officeStill } from '../../components/locations/locations';
+import Icon from '../../components/ui/Icon.astro';
+import Media from '../../components/ui/Media.astro';
+import SafetyNote from '../../components/ui/SafetyNote.astro';
+import SectionHead from '../../components/ui/SectionHead.astro';
+import Stage from '../../components/ui/Stage.astro';
+import { HOURS_LINE, addressCaution } from '../../components/ui/office';
+import { directionsHref, doctors, insurancePlans, milesBetween, officeAddressLine, offices, practice, type Office } from '../../data/practice';
+import Base from '../../layouts/Base.astro';
+import { absoluteUrl } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return offices.map((office) => ({ params: { office: office.id }, props: { office } }));
+}
+
+interface Props {
+  office: Office;
+}
+
+const { office } = Astro.props;
+const caution = addressCaution(office);
+const still = officeStill(office);
+const layouts: Record<Office['id'], 'end' | 'start' | 'behind'> = { astoria: 'end', 'floral-park': 'start', manhattan: 'behind' };
+const layout = layouts[office.id];
+const others = offices.filter((o) => o.id !== office.id).map((o) => ({ office: o, miles: milesBetween(office, o) }));
+const doctorNames = doctors.map((d) => `Dr. ${d.name}, ${d.degree}`);
+
+const url = absoluteUrl(`/locations/${office.id}/`);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalClinic',
+  '@id': `${url}#office`,
+  name: `${practice.name}, ${office.name}`,
+  url,
+  telephone: office.phone,
+  medicalSpecialty: 'Podiatric',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: office.suite ? `${office.street}, ${office.suite}` : office.street,
+    addressLocality: office.city,
+    addressRegion: office.state,
+    postalCode: office.zip,
+    addressCountry: 'US',
+  },
+  parentOrganization: { '@id': `${absoluteUrl('/')}#practice` },
+};
+---
+
+<Base
+  title={`${office.name} office`}
+  description={`The ${office.name} office of ${practice.name}: ${officeAddressLine(office)}. Phone ${office.phone}. Call for today's hours.`}
+  breadcrumbs={[{ label: 'Locations', href: '/locations/' }, { label: office.name }]}
+  jsonLd={jsonLd}
+  closing="compact"
+>
+  {
+    layout === 'behind' ? (
+      <Stage as="div" class="ohead ohead--behind" scrim="start">
+        <Media
+          slot="media"
+          src={still.src}
+          alt={still.alt}
+          focus={still.focus}
+          fill
+          loading="eager"
+          fetchpriority="high"
+          widths={[768, 1200, 1600, 2400]}
+          sizes="100vw"
+        />
+        <div class="ohead__grid">
+          <OfficeHeadCopy office={office} behind />
+        </div>
+      </Stage>
+    ) : (
+      <Stage as="div" class={`ohead ohead--${layout}`}>
+        <div class="ohead__grid">
+          <OfficeHeadCopy office={office} />
+          <div class="ohead__pic">
+            <Media
+              src={still.src}
+              alt={still.alt}
+              aspect="4:5"
+              focus={still.focus}
+              radius="tile"
+              loading="eager"
+              fetchpriority="high"
+              widths={[480, 720, 960, 1200]}
+              sizes="(min-width: 90rem) 520px, (min-width: 62rem) 36vw, 92vw"
+            />
+            <p class="ohead__still-note">{STILL_NOTE}</p>
+          </div>
+        </div>
+      </Stage>
+    )
+  }
+
+  <section class="section" aria-labelledby="visit-title">
+    <div class="wrap">
+      <SectionHead id="visit-title" title={`Before you go to ${office.name}`} />
+      <div class="ovisit">
+        <section class="ovisit__item" aria-labelledby="visit-there">
+          <h3 class="h4" id="visit-there">
+            <Icon name="directions" />
+            Getting there
+          </h3>
+          <p>
+            This site has no transit or parking details for this office yet. Ask when you call, or open the address in your maps app.
+          </p>
+          {caution && <p class="ovisit__caution">{caution}</p>}
+          <p class="ovisit__fine">{DIRECTIONS_NOTE}</p>
+          <p>
+            <a class="ovisit__link" href={directionsHref(office)} rel="noopener">
+              Directions to {office.name}<span class="visually-hidden">, in a maps app</span>
+              <Icon name="arrow-up-right" />
+            </a>
+          </p>
+        </section>
+
+        <section class="ovisit__item" aria-labelledby="visit-call">
+          <h3 class="h4" id="visit-call">
+            <Icon name="phone" />
+            Hours and urgent problems
+          </h3>
+          <p>{HOURS_LINE} Hours are not listed on this site; the office gives them by phone, on the number at the top of this page.</p>
+          <SafetyNote urgentOnly />
+        </section>
+
+        <section class="ovisit__item" aria-labelledby="visit-bring">
+          <h3 class="h4" id="visit-bring">
+            <Icon name="check" />
+            What to bring
+          </h3>
+          <ul class="ovisit__list">
+            <li>A photo ID</li>
+            <li>Your insurance card, and a referral if your plan asks for one</li>
+            <li>A list of the medicines you take</li>
+            <li>The shoes you wear most often</li>
+          </ul>
+          <p>
+            <a class="ovisit__link" href="/new-patients/#checklist">
+              The full checklist for a first visit
+              <Icon name="arrow-right" />
+            </a>
+          </p>
+        </section>
+
+        <section class="ovisit__item" aria-labelledby="visit-who">
+          <h3 class="h4" id="visit-who">
+            <Icon name="info" />
+            Doctors and plans
+          </h3>
+          <p>The practice's podiatrists:</p>
+          <ul class="ovisit__list">{doctorNames.map((name) => <li>{name}</li>)}</ul>
+          <p>
+            Which doctor is at {office.name} on a given day is not listed here; ask when you call. The practice lists {insurancePlans.length} insurance
+            plans: <a href="/new-patients/#insurance">check yours</a>.
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-soft" aria-labelledby="others-title">
+    <div class="wrap">
+      <SectionHead fx="wipe" id="others-title" title="The other two offices" lead="Each answers its own number." />
+      <div class="oothers" data-fx-group>
+        {
+          others.map(({ office: other, miles }) => (
+            <OfficeCard fx office={other} variant="compact" headingLevel={3} aligned distance={`${formatMiles(miles)} from ${office.name}`} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+  <section class="section" aria-label="Neighbourhoods">
+    <div class="wrap">
+      <AreasStrip
+        from={office}
+        title={`Neighbourhoods, by distance from ${office.name}`}
+        lead="Straight-line distances, rounded. Each neighbourhood's page lists the three offices from nearest to farthest."
+      />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Head on a dark stage ---------- */
+
+  .ohead__grid {
+    display: grid;
+    gap: var(--s-6) var(--gap);
+    align-items: center;
+  }
+
+  .ohead__pic {
+    margin: 0;
+  }
+
+  .ohead__still-note {
+    margin-block-start: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-fine);
+  }
+
+  @media (width >= 62rem) {
+    :global(.ohead--end) .ohead__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+
+    :global(.ohead--start) .ohead__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    :global(.ohead--behind) {
+      --stage-min: min(44rem, 80vh);
+    }
+
+    :global(.ohead--behind) .ohead__grid {
+      align-items: end;
+      min-height: calc(var(--stage-min) - 2 * var(--section));
+    }
+  }
+
+  /* Floral Park leads with its still; Astoria keeps the words first. */
+  :global(.ohead--start) .ohead__pic {
+    order: -1;
+  }
+
+  /* Phones and tablets: a lower, wider crop, so the words are not pushed far down. */
+  @media (width < 62rem) {
+    .ohead__pic :global(.media) {
+      aspect-ratio: 3 / 2 !important;
+    }
+  }
+
+  /* ---------- Before you go ---------- */
+
+  .ovisit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--s-7) var(--gap);
+  }
+
+  .ovisit__item {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+  }
+
+  .ovisit__item h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  .ovisit__item h3 :global(.icon) {
+    color: var(--accent);
+  }
+
+  .ovisit__caution {
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .ovisit__fine {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .ovisit__list {
+    display: grid;
+    gap: var(--s-1);
+    padding-inline-start: 1.2em;
+    list-style: disc;
+  }
+
+  .ovisit__list ::marker {
+    color: var(--accent);
+  }
+
+  .ovisit__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: var(--target);
+    font-weight: var(--w-semibold);
+  }
+
+  /* ---------- The other two offices ---------- */
+
+  .oothers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--gap);
+  }
+</style>

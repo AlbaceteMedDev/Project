@@ -1,0 +1,31 @@
+---
+/**
+ * Statement. One or two sentences set very large (30 to 64px). The second sentence takes the quiet
+ * tone of the heading colour, so the first one carries the weight.
+ *
+ * Props
+ *   text?    The first sentence (or use the default slot).
+ *   soft?    The second sentence, in the quiet tone (or use the "soft" slot).
+ *   as?      'p' (default) | 'h2' | 'h3' | 'div'
+ *   id?, class?
+ *
+ * The quiet tone meets 3:1 on the page and soft surfaces, which is enough for text this large and
+ * bold; do not use it for small text.
+ */
+interface Props {
+  text?: string;
+  soft?: string;
+  as?: 'p' | 'h2' | 'h3' | 'div';
+  id?: string;
+  /** 'wipe': unveiled as it comes into the window (src/fx/fx.ts). Only below the first screen. */
+  fx?: 'wipe';
+  class?: string;
+}
+
+const { text, soft, as: Element = 'p', id, fx, class: className } = Astro.props;
+const hasSoft = Boolean(soft) || Astro.slots.has('soft');
+---
+
+<Element class:list={['statement', className]} id={id} data-fx={fx}>
+  <slot>{text}</slot>{hasSoft && <Fragment>{' '}<span class="statement__soft"><slot name="soft">{soft}</slot></span></Fragment>}
+</Element>

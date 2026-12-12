@@ -1,0 +1,41 @@
+---
+/**
+ * SectionHead. Opens a section of a page: the section title (32 to 48px), an optional lead under it
+ * and, on wide screens, an optional link or short note at the right.
+ *
+ * Props
+ *   title?   Heading text (or use the default slot).
+ *   level?   2 (default) | 3 | 1. Pages below the home page take their h1 from PageHead.
+ *   size?    'h2' (default) | 'h3' | 'h1' | 'display': the type size, independent of the level.
+ *   lead?    One paragraph under the heading (or use the "lead" slot).
+ *   id?      id for the heading, so the section can use aria-labelledby.
+ *   fx?      'wipe': the heading is unveiled as it comes into the window (src/fx/fx.ts). Only for
+ *            sections below the first screen.
+ *   class?
+ *
+ * Slots: default (heading content), "lead", "aside" (a link such as "See all 37", or a short note;
+ * it sits at the right of the head from 62rem and under it below that).
+ */
+interface Props {
+  title?: string;
+  level?: 1 | 2 | 3;
+  size?: 'display' | 'h1' | 'h2' | 'h3';
+  lead?: string;
+  id?: string;
+  fx?: 'wipe';
+  class?: string;
+}
+
+const { title, level = 2, size = 'h2', lead, id, fx, class: className } = Astro.props;
+const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
+const hasAside = Astro.slots.has('aside');
+const hasLead = Boolean(lead) || Astro.slots.has('lead');
+---
+
+<header class:list={['section-head', hasAside && 'section-head--split', className]}>
+  <div class="section-head__main">
+    <Heading class={size} id={id} data-fx={fx}><slot>{title}</slot></Heading>
+    {hasLead && <p class="lead"><slot name="lead">{lead}</slot></p>}
+  </div>
+  {hasAside && <div class="section-head__aside"><slot name="aside" /></div>}
+</header>

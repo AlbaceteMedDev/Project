@@ -1,0 +1,285 @@
+---
+/**
+ * StorageInspector (package D, /privacy/). Shows, on the visitor's own device, everything this site
+ * has stored there, in words, and clears it with one button. Nothing is sent anywhere; the values are
+ * read in the browser and shown on the page.
+ *
+ * What it knows by name (read through lib/client/state.ts, never by touching those keys directly):
+ *   the office you chose, text size, light or dark    localStorage   (kept until you clear them)
+ *   the area of the foot last chosen                   sessionStorage (until the tab is closed)
+ *   the first-visit checklist ticks                    sessionStorage key VISIT_CHECKLIST_KEY
+ * Any other key that starts with "ifa:" (another part of the site may add one) is listed by its name.
+ *
+ * Without JavaScript the site stores nothing, and the component says so.
+ *
+ * Props
+ *   class?
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const rows = [
+  { id: 'office', what: 'The office you chose', why: 'So pages can put that office first.', where: 'On this device until you clear it' },
+  { id: 'text', what: 'Text size', why: 'So the size you chose applies on every page.', where: 'On this device until you clear it' },
+  { id: 'scheme', what: 'Light or dark', why: 'So the appearance you chose applies on every page.', where: 'On this device until you clear it' },
+  { id: 'zone', what: 'The area of the foot you last chose', why: 'So “Where does it hurt?” opens where you left it.', where: 'In this tab until you close it' },
+  { id: 'checklist', what: 'Ticks on the first-visit checklist', why: 'So your ticks stay while you get ready.', where: 'In this tab until you close it' },
+];
+---
+
+<div class:list={['storage', className]}>
+  <p class="storage__nojs no-js-only">With JavaScript off, as it is now, this website stores nothing on your device.</p>
+  <ifa-storage-inspector class="storage__tool js-only">
+    <ul class="storage__list" role="list">
+      {
+        rows.map((row) => (
+          <li class="storage__row" data-row={row.id}>
+            <div class="storage__what">
+              <h3 class="storage__title">{row.what}</h3>
+              <p class="storage__why">{row.why}</p>
+              <p class="storage__where">{row.where}</p>
+            </div>
+            <p class="storage__now">
+              <span class="visually-hidden">Stored now: </span>
+              <span data-value>Nothing stored</span>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="storage__other" data-other hidden>
+      <h3 class="storage__title">Other items from this site</h3>
+      <ul class="storage__other-list" role="list" data-other-list></ul>
+    </div>
+    <div class="storage__actions">
+      <button class="btn btn--primary btn--sm" type="button" data-clear>Clear what this site has stored</button>
+      <p class="storage__status" role="status" aria-live="polite" data-status></p>
+    </div>
+  </ifa-storage-inspector>
+</div>
+
+<script>
+  import { getOffice, getOfficeRecord, getScheme, getTextSize, getZone, setOffice, setScheme, setTextSize, setZone } from '../../lib/client/state';
+  import { zones } from '../../data/zones';
+  import { VISIT_CHECKLIST_CLEARED, VISIT_CHECKLIST_KEY } from './storage-keys';
+
+  /** Keys that state.ts owns; listed by name above, so they are not repeated under "Other items". */
+  const OWNED = new Set(['ifa:office', 'ifa:text', 'ifa:scheme', 'ifa:zone', VISIT_CHECKLIST_KEY]);
+
+  function storageOf(kind: 'local' | 'session'): Storage | null {
+    try {
+      return kind === 'local' ? window.localStorage : window.sessionStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  function siteKeys(kind: 'local' | 'session'): string[] {
+    const store = storageOf(kind);
+    if (!store) return [];
+    const keys: string[] = [];
+    try {
+      for (let i = 0; i < store.length; i += 1) {
+        const key = store.key(i);
+        if (key && key.startsWith('ifa:') && !OWNED.has(key)) keys.push(key);
+      }
+    } catch {
+      return [];
+    }
+    return keys.sort();
+  }
+
+  function checklistCount(): number {
+    try {
+      const raw = storageOf('session')?.getItem(VISIT_CHECKLIST_KEY);
+      const list: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.length : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  class StorageInspector extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('[data-clear]')?.addEventListener('click', () => this.clear());
+      // Another tab, or another control on this page, may change a value.
+      window.addEventListener('storage', () => this.render());
+      document.addEventListener('ifa:office', () => this.render());
+      document.addEventListener('ifa:zone', () => this.render());
+      new MutationObserver(() => this.render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-text', 'data-scheme'] });
+      window.addEventListener('pageshow', () => this.render());
+      this.render();
+    }
+
+    #value(row: string, text: string | null) {
+      const cell = this.querySelector<HTMLElement>(`[data-row="${row}"] [data-value]`);
+      const item = this.querySelector<HTMLElement>(`[data-row="${row}"]`);
+      if (!cell || !item) return;
+      cell.textContent = text ?? 'Nothing stored';
+      item.toggleAttribute('data-stored', text !== null);
+    }
+
+    render() {
+      const office = getOffice() ? getOfficeRecord() : null;
+      this.#value('office', office ? office.name : null);
+
+      const text = getTextSize();
+      this.#value('text', text === 'default' ? null : text === 'large' ? 'Large' : 'Larger');
+
+      const scheme = getScheme();
+      this.#value('scheme', scheme === 'auto' ? null : scheme === 'dark' ? 'Dark' : 'Light');
+
+      const zoneId = getZone();
+      this.#value('zone', zoneId ? (zones.find((zone) => zone.id === zoneId)?.label ?? zoneId) : null);
+
+      const ticks = checklistCount();
+      this.#value('checklist', ticks ? `${ticks} ${ticks === 1 ? 'tick' : 'ticks'}` : null);
+
+      const other = [...siteKeys('local').map((key) => ({ key, where: 'on this device' })), ...siteKeys('session').map((key) => ({ key, where: 'in this tab' }))];
+      const box = this.querySelector<HTMLElement>('[data-other]');
+      const list = this.querySelector<HTMLElement>('[data-other-list]');
+      if (box && list) {
+        box.hidden = other.length === 0;
+        list.replaceChildren(
+          ...other.map(({ key, where }) => {
+            const li = document.createElement('li');
+            li.textContent = `${key}, kept ${where}`;
+            return li;
+          }),
+        );
+      }
+    }
+
+    clear() {
+      setOffice(null);
+      setZone(null);
+      setTextSize('default');
+      setScheme('auto');
+      for (const kind of ['local', 'session'] as const) {
+        const store = storageOf(kind);
+        if (!store) continue;
+        try {
+          if (kind === 'session') store.removeItem(VISIT_CHECKLIST_KEY);
+          for (const key of siteKeys(kind)) store.removeItem(key);
+        } catch {
+          /* storage blocked: nothing was stored there either */
+        }
+      }
+      // Tell any checklist on the page to drop its ticks too.
+      document.dispatchEvent(new CustomEvent(VISIT_CHECKLIST_CLEARED));
+      document.querySelectorAll<HTMLElement & { sync?: () => void }>('ifa-preferences').forEach((element) => element.sync?.());
+      this.render();
+      const status = this.querySelector<HTMLElement>('[data-status]');
+      if (status) status.textContent = 'Cleared. This site now stores nothing on this device.';
+    }
+  }
+
+  if (!customElements.get('ifa-storage-inspector')) customElements.define('ifa-storage-inspector', StorageInspector);
+</script>
+
+<style>
+  .storage__list {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    container-type: inline-size;
+  }
+
+  .storage__row {
+    display: grid;
+    gap: var(--s-3) var(--s-5);
+    max-width: none;
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+  }
+
+  .storage__what {
+    display: grid;
+    gap: var(--s-1);
+  }
+
+  .storage__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  .storage__why {
+    color: var(--text);
+  }
+
+  .storage__where {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .storage__now {
+    align-self: start;
+    justify-self: start;
+    padding: 0.35em 0.9em;
+    border-radius: var(--r-pill);
+    background: var(--bg-sunk);
+    color: var(--muted);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+  }
+
+  .storage__row[data-stored] .storage__now {
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--heading);
+  }
+
+  @container (width >= 36rem) {
+    .storage__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .storage__other {
+    display: grid;
+    gap: var(--s-2);
+    margin-block-start: var(--s-3);
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+  }
+
+  .storage__other[hidden] {
+    display: none;
+  }
+
+  .storage__other-list {
+    margin: 0;
+    padding-inline-start: 1.2em;
+  }
+
+  .storage__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-5);
+    align-items: center;
+    margin-block-start: var(--s-6);
+  }
+
+  .storage__status {
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .storage__status:empty {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .storage__row[data-stored] .storage__now {
+      outline: 2px solid Highlight;
+    }
+  }
+</style>

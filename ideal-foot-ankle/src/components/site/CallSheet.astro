@@ -1,0 +1,184 @@
+---
+/**
+ * CallSheet. The three office numbers, each one tel: link showing the whole number. Rendered once by the
+ * layout at the end of <body>; opened by any CallControl (or openCallSheet() in lib/client/call.ts).
+ *
+ * No props.
+ *
+ * Behaviour
+ *   Popover API present    a popover: a bottom sheet on narrow screens, a small panel on wide ones.
+ *                          With CSS anchor positioning the panel sits under the control that opened it.
+ *   Popover API absent     the sheet is display: none and never shown; CallControl is a link to /locations/.
+ *   The office a visitor has chosen is marked "Your office" (see CallList).
+ */
+import Icon from '../ui/Icon.astro';
+import { HOURS_LINE } from '../ui/office';
+import CallList from './CallList.astro';
+---
+
+<div class="call-sheet" id="call-sheet" popover role="dialog" aria-labelledby="call-sheet-title" data-noprint>
+  <div class="call-sheet__head">
+    <h2 class="call-sheet__title" id="call-sheet-title">Call an office</h2>
+    <button class="call-sheet__close" type="button" popovertarget="call-sheet" popovertargetaction="hide" aria-label="Close">
+      <Icon name="close" size="1.375rem" />
+    </button>
+  </div>
+  <CallList />
+  <p class="call-sheet__note">{HOURS_LINE} <a href="/locations/">Addresses and directions</a></p>
+</div>
+
+<style>
+  /* Closed, and in every browser without the Popover API: not rendered at all. */
+  .call-sheet {
+    display: none;
+  }
+
+  @supports selector(:popover-open) {
+    .call-sheet {
+      position: fixed;
+      inset: auto 0 0;
+      width: 100%;
+      max-width: none;
+      max-height: 85dvh;
+      margin: 0;
+      padding: var(--s-4) var(--gutter) calc(var(--s-5) + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      border: 0;
+      border-radius: var(--r-card) var(--r-card) 0 0;
+      background: var(--bg);
+      color: var(--text);
+      opacity: 0;
+      transition:
+        opacity var(--dur-fast) var(--ease),
+        translate var(--dur-fast) var(--ease),
+        overlay var(--dur-fast),
+        display var(--dur-fast);
+      transition-behavior: allow-discrete;
+    }
+
+    .call-sheet:popover-open {
+      display: block;
+      opacity: 1;
+    }
+
+    @starting-style {
+      .call-sheet:popover-open {
+        opacity: 0;
+      }
+    }
+
+    /* The sheet rises a little as it opens, unless the visitor asked for less motion. */
+    @media (prefers-reduced-motion: no-preference) {
+      .call-sheet {
+        translate: 0 1rem;
+      }
+
+      .call-sheet:popover-open {
+        translate: 0 0;
+      }
+
+      @starting-style {
+        .call-sheet:popover-open {
+          translate: 0 1rem;
+        }
+      }
+    }
+
+    .call-sheet::backdrop {
+      background: var(--backdrop);
+    }
+
+    @media (width >= 48rem) {
+      .call-sheet {
+        inset: calc(var(--header-h) + var(--s-2)) var(--gutter) auto auto;
+        width: 24rem;
+        padding: var(--s-4) var(--s-5) var(--s-5);
+        border: 1px solid var(--line);
+        border-radius: var(--r-card);
+      }
+
+      .call-sheet::backdrop {
+        background: transparent;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .call-sheet {
+          translate: 0 -0.5rem;
+        }
+
+        @starting-style {
+          .call-sheet:popover-open {
+            translate: 0 -0.5rem;
+          }
+        }
+      }
+
+      /* Sit under the control that opened the sheet; flip above it when there is no room below. */
+      @supports (anchor-name: --a) and (position-area: block-end) {
+        .call-sheet:not([data-unanchored]) {
+          inset: auto;
+          margin-block: var(--s-2);
+          position-area: block-end span-inline-start;
+          position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        }
+      }
+    }
+  }
+
+  .call-sheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+
+  .call-sheet__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    letter-spacing: var(--ls-heading);
+  }
+
+  .call-sheet__close {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--target);
+    height: var(--target);
+    margin-inline-end: -0.625rem;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--heading);
+    cursor: pointer;
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  .call-sheet__close:hover {
+    background: var(--bg-sunk);
+  }
+
+  .call-sheet__note {
+    max-width: none;
+    margin-block-start: var(--s-2);
+    padding-block-start: var(--s-2);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .call-sheet__note a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--link);
+    font-weight: var(--w-semibold);
+  }
+
+  @media (forced-colors: active) {
+    .call-sheet {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

@@ -1,0 +1,388 @@
+---
+/**
+ * /pay/ (package D). How to pay a bill, from what practice.ts provides and nothing more. While
+ * practice.payUrl is null, the instruction is to call the office where you were seen; when it is set,
+ * a "Pay online" link to it appears first. No amounts, no payment methods, no plans are named, because
+ * the practice has not stated any.
+ *
+ * Section rhythm: white (head with the office numbers beside it), dark stage (the two papers),
+ * white (safety), soft grey (questions). The closing band is left out: the numbers are at the top.
+ */
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import { HOURS_LINE } from '../components/ui/office';
+import PageHead from '../components/ui/PageHead.astro';
+import PhoneLink from '../components/ui/PhoneLink.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import Stage from '../components/ui/Stage.astro';
+import { offices, practice } from '../data/practice';
+import Base from '../layouts/Base.astro';
+
+const payUrl = practice.payUrl;
+
+const lead = payUrl
+  ? 'Pay online through the link below, or call the office where you were seen. Have your statement in front of you.'
+  : 'To pay a bill, call the office where you were seen. Have your statement in front of you when you call.';
+
+const ready = [
+  { title: 'The statement', body: 'The bill the practice sent you, with any account number printed on it.' },
+  { title: 'The date of the visit', body: 'It helps the office find the right charge quickly.' },
+  { title: 'The patient’s details', body: 'Full name and date of birth of the person who was seen.' },
+  { title: 'Your insurance card', body: 'In case the office needs to check what your plan has already paid.' },
+];
+
+const papers = [
+  {
+    id: 'eob',
+    from: 'From your insurance company',
+    title: 'Explanation of benefits',
+    rows: [
+      { term: 'What it is', detail: 'A summary of what your plan did with a claim: what it paid, and what it says is your share.' },
+      { term: 'How to tell', detail: 'It usually says “This is not a bill” near the top, and it carries your plan’s name.' },
+      { term: 'What to do', detail: 'Keep it. Nothing is paid from it. Compare it with the statement if one arrives later.' },
+    ],
+  },
+  {
+    id: 'statement',
+    from: `From ${practice.name}`,
+    title: 'A statement',
+    rows: [
+      { term: 'What it is', detail: 'The bill for the part of a visit that is yours to pay.' },
+      { term: 'How to tell', detail: 'It carries the practice’s name and asks for payment.' },
+      { term: 'What to do', detail: payUrl ? 'Pay it online or by calling the office where you were seen.' : 'Call the office where you were seen to pay it or to ask about it.' },
+    ],
+  },
+];
+---
+
+<Base
+  title="Pay a bill"
+  description={`How to pay a bill from ${practice.name}: call the office where you were seen, with your statement in front of you.`}
+  breadcrumbs={[{ label: 'Pay a bill' }]}
+  hideClosing
+>
+  <section class="section pay-top" aria-labelledby="pay-title">
+    <div class="wrap pay-head">
+      <div class="pay-head__text">
+        <PageHead id="pay-title" title="Pay a bill" lead={lead} />
+        {
+          payUrl && (
+            <p class="pay-head__online">
+              <Button href={payUrl} variant="primary" iconEnd="external" rel="noopener">
+                Pay online
+              </Button>
+            </p>
+          )
+        }
+      </div>
+      <div class="pay-call" aria-labelledby="pay-call-title" role="group">
+        <h2 class="pay-call__title" id="pay-call-title">Call the office where you were seen</h2>
+        <ul class="pay-call__list" role="list">
+          {
+            offices.map((office) => (
+              <li>
+                <PhoneLink office={office} variant="row" />
+              </li>
+            ))
+          }
+        </ul>
+        <p class="pay-call__hours">{HOURS_LINE}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pay-ready" aria-labelledby="ready-title">
+    <div class="wrap">
+      <SectionHead id="ready-title" title="Have these ready when you call" />
+      <ul class="pay-ready__list" role="list">
+        {
+          ready.map((item) => (
+            <li class="pay-ready__item">
+              <Icon name="check" />
+              <div>
+                <h3 class="pay-ready__title">{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Stage aria-labelledby="papers-title" class="pay-papers">
+    <SectionHead id="papers-title" title="Two papers that look alike" lead="After a visit you may get two papers about the same charge. Only one of them is a bill." />
+    <div class="pay-papers__grid">
+      {
+        papers.map((paper) => (
+          <article class="pay-paper" aria-labelledby={`paper-${paper.id}`}>
+            <p class="pay-paper__from">{paper.from}</p>
+            <h3 class="pay-paper__title" id={`paper-${paper.id}`}>
+              {paper.title}
+            </h3>
+            <dl class="pay-paper__rows">
+              {paper.rows.map((row) => (
+                <div class="pay-paper__row">
+                  <dt>{row.term}</dt>
+                  <dd>{row.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))
+      }
+    </div>
+  </Stage>
+
+  <section class="section pay-safe" aria-labelledby="safe-title">
+    <div class="wrap pay-safe__grid">
+      <SectionHead id="safe-title" title="This website never asks for card or bank details" />
+      <div class="pay-safe__body">
+        <p>
+          It has no payment page and no form that sends anything. If an email, a text or a website asks you to pay a bill from {practice.name}, call the office on a number from this page
+          before you pay.
+        </p>
+        <p>Do not send card numbers by email or text.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-soft pay-questions" aria-labelledby="questions-title">
+    <div class="wrap">
+      <SectionHead id="questions-title" title="Questions about a bill" />
+      <div class="pay-questions__grid">
+        <div class="pay-question">
+          <h3 class="pay-question__title">A charge looks wrong</h3>
+          <p>Call the office where you were seen before you pay. Have the statement and, if you have it, the explanation of benefits from your insurance company.</p>
+        </div>
+        <div class="pay-question">
+          <h3 class="pay-question__title">What your plan covers</h3>
+          <p>Your insurance company answers that. The member services number is usually on the back of your insurance card.</p>
+        </div>
+        <div class="pay-question">
+          <h3 class="pay-question__title">Plans the practice lists</h3>
+          <p>See whether your plan is on the list the practice publishes, then confirm it with the office.</p>
+          <p class="pay-question__link">
+            <a class="text-link" href="/new-patients/#insurance">Check your plan<Icon name="arrow-right" /></a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Head: words at the left, the numbers beside them ---------- */
+  .pay-head {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+    align-items: start;
+  }
+
+  .pay-head__text {
+    display: grid;
+    gap: var(--s-6);
+    justify-items: start;
+  }
+
+  .pay-head__text :global(.page-head) {
+    margin-block-end: 0;
+  }
+
+  .pay-call {
+    display: grid;
+    gap: var(--s-4);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
+  }
+
+  .pay-call__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  .pay-call__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pay-call__list li {
+    max-width: none;
+  }
+
+  .pay-call__list li + li {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .pay-call__list :global(.phone--row) {
+    font-size: var(--t-body-lg);
+  }
+
+  .pay-call__hours {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  @media (width >= 64rem) {
+    .pay-head {
+      grid-template-columns: minmax(0, 7fr) minmax(22rem, 5fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+      align-items: center;
+    }
+  }
+
+  /* ---------- Have these ready ---------- */
+  .pay-ready {
+    padding-block-start: 0;
+  }
+
+  .pay-ready__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--s-6) var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pay-ready__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+    max-width: none;
+  }
+
+  .pay-ready__item > :global(.icon) {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-block-start: 0.15rem;
+    color: var(--accent);
+  }
+
+  .pay-ready__title {
+    margin-block-end: var(--s-1);
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  /* ---------- The two papers, on the stage ---------- */
+  .pay-papers__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--gap);
+  }
+
+  .pay-paper {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    border-radius: var(--r-tile);
+    background: var(--bg-soft);
+  }
+
+  .pay-paper__from {
+    color: var(--muted);
+    font-size: var(--t-ui);
+    font-weight: var(--w-semibold);
+  }
+
+  .pay-paper__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+  }
+
+  .pay-paper__rows {
+    display: grid;
+    margin: var(--s-4) 0 0;
+  }
+
+  .pay-paper__row {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .pay-paper__row dt {
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .pay-paper__row dd {
+    max-width: var(--measure);
+    margin: 0;
+  }
+
+  @container (width >= 30rem) {
+    .pay-paper__row {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+  }
+
+  .pay-paper {
+    container-type: inline-size;
+  }
+
+  /* ---------- Safety ---------- */
+  .pay-safe__grid {
+    display: grid;
+    gap: var(--s-5) var(--gap);
+  }
+
+  .pay-safe__grid :global(.section-head) {
+    align-self: start;
+    margin-block-end: 0;
+  }
+
+  .pay-safe__body {
+    display: grid;
+    gap: var(--s-4);
+    font-size: var(--t-body-lg);
+  }
+
+  @media (width >= 64rem) {
+    .pay-safe__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(3rem, 6vw, 7rem);
+    }
+  }
+
+  /* ---------- Questions ---------- */
+  .pay-questions__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--s-7) var(--gap);
+  }
+
+  .pay-question {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+  }
+
+  .pay-question__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.3;
+  }
+
+  .pay-question__link .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: var(--target);
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+/**
+ * /treatments/: the care track first, then the seventeen treatments in three groups, conservative care
+ * first (diagnostics, non-surgical and regenerative care, surgical care), each with its short lead and
+ * story cards. Wound care is never listed here.
+ *
+ * Motion: the care track draws itself as the page opens (CareTrack.astro); each group below arrives as
+ * it comes into the window.
+ */
+import CareTrack from '../../components/services/CareTrack.astro';
+import ServiceIndex from '../../components/services/ServiceIndex.astro';
+import PageHead from '../../components/ui/PageHead.astro';
+import Base from '../../layouts/Base.astro';
+import { getTreatments } from '../../lib/services';
+
+const count = (await getTreatments()).length;
+---
+
+<Base
+  title="Treatments"
+  description="In-office diagnostics, non-surgical and regenerative care, and surgical care for the foot and ankle, each explained in plain language."
+  breadcrumbs={[{ label: 'Treatments' }]}
+>
+  <div class="section treat-top">
+    <div class="wrap treat-top__inner">
+      <PageHead title="Treatments" lead={`${count} treatments and tests, from a first look in the office to surgery.`} />
+      <CareTrack />
+    </div>
+  </div>
+
+  <ServiceIndex groups={['diagnostic', 'nonsurgical', 'surgical']} startBand="soft" enter />
+</Base>
+
+<style>
+  .treat-top__inner {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .treat-top__inner > :global(.page-head) {
+    margin-block-end: 0;
+  }
+</style>

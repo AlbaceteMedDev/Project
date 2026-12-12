@@ -1,0 +1,65 @@
+---
+/**
+ * PracticeFigures. One statement in very large type about what the practice is, then three figures:
+ * offices, conditions and treatments. No head count of the doctors: the names are on the doctors band. Every number and every detail line is computed from
+ * src/data/practice.ts and the services collection; nothing here is typed by hand.
+ *
+ * Props
+ *   id?   id of the section heading (visually hidden). Default "practice-title".
+ */
+import { offices, practice } from '../../data/practice';
+import { getByGroup, getConditions, getTreatments } from '../../lib/services';
+import Figures from '../ui/Figures.astro';
+import Statement from '../ui/Statement.astro';
+import { officeNames } from '../ui/office';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'practice-title' } = Astro.props;
+
+const conditions = await getConditions();
+const treatments = await getTreatments();
+const surgical = (await getByGroup('surgical')).length;
+const nonsurgical = (await getByGroup('nonsurgical')).length;
+const diagnostic = (await getByGroup('diagnostic')).length;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const nOffices: number = offices.length;
+
+const items = [
+  { value: nOffices, label: nOffices === 1 ? 'Office' : 'Offices', detail: offices.map((o) => `${o.name}, ${o.region}`) },
+  { value: conditions.length, label: 'Conditions', detail: 'Each explained in plain language' },
+  {
+    value: treatments.length,
+    label: 'Treatments and tests',
+    detail: [plural(surgical, 'surgical procedure', 'surgical procedures'), plural(nonsurgical, 'non-surgical treatment', 'non-surgical treatments'), plural(diagnostic, 'imaging test', 'imaging tests')],
+  },
+];
+---
+
+<section class="section practice" aria-labelledby={id} data-home-section="statement">
+  <div class="wrap">
+    <h2 class="visually-hidden" id={id}>{practice.name} at a glance</h2>
+    <Statement text={`${practice.descriptor} in ${officeNames()}.`} soft="Every condition and treatment explained in plain language." fx="wipe" />
+    <div class="practice__figures" data-figures>
+      <Figures items={items} fx />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* It follows the white products row: one section gap between the two, not two. */
+  .practice {
+    padding-block-start: 0;
+  }
+
+  .practice__figures {
+    margin-block-start: var(--s-8);
+  }
+
+  /* Numerals at the reference size: 44px on phones, 72px on wide screens. */
+  .practice__figures :global(.figure__num) {
+    font-size: var(--t-display);
+  }
+</style>

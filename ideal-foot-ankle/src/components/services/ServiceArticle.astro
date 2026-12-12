@@ -1,0 +1,917 @@
+---
+/**
+ * ServiceArticle. The whole page for one service, shared by /conditions/<slug>/, /treatments/<slug>/
+ * and /wound-care/<slug>/ (and the wound care hub).
+ *
+ * Order, top to bottom:
+ *   page head: category label (Condition, Treatment, Imaging, Wound care), title, summary, the kind
+ *     and the body areas as tags (each area opens the finder at that zone);
+ *   "See a podiatrist" aside: Request an appointment (with the topic), one Call control (it opens the
+ *     call sheet with the three offices), "Call for today's hours." and a card that opens the finder at
+ *     the service's first zone. Phones: right after the summary. Desktop: a sticky column beside the
+ *     article. The office numbers themselves are listed once, in the closing band above the footer, so
+ *     the aside stays short and the diagram comes sooner on a phone;
+ *   the large picture: the page's explainer diagram, else a render with "Illustration, not patient data."
+ *     under it, else a lifestyle picture;
+ *   At a glance. Phones: after the picture. Desktop: in the right half of the head row, beside the title;
+ *   the article: the body, then the sections and the questions as blocks arranged by the page's
+ *     archetype (archetypes.ts: diagram-, timeline-, comparison-, map-, checklist- or question-led;
+ *     neighbouring pages in a group never share one), in the page's region hue (data-region, from its
+ *     body areas). Lists become grouped, scannable visuals, steps a visible progression, the urgent
+ *     section a dark panel with the urgent-care line. Structures involved after the first section, the
+ *     arch explorer before the urgent panel, then the sources and the educational line;
+ *   See inside: the imaging viewer and care journeys, when there are any;
+ *   Related care: four story cards.
+ *
+ * Motion (only with motion allowed; everything is at rest without it): the diagram is scanned in; below
+ * it headings are unveiled, list rows rise in turn, rails and tracks draw their line, and each crop of
+ * the diagram is scanned as it comes into the window (archetypes.css, explain.css). A thin line under
+ * the header fills as the article is read. The urgent section never waits: it has no entrance.
+ *
+ * Props
+ *   service    Service (from src/lib/services.ts)
+ *   types?     The wound care hub: the wound types, shown as story cards after the article and kept
+ *              out of Related care. Their care journeys join the hub's own in See inside.
+ */
+import { render } from 'astro:content';
+import { illustrationNote, getMedia } from '../../data/media';
+import { practice } from '../../data/practice';
+import { zones as zoneList } from '../../data/zones';
+import Base from '../../layouts/Base.astro';
+import { absoluteUrl } from '../../lib/seo';
+import { getServices, groupMeta, servicePath, woundCareShown, type Service } from '../../lib/services';
+import ArchExplorer from '../finder/ArchExplorer.astro';
+import FootGuide from '../finder/FootGuide.astro';
+import { hotspots } from '../../data/hotspots';
+import Button from '../ui/Button.astro';
+import Callout from '../ui/Callout.astro';
+import Icon from '../ui/Icon.astro';
+import Lifestyle from '../ui/Lifestyle.astro';
+import Media from '../ui/Media.astro';
+import PageHead from '../ui/PageHead.astro';
+import CallControl from '../ui/CallControl.astro';
+import SafetyNote from '../ui/SafetyNote.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import { HOURS_LINE } from '../ui/office';
+import KindTag from './KindTag.astro';
+import SeeInside from './SeeInside.astro';
+import Explainer from '../explain/Explainer.astro';
+import { hasScene } from '../../explain';
+import ServiceCards from './ServiceCards.astro';
+import ZoneTag from './ZoneTag.astro';
+import ArcFaqs from './ArcFaqs.astro';
+import ArcList from './ArcList.astro';
+import ArcSteps from './ArcSteps.astro';
+import ArcUrgent from './ArcUrgent.astro';
+import FaqWall from './FaqWall.astro';
+import FitList from './FitList.astro';
+import Ladder from './Ladder.astro';
+import LoadPicture from './LoadPicture.astro';
+import Notes from './Notes.astro';
+import SelfCheck from './SelfCheck.astro';
+import StoryBand from './StoryBand.astro';
+import UrgentStrip from './UrgentStrip.astro';
+import { bandsOf, cropsOf, firstMentions, groupsOf, namedIn, sectionsOf, type Block, type CheckForm, type ListLook, type Section } from './archetypes';
+import { pagePlan, pictureBox } from './page-plan';
+import { stopBox } from './teach';
+import { sceneArt } from '../../explain/render';
+import { topPictureFor } from './service-media';
+import { EDUCATIONAL_LINE, WOUND_CARE_NOTE, categoryOf, crumbFor, relatedFor, zonesFor } from './service-helpers';
+import '../../styles/archetypes.css';
+
+interface Props {
+  service: Service;
+  types?: Service[];
+}
+
+const { service, types = [] } = Astro.props;
+const { data } = service;
+const slug = service.id;
+const { Content } = await render(service);
+const all = await getServices();
+
+/* ---- where it hurts: the hotspots that name this page as a possible cause, or as care or a check ---- */
+const causeSpots = hotspots.filter((h) => h.mayBe.some((m) => m.slug === slug)).map((h) => h.id);
+const careSpots = hotspots.filter((h) => h.helps.includes(slug) || (h.checks ?? []).includes(slug)).map((h) => h.id);
+const guide =
+  causeSpots.length > 0
+    ? {
+        only: causeSpots,
+        title: `Where ${data.title.toLowerCase()} can hurt.`,
+        lead: 'Tap a spot to see what it may feel like, what else it may be, what can help, and when to call the same day.',
+      }
+    : careSpots.length > 0
+      ? {
+          only: careSpots,
+          title: `Where ${data.title.toLowerCase()} may help.`,
+          lead: 'The spots where the evidence supports it. Tap one to see the problems it may point to and when to call the same day.',
+        }
+      : null;
+
+/* ---- other packages' components: picked up when they exist, so this page builds before they land ---- */
+type Loose = Record<string, unknown>;
+type AnyComponent = (props: Loose) => unknown;
+const pick = (modules: Record<string, unknown>): AnyComponent | undefined => (Object.values(modules)[0] as { default?: AnyComponent } | undefined)?.default;
+const ImagingViewer = pick(import.meta.glob('../imaging/ImagingViewer.astro', { eager: true }));
+const JourneyViewer = pick(import.meta.glob('../imaging/JourneyViewer.astro', { eager: true }));
+const StructuresInvolved = pick(import.meta.glob('../anatomy/StructuresInvolved.astro', { eager: true }));
+const imagingLib = Object.values(import.meta.glob('../../lib/imaging.ts', { eager: true }))[0] as
+  | { caseFor?: (slug: string) => unknown; journeysFor?: (slug: string) => unknown }
+  | undefined;
+const idOf = (value: unknown): string | undefined =>
+  typeof value === 'string' ? value : value && typeof value === 'object' && 'id' in value ? String((value as { id: unknown }).id) : undefined;
+const caseId = imagingLib?.caseFor ? idOf(imagingLib.caseFor(slug)) : undefined;
+const journeysOf = (s: string): string[] => {
+  const value = imagingLib?.journeysFor ? imagingLib.journeysFor(s) : [];
+  return (Array.isArray(value) ? value : []).map(idOf).filter((id): id is string => Boolean(id));
+};
+const journeyIds = [...new Set([slug, ...types.map((t) => t.id)].flatMap(journeysOf))];
+
+/* ---- head ---- */
+const crumb = crumbFor(data.group);
+const isHub = slug === 'wound-care';
+const breadcrumbs = isHub ? [{ label: data.title }] : [crumb, { label: data.title }];
+const category = categoryOf(data.group);
+const bodyZones = zonesFor(service, all);
+const finderZone = bodyZones[0];
+const finderZoneLabel = zoneList.find((z) => z.id === finderZone)?.label;
+const isWoundPage = data.group === 'wound';
+const woundConfirmed = practice.offers.woundCare === 'yes';
+
+/* ---- pictures ---- */
+const scene = hasScene(slug);
+const top = topPictureFor(slug);
+const topRender = !scene && top.kind === 'media' ? getMedia(top.id) : null;
+const topPic = scene ? `diagram:${slug}` : top.id;
+const typeIds = new Set(types.map((t) => t.id));
+const related = (await relatedFor(service, 4 + types.length)).filter((s) => !typeIds.has(s.id)).slice(0, 4);
+const topSizes = '(min-width: 90rem) 1280px, 94vw';
+
+/* ---- sections ---- */
+/* The page's sources, after the questions: a PubMed link from the PMID, else a DOI link, else the URL. */
+const sources = data.sources.map((s) => ({
+  ...s,
+  href: s.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${s.pmid}/` : s.doi ? `https://doi.org/${s.doi}` : (s.url ?? null),
+}));
+const sections = sectionsOf(service);
+const woundLink = woundCareShown && (slug === 'diabetic-foot-care' || slug === 'skin-infections');
+const hasUrgent = sections.some((s) => s.urgent);
+const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+
+/* ---- archetype: one arrangement of the same sections, chosen from the content (archetypes.ts) ---- */
+/* The recipe, settled against the scene (crops, the band's kind, the stops that show a state) and the
+   body areas, then checked: each section, item, step and question once; at most three crops and one
+   band; no picture below the head that copies the explainer or is poorly filled (a page none of whose
+   pictures stands apart shows none). A page that breaks a rule fails the build (page-plan.ts). */
+const { archetype, features, blocks, scene: sceneData, pictures } = pagePlan(service, all);
+/* Each crop's box, as the plan settled it (picturesOf): by block, and by card or stop. */
+const boxAt = (block: number, part?: number) => pictures.find((p) => p.block === block && p.part === part)?.box;
+/* Each step's chips: the pages its words name, each page linked once per block (at its first mention). */
+const namedBy = (section: Section) => firstMentions((section.steps ?? []).map((st) => namedIn(`${st.title}. ${st.text}`, service, all)));
+/* Each fit item's chips: the condition pages it names as who the care is for, not ones it sets aside. */
+const conditionsBy = (section: Section) => firstMentions((section.items ?? []).map((item) => namedIn(item, service, all, { groups: ['condition'], asSubject: true })));
+const holds0 = (b: Block) => (b.type === 'pair' ? b.sections.some((s) => s.index === 0) : 'section' in b && b.section.index === 0);
+
+/* Crops: the scene's art is put on the page once (sceneArt) when any block draws a crop or the band, and
+   every crop is a <use> copy of it with its own box and state (SceneCrop, StoryBand). */
+const art = `scn-${slug}`;
+const usesCrops = Boolean(sceneData) && (blocks.some((b) => cropsOf(b) > 0) || bandsOf(blocks) > 0);
+/* A stop's crop: around the points of the state its title names. */
+const stopsOf = (b: Block, i: number) =>
+  b.type === 'steps' && sceneData ? b.stops.map((st) => ({ ...st, box: boxAt(i, st.step) ?? stopBox(sceneData, st.state) })) : [];
+/* A list in a block of its own look, or as one card of a pair. */
+type Plain = Exclude<ListLook, 'selfcheck' | 'load' | 'fit' | 'notes'>;
+const isPlain = (look: ListLook): look is Plain => !['selfcheck', 'load', 'fit', 'notes'].includes(look);
+/* The picture beside a list: a square around the problem, in the problem state (pictureBox). */
+const pictureCrop = (i: number) => (sceneData ? { art, box: boxAt(i) ?? pictureBox(sceneData), state: 'b' as const } : undefined);
+
+/* The arch explorer: before the urgent panel, else before the questions when they close the page. */
+const urgentAt = blocks.findIndex((b) => b.type === 'urgent');
+const faqsAt = blocks.findIndex((b, i) => b.type === 'faqs' && i > 0);
+const archAt = ['flat-feet-high-arches', 'custom-orthotics'].includes(slug) ? (urgentAt >= 0 ? urgentAt : faqsAt >= 0 ? faqsAt : blocks.length) : -1;
+/* The explorer closes the article when it stands after the last block: it ends with the educational
+   line and the urgent-care line itself, so the article's own closing pair is not repeated under it. */
+const explorerCloses = archAt === blocks.length;
+/* The wound care card: just before the questions when they close the page, else after the blocks. */
+const woundAt = woundLink ? (faqsAt >= 0 ? faqsAt : blocks.length) : -1;
+
+/* ---- structured data ---- */
+const url = absoluteUrl(servicePath(service));
+const typeOf = (): string => {
+  if (data.group === 'condition') return 'MedicalCondition';
+  if (data.group === 'diagnostic') return 'MedicalTest';
+  if (data.group === 'wound') return isHub ? 'MedicalTherapy' : 'MedicalCondition';
+  return 'MedicalProcedure';
+};
+const jsonLd: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': typeOf(),
+    name: data.title,
+    description: data.summary,
+    url,
+    ...(data.group === 'condition'
+      ? {
+          possibleTreatment: related
+            .filter((s) => s.data.group !== 'condition' && s.data.group !== 'wound')
+            .map((s) => ({ '@type': s.data.group === 'diagnostic' ? 'MedicalTest' : 'MedicalProcedure', name: s.data.title, url: absoluteUrl(servicePath(s)) })),
+        }
+      : {}),
+  },
+];
+if (data.faqs.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: data.faqs.map((faq) => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })),
+  });
+}
+---
+
+<Base title={data.title} description={data.summary} ogType="article" breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
+  <div class="section svc-top">
+    <div class="svc-progress" aria-hidden="true"></div>
+    {usesCrops && sceneData && <Fragment set:html={sceneArt(sceneData, art)} />}
+    <div
+      class:list={['wrap', 'svc', isWoundPage && !woundConfirmed && 'svc--note']}
+      data-service={slug}
+      data-group={data.group}
+      data-archetype={archetype}
+      data-region={features.region}
+    >
+      <div class="svc__intro">
+        <PageHead class="svc__head" category={category} title={data.title} lead={data.summary} id="svc-title">
+          <div slot="meta" class="cluster svc__tags">
+            <KindTag group={data.group} />
+            {data.zones.map((zone) => <ZoneTag zone={zone} />)}
+          </div>
+        </PageHead>
+
+        {
+          data.atAGlance.length > 0 && (
+            <section class="svc__glance svc-glance" aria-labelledby="svc-glance-title">
+              <h2 class="svc-glance__title" id="svc-glance-title">
+                At a glance
+              </h2>
+              <ul class="svc-glance__list">
+                {data.atAGlance.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
+
+      {
+        isWoundPage && !woundConfirmed && (
+          <Callout class="svc__note">
+            <p data-wound-note>{WOUND_CARE_NOTE}</p>
+          </Callout>
+        )
+      }
+
+      <aside class="svc__aside" aria-labelledby="svc-aside-title">
+        <div class="svc-aside">
+          <h2 class="svc-aside__title" id="svc-aside-title">See a podiatrist</h2>
+          <Button href={`/request-appointment/?topic=${slug}`} variant="primary" full data-request-action data-topic-link>
+            Request an appointment
+          </Button>
+          <CallControl label="Call an office" full />
+          <p class="svc-aside__hours">{HOURS_LINE}</p>
+        </div>
+        {
+          finderZone && (
+            <a class="svc-finder" href={`/where-does-it-hurt/#zone-${finderZone}`}>
+              <span class="svc-finder__title">Not sure it is this?</span>
+              <span class="svc-finder__text">Open the finder at {finderZoneLabel ? finderZoneLabel.toLowerCase() : 'this area'} and compare.</span>
+              <span class="svc-finder__more" aria-hidden="true">
+                Where does it hurt?
+                <Icon name="arrow-right" />
+              </span>
+            </a>
+          )
+        }
+      </aside>
+
+      {
+        scene ? (
+          <div class="svc__figure" data-pic={topPic} data-pic-kind="diagram">
+            <Explainer slug={slug} />
+          </div>
+        ) : topRender ? (
+          <figure class="svc__figure" data-pic={top.id} data-pic-kind="media">
+            <div class="svc__frame">
+              <Media src={topRender.src} alt={topRender.alt} focus={topRender.focus} sizes={topSizes} loading="eager" fill />
+            </div>
+            <figcaption class="svc__caption">{illustrationNote}</figcaption>
+          </figure>
+        ) : (
+          <div class="svc__figure" data-pic={top.id} data-pic-kind="lifestyle">
+            <div class="svc__frame">
+              <Lifestyle id={top.id} sizes={topSizes} loading="eager" fill />
+            </div>
+          </div>
+        )
+      }
+
+      <article class="svc__article" aria-labelledby="svc-title">
+        <div class="prose svc-body">
+          <Content />
+        </div>
+
+        {
+          [...blocks, null].map((block, i) => (
+            <Fragment>
+              {i === archAt && (
+                <div class="svc-explore">
+                  <ArchExplorer headingLevel={2} />
+                </div>
+              )}
+              {i === woundAt && (
+                <a class="svc-wound-link" href="/wound-care/">
+                  <span class="label">Wound care</span>
+                  <span class="svc-wound-link__title">How foot wounds heal and stall</span>
+                  <span class="svc-wound-link__text">{woundConfirmed ? 'What wound care involves, stage by stage.' : WOUND_CARE_NOTE}</span>
+                  <span class="svc-wound-link__more" aria-hidden="true">
+                    Read more
+                    <Icon name="arrow-right" />
+                  </span>
+                </a>
+              )}
+              {block?.type === 'list' && block.look === 'selfcheck' && (
+                <SelfCheck section={block.section} groups={groupsOf(block.section)} form={(block.form as CheckForm | undefined) ?? 'side'} scene={sceneData} art={art} box={boxAt(i)} slug={slug} zones={bodyZones} />
+              )}
+              {block?.type === 'list' && block.look === 'load' && sceneData && <LoadPicture section={block.section} groups={groupsOf(block.section)} scene={sceneData} art={art} box={boxAt(i)} />}
+              {block?.type === 'list' && block.look === 'fit' && sceneData && (
+                <FitList section={block.section} scene={sceneData} art={art} named={conditionsBy(block.section)} box={boxAt(i)} bare={block.bare} form={block.form === 'over' ? 'over' : 'side'} />
+              )}
+              {block?.type === 'list' && block.look === 'notes' && sceneData && (
+                <Notes section={block.section} groups={groupsOf(block.section)} scene={sceneData} art={art} box={boxAt(i)} bare={block.bare} form={block.form === 'side' ? 'side' : 'strip'} />
+              )}
+              {block?.type === 'list' && isPlain(block.look) && (
+                <ArcList section={block.section} look={block.look} groups={groupsOf(block.section)} crop={pictureCrop(i)} zones={bodyZones} />
+              )}
+              {block?.type === 'pair' && (
+                <div class:list={['arc-pair', block.stack && 'arc-pair--stack']}>
+                  {block.sections.map((s, part) => {
+                    const look = block.looks[part]!;
+                    const bare = Boolean(block.bare?.[part]);
+                    if (look === 'selfcheck') return <SelfCheck section={s} groups={groupsOf(s)} form="card" slug={slug} zones={bodyZones} />;
+                    if (look === 'fit' && sceneData) return <FitList section={s} scene={sceneData} art={art} named={conditionsBy(s)} box={boxAt(i, part)} bare={bare} card />;
+                    if (look === 'notes' && sceneData) return <Notes section={s} groups={groupsOf(s)} scene={sceneData} art={art} box={boxAt(i, part)} bare={bare} card />;
+                    return <ArcList section={s} look="rows" groups={groupsOf(s)} zones={bodyZones} />;
+                  })}
+                </div>
+              )}
+              {block?.type === 'steps' && block.look === 'ladder' && <Ladder section={block.section} named={namedBy(block.section)} />}
+              {block?.type === 'steps' && block.look !== 'ladder' && (
+                <ArcSteps section={block.section} look={block.look} named={namedBy(block.section)} stops={stopsOf(block, i)} art={art} />
+              )}
+              {block?.type === 'urgent' && block.look === 'strip' && <UrgentStrip section={block.section} />}
+              {block?.type === 'urgent' && block.look !== 'strip' && <ArcUrgent section={block.section} look={block.look} />}
+              {block?.type === 'band' && sceneData && <StoryBand kind={block.kind} line={block.line} scene={sceneData} art={art} box={boxAt(i)} />}
+              {block?.type === 'faqs' && block.look === 'list' && <ArcFaqs faqs={data.faqs} />}
+              {block?.type === 'faqs' && block.look === 'wall' && <FaqWall faqs={data.faqs} />}
+              {block?.type === 'prose' && (
+                <section class="arc arc-prose" aria-labelledby={block.section.id} data-kind="prose">
+                  <h2 class="arc-title" id={block.section.id} data-fx="wipe">
+                    {block.section.heading}
+                  </h2>
+                  {paragraphs(block.section.body ?? '').map((p) => (
+                    <p>{p}</p>
+                  ))}
+                </section>
+              )}
+              {block && holds0(block) && StructuresInvolved && (
+                <div class="svc-structures">
+                  <StructuresInvolved serviceSlug={slug} headingLevel={3} />
+                </div>
+              )}
+            </Fragment>
+          ))
+        }
+
+        {
+          sources.length > 0 && (
+            <details class="svc-sources disclose" id="svc-sources">
+              <summary>Sources ({sources.length})</summary>
+              <ol class="svc-sources__list">
+                {sources.map((s) => (
+                  <li>
+                    <p class="svc-sources__label">
+                      {s.href ? (
+                        <a href={s.href} rel="noopener">
+                          {s.label}
+                        </a>
+                      ) : (
+                        s.label
+                      )}
+                    </p>
+                    <p class="svc-sources__supports">Supports: {s.supports}</p>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )
+        }
+
+        {hasUrgent ? <p class="svc-edu">{EDUCATIONAL_LINE}</p> : !explorerCloses && <SafetyNote class="svc-edu-pair" />}
+      </article>
+    </div>
+  </div>
+
+  {
+    types.length > 0 && (
+      <section class="section band-soft svc-types" aria-labelledby="svc-types-title">
+        <div class="wrap stack svc-related__stack">
+          <SectionHead id="svc-types-title" title="Types of wound" lead={groupMeta.wound.blurb} fx="wipe" />
+          <ServiceCards services={types} layout="related" exclude={[topPic]} pageSlug={slug} id="svc-types" enter />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    /* The tap guide repeats the same scan foot on every page; a page with its own diagram leaves it to
+       the home page and the finder page. */
+    guide && !scene && <FootGuide only={guide.only} title={guide.title} lead={guide.lead} />
+  }
+
+  <SeeInside>
+    {ImagingViewer && caseId && <ImagingViewer caseId={caseId} />}
+    {JourneyViewer && journeyIds.map((journeyId) => <JourneyViewer journeyId={journeyId} />)}
+  </SeeInside>
+
+  {
+    related.length > 0 && (
+      <section class:list={['section', 'svc-related', types.length === 0 && 'band-soft']} aria-labelledby="svc-related-title">
+        <div class="wrap stack svc-related__stack">
+          <SectionHead id="svc-related-title" title="Related care" fx="wipe" />
+          <ServiceCards services={related} layout="related" exclude={[topPic]} pageSlug={slug} id="svc-related" enter />
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  /* ---------- layout: phones stack head, aside, picture, article; desktop puts the aside beside the article ---------- */
+
+  /* The band (StoryBand) runs past the article to the screen's edge; nothing may widen the page. */
+  .svc-top {
+    padding-block-end: var(--section);
+    overflow-x: clip;
+  }
+
+  .svc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'aside'
+      'figure'
+      'glance'
+      'article';
+    row-gap: var(--s-6);
+  }
+
+  .svc--note {
+    grid-template-areas:
+      'head'
+      'note'
+      'aside'
+      'figure'
+      'glance'
+      'article';
+  }
+
+  /*
+    Below 64rem the intro box steps aside (display: contents), so the head and At a glance take their own
+    rows and the call panel stays right under the summary. From 64rem the intro is the head row: the title
+    on the left and At a glance in the right half.
+  */
+  .svc__intro {
+    display: contents;
+  }
+
+  .svc :global(.svc__head) {
+    grid-area: head;
+    margin-block-end: 0;
+  }
+
+  .svc__glance {
+    grid-area: glance;
+  }
+
+  .svc__note {
+    grid-area: note;
+  }
+
+  .svc__aside {
+    grid-area: aside;
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+  }
+
+  .svc__figure {
+    grid-area: figure;
+    margin: 0;
+  }
+
+  /* The article is the container the archetype blocks measure (archetypes.css). */
+  .svc__article {
+    grid-area: article;
+    display: grid;
+    /* One column that may shrink below its content's longest word: wide blocks wrap, never overflow. */
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: break-word;
+    align-content: start;
+    gap: var(--s-8);
+    min-width: 0;
+    container: arc / inline-size;
+  }
+
+  @media (width >= 64rem) {
+    .svc {
+      grid-template-columns: minmax(0, 1fr) minmax(19rem, 22rem);
+      grid-template-areas:
+        'head head'
+        'figure figure'
+        'article aside';
+      column-gap: clamp(3rem, 6vw, 6rem);
+      row-gap: var(--s-7);
+    }
+
+    .svc--note {
+      grid-template-areas:
+        'head head'
+        'note note'
+        'figure figure'
+        'article aside';
+    }
+
+    .svc__aside {
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-5));
+      align-self: start;
+    }
+
+    .svc__intro {
+      grid-area: head;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      align-items: center;
+    }
+
+    .svc__intro > :global(.svc__head),
+    .svc__intro > .svc__glance {
+      grid-area: auto;
+    }
+
+    .svc__intro > .svc__glance {
+      max-width: none;
+    }
+  }
+
+  .svc :global(.page-head__title),
+  .svc h2,
+  .svc h3 {
+    text-wrap: balance;
+  }
+
+  .svc p,
+  .svc li {
+    text-wrap: pretty;
+  }
+
+  .svc__tags {
+    --cluster-gap: var(--s-2);
+  }
+
+  .svc__note {
+    max-width: calc(var(--measure) + 2 * var(--s-5));
+  }
+
+  /* ---------- the large picture ---------- */
+
+  .svc__frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: clip;
+    border-radius: var(--r-tile);
+    background: var(--c-stage);
+  }
+
+  @media (width >= 40rem) {
+    .svc__frame {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .svc__frame {
+      aspect-ratio: 21 / 9;
+    }
+  }
+
+  .svc__caption {
+    margin-block-start: var(--s-3);
+    color: var(--muted);
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+
+  /* Dark scheme: a faint edge keeps the dark picture from merging into the dark page. */
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-scheme='light'])) .svc__frame {
+      outline: 1px solid var(--line);
+      outline-offset: -1px;
+    }
+  }
+
+  :global(html[data-scheme='dark']) .svc__frame {
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+
+  /* ---------- aside ---------- */
+
+  .svc-aside {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+  }
+
+  .svc-aside__title {
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+  }
+
+  .svc-aside__hours {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .svc-finder {
+    position: relative;
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-5);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .svc-finder__title {
+    color: var(--heading);
+    font-size: var(--t-ui);
+    font-weight: var(--w-bold);
+  }
+
+  .svc-finder__text {
+    font-size: var(--t-small);
+  }
+
+  .svc-finder__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-block-start: var(--s-2);
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+  }
+
+  .svc-finder:hover .svc-finder__title,
+  .svc-finder:hover .svc-finder__more {
+    color: var(--link);
+  }
+
+  .svc-finder:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  /* ---------- article ---------- */
+
+  .svc-glance {
+    display: grid;
+    gap: var(--s-4);
+    max-width: calc(var(--measure) + 2 * var(--s-6));
+    padding: var(--s-6);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+  }
+
+  .svc-glance__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+  }
+
+  .svc-glance__list {
+    display: grid;
+    gap: var(--s-3);
+    max-width: var(--measure);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-body-lg);
+    line-height: 1.5;
+  }
+
+  .svc-glance__list > li {
+    position: relative;
+    padding-inline-start: 1.5em;
+  }
+
+  /* A small solid dot in the page's region hue: the list marker. */
+  .svc-glance__list > li::before {
+    content: '';
+    position: absolute;
+    top: 0.62em;
+    left: 0.2em;
+    width: 0.42em;
+    height: 0.42em;
+    box-sizing: border-box;
+    border: 0.21em solid var(--region, var(--accent));
+    border-radius: 50%;
+  }
+
+  .svc-sources {
+    max-width: calc(var(--measure) + 4rem);
+    padding-block-start: var(--s-3);
+    border-top: 1px solid var(--line);
+    color: var(--text);
+  }
+
+  .svc-sources__list {
+    display: grid;
+    gap: var(--s-4);
+    margin: var(--s-3) 0 0;
+    padding-inline-start: var(--s-5);
+    font-size: var(--t-small);
+  }
+
+  .svc-sources__label {
+    color: var(--text);
+  }
+
+  .svc-sources__supports {
+    color: var(--muted);
+  }
+
+  .svc-edu {
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-bold);
+  }
+
+  .svc-wound-link {
+    position: relative;
+    display: grid;
+    gap: var(--s-2);
+    max-width: calc(var(--measure) + 2 * var(--s-6));
+    padding: var(--s-6);
+    border-radius: var(--r-card);
+    background: var(--bg-soft);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .svc-wound-link__title {
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+  }
+
+  .svc-wound-link__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--heading);
+    font-size: var(--t-small);
+    font-weight: var(--w-semibold);
+  }
+
+  .svc-wound-link:hover .svc-wound-link__title {
+    color: var(--link);
+  }
+
+  .svc-wound-link:focus-visible {
+    outline: var(--focus-w) solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  .svc-related__stack {
+    --stack-gap: var(--s-7);
+  }
+
+  .svc-related__stack > :global(.section-head) {
+    margin-block-end: 0;
+  }
+
+  /*
+    The reading line: a 2px line under the header that fills from the left as the article is read. It
+    starts as the article's first line comes into the window and is full when its last line has. Drawn
+    by the scroll position itself, with no script of its own, where the browser can tie an animation to
+    an element's place in the window. Everywhere else, in print, with reduced motion, in forced colours,
+    without scripting and when the page's effects are off, it is not drawn at all.
+  */
+  .svc-progress {
+    display: none;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --svc-read) {
+      .svc-top {
+        timeline-scope: --svc-read;
+      }
+
+      .svc__article {
+        view-timeline-name: --svc-read;
+        view-timeline-axis: block;
+      }
+
+      :global(html.js:not([data-fx='off'])) .svc-progress {
+        display: block;
+        position: fixed;
+        inset-block-start: var(--header-h);
+        inset-inline: 0;
+        z-index: calc(var(--z-header) - 1);
+        block-size: 2px;
+        background: var(--accent);
+        transform-origin: 0 50%;
+        scale: 0 1;
+        pointer-events: none;
+        animation-name: svc-read;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --svc-read;
+        animation-range-start: entry 0%;
+        animation-range-end: exit 0%;
+      }
+
+      /* Short windows: the header scrolls away with the page, so the line sits at the window's top. */
+      @media (height < 30rem) {
+        .svc-progress {
+          inset-block-start: 0;
+        }
+      }
+    }
+  }
+
+  @keyframes svc-read {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :global(html.js:not([data-fx='off'])) .svc-progress {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  /*
+    Steps that draw their line (data-fx="arc-step": a rail or a track, see archetypes.css). Steps that
+    come into the window together play one after another, in reading order, each as the line from the
+    one before reaches it; a step that comes in alone plays at once. --arc-wait is how long each holds.
+  */
+  const queue: HTMLElement[] = [];
+  let free = 0;
+  document.addEventListener(
+    'fx:seen',
+    (event) => {
+      const el = event.target;
+      if (!(el instanceof HTMLElement) || el.dataset.fx !== 'arc-step' || (event as CustomEvent).detail?.past) return;
+      if (queue.push(el) > 1) return;
+      queueMicrotask(() => {
+        const now = performance.now();
+        queue.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+        for (const step of queue.splice(0)) {
+          const start = Math.max(now, free);
+          step.style.setProperty('--arc-wait', `${Math.min(900, Math.round(start - now))}ms`);
+          free = start + 300;
+        }
+      });
+    },
+    true,
+  );
+</script>

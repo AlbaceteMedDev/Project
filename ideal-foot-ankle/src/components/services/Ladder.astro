@@ -1,0 +1,78 @@
+---
+/**
+ * Ladder. Steps that escalate (features.escalates: the last step is a procedure, surgery or the care for
+ * stubborn cases) as a care ladder. A staircase climbs from the first step to the last, one block per
+ * step, each block carrying its number, its title and the pages the step names. Below it, the steps in
+ * full, one rung each, with the pages a rung names as chips to those pages.
+ *
+ * The staircase repeats the step titles as a picture, so it is hidden from assistive technology; the
+ * rungs carry every word and link. Only for steps that escalate: archetypes.ts never gives this look to
+ * steps that do not (checkPlan throws).
+ *
+ * Props
+ *   section   Section (archetypes.ts), kind 'steps'
+ *   named     Services each step names, by step (each page once per block: firstMentions)
+ *   class?
+ */
+import Icon from '../ui/Icon.astro';
+import { servicePath, shortTitle, type Service } from '../../lib/services';
+import type { Section } from './archetypes';
+
+interface Props {
+  section: Section;
+  named: Service[][];
+  class?: string;
+}
+
+const { section, named, class: className } = Astro.props;
+const steps = section.steps ?? [];
+/* The names under each stair, leaving out one the step's own title already says. */
+const stairs = steps.map((st, i) => ({
+  ...st,
+  n: i + 1,
+  names: (named[i] ?? []).map((s) => shortTitle(s)).filter((t) => !st.title.toLowerCase().includes(t.toLowerCase())),
+}));
+const paragraphs = (body: string) => body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+const body = section.body ? paragraphs(section.body) : [];
+---
+
+<section class:list={['arc', 'arc-ladder', className]} aria-labelledby={section.id} data-kind="steps" data-steps="ladder" style={`--n: ${steps.length}`}>
+  <h2 class="arc-title" id={section.id} data-fx="wipe">{section.heading}</h2>
+  <div class="arc-stairs" aria-hidden="true" data-fx="arc-stairs">
+    {
+      stairs.map((s) => (
+        <span class="arc-stair" style={`--i: ${s.n}`}>
+          <span class="arc-stair__t">{s.title}</span>
+          {s.names.length > 0 && <span class="arc-stair__names">{s.names.join(' · ')}</span>}
+          <span class="arc-stair__block">{s.n}</span>
+        </span>
+      ))
+    }
+  </div>
+  <ol class="svc-steps arc-steps arc-rungs" data-fx-group>
+    {
+      steps.map((step, i) => (
+        <li class="svc-steps__item arc-step arc-rung" style={`--i: ${i + 1}`} data-fx="rise">
+          <span class="arc-rung__n" aria-hidden="true">
+            {i + 1}
+          </span>
+          <h3 class="svc-steps__title arc-step__title">{step.title}</h3>
+          <p class="arc-step__text">{step.text}</p>
+          {(named[i] ?? []).length > 0 && (
+            <ul class="arc-chips">
+              {(named[i] ?? []).map((s) => (
+                <li>
+                  <a class="arc-chip" href={servicePath(s)}>
+                    {shortTitle(s)}
+                    <Icon name="arrow-right" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  {body.map((p) => <p>{p}</p>)}
+</section>

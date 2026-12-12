@@ -1,0 +1,40 @@
+---
+/**
+ * Select. A labelled native <select> with the site's border and chevron.
+ *
+ * Props
+ *   label       Visible label
+ *   name        Form field name
+ *   options     { value: string; label: string }[]
+ *   value?      The selected value
+ *   id?         Defaults to "f-<name>"
+ *   hint?       Help text under the label
+ *   required?, optional?, autocomplete?
+ *   class?
+ */
+interface Props {
+  label: string;
+  name: string;
+  options: { value: string; label: string }[];
+  value?: string;
+  id?: string;
+  hint?: string;
+  required?: boolean;
+  optional?: boolean;
+  autocomplete?: string;
+  class?: string;
+}
+
+const { label, name, options, value, hint, required = false, optional = false, autocomplete, class: className } = Astro.props;
+const id = Astro.props.id ?? `f-${name}`;
+---
+
+<div class:list={['field', className]}>
+  <label for={id}>{label}{optional && <span class="field__optional"> (optional)</span>}</label>
+  {hint && <p class="field__hint" id={`${id}-hint`}>{hint}</p>}
+  <span class="select">
+    <select id={id} name={name} required={required} autocomplete={autocomplete} aria-describedby={hint ? `${id}-hint` : undefined}>
+      {options.map((o) => <option value={o.value} selected={o.value === value}>{o.label}</option>)}
+    </select>
+  </span>
+</div>

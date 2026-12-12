@@ -1,0 +1,238 @@
+---
+/**
+ * /locations/: the three offices. Page head beside one lifestyle picture, the nearest-office finder on
+ * a dark stage (#find), the three office cards with anchors #astoria, #floral-park and #manhattan, what
+ * to have ready before calling, and the neighbourhoods that have their own page.
+ * Owned by package C. Facts come from src/data/practice.ts only.
+ */
+import AreasStrip from '../../components/locations/AreasStrip.astro';
+import OfficeFinder from '../../components/locations/OfficeFinder.astro';
+import OfficesBand from '../../components/locations/OfficesBand.astro';
+import { locationsTop } from '../../components/locations/locations';
+import Icon from '../../components/ui/Icon.astro';
+import Lifestyle from '../../components/ui/Lifestyle.astro';
+import PageHead from '../../components/ui/PageHead.astro';
+import SafetyNote from '../../components/ui/SafetyNote.astro';
+import SectionHead from '../../components/ui/SectionHead.astro';
+import { officeNames } from '../../components/ui/office';
+import { doctors, insurancePlans, offices } from '../../data/practice';
+import Base from '../../layouts/Base.astro';
+
+const where = offices.map((o) => `${o.name} (${o.region})`);
+const lead = `${where.slice(0, -1).join(', ')} and ${where.at(-1)}. Each office answers its own number, so call the one you will visit.`;
+const doctorNames = doctors.map((d) => `Dr. ${d.name}`);
+const doctorList = `${doctorNames.slice(0, -1).join(', ')} and ${doctorNames.at(-1)}`;
+---
+
+<Base
+  title="Locations"
+  description={`Addresses, phone numbers and directions for the ${officeNames()} offices, and which is nearest your neighbourhood. Call for today's hours.`}
+  breadcrumbs={[{ label: 'Locations' }]}
+  closing="compact"
+>
+  <section class="section loc-top" aria-labelledby="loc-title">
+    <div class="wrap loc-top__grid">
+      <PageHead id="loc-title" title="Three offices. Call the one nearest you." lead={lead}>
+        <Fragment slot="meta">
+          <span class="loc-top__jump-label">Go to</span>
+          <ul class="loc-top__jump" role="list">
+            {
+              offices.map((office) => (
+                <li>
+                  <a href={`#${office.id}`}>
+                    <Icon name="arrow-down" />
+                    {office.name}
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a href="#find">
+                <Icon name="arrow-down" />
+                Nearest office
+              </a>
+            </li>
+          </ul>
+        </Fragment>
+      </PageHead>
+      <div class="loc-top__pic">
+        <Lifestyle
+          id={locationsTop.lifestyle}
+          aspect={locationsTop.aspect}
+          radius="tile"
+          loading="eager"
+          fetchpriority="high"
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 90rem) 560px, (min-width: 62rem) 40vw, 92vw"
+        />
+      </div>
+    </div>
+  </section>
+
+  <OfficeFinder />
+
+  <div class="section">
+    <div class="wrap">
+      <OfficesBand
+        id="addresses-title"
+        title="Addresses and numbers"
+        lead="Every number rings that office directly. Directions open your own maps app with the address filled in; no map loads on this site."
+        anchors
+      />
+    </div>
+  </div>
+
+  <section class="section band-soft" aria-labelledby="before-title">
+    <div class="wrap loc-before">
+      <SectionHead fx="wipe" id="before-title" title="Before you call" lead="Four things that make the first call shorter." />
+      <ol class="loc-before__list" role="list">
+        <li>
+          <h3 class="h4">Say where it hurts, and since when</h3>
+          <p>
+            Heel, ball of the foot, toes, nails, ankle or skin, and how long it has bothered you. Having that ready keeps the call short. Not sure
+            what to call it? <a href="/where-does-it-hurt/">Point to where it hurts</a>.
+          </p>
+        </li>
+        <li>
+          <h3 class="h4">Have your insurance card in hand</h3>
+          <p>
+            The practice lists {insurancePlans.length} plans. Plans change, so confirm yours with the office when you call, or{' '}
+            <a href="/new-patients/#insurance">check the list first</a>.
+          </p>
+        </li>
+        <li>
+          <h3 class="h4">Ask for today's hours</h3>
+          <p>Hours are not listed on this site. Each office gives its own by phone.</p>
+        </li>
+        <li>
+          <h3 class="h4">Ask who is seeing patients</h3>
+          <p>
+            The practice's podiatrists are {doctorList}. Ask which of them is at the office you call. <a href="/doctors/">About the doctors</a>.
+          </p>
+        </li>
+      </ol>
+      <aside class="loc-before__aside" aria-label="If it is urgent, and your office">
+        <SafetyNote urgentOnly />
+        <div class="loc-before__mine js-only">
+          <h3 class="h4">"Make this my office"</h3>
+          <p>
+            Under each office on this page. It keeps your choice on this device only, and the call list in the header and the menu then marks
+            that office "Your office". Press it again to forget it.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Neighbourhoods">
+    <div class="wrap">
+      <AreasStrip />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .loc-top__grid {
+    display: grid;
+    gap: var(--s-6) var(--gap);
+    align-items: center;
+  }
+
+  .loc-top__grid :global(.page-head) {
+    margin-block-end: 0;
+  }
+
+  @media (width >= 62rem) {
+    .loc-top__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+
+  .loc-top__jump-label {
+    color: var(--muted);
+  }
+
+  .loc-top__jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .loc-top__jump > li {
+    max-width: none;
+  }
+
+  .loc-top__jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: var(--target);
+    color: var(--heading);
+    font-weight: var(--w-semibold);
+  }
+
+  .loc-top__jump a :global(.icon) {
+    color: var(--accent);
+  }
+
+  .loc-before {
+    display: grid;
+    gap: var(--s-6) var(--gap);
+  }
+
+  .loc-before :global(.section-head) {
+    margin-block-end: 0;
+  }
+
+  .loc-before__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--s-6) var(--gap);
+    padding: 0;
+    list-style: none;
+  }
+
+  .loc-before__list > li {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    max-width: none;
+  }
+
+  .loc-before__mine {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .loc-before__aside {
+    display: grid;
+    gap: var(--s-5);
+    max-width: 46rem;
+    padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem);
+    border-radius: var(--r-card);
+    background: var(--bg);
+  }
+
+  @media (width >= 62rem) {
+    .loc-before {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      align-items: start;
+    }
+
+    .loc-before :global(.section-head) {
+      grid-column: 1 / -1;
+    }
+
+    .loc-before__aside {
+      align-self: start;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .loc-before__aside {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

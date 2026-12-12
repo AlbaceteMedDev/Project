@@ -1,0 +1,153 @@
+---
+/**
+ * AreasStrip. The neighbourhoods the site has a page for, as text links: each shows the area, its
+ * borough or county and the nearest office with its approximate straight-line distance. No pictures.
+ *
+ * Props
+ *   headingLevel?   2 (default) | 3
+ *   title?          Default "Neighbourhoods with their own page"
+ *   lead?           Default: one line saying what an area page lists
+ *   exclude?        An area id to leave out (the area page you are on)
+ *   from?           An office: the areas are sorted by distance from it and each shows that distance;
+ *                   the nearest office is named only where it is a different one. For the office pages.
+ *   id?             id of the heading. Default "areas-title".
+ */
+import { areas, milesBetween, type Office } from '../../data/practice';
+import Icon from '../ui/Icon.astro';
+import { formatMiles, rankOffices } from './distance';
+
+interface Props {
+  headingLevel?: 2 | 3;
+  title?: string;
+  lead?: string;
+  exclude?: string;
+  from?: Office;
+  id?: string;
+}
+
+const {
+  headingLevel = 2,
+  title = 'Neighbourhoods with their own page',
+  lead = 'Each lists the three offices from nearest to farthest, with their numbers.',
+  exclude,
+  from,
+  id = 'areas-title',
+} = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const items = areas
+  .filter((area) => area.id !== exclude)
+  .map((area) => {
+    const [nearest] = rankOffices(area);
+    return { area, nearest, fromMiles: from ? milesBetween(area, from) : 0 };
+  })
+  .sort((a, b) => a.fromMiles - b.fromMiles);
+---
+
+<nav class="astrip" aria-labelledby={id}>
+  <div class="astrip__head">
+    <Heading class="h3" id={id}>{title}</Heading>
+    {lead && <p class="astrip__lead">{lead}</p>}
+  </div>
+  <ul class="astrip__list" role="list">
+    {
+      items.map(({ area, nearest, fromMiles }) => (
+        <li>
+          <a class="astrip__link" href={`/areas/${area.id}/`}>
+            <span class="astrip__name">
+              {area.name}
+              <Icon name="arrow-right" class="astrip__arrow" />
+            </span>
+            <span class="astrip__region">{area.region}</span>
+            {from && (
+              <span class="astrip__near">
+                {formatMiles(fromMiles)} from {from.name}{nearest.office.id === from.id ? ', the nearest office' : ''}
+              </span>
+            )}
+            {(!from || nearest.office.id !== from.id) && (
+              <span class:list={['astrip__near', from && 'astrip__near--other']}>
+                Nearest office: {nearest.office.name}, {formatMiles(nearest.miles)}
+              </span>
+            )}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .astrip {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .astrip__head {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .astrip__lead {
+    color: var(--muted);
+  }
+
+  .astrip__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0 var(--gap);
+    padding: 0;
+    list-style: none;
+  }
+
+  .astrip__list > li {
+    max-width: none;
+    border-block-start: 1px solid var(--line-strong);
+  }
+
+  .astrip__link {
+    display: grid;
+    gap: var(--s-1);
+    min-height: var(--target);
+    padding-block: var(--s-3) var(--s-4);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .astrip__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--heading);
+    font-size: var(--t-h4);
+    font-weight: var(--w-bold);
+    line-height: 1.25;
+  }
+
+  .astrip__link :global(.astrip__arrow) {
+    color: var(--accent);
+    transition: translate var(--dur) var(--ease);
+  }
+
+  .astrip__link:hover .astrip__name {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  .astrip__link:hover :global(.astrip__arrow) {
+    translate: 0.2em 0;
+  }
+
+  .astrip__region {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .astrip__near {
+    font-size: var(--t-small);
+  }
+
+  .astrip__near--other {
+    color: var(--muted);
+  }
+</style>

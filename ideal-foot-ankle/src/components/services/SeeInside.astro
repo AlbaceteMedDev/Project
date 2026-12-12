@@ -1,0 +1,41 @@
+---
+/**
+ * SeeInside. Wraps the imaging viewer and the care journeys on a service page. The "See inside" heading
+ * and the band render only when the slot renders something, so a page without a case or a journey shows
+ * nothing at all.
+ *
+ * Props
+ *   id?   id for the heading. Default "see-inside-title".
+ * Slot: the viewers.
+ */
+interface Props {
+  id?: string;
+}
+
+const { id = 'see-inside-title' } = Astro.props;
+const html = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+const shown = html.trim().length > 0;
+---
+
+{
+  shown && (
+    <section class="section see-inside" aria-labelledby={id}>
+      <div class="wrap stack see-inside__stack">
+        <h2 class="h2 see-inside__title" id={id} data-fx="wipe">
+          See inside
+        </h2>
+        <Fragment set:html={html} />
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .see-inside__stack {
+    --stack-gap: var(--s-7);
+  }
+
+  .see-inside__title {
+    text-wrap: balance;
+  }
+</style>

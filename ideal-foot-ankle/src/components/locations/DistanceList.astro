@@ -1,0 +1,215 @@
+---
+/**
+ * DistanceList. The three offices as rows on a dark stage, each with a line of light whose length is
+ * the office's approximate straight-line distance (the farthest office fills the track). Used by the
+ * area pages (rows already ranked) and by OfficeFinder (rows in office order; its script fills the
+ * distances and moves the rows).
+ *
+ * Props
+ *   rows        { office: Office; miles: number | null }[] in the order to show. miles null: no line yet.
+ *   actions?    Show the row's controls: each office's number (unless phones is false) and "Make this my
+ *               office". Default true.
+ *   phones?     Show each office's number in its row. Default true. The finder turns it off: the cards
+ *               under it already list the numbers, and it shows the nearest office's number on its own.
+ *   label       Accessible name of the list, for example "Offices by distance from Glen Oaks".
+ *   class?
+ *
+ * Place it inside an element with the `stage` class. Each row carries data-office and data-miles;
+ * the line is drawn from the custom property --d (0 to 1) on the row.
+ */
+import type { Office } from '../../data/practice';
+import PhoneLink from '../ui/PhoneLink.astro';
+import PickButton from './PickButton.astro';
+import { formatMiles } from './distance';
+
+interface Props {
+  rows: { office: Office; miles: number | null }[];
+  actions?: boolean;
+  phones?: boolean;
+  label: string;
+  class?: string;
+}
+
+const { rows, actions = true, phones = true, label, class: className } = Astro.props;
+const max = Math.max(...rows.map((r) => r.miles ?? 0), 0.5);
+---
+
+<ol class:list={['dist', className]} aria-label={label} data-dist>
+  {
+    rows.map(({ office, miles }, index) => (
+      <li class:list={['dist__row', index === 0 && miles !== null && 'is-nearest']} data-office={office.id} data-miles={miles ?? ''} style={miles === null ? undefined : `--d:${(miles / max).toFixed(3)}`}>
+        <div class="dist__head">
+          <a class="dist__name" href={`/locations/${office.id}/`}>
+            {office.name}
+          </a>
+          <span class="dist__area">{office.region}</span>
+          <span class="dist__nearest" data-nearest-tag hidden={index !== 0 || miles === null}>
+            Nearest
+          </span>
+          <span class="dist__miles" data-miles-text>
+            {miles === null ? '' : formatMiles(miles)}
+          </span>
+        </div>
+        <div class="dist__track" aria-hidden="true">
+          <span class="dist__bar" />
+        </div>
+        {actions && (
+          <div class="dist__actions">
+            {phones && <PhoneLink office={office} variant="line" />}
+            <PickButton office={office} />
+          </div>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .dist {
+    display: grid;
+    gap: 0;
+    counter-reset: none;
+  }
+
+  .dist__row {
+    --d: 0;
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-4);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .dist__row:last-child {
+    border-block-end: 1px solid var(--line);
+  }
+
+  .dist__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+  }
+
+  .dist__name {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--heading);
+    font-size: var(--t-h3);
+    font-weight: var(--w-bold);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .dist__name:hover {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  .dist__area {
+    color: var(--muted);
+    font-size: var(--t-small);
+  }
+
+  .dist__nearest {
+    padding: 0.1rem 0.6rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--r-pill);
+    color: var(--heading);
+    font-size: var(--t-tag);
+    font-weight: var(--w-semibold);
+  }
+
+  .dist__nearest[hidden] {
+    display: none;
+  }
+
+  .dist__miles {
+    margin-inline-start: auto;
+    color: var(--heading);
+    font-size: var(--t-body);
+    font-weight: var(--w-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dist__miles:empty {
+    display: none;
+  }
+
+  /* The line of light. Its length is the distance; the farthest office fills the track. */
+  .dist__track {
+    position: relative;
+    height: 0.75rem;
+  }
+
+  .dist__track::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .dist__bar {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: calc(max(var(--d), 0.015) * 100%);
+    height: 3px;
+    border-radius: var(--r-pill);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent), var(--accent));
+    translate: 0 -50%;
+    transition: width var(--dur-fade) var(--ease);
+  }
+
+  /* A point of light where the line ends. */
+  .dist__bar::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -0.3rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--heading);
+    box-shadow: 0 0 0.75rem 0.15rem var(--accent);
+    translate: 0 -50%;
+  }
+
+  /* No distance yet (the finder before a choice): no track at all. */
+  .dist__row:not([style]) .dist__track {
+    display: none;
+  }
+
+  .dist__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--s-5);
+  }
+
+  .dist__actions :global(.phone) {
+    color: var(--heading);
+  }
+
+  @media (forced-colors: active) {
+    .dist__track::before {
+      background: CanvasText;
+    }
+
+    .dist__bar,
+    .dist__bar::after {
+      forced-color-adjust: none;
+      background: Highlight;
+      box-shadow: none;
+    }
+
+    .dist__nearest {
+      border-color: CanvasText;
+    }
+  }
+</style>
