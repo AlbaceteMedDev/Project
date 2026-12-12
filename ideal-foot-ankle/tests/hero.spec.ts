@@ -1,20 +1,20 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
-// The home stage (src/components/site/HeroStage.astro, <ifa-hero>): Pause, reduced motion, Save-Data and
-// small screens, inert chapters, the state without JavaScript, and the contrast of the words over the
-// pictures, measured from rendered pixels.
+// The home stage (src/components/site/HeroStage.astro, <ifa-hero>): Pause, the film in every chapter and
+// at every width, reduced motion, Save-Data, inert chapters, the state without JavaScript, and the
+// contrast of the words over the pictures, measured from rendered pixels.
 
 const VIDEO = /\.(webm|mp4)(\?|$)/i;
 
 /**
- * The timer runs for --hero-interval (9s) per chapter; tests run it at 1s. The stage reads the value when
- * it starts a chapter, so the rule goes in before the page's own scripts run.
+ * The timer runs for --hero-interval (9s) per chapter; tests run it at 1s (or the interval given). The
+ * stage reads the value when it starts a chapter, so the rule goes in before the page's own scripts run.
  */
-async function fastTimer(page: Page) {
-  await page.addInitScript(() => {
+async function fastTimer(page: Page, interval = '1s') {
+  await page.addInitScript((value) => {
     const apply = () => {
       const style = document.createElement('style');
-      style.textContent = 'ifa-hero { --hero-interval: 1s !important; }';
+      style.textContent = `ifa-hero { --hero-interval: ${value} !important; }`;
       document.head.append(style);
     };
     if (document.head) apply();
@@ -24,7 +24,25 @@ async function fastTimer(page: Page) {
         observer.disconnect();
         apply();
       }).observe(document, { childList: true, subtree: true });
-  });
+  }, interval);
+}
+
+const LOOPS = ['hero-scan', 'hero-relief', 'hero-forefoot'];
+
+/** For each chapter's frame: 'none' (no film made yet), 'paused', or 'playing' (running, shown, and its own loop). */
+async function filmStates(page: Page): Promise<string[]> {
+  return page.evaluate(
+    (loops) =>
+      [...document.querySelectorAll<HTMLElement>('ifa-hero [data-frame]')].map((frame, k) => {
+        const video = frame.querySelector('video');
+        if (!video) return 'none';
+        if (video.paused) return 'paused';
+        const own = new RegExp(`/${loops[k]}\\.(webm|mp4)$`).test(video.currentSrc);
+        const shown = video.classList.contains('is-playing') && getComputedStyle(video).opacity === '1';
+        return own && shown && video.readyState >= 2 ? 'playing' : 'starting';
+      }),
+    LOOPS,
+  );
 }
 
 async function ready(page: Page) {
@@ -49,8 +67,7 @@ async function handsOff(page: Page) {
 }
 
 test.describe('home stage, with JavaScript', () => {
-  test('Pause is a labelled button that the keyboard reaches right after the chapter buttons, and it stops the auto-advance', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'the stage advances on its own only from 62rem');
+  test('Pause is a labelled button that the keyboard reaches right after the chapter buttons, and it stops the auto-advance', async ({ page }) => {
     await fastTimer(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await ready(page);
@@ -90,6 +107,57 @@ test.describe('home stage, with JavaScript', () => {
     await handsOff(page);
     await expect(toggle).toHaveAccessibleName('Pause highlights');
     await expect.poll(() => activeChapter(page), { timeout: 4000 }).not.toBe(pausedAt);
+  });
+
+  test('each chapter plays its own film as it comes up, one film at a time, and Pause stops it', async ({ page }) => {
+    const requested: string[] = [];
+    page.on('request', (r) => {
+      const name = LOOPS.find((loop) => VIDEO.test(r.url()) && r.url().includes(`/${loop}.`));
+      if (name && !requested.includes(name)) requested.push(name);
+    });
+    await fastTimer(page, '3s');
+    await page.goto('/', { waitUntil: 'load' });
+    await ready(page);
+    await handsOff(page);
+    await expect(page.locator('[data-toggle]')).toHaveAccessibleName('Pause highlights');
+
+    for (let k = 0; k < LOOPS.length; k += 1) {
+      await expect.poll(() => activeChapter(page), { timeout: 8000, message: `chapter ${k + 1} comes up` }).toBe(k);
+      // A loop is fetched only once its chapter is up.
+      expect(requested.length, `loops requested when chapter ${k + 1} comes up`).toBeLessThanOrEqual(k + 1);
+      // Its film plays; the films of the chapters before it have stopped; later chapters have none yet.
+      const expected = LOOPS.map((_, i) => (i === k ? 'playing' : i < k ? 'paused' : 'none'));
+      await expect.poll(() => filmStates(page), { timeout: 2500, intervals: [100], message: `films during chapter ${k + 1}` }).toEqual(expected);
+    }
+    expect(requested, 'loops requested, in chapter order').toEqual(LOOPS);
+
+    await page.locator('[data-toggle]').click();
+    await expect(page.locator('[data-toggle]')).toHaveAccessibleName('Play highlights');
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('video')].filter((v) => !v.paused).length), { message: 'films playing after Pause' }).toBe(0);
+  });
+
+  test('with Save-Data nothing advances and no film is fetched, not even after Play', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'connection', { configurable: true, get: () => ({ saveData: true }) });
+    });
+    const films: string[] = [];
+    page.on('request', (r) => VIDEO.test(r.url()) && films.push(r.url()));
+    await fastTimer(page);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await ready(page);
+    await handsOff(page);
+
+    await expect(page.locator('[data-toggle]')).toHaveAccessibleName('Play highlights');
+    await page.waitForTimeout(3000);
+    expect(await activeChapter(page)).toBe(0);
+
+    // Play moves through the still frames only.
+    await page.locator('[data-toggle]').click();
+    await handsOff(page);
+    await expect.poll(() => activeChapter(page), { timeout: 4000 }).toBe(1);
+    await page.waitForTimeout(1500);
+    expect(films, 'film requests with Save-Data').toEqual([]);
+    expect(await page.locator('video').count(), 'video elements with Save-Data').toBe(0);
   });
 
   test('with reduced motion nothing advances and no film plays', async ({ page }) => {
@@ -142,19 +210,34 @@ test.describe('home stage, with JavaScript', () => {
 test.describe('home stage on a phone-sized screen', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('no film is requested at 390px wide, not even after Play', async ({ page }) => {
-    const films: string[] = [];
-    page.on('request', (r) => VIDEO.test(r.url()) && films.push(r.url()));
-    await fastTimer(page);
-    await page.goto('/', { waitUntil: 'networkidle' });
+  test('at 390px wide the film plays in the picture window, held to the right-hand side of its frame, and Pause stops it', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
     await ready(page);
-    await expect(page.locator('[data-toggle]')).toHaveAccessibleName('Play highlights');
-    await page.locator('[data-toggle]').click();
     await handsOff(page);
-    await expect.poll(() => activeChapter(page), { timeout: 4000 }).toBe(1);
-    await page.waitForTimeout(1500);
-    expect(films, 'film requests at 390px').toEqual([]);
-    expect(await page.locator('video').count(), 'video elements at 390px').toBe(0);
+    await expect(page.locator('[data-toggle]')).toHaveAccessibleName('Pause highlights');
+    await expect.poll(() => filmStates(page), { timeout: 8000, message: 'the first chapter plays its film' }).toEqual(['playing', 'none', 'none']);
+
+    const box = await page.evaluate(() => {
+      const rect = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      };
+      const frame = document.querySelector('ifa-hero [data-frame].is-active')!;
+      const video = frame.querySelector('video')!;
+      const style = getComputedStyle(video);
+      return { video: rect(video), frame: rect(frame), stage: rect(document.querySelector('ifa-hero')!), fit: style.objectFit, position: style.objectPosition, muted: video.muted, inline: video.playsInline, controls: video.controls };
+    });
+    // It fills the chapter's picture window, which spans the screen and ends above the foot of the stage.
+    for (const side of ['left', 'top', 'right', 'bottom'] as const) expect(Math.abs(box.video[side] - box.frame[side]), `film ${side} edge against the window`).toBeLessThan(1);
+    expect(box.video.left).toBeLessThanOrEqual(0.5);
+    expect(box.video.right).toBeGreaterThanOrEqual(389.5);
+    expect(box.video.bottom, 'the window ends above the foot of the stage').toBeLessThan(box.stage.bottom - 100);
+    expect(box.fit).toBe('cover');
+    expect(box.position, 'the right-hand side of the 16:9 frame').toBe('100% 50%');
+    expect([box.muted, box.inline, box.controls], 'muted, in the page, no controls').toEqual([true, true, false]);
+
+    await page.locator('[data-toggle]').click();
+    await expect.poll(() => filmStates(page), { message: 'Pause stops the film' }).toEqual(['paused', 'none', 'none']);
   });
 });
 
@@ -201,8 +284,9 @@ test.describe('home stage: the header over the stage', () => {
 
 /*
   Contrast, from rendered pixels. For each chapter: make its words transparent, photograph the box of
-  each line of text over the poster (no film: reduced motion), find the lightest pixel in it, and compare
-  the text colour with that pixel. The lightest pixel is the worst case for light text.
+  each line of text over the still (reduced motion) and over six frames of the film, find the lightest
+  pixel in it, and compare the text colour with that pixel. The lightest pixel is the worst case for
+  light text.
 */
 function luminance([r, g, b]: number[]): number {
   const lin = (c: number) => {
@@ -246,8 +330,10 @@ async function lightestPixel(page: Page, png: Buffer): Promise<number[]> {
 /**
  * Contrast of one element's text against the lightest pixel behind it: the text (and any border) is made
  * transparent, the element's box is photographed, and the lightest pixel is compared with the text colour.
+ * `animations`: 'disabled' photographs with every animation run to its end. That also ends the running
+ * stage's chapter timer and so changes the chapter; a caller that measures while the stage runs passes 'allow'.
  */
-async function measure(page: Page, target: Locator, label: string): Promise<{ line: string; ratio: number }> {
+async function measure(page: Page, target: Locator, label: string, animations: 'disabled' | 'allow' = 'disabled'): Promise<{ line: string; ratio: number }> {
   const colour = await target.evaluate((el) => getComputedStyle(el).color);
   const rgb = (colour.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
   const box = await target.boundingBox();
@@ -256,7 +342,7 @@ async function measure(page: Page, target: Locator, label: string): Promise<{ li
   const veil = await page.addStyleTag({
     content: '[data-measure], [data-measure] * { color: transparent !important; text-shadow: none !important; border-color: transparent !important; }',
   });
-  const png = await page.screenshot({ clip: box!, animations: 'disabled' });
+  const png = await page.screenshot({ clip: box!, animations });
   await veil.evaluate((el) => (el as Element).remove());
   await target.evaluate((el) => el.removeAttribute('data-measure'));
   const bg = await lightestPixel(page, png);
@@ -293,6 +379,57 @@ test.describe('home stage: contrast of the words over the pictures', () => {
     test.info().annotations.push({ type: 'contrast', description: results.join('\n') });
     console.log(results.join('\n'));
     expect(failures, 'lines under 4.5:1').toEqual([]);
+  });
+
+  test('with the film playing, every line keeps at least 4.5:1 at six moments of each loop', async ({ page }) => {
+    test.setTimeout(120_000);
+    // A timer that never runs out by itself: the test ends each chapter, so the stage stays running.
+    await fastTimer(page, '900s');
+    await page.goto('/', { waitUntil: 'load' });
+    await ready(page);
+    await handsOff(page);
+
+    const results: string[] = [];
+    const failures: string[] = [];
+    for (let k = 0; k < LOOPS.length; k += 1) {
+      if (k > 0) {
+        await page.evaluate(() => document.querySelector('[data-tab][aria-current="true"] [data-fill]')!.getAnimations()[0]!.finish());
+        await expect.poll(() => activeChapter(page)).toBe(k);
+        await page.waitForTimeout(1200); // the cross-fade between chapters
+      }
+      await expect.poll(async () => (await filmStates(page))[k], { timeout: 8000, message: `chapter ${k + 1} plays its film` }).toBe('playing');
+      const chapter = page.locator('[data-chapter]').nth(k);
+      for (const at of [0.5, 2.5, 4.5, 6.5, 8.5, 10.5]) {
+        // Hold the film on one frame, shown at full strength, and measure the words over it.
+        const shown = await page.evaluate(
+          async ([index, seconds]) => {
+            const video = document.querySelectorAll<HTMLElement>('ifa-hero [data-frame]')[index!]!.querySelector('video')!;
+            video.pause();
+            const time = Math.min(seconds!, video.duration - 0.2);
+            if (Math.abs(video.currentTime - time) > 0.01) {
+              await new Promise((done) => {
+                video.addEventListener('seeked', done, { once: true });
+                video.currentTime = time;
+              });
+            }
+            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            return getComputedStyle(video).opacity === '1' && video.readyState >= 2;
+          },
+          [k, at] as const,
+        );
+        expect(shown, `chapter ${k + 1}: the film frame at ${at}s is shown`).toBe(true);
+        expect(await activeChapter(page), 'the chapter being measured is still up').toBe(k);
+        for (const part of ['.hero__title', '.hero__text', '.hero__note']) {
+          const { line, ratio: r } = await measure(page, chapter.locator(part), `chapter ${k + 1} film at ${at}s ${part}`, 'allow');
+          results.push(line);
+          if (r < 4.5) failures.push(line);
+        }
+      }
+    }
+    test.info().annotations.push({ type: 'contrast over film', description: results.join('\n') });
+    const worst = results.map((line) => Number(/: ([\d.]+):1/.exec(line)![1])).sort((a, b) => a - b)[0];
+    console.log(`contrast over film: ${results.length} measurements, lowest ${worst}:1`);
+    expect(failures, 'lines under 4.5:1 over the film').toEqual([]);
   });
 
   test('the header laid over the stage keeps its words at 4.5:1 against the lightest pixel behind them', async ({ page }) => {

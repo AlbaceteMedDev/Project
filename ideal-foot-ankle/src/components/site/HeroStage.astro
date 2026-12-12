@@ -9,19 +9,21 @@
  *   3  Bunions                    -> /conditions/bunions/ forefoot     (hero-forefoot)
  * Posters (16:9, from 62rem) and portrait stills (phones) are imported from src/assets/media/ by the
  * fixed names in build-spec section I; loops are referenced by URL in public/media/ (WebM, then MP4).
+ * The same loops play at every width. Below 62rem the film fills the picture window at the top of the
+ * stage, held to its right-hand side (--film-narrow), where every loop keeps its subject.
  *
  * Without JavaScript   chapter 1 over its poster with both buttons and its illustration line. The other
  *                      chapters are in the HTML but invisible and inert, and keep their space so nothing
  *                      moves when the script arrives. No pager, no film.
  * With JavaScript      a pager with chapter names and progress, previous and next, and a Pause button
  *                      (the first control after the chapter's own buttons). Inactive chapters are inert.
- *   Film               only from 62rem (992px), never with Save-Data or reduced motion, and not before
- *                      the page has loaded and the browser is idle. Only the active chapter's loop is
- *                      fetched (made on activation, preload="none"), and only for chapter 1 or a chapter
- *                      the visitor chose: the auto-advance shows the other chapters' posters, so it never
- *                      starts a download by itself. The poster shows until the film plays. Loops are
- *                      1280x720, about 0.25 to 0.6 MB each.
- *   Auto-advance       about 9s per chapter, from 62rem without Save-Data or reduced motion. It holds while
+ *   Film               at every width, never with Save-Data or reduced motion, and not before the page
+ *                      has loaded and the browser is idle. Each chapter plays its own loop while the stage
+ *                      runs. A loop is fetched only when its chapter comes up (made on activation,
+ *                      preload="none"), so a visit that ends in chapter 1 fetches one loop and a full
+ *                      round fetches three. The still shows until the film plays. Loops are 1280x720,
+ *                      about 0.25 to 0.6 MB each, about 1.25 MB for all three as WebM.
+ *   Auto-advance       about 9s per chapter, without Save-Data or reduced motion. It holds while
  *                      the pointer rests on the words or the controls, while keyboard focus is inside, while
  *                      the tab is hidden or the stage is off screen, and stops for good on Pause or after any
  *                      manual change. Play starts it again (stills only where film is not allowed).
@@ -68,6 +70,9 @@ interface Chapter {
   /** Narrow screens: height of the still's window within the top of the stage (default 100%). A still
       whose subject sits low gets a shorter window, so the subject rises clear of the words. */
   narrowHeight?: string;
+  /** Narrow screens: object-position of the film in that window. Default '100% 50%': the window shows
+      the right-hand side of the 16:9 frame, where the loops keep their subject. */
+  filmNarrow?: string;
 }
 
 const chapters: Chapter[] = [
@@ -137,7 +142,7 @@ const WIDE = '(min-width: 62rem)';
           data-frame
           data-webm={`/media/${chapter.loop}.webm`}
           data-mp4={`/media/${chapter.loop}.mp4`}
-          style={`--focus-wide:${chapter.focus[0]};--focus-narrow:${chapter.focus[1]}${chapter.narrowHeight ? `;--narrow-h:${chapter.narrowHeight}` : ''}`}
+          style={`--focus-wide:${chapter.focus[0]};--focus-narrow:${chapter.focus[1]}${chapter.narrowHeight ? `;--narrow-h:${chapter.narrowHeight}` : ''}${chapter.filmNarrow ? `;--film-narrow:${chapter.filmNarrow}` : ''}`}
         >
           <picture>
             <source media={WIDE} type="image/avif" srcset={media[k].wide.avif} sizes="100vw" width={media[k].wide.width} height={media[k].wide.height} />
@@ -246,7 +251,6 @@ const WIDE = '(min-width: 62rem)';
    * <ifa-hero>: chapters, pager, previous / next, and one Pause control for the timer and the film.
    * The markup already shows chapter 1 without this script; nothing here renders content.
    */
-  const WIDE = window.matchMedia('(min-width: 62rem)');
   const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
   const saveData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
@@ -257,8 +261,6 @@ const WIDE = '(min-width: 62rem)';
     #ready = false;
     /** Film waits for the load event and an idle moment, so it never competes with the page itself. */
     #filmReady = false;
-    /** Chapters whose film may be fetched: the first, and any the visitor chose. */
-    #filmChapters = new Set<number>([0]);
     /** The timer: an animation of the current chapter's progress bar. Web Animations, so the site-wide
         reduced-motion rule (which clamps CSS animations to nothing) cannot turn it into an instant loop. */
     #timer: Animation | undefined;
@@ -279,7 +281,8 @@ const WIDE = '(min-width: 62rem)';
       const controls = this.querySelector<HTMLElement>('[data-controls]');
       if (!toggle || !pager || !copy || !controls || this.chapters.length === 0) return;
 
-      // Motion starts on its own only where film is allowed; anywhere else the visitor can press Play.
+      // Motion starts on its own unless the visitor asked for less of it (reduced motion, Save-Data);
+      // there, Play moves through the stills.
       this.#running = this.#motionAllowed;
 
       toggle.addEventListener('click', () => {
@@ -321,7 +324,6 @@ const WIDE = '(min-width: 62rem)';
         this.#render();
         this.#runTimer(false);
       };
-      WIDE.addEventListener('change', onEnvironment);
       REDUCE.addEventListener('change', onEnvironment);
 
       // Once the page has loaded, let the other chapters' stills load quietly so a change never shows a gap.
@@ -347,7 +349,7 @@ const WIDE = '(min-width: 62rem)';
     }
 
     get #motionAllowed() {
-      return WIDE.matches && !saveData() && !REDUCE.matches;
+      return !saveData() && !REDUCE.matches;
     }
 
     #hold(reason: string, on: boolean) {
@@ -399,7 +401,6 @@ const WIDE = '(min-width: 62rem)';
       if (byVisitor) {
         // Any manual change stops the auto-advance for good; Play starts it again.
         this.#running = false;
-        this.#filmChapters.add(this.#index);
         const status = this.querySelector('[data-status]');
         const name = this.chapters[this.#index]?.dataset.name ?? '';
         if (status) status.textContent = `Chapter ${this.#index + 1} of ${n}: ${name}`;
@@ -440,6 +441,9 @@ const WIDE = '(min-width: 62rem)';
       video.defaultMuted = true;
       video.loop = true;
       video.playsInline = true;
+      // The attributes too: phone browsers read them to decide whether a film may start by itself, in the page.
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
       video.preload = 'none';
       video.disablePictureInPicture = true;
       video.tabIndex = -1;
@@ -465,8 +469,7 @@ const WIDE = '(min-width: 62rem)';
       const play = this.#running && this.#motionAllowed && !this.#holds.has('hidden') && !this.#holds.has('offscreen');
       this.frames.forEach((frame, k) => {
         const active = k === this.#index;
-        const mayFetch = this.#filmReady && (this.#filmChapters.has(k) || frame.querySelector('video') !== null);
-        if (active && play && mayFetch) {
+        if (active && play && this.#filmReady) {
           const video = this.#film(frame);
           if (restart && video.paused && video.readyState > 0) video.currentTime = 0;
           video.play().catch(() => {});
@@ -565,7 +568,9 @@ const WIDE = '(min-width: 62rem)';
     object-position: var(--focus-narrow, 50% 30%);
   }
 
+  /* Narrow: the film keeps to the right-hand side of its frame, where each loop has its subject. */
   .hero__frame :global(video) {
+    object-position: var(--film-narrow, 100% 50%);
     opacity: 0;
     transition: opacity 0.6s linear;
   }
@@ -820,7 +825,7 @@ const WIDE = '(min-width: 62rem)';
     gap: var(--s-2);
   }
 
-  /* ---- wide: film from 62rem, words at the left, the subject at the right ---- */
+  /* ---- wide: words at the left, the subject at the right ---- */
   @media (width >= 62rem) {
     .hero {
       --copy-max: 28rem;

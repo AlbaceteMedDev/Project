@@ -1,35 +1,57 @@
 import { test, expect } from '@playwright/test';
 
 // Weight and page-to-page transitions.
-//   Transfer budget  the home page on a desktop, through the hero's first auto-advance: everything the
-//                    browser fetches, film included, stays under the budget, and the film is one loop.
+//   Transfer budget  the home page, on a desktop and on a phone: everything the browser fetches, film
+//                    included, stays under 1.6 MB through the hero's first chapter change and under 2 MB
+//                    through a full round of its three chapters, and a film loop is fetched only once
+//                    its chapter is up: one in chapter 1, two after the first change, three in all.
 //   View transitions each page names a view-transition element at most once, so the cross-fade from one
 //                    page to the next is never skipped for a duplicate name; and a chain of link-follows
 //                    (and one step back) runs each transition to its end with no console errors.
 
-const BUDGET = 1600 * 1024;
+const FIRST_CHANGE = 1600 * 1024;
+const FULL_ROUND = 2000 * 1024;
 const FILM = /\.(webm|mp4)(\?|$)/i;
 
 test.describe('transfer budget', () => {
-  test('the home page on a desktop fetches less than 1.6 MB, and one film loop at most', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'The film and its budget apply from 62rem.');
-    test.setTimeout(45_000);
+  test('the home page fetches less than 1.6 MB through its first chapter change and less than 2 MB through a full round, one film loop per chapter shown', async ({ page }) => {
+    test.setTimeout(60_000);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Network.enable');
     const urls = new Map<string, string>();
     const sizes = new Map<string, number>();
     cdp.on('Network.responseReceived', (e) => urls.set(e.requestId, e.response.url));
     cdp.on('Network.loadingFinished', (e) => sizes.set(e.requestId, e.encodedDataLength));
+    const fetched = () => {
+      const total = [...sizes.values()].reduce((a, b) => a + b, 0);
+      const films = [...urls.entries()].filter(([, url]) => FILM.test(url));
+      return {
+        total,
+        filmBytes: films.reduce((sum, [id]) => sum + (sizes.get(id) ?? 0), 0),
+        loops: new Set(films.map(([, url]) => url.replace(/\.(webm|mp4).*/, ''))).size,
+      };
+    };
     await page.goto('/', { waitUntil: 'load' });
     await page.mouse.move(1, 1);
-    // Past the first chapter change (about 9s): the auto-advance must not start another download.
-    await page.waitForTimeout(11_000);
-    const total = [...sizes.values()].reduce((a, b) => a + b, 0);
-    const films = [...urls.entries()].filter(([, url]) => FILM.test(url));
-    const filmBytes = films.reduce((sum, [id]) => sum + (sizes.get(id) ?? 0), 0);
-    expect(total, `${Math.round(total / 1024)} KB`).toBeLessThan(BUDGET);
-    expect(new Set(films.map(([, url]) => url.replace(/\.(webm|mp4).*/, ''))).size, 'film loops fetched').toBeLessThanOrEqual(1);
-    expect(filmBytes, 'film bytes').toBeLessThan(800 * 1024);
+    const start = Date.now();
+    const until = (seconds: number) => page.waitForTimeout(Math.max(0, seconds * 1000 - (Date.now() - start)));
+
+    // In chapter 1 (its first 9s): its own loop and no other.
+    await until(6);
+    expect(fetched().loops, 'film loops fetched during chapter 1').toBeLessThanOrEqual(1);
+
+    // Past the first chapter change (about 9s): chapter 2's loop too, and no more.
+    await until(11);
+    const first = fetched();
+    expect(first.total, `through the first change: ${Math.round(first.total / 1024)} KB`).toBeLessThan(FIRST_CHANGE);
+    expect(first.loops, 'film loops fetched through the first change').toBeLessThanOrEqual(2);
+
+    // Past the return to chapter 1 (about 27s): three loops in all, each fetched once.
+    await until(29);
+    const round = fetched();
+    expect(round.total, `through a full round: ${Math.round(round.total / 1024)} KB`).toBeLessThan(FULL_ROUND);
+    expect(round.loops, 'film loops fetched through a full round').toBeLessThanOrEqual(3);
+    expect(round.filmBytes, `film: ${Math.round(round.filmBytes / 1024)} KB`).toBeLessThan(1300 * 1024);
   });
 });
 
