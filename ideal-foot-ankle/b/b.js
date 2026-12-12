@@ -1399,7 +1399,7 @@ fire('b:ready');
     if (zone != null) { if (finder && valid.zone(zone)) { if (fresh) finder.show(zone, { instant: true }); else finder.setZone(zone); } else drop('zone'); }
     if (cat != null) { if (txFilter && valid.cat(cat)) txFilter.set(cat, false); else drop('cat'); }
     if (doc != null) { const n = valid.doc(doc); if (docs && n >= 0 && fresh) docs.open(n); else drop('doctor'); }
-    if (plan != null) { const v = plan.trim().slice(0, 60); if (insure && v) { insure.fill(v); if (fresh) { scrollToEl($('#insurance'), true); focusEl($('#insResult')); } } else drop('plan'); }
+    if (plan != null) { const v = plan.trim().slice(0, 60); if (insure && v) { insure.fill(v); if (fresh) { scrollToEl($('#insurance'), true); const nx = $('#insNext'); bringIntoView($('#insResult'), { tail: nx && nx.getClientRects().length ? nx : $('#insResult'), prefer: 'start', instant: true }); focusEl($('#insResult')); } } else drop('plan'); }
     if (off != null) { if (offices && valid.office(off)) { offices.pick(off); const b = $(`#offList [data-off="${off}"]`); if (fresh && b) { b.scrollIntoView({ behavior: 'instant', block: 'nearest' }); b.focus({ preventScroll: true }); } } else drop('office'); }
     if (q.get('near') != null) { drop('near'); if (offices && fresh && $('#nearBtn')) $('#nearBtn').click(); }
     if (gz != null) { if (guide && valid.zone(gz)) guide.open(gz, fresh, document.activeElement, true); else drop('guide'); }

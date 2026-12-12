@@ -209,6 +209,7 @@ img[style*="--pos"] { object-position: var(--pos, 50% 50%); }
 .guide .pills { gap: 6px; }
 .guide .pill { padding: 6px 12px; font-size: .9rem; background: var(--sage-soft); }
 .guide .tx-link { padding: 10px 0; font-size: 1rem; }
+.guide .tx-link:has(> .th) { padding-block: 0; min-height: 56px; } /* photo rows: the 56px thumb sets the row, so the guide fits a 900px-tall window with its Close clear of the header */
 @media (hover: hover) { .guide .tx-link:hover { color: var(--gold-ink); } }
 .office-pick { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .office-pick button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; font-size: .92rem; transition: transform .2s var(--ease); }
