@@ -1,0 +1,23 @@
+<!-- Offices -->
+<section class="sec offices bg-photo bg-city" id="offices" aria-labelledby="offTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Visit us</p>
+        <h1 id="offTitle" class="h-display" data-split tabindex="-1">Four New York <em>offices.</em></h1>
+      </div>
+      <div class="near">
+        <button class="btn btn-line" id="nearBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/></svg>Find the office nearest me</button>
+        <p class="near-note" id="nearNote" role="status"></p>
+      </div>
+    </div>
+    <div class="off-grid">
+      <ul class="off-list" id="offList">
+{{offlist}}
+      </ul>
+      <div class="off-map"><iframe id="offMap" title="{{maptitle}}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    </div>
+  </div>
+</section>
+
+{{band:beach:compact}}

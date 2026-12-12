@@ -1,6 +1,7 @@
 # Ideal Foot & Ankle Group — 2026 site redesign
 
-Static site (HTML + CSS + vanilla JS, no build step). Open `index.html` or serve the folder with any static host.
+Static site (HTML + CSS + vanilla JS). Serve the folder with any static host; nothing needs building to serve it.
+Direction B's pages are generated and committed (see "Rebuilding Direction B" below).
 
 Content (services, doctors, offices, phone numbers, insurance list, reviews) comes from the live site
 idealfootcare.com → idealpodiatry.com as of December 2026. The logo and favicon are the practice's own files.
@@ -28,32 +29,44 @@ One accent colour (burnt orange) plus the logo's gold, deep navy for dark bands,
 - **Text size** (A / A / A) and dark mode in the top bar; choices are remembered.
 - **Search** button (also `/` or Ctrl/⌘+K), insurance checker, nearest-office finder, mobile Call / Book bar.
 
-## Direction B (`b/index.html`)
-A second, calmer direction built from a ChatGPT design preview the client shared, then extended:
-forest green, sage and cream with the logo's gold as the accent; Instrument Serif headlines.
-- **Hero**: four full-bleed living scenes (trail, couple, soccer, city) that advance every 8 s with
-  progress bars, Pause/Play, Previous/Next and arrow keys. Pauses on hover or keyboard focus and off-screen;
-  reduced motion shows still photos and never advances on its own.
-- **What the research says**: four findings, each with a published source in the footnotes (DOI links)
-  and a "Read" link that opens the care finder at that area: diabetic foot ulcer five-year mortality
-  (30.5%, close to cancer's 31%), lingering pain after a first ankle sprain, bunion prevalence, and
-  frequent foot pain after 45. Change a number only together with its source.
-- **Phones**: service cards and doctor cards become swipe rows, the full treatment list sits behind
-  "Show all treatments", insurance shows 8 plans plus "See all", and the clinic photo, office map,
-  footer office list and background glow are hidden.
-- **Proof strip** with count-up numbers, **service cards** that open a detail sheet (`<dialog>`), and an
-  index of every treatment.
-- **Care finder**: an anatomical sole of the right foot with three views. **Skin**; **Bones** (26 bones,
-  sesamoids and the plantar fascia); **Pressure** while standing (heel and ball carry the load) or walking
-  (heel strike → foot flat → heel rise → push-off, with the centre-of-pressure path, pause and a step
-  slider). The pressure model is illustrative, not measured data. Tap a point or choose from the list.
-- **Your visit**, warm **care team** cards (portrait, specialty, training, "off the clock" notes from the
-  current site, an About sheet and Book), **review** stepper, **insurance** checker, **four offices** with a map.
-Both pages read their content from `data.js`, so a change there updates both.
+## Direction B (`b/`): multi-page
+A second, calmer direction: forest green, sage and cream, with the logo's gold as the accent.
+Headings are set in **Literata** and body text in **Public Sans** (18px base), with metric-matched fallbacks.
+
+Pages:
+- `b/`: home. Four living hero scenes (Pause persists), a "What brings you in?" guide with treatment rows, an ask box, service cards and a research teaser.
+- `b/find-care/`: "Where does it hurt?". The care finder (Skin, Bones and Pressure views; `?zone=` links) and the four research findings with their footnotes.
+- `b/treatments/`: all 17 treatments with a filter. Each treatment has its own page, `b/treatments/<slug>/`, with Book online, a Call link for the chosen office, and related treatments.
+- `b/doctors/` (`?doctor=` opens a doctor), `b/reviews/`, `b/insurance/` (plan checker; `?plan=` answers directly), `b/offices/` (nearest office on request), `b/book/`.
+- `404.html` at the site root.
+
+On every page: the search palette (button, `/` or Ctrl/⌘+K), an office picker that the Call links and dock follow, a text-size control (Standard, Large, Largest), and the phone dock (Call, Where it hurts, Book a visit). The office and text size are remembered across pages and tabs.
+
+**Treatment photos.** There is one photo per treatment (17) in `assets/photos/tx/`, in seven sizes as JPG and WebP. A treatment's photo appears wherever that treatment is named as a link or option:
+- home cards;
+- the treatments index;
+- each treatment page's hero and its related cards;
+- the finder's answers;
+- the guide;
+- the ask box and the search palette;
+- the book page's visit steps.
+
+Thumbnails are at least 56px. Heroes that show equipment carry a small "Illustrative photo" caption.
+
+**Research numbers.** Each of the four findings has a published source in the footnotes (DOI links). Change a number only together with its source.
+
+### Rebuilding Direction B
+`node tools/build-b/build.js` (Node only, no packages) writes the 25 pages under `b/` and the root `404.html`. It builds them from `data.js`, `b/b-data.js` and the templates in `tools/build-b/`.
+
+Run it after any change to `data.js`, `b/b-data.js`, `b/b.css`, `b/b.js` or `tools/build-b/`. The pages carry fingerprints of the CSS and JS.
+
+`node tools/build-b/build.js --check` exits with an error if the pages on disk are out of date.
+
+`data.js` is shared with Direction A. One edit there updates both directions once B is rebuilt.
 
 ## Imagery
-All lifestyle photos and the four videos are AI-generated. They do not show the practice's patients,
-staff or offices; footnote 3 on the page says so. Replace the clinic photo (`exam.jpg`) with a real photo
+All lifestyle photos, the 17 treatment photos and the four videos are AI-generated. They do not show the practice's
+patients, staff or offices. Direction A's footnote 3 says so, and every Direction B page's footer says so. Replace the clinic photo (`exam.jpg`) with a real photo
 of an office before launch if possible.
 
 ## Before launch
@@ -66,3 +79,12 @@ of an office before launch if possible.
 5. **Pay a bill / patient forms** — Pay links to the existing `/pay-now/` page; the registration-form
    download wasn't linked publicly, so it is omitted.
 6. Office coordinates for the "nearest office" feature are approximate.
+
+### Direction B: owner or doctor sign-off
+- The insurance aliases that match what patients type (for example Oxford Health Plans, 1199 SEIU, EmblemHealth, Empire, Anthem).
+- The diabetic-foot wording.
+- The guide sentence "One booking page serves all four offices."
+- New labels, page titles and meta descriptions, including the insurance field's "e.g. Aetna, Medicare".
+- The 17 treatment photos: the anatomy, the look of the Class IV laser and EPAT devices, the implied injection sites and the settings.
+- Two hero scenes (trail, couple) show shoes with brand-like marks. Regenerating them with plain shoes is pending a decision.
+- Still open from before: real headshots and office photos, the 325+ review count, office hours, the booking-form endpoint.

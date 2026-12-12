@@ -1,0 +1,12 @@
+<dialog class="palette" id="palette" aria-label="Search the site">
+  <form class="pal-form" method="dialog" id="palForm" autocomplete="off">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <label class="sr" for="palInput">Search symptoms, treatments, doctors, offices or insurance</label>
+    <input id="palInput" type="text" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list" placeholder="Search symptoms, treatments, doctors, offices…">
+    <kbd>Esc</kbd>
+    <button class="round round-ink pal-x" id="palClose" type="button"><span class="sr">Close search</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </form>
+  <ul class="pal-list" id="palList" role="listbox" aria-label="Results"></ul>
+  <p class="no-match" id="palNone" role="status"></p>
+  <p class="pal-foot">↑ ↓ to move · Enter to open · Esc to close</p>
+</dialog>
