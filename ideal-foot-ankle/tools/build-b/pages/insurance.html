@@ -1,0 +1,23 @@
+<!-- Insurance -->
+<section class="sec ins" id="insurance" aria-labelledby="insTitle">
+  <div class="wrap ins-grid">
+    <div>
+      <p class="eyebrow">Insurance</p>
+      <h1 id="insTitle" class="h-display" data-split tabindex="-1">Is my plan <em>accepted?</em></h1>
+      <label class="ins-label" for="insInput">Type your insurance plan, or choose it from the list</label>
+      <input class="ins-input" id="insInput" type="text" placeholder="e.g. Aetna, Medicare" autocomplete="off" aria-describedby="insResult">
+      <div class="ins-card" id="insCard">
+        <p class="ins-result" id="insResult" role="status" tabindex="-1"></p>
+        <div class="ins-next" id="insNext"></div>
+      </div>
+    </div>
+    <div>
+      <ul class="ins-chips" id="insChips" aria-label="Accepted insurance plans">
+{{inschips}}
+      </ul>
+      <button type="button" class="btn btn-line ins-more" id="insMore" aria-expanded="false" aria-controls="insChips">See all 18 accepted plans</button>
+    </div>
+  </div>
+</section>
+
+{{band:beach:compact}}

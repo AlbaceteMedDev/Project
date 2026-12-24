@@ -1,0 +1,95 @@
+<!-- Care finder -->
+<section class="sec finder bg-photo bg-couple" id="finder" aria-labelledby="finderTitle">
+  <div class="wrap">
+    <div class="finder-head">
+      <div>
+        <p class="eyebrow"><span class="finder-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path class="n" d="M12 5.2 14.4 12H9.6z"/><path d="M9.6 12 12 18.8 14.4 12"/></svg></span>Care finder</p>
+        <h1 id="finderTitle" class="h-display" data-split tabindex="-1">Where does it <em>hurt?</em></h1>
+        <p class="muted">Choose a spot on the foot or an area from the list. You'll see what it could be and how we treat it. A guide, not a diagnosis.</p>
+      </div>
+    </div>
+    <div class="finder-grid">
+      <div class="foot-stage">
+        <div class="foot-views" id="footViews" role="group" aria-label="How to show the foot">
+          <button type="button" data-view="skin" aria-pressed="true">Skin</button>
+          <button type="button" data-view="bones" aria-pressed="false">Bones</button>
+          <button type="button" data-view="pressure" aria-pressed="false">Pressure</button>
+        </div>
+        <div class="foot view-skin" id="foot">
+          <svg viewBox="20 40 210 450" aria-hidden="true" id="footSvg"></svg>
+        </div>
+        <div class="gait" id="gait" hidden>
+          <div class="gait-mode" role="group" aria-label="Pressure while">
+            <button type="button" data-mode="stand" aria-pressed="true">Standing</button>
+            <button type="button" data-mode="walk" aria-pressed="false">Walking</button>
+          </div>
+          <div class="gait-walk" id="gaitWalk" hidden>
+            <button class="round round-ink gait-play" id="gaitPlay" type="button" aria-pressed="false"><span class="sr" id="gaitPlayLbl">Pause walking</span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8 5.5 19 12 8 18.5z"/></svg></button>
+            <label class="sr" for="gaitPhase">Point in the step</label>
+            <input type="range" id="gaitPhase" min="0" max="100" value="0" step="1">
+          </div>
+        </div>
+        <p class="foot-cap" id="footCap">Sole of the right foot. <span class="cap-x">The big toe is on the inner side.</span></p>
+      </div>
+      <div class="zone-list" id="zoneList" role="group" aria-label="Areas of the foot">
+{{zonelist}}
+      </div>
+      <div class="zone-panel" id="zonePanel" aria-live="polite">
+        <p class="zone-empty">Pick an area to begin. You'll see the conditions we treat there and the treatments that may help.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Hard truths -->
+<section class="truths" id="truths" aria-labelledby="truthTitle">
+  <div class="wrap">
+    <div class="truth-head">
+      <p class="eyebrow eyebrow-light">What the research says</p>
+      <h2 id="truthTitle" class="h-display" data-split>Foot pain is <em>never</em> just foot pain<span class="dot">.</span></h2>
+      <p class="truth-lede">Four findings from published studies. Each one is a reason not to wait.</p>
+    </div>
+    <ol class="truth-list">
+      <li class="truth truth-lead reveal">
+        <p class="truth-n">30.5<small>%</small></p>
+        <div class="truth-bars" aria-hidden="true">
+          <p class="tb"><span class="tb-l">Diabetic foot ulcer, <span>five-year death rate</span></span><span class="tb-t"><i style="width:30.5%"></i></span><b>30.5%</b></p>
+          <p class="tb"><span class="tb-l">Cancer, pooled <span>five-year death rate</span></span><span class="tb-t"><i style="width:31%"></i></span><b>31%</b></p>
+        </div>
+        <div class="truth-body">
+          <h3>A diabetic foot wound is about as deadly as cancer.</h3>
+          <p>30.5% of people with a diabetic foot ulcer die within five years. The pooled five-year death rate for cancer is 31%.<sup><a href="#fn4">4</a></sup> In one study, 84% of diabetes-related amputations began with a foot sore.<sup><a href="#fn5">5</a></sup></p>
+          <a class="truth-go" href="#finder" data-goto-zone="skin"><span>See our diabetic foot and nerve care<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        </div>
+      </li>
+      <li class="truth reveal">
+        <p class="truth-n">1<small> in </small>2 <span class="truth-fig" aria-hidden="true"><i></i><i></i></span></p>
+        <div class="truth-body">
+          <h3>Nearly half of first ankle sprains still hurt three months later.</h3>
+          <p>48.6% still had pain at three months, and 15.8% sprained the same ankle again within a year.<sup><a href="#fn6">6</a></sup></p>
+          <a class="truth-go" href="#finder" data-goto-zone="ankle"><span>See how we treat ankle sprains<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        </div>
+      </li>
+      <li class="truth reveal">
+        <p class="truth-n">1<small> in </small>3 <span class="truth-fig" aria-hidden="true"><i></i><i></i><i></i></span></p>
+        <div class="truth-body">
+          <h3>More than a third of adults over 65 have a bunion.</h3>
+          <p>35.7% of people over 65 and 23% of adults aged 18 to 65. Women are more than twice as likely as men.<sup><a href="#fn7">7</a></sup></p>
+          <a class="truth-go" href="#finder" data-goto-zone="bunion"><span>See how we treat bunions<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        </div>
+      </li>
+      <li class="truth reveal">
+        <p class="truth-n">1<small> in </small>4 <span class="truth-fig" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p>
+        <div class="truth-body">
+          <h3>A quarter of adults over 45 live with frequent foot pain.</h3>
+          <p>24% have frequent foot pain, and about two-thirds of them say it limits part of daily life.<sup><a href="#fn8">8</a></sup></p>
+          <a class="truth-go" href="#finder" data-goto-zone="heel"><span>See how we treat heel and arch pain<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+{{sources:4,5,6,7,8}}
+
+{{band:beach:compact}}

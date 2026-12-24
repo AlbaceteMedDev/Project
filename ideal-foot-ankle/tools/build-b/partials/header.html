@@ -1,0 +1,23 @@
+<header class="top" id="top">
+  <div class="wrap top-row">
+    <a class="brand" href="{b}"{{cur:brand}} aria-label="Ideal Foot &amp; Ankle Group, home"><img src="{site}assets/logo.png" alt="" width="406" height="167"></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="{b}treatments/"{{cur:treatments}}>Treatments</a>
+      <a href="{b}find-care/"{{cur:findCare}}>Where it hurts</a>
+      <a href="{b}doctors/"{{cur:doctors}}>Doctors</a>
+      <a href="{b}reviews/"{{cur:reviews}}>Reviews</a>
+      <a href="{b}insurance/"{{cur:insurance}}>Insurance</a>
+      <a href="{b}offices/"{{cur:offices}}>Offices</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="searchBtn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Search the site</span><kbd aria-hidden="true">/</kbd></button>
+      <button class="icon-btn size-btn" id="sizeBtn" type="button"><span aria-hidden="true">A<small>A</small></span><span class="sr" id="sizeLbl">Text size: standard</span></button>
+      <a class="btn btn-ink" href="{b}book/"{{cur:book}}>Book a visit <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav"><span class="sr">Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-bars" d="M4 8h16M4 16h16"/><path class="i-x" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Mobile" hidden>
+    <a href="{b}"{{cur:mhome}}>Home</a><a href="{b}treatments/"{{cur:treatments}}>Treatments</a><a href="{b}find-care/"{{cur:findCare}}>Where it hurts</a><a href="{b}doctors/"{{cur:doctors}}>Doctors</a><a href="{b}reviews/"{{cur:reviews}}>Reviews</a><a href="{b}insurance/"{{cur:insurance}}>Insurance</a><a href="{b}offices/"{{cur:offices}}>Offices</a><a href="{b}book/"{{cur:book}}>Book a visit</a>
+  </nav>
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+</header>
