@@ -4,7 +4,8 @@
    node tools/build-c/build.js --check   builds in memory and compares with c/index.html (exit 1 on drift)
    Sources: data.js and b/b-data.js (read only, one vm context, as tools/build-b does), c/foot/still.json
    (hotspot positions on the still render), and the files under c/ that get fingerprinted (c.css, c.js, foot3d.js).
-   Direction C is one page; every deeper link goes to the Direction B pages (../b/...). */
+   Direction C is one page and links to nothing outside it except booking, Google reviews and phone numbers:
+   a treatment opens in place (#tx-<slug>), and doctors, reviews, insurance, booking and offices are sections of the page. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -23,14 +24,17 @@ const fp = p => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT,
 const ctx = vm.createContext({});
 vm.runInContext(read('data.js'), ctx, { filename: 'data.js' });
 vm.runInContext(read('b/b-data.js'), ctx, { filename: 'b/b-data.js' });
-const D = vm.runInContext('({SERVICES, CATS, ZONES, DOCTORS, LOCATIONS, B_TX, B_DOC_SLUG, B_OFF_NAME, B_TAG_TEXT, B_HONOURS})', ctx);
-const { SERVICES, CATS, ZONES, DOCTORS, LOCATIONS, B_TX, B_DOC_SLUG, B_OFF_NAME, B_TAG_TEXT, B_HONOURS } = D;
+const D = vm.runInContext('({SERVICES, CATS, ZONES, DOCTORS, LOCATIONS, INSURANCE, REVIEWS, B_TX, B_DOC_SLUG, B_OFF_NAME, B_TAG_TEXT, B_HONOURS})', ctx);
+const { SERVICES, CATS, ZONES, DOCTORS, LOCATIONS, INSURANCE, REVIEWS, B_TX, B_DOC_SLUG, B_OFF_NAME, B_TAG_TEXT, B_HONOURS } = D;
 const svc = id => SERVICES.find(s => s.id === id);
 const STILL = JSON.parse(read('c/foot/still.json'));
 
 /* ---------- checks ---------- */
 ZONES.forEach(z => z.tx.forEach(id => { if (!svc(id)) err(`zone ${z.id}: unknown treatment ${id}`); }));
 SERVICES.forEach(s => { if (!B_TX[s.id]) err(`no B_TX entry for ${s.id}`); });
+SERVICES.forEach(s => { if (B_TX[s.id] && !/^[a-z0-9-]+$/.test(B_TX[s.id].slug)) err(`bad slug for ${s.id}`); });
+if (!REVIEWS.length) err('no reviews');
+if (!INSURANCE.length) err('no insurance plans');
 ZONES.filter(z => z.id !== 'skin').forEach(z => { if (!STILL.pins[z.id]) err(`still.json has no pin for ${z.id}`); });
 ['c/c.css', 'c/c.js', 'c/foot3d.js', 'c/foot/foot.bin', 'c/foot/foot.json', 'c/foot/foot-tex.webp', 'c/foot/foot-tex.jpg', 'c/foot/still.webp', 'c/foot/still.png',
  'c/media/step-960.mp4', 'c/media/step-1280.mp4', 'c/media/first-800.webp', 'c/media/first-1600.webp', 'c/media/first-1600.jpg', 'c/media/last-800.webp', 'c/media/last-1600.webp', 'c/media/last-1600.jpg']
@@ -44,15 +48,16 @@ const t = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>
 const a = s => t(s).replace(/"/g, '&quot;');
 const pad = n => String(n).padStart(2, '0');
 const tel = p => 'tel:+1' + p.replace(/\D/g, '');
-const B = '../b/';
 const ARR = '<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 const ARR_UP = '<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg>';
 const PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 const NEWTAB = '<span class="sr"> (opens in a new tab)</span>';
 const BOOK_URL = 'https://bookedin.com/book/ideal-foot-and-ankle-group';
 const ZOCDOC_URL = 'https://www.zocdoc.com/booking-link/practice/ideal-foot-and-ankle-group-28722';
+const GOOGLE_REVIEWS = 'https://maps.google.com/?cid=10902136101865305212';
 const officeName = l => B_OFF_NAME[l.id] || l.name;
-const txHref = id => `${B}treatments/${B_TX[id].slug}/`;
+const txId = id => `tx-${B_TX[id].slug}`;
+const txHref = id => `#${txId(id)}`;
 const photo = (id, sz) => `../assets/${B_TX[id].img}${sz}`;
 const docRole = d => B_HONOURS.includes((d.tags || [])[0]) ? 'Podiatrist' : ((d.tags || [])[0] || 'Podiatrist');
 const docPills = d => { const tags = d.tags || []; return (B_HONOURS.includes(tags[0]) ? tags : tags.slice(1)).map(x => B_TAG_TEXT[x] || x); };
@@ -94,7 +99,6 @@ ${tx.map(txRow).join('\n')}
           <ul class="zp-list">
 ${dx.map(txRow).join('\n')}
           </ul>` : ''}
-          <a class="link-arrow" href="${B}find-care/?zone=${z.id}">Open the full guide<span class="sr">: ${t(z.label)}</span> ${ARR}</a>
         </article>`;
 }).join('\n');
 
@@ -112,12 +116,16 @@ ${items.map(s => `          <li><a class="care-row" href="${txHref(s.id)}" data-
 const careData = Object.fromEntries(SERVICES.map(s => [s.id, { n: s.name, w: photo(s.id, '-p448.webp'), j: photo(s.id, '-p448.jpg'), alt: B_TX[s.id].alt, il: !!B_TX[s.id].illustrative_caption }]));
 const first = SERVICES[0];
 
-const docs = DOCTORS.map(d => `        <li class="doc">
+const docs = DOCTORS.map(d => `        <li class="doc" id="dr-${a(B_DOC_SLUG(d))}">
           <span class="doc-mono" aria-hidden="true">${t(d.initials)}</span>
-          <h3><a href="${B}doctors/#dr-${a(B_DOC_SLUG(d))}">Dr. ${t(d.name)}, ${t(d.cred)}</a></h3>
+          <h3>Dr. ${t(d.name)}, ${t(d.cred)}</h3>
           <p class="doc-role">${t(docRole(d))}</p>
           <p class="doc-bio">${t(d.bio)}</p>
-          <ul class="doc-tags">${docPills(d).map(x => `<li>${t(x)}</li>`).join('')}</ul>
+          <ul class="doc-tags">${docPills(d).map(x => `<li>${t(x)}</li>`).join('')}</ul>${d.full && d.full.length ? `
+          <details class="doc-more">
+            <summary>Background<span class="sr">: Dr. ${t(d.name)}</span></summary>
+            <ul>${d.full.map(x => `<li>${t(x)}</li>`).join('')}</ul>
+          </details>` : ''}
         </li>`).join('\n');
 
 const offices = LOCATIONS.map(l => `        <li class="off">
@@ -126,6 +134,45 @@ const offices = LOCATIONS.map(l => `        <li class="off">
           <p class="off-addr">${t(l.street)}<br>${t(l.city)}</p>
           <a class="off-tel" href="${tel(l.phone)}">${PHONE}<span><span class="sr">Call ${t(officeName(l))} at </span>${t(l.phone)}</span></a>
         </li>`).join('\n');
+
+const reviews = REVIEWS.map(r => `        <li><blockquote class="rev"><p>${t(r.q)}</p><footer>${t(r.n)}</footer></blockquote></li>`).join('\n');
+const plans = INSURANCE.map(p => `<li>${t(p)}</li>`).join('');
+
+// The footer's sentence about the treatment photos, repeated inside the opened details, where the footer is out of reach
+const PHOTO_NOTE = 'The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.';
+// One treatment, as on its Direction B page: opened in place over the page (c.js), or read in the list at the end without JavaScript
+const sheet = s => {
+  const id = s.id, h = txId(id), zones = ZONES.filter(z => z.tx.includes(id));
+  return `      <article class="sheet" id="${h}" aria-labelledby="${h}-h" data-tx="${id}">
+        <div class="sheet-head">
+          <p class="kicker"><span>${t(CATS[s.cat])}</span></p>
+          <h3 id="${h}-h" tabindex="-1">${t(s.name)}</h3>
+          <p class="sheet-lead">${t(s.lead || s.short)}</p>${s.chips && s.chips.length ? `
+          <ul class="sheet-chips">${s.chips.map(c => `<li>${t(c)}</li>`).join('')}</ul>` : ''}
+          <div class="ctas">
+            <a class="btn btn-ink" href="${BOOK_URL}" target="_blank" rel="noopener">Book online${NEWTAB} ${ARR_UP}</a>
+            <a class="btn btn-line" href="${tel(astoria.phone)}">${PHONE}<span>Call ${t(officeName(astoria))}</span> <span class="nw">${t(astoria.phone)}</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="${photo(id, '-p448.webp')}" type="image/webp"><img src="${photo(id, '-p448.jpg')}" alt="${a(B_TX[id].alt)}" width="448" height="560" loading="lazy" decoding="async"></picture>${B_TX[id].illustrative_caption ? `
+          <figcaption>Illustrative photo</figcaption>` : ''}
+        </figure>
+        <div class="sheet-body">${s.facts && s.facts.length ? `
+          <dl class="sheet-facts">${s.facts.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${t(v)}</dd></div>`).join('')}</dl>` : ''}${s.treats && s.treats.length ? `
+          <h4>${s.cat === 'dx' ? 'Used to check for' : 'Helps with'}</h4>
+          <ul class="sheet-pills">${s.treats.map(x => `<li>${t(x)}</li>`).join('')}</ul>` : ''}${s.steps && s.steps.length ? `
+          <h4>What to expect</h4>
+          <ol class="sheet-steps">${s.steps.map((x, n) => `<li><span class="n" aria-hidden="true">${pad(n + 1)}</span><p>${t(x)}</p></li>`).join('')}</ol>` : ''}${s.note ? `
+          <p class="sheet-note">${t(s.note)}</p>` : ''}${zones.length ? `
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones">${zones.map(z => `<li><a href="#map" data-goto-zone="${a(z.id)}"><span class="zb-n" aria-hidden="true">${zoneNo[z.id]}</span>${t(z.label)}</a></li>`).join('')}</ul>` : ''}
+          <p class="sheet-ai">${t(PHOTO_NOTE)}</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments ${ARR}</a>
+        </div>
+      </article>`;
+};
+const sheets = SERVICES.map(sheet).join('\n');
 
 // Office phones the header Call button can switch to (B stores the visitor's office in localStorage as ifa-b-office)
 const phones = Object.fromEntries(LOCATIONS.map(l => [l.id, { n: officeName(l), p: l.phone }]));
@@ -153,7 +200,7 @@ const html = `<!DOCTYPE html>
 @font-face { font-family: 'Public Sans Fallback'; src: local('Arial'), local('Roboto'); size-adjust: 104.9%; ascent-override: 90.6%; descent-override: 21.4%; line-gap-override: 0%; }
 </style>
 <link rel="stylesheet" href="./c.css?v=${v.css}">
-<script>(function(d){d.classList.add('js');var m=function(q){try{return matchMedia(q).matches}catch(e){return false}};var c=navigator.connection;if(m('(prefers-reduced-motion: reduce)'))d.dataset.motion='reduce';if(c&&c.saveData)d.dataset.data='save'})(document.documentElement)</script>
+<script>(function(d){d.classList.add('js');var m=function(q){try{return matchMedia(q).matches}catch(e){return false}};var c=navigator.connection;if(m('(prefers-reduced-motion: reduce)'))d.dataset.motion='reduce';if(c&&c.saveData)d.dataset.data='save';document.addEventListener('DOMContentLoaded',function(){d.classList.contains('tx-ready')||d.classList.add('no-dialog')})})(document.documentElement)</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -162,14 +209,14 @@ const html = `<!DOCTYPE html>
   <div class="wrap top-row">
     <a class="brand" href="./" aria-current="page" aria-label="Ideal Foot &amp; Ankle Group, home"><img src="../assets/logo.png" alt="" width="406" height="167"></a>
     <nav class="top-nav" aria-label="Main">
-      <a href="${B}treatments/">Treatments</a>
+      <a href="#care">Treatments</a>
       <a href="#map">Where it hurts</a>
-      <a href="${B}doctors/">Doctors</a>
+      <a href="#team">Doctors</a>
       <a href="#offices">Offices</a>
     </nav>
     <div class="top-actions">
       <a class="btn btn-line top-call" id="callBtn" href="${tel(astoria.phone)}">${PHONE}<span class="call-l">Call<span class="call-n" id="callName"> ${t(officeName(astoria))}</span></span><span class="call-p" id="callPhone">${t(astoria.phone)}</span></a>
-      <a class="btn btn-ink" href="${B}book/"><span>Book<span class="book-x"> a visit</span></span></a>
+      <a class="btn btn-ink" href="#book"><span>Book<span class="book-x"> a visit</span></span></a>
     </div>
   </div>
 </header>
@@ -197,7 +244,7 @@ const html = `<!DOCTYPE html>
     <p class="film-lede">Podiatrists and foot &amp; ankle surgeons in Astoria, Floral Park and Midtown Manhattan. Heel pain, custom orthotics, minimally invasive surgery, sports injuries and more.</p>
     <div class="ctas">
       <a class="btn btn-gold btn-lg" href="#map">Find where it hurts ${ARR}</a>
-      <a class="btn btn-line btn-lg" href="${B}book/">Book a visit</a>
+      <a class="btn btn-line btn-lg" href="#book">Book a visit</a>
     </div>
     <a class="film-cue" href="#map"><span>Follow the step</span><i aria-hidden="true"></i></a>
   </div>
@@ -253,7 +300,7 @@ ${zonePanels}
     <header class="sec-head">
       <p class="kicker"><span>Our specialties</span></p>
       <h2 id="careTitle" class="h-display">Care for every <em>step</em>.</h2>
-      <a class="link-arrow" href="${B}treatments/">All treatments ${ARR}</a>
+      <p class="sec-lede">Choose a treatment to see what it helps with and what to expect.</p>
     </header>
     <div class="care-grid">
       <figure class="care-look" id="careLook" aria-hidden="true">
@@ -280,7 +327,22 @@ ${docs}
   </div>
 </section>
 
-<section class="visit" id="offices" aria-labelledby="visitTitle">
+<section class="voices" id="reviews" aria-labelledby="revTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="kicker"><span>Patient stories</span></p>
+      <h2 id="revTitle" class="h-display">In their <em>words.</em></h2>
+      <a class="link-arrow" href="${GOOGLE_REVIEWS}" target="_blank" rel="noopener">All reviews on Google${NEWTAB} ${ARR_UP}</a>
+    </header>
+    <div class="revs-scroll" role="region" aria-label="Patient reviews" tabindex="0">
+      <ul class="revs">
+${reviews}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="visit" id="book" aria-labelledby="visitTitle">
   <div class="wrap">
     <header class="sec-head">
       <p class="kicker kicker-lt"><span>Book a visit</span></p>
@@ -291,9 +353,22 @@ ${docs}
         <a class="btn btn-glass btn-lg" href="${ZOCDOC_URL}" target="_blank" rel="noopener">Book on Zocdoc${NEWTAB}</a>
       </div>
     </header>
+    <div class="ins" id="insurance">
+      <h3>Insurance we accept</h3>
+      <ul class="ins-list">${plans}</ul>
+      <p class="ins-note">Coverage varies by plan. Please call to confirm your benefits.</p>
+    </div>
+    <h3 class="offs-h" id="offices">Four New York offices</h3>
     <ul class="offs">
 ${offices}
     </ul>
+  </div>
+</section>
+
+<section class="sheets" id="sheets" aria-labelledby="sheetsTitle">
+  <div class="wrap">
+    <h2 id="sheetsTitle" class="h-display">Treatment <em>details.</em></h2>
+${sheets}
   </div>
 </section>
 </main>
@@ -301,19 +376,19 @@ ${offices}
 <footer class="foot">
   <div class="wrap foot-row">
     <img src="../assets/logo.png" alt="Ideal Foot &amp; Ankle Group" width="406" height="167" loading="lazy">
-    <nav aria-label="More pages">
-      <a href="${B}treatments/">Treatments</a>
-      <a href="${B}find-care/">Where it hurts</a>
-      <a href="${B}doctors/">Doctors</a>
-      <a href="${B}reviews/">Reviews</a>
-      <a href="${B}insurance/">Insurance</a>
-      <a href="${B}offices/">Offices</a>
-      <a href="${B}book/">Book a visit</a>
+    <nav aria-label="On this page">
+      <a href="#care">Treatments</a>
+      <a href="#map">Where it hurts</a>
+      <a href="#team">Doctors</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#insurance">Insurance</a>
+      <a href="#offices">Offices</a>
+      <a href="#book">Book a visit</a>
     </nav>
     <a class="to-top" href="#top">Back to top</a>
   </div>
   <div class="wrap">
-    <p class="foot-note">The opening film, its stills and the 3D foot are AI-generated. They do not show the practice's patients, doctors, staff or offices, and the 3D foot is a surface model for pointing to an area, not an anatomical reference. The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices. This site is general information, not medical advice.</p>
+    <p class="foot-note">The opening film, its stills and the 3D foot are AI-generated. They do not show the practice's patients, doctors, staff or offices, and the 3D foot is a surface model for pointing to an area, not an anatomical reference. ${t(PHOTO_NOTE)} This site is general information, not medical advice.</p>
   </div>
 </footer>
 <script type="application/json" id="cData">${JSON.stringify({ phones, care: careData, zones: Object.fromEntries(ZONES.map(z => [z.id, z.label])) }).replace(/</g, '\\u003c')}</script>
@@ -323,6 +398,15 @@ ${offices}
 </html>
 `;
 
+const hrefs = [...html.matchAll(/\shref="([^"]*)"/g)].map(m => m[1]);
+const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+const OUT_OK = /^(#|tel:|\.\/c\.css|\.\.\/assets\/|media\/|foot\/|\.\/$|https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|bookedin\.com\/book\/|www\.zocdoc\.com\/booking-link\/|maps\.google\.com\/\?cid=))/;
+hrefs.forEach(h => { if (!OUT_OK.test(h)) err(`link leaves the page: ${h}`); });
+hrefs.filter(h => h.startsWith('#') && h.length > 1).forEach(h => { if (!ids.has(h.slice(1))) err(`no target for ${h}`); });
+if (/\.\.\/b\/|idealpodiatry/i.test(html)) err('the page mentions ../b/ or idealpodiatry');
+// the scripts the page runs must not build a way out either
+for (const f of ['c/c.js', 'c/foot3d.js']) if (/\.\.\/b\/|idealpodiatry/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))) err(`${f} mentions ../b/ or idealpodiatry`);
+[...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]).forEach((x, i, all) => { if (all.indexOf(x) !== i) err(`duplicate id ${x}`); });
 if (errors.length) { console.error('build-c: ' + errors.join('\nbuild-c: ')); process.exit(1); }
 const out = path.join(ROOT, 'c/index.html');
 if (CHECK) {

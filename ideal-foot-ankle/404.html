@@ -21,8 +21,9 @@
 <main id="main" class="nf"><div class="wrap">
   <img src="/assets/logo.png" alt="Ideal Foot &amp; Ankle Group" width="406" height="167">
   <h1 class="h-display">We can't find that page.</h1>
-  <ul class="nf-links"><li><a class="btn btn-ink" href="/b/">Go to the home page</a></li><li><a class="btn btn-line" href="/">Go to the site index</a></li></ul>
+  <ul class="nf-links"><li><a class="btn btn-ink" href="/b/" id="nfHome">Go to the home page</a></li></ul>
 </div></main>
+<script>if (/^\/c(\/|$)/.test(location.pathname)) document.getElementById('nfHome').href = '/c/';</script>
 <footer class="nf-foot"><p class="foot-note">Photographs are illustrative and do not show actual patients, staff or offices. This site is general information, not medical advice.</p></footer>
 </body>
 </html>

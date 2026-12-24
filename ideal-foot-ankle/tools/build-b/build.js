@@ -377,6 +377,9 @@ chromes.forEach(({ pg, c }) => { if (c !== chromes[0].c) { err(`${pg.file}: chro
 const manifest = JSON.stringify(PAGES.map(pg => ({ key: pg.key, path: urlOf(pg.file), title: pg.title, description: pg.desc, h1: pg.h1,
   chromeHash: pg.key === 'notFound' ? null : sha1(chromeOf(OUT.get(pg.file), urlOf(pg.file))).slice(0, 12) })), null, 2) + '\n';
 
+// Nothing in B may lead back to the practice's current website: not the pages, nor the scripts that build links at runtime
+for (const [file, html] of OUT) if (/idealpodiatry/i.test(html)) err(`${file} mentions idealpodiatry`);
+for (const f of ['b/b.js', 'b/b-data.js', 'data.js']) if (/idealpodiatry/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))) err(`${f} mentions idealpodiatry`);
 if (errors.length) { errors.forEach(e => console.error('build-b: ERROR ' + e)); process.exit(1); }
 
 /* ---------- write or check ---------- */

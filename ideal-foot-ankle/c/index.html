@@ -18,8 +18,8 @@
 @font-face { font-family: 'Literata Fallback'; src: local('Georgia'); size-adjust: 107.7%; ascent-override: 109.3%; descent-override: 28.6%; line-gap-override: 0%; }
 @font-face { font-family: 'Public Sans Fallback'; src: local('Arial'), local('Roboto'); size-adjust: 104.9%; ascent-override: 90.6%; descent-override: 21.4%; line-gap-override: 0%; }
 </style>
-<link rel="stylesheet" href="./c.css?v=ef55a729">
-<script>(function(d){d.classList.add('js');var m=function(q){try{return matchMedia(q).matches}catch(e){return false}};var c=navigator.connection;if(m('(prefers-reduced-motion: reduce)'))d.dataset.motion='reduce';if(c&&c.saveData)d.dataset.data='save'})(document.documentElement)</script>
+<link rel="stylesheet" href="./c.css?v=c73e1eb6">
+<script>(function(d){d.classList.add('js');var m=function(q){try{return matchMedia(q).matches}catch(e){return false}};var c=navigator.connection;if(m('(prefers-reduced-motion: reduce)'))d.dataset.motion='reduce';if(c&&c.saveData)d.dataset.data='save';document.addEventListener('DOMContentLoaded',function(){d.classList.contains('tx-ready')||d.classList.add('no-dialog')})})(document.documentElement)</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,14 +28,14 @@
   <div class="wrap top-row">
     <a class="brand" href="./" aria-current="page" aria-label="Ideal Foot &amp; Ankle Group, home"><img src="../assets/logo.png" alt="" width="406" height="167"></a>
     <nav class="top-nav" aria-label="Main">
-      <a href="../b/treatments/">Treatments</a>
+      <a href="#care">Treatments</a>
       <a href="#map">Where it hurts</a>
-      <a href="../b/doctors/">Doctors</a>
+      <a href="#team">Doctors</a>
       <a href="#offices">Offices</a>
     </nav>
     <div class="top-actions">
       <a class="btn btn-line top-call" id="callBtn" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span class="call-l">Call<span class="call-n" id="callName"> Astoria</span></span><span class="call-p" id="callPhone">718-626-3338</span></a>
-      <a class="btn btn-ink" href="../b/book/"><span>Book<span class="book-x"> a visit</span></span></a>
+      <a class="btn btn-ink" href="#book"><span>Book<span class="book-x"> a visit</span></span></a>
     </div>
   </div>
 </header>
@@ -63,7 +63,7 @@
     <p class="film-lede">Podiatrists and foot &amp; ankle surgeons in Astoria, Floral Park and Midtown Manhattan. Heel pain, custom orthotics, minimally invasive surgery, sports injuries and more.</p>
     <div class="ctas">
       <a class="btn btn-gold btn-lg" href="#map">Find where it hurts <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-      <a class="btn btn-line btn-lg" href="../b/book/">Book a visit</a>
+      <a class="btn btn-line btn-lg" href="#book">Book a visit</a>
     </div>
     <a class="film-cue" href="#map"><span>Follow the step</span><i aria-hidden="true"></i></a>
   </div>
@@ -130,11 +130,10 @@
           <ul class="zp-cond"><li>Ingrown toenail</li><li>Nail fungus</li><li>Thickened nails</li></ul>
           <h4>How we treat it</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/ingrown-toenail/"><picture><source srcset="../assets/photos/tx/ingrown-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ingrown-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Ingrown toenail removal</span><span class="zp-tx-s">Prompt in-office relief for painful, infected nail edges — plus advice to keep them from coming back.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/nail-fungus-laser/"><picture><source srcset="../assets/photos/tx/fungus-laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/fungus-laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Nail fungus laser therapy</span><span class="zp-tx-s">Targeted laser light for thick, yellow, brittle nails caused by onychomycosis.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/class-iv-laser/"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Class IV laser therapy</span><span class="zp-tx-s">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-ingrown-toenail"><picture><source srcset="../assets/photos/tx/ingrown-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ingrown-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Ingrown toenail removal</span><span class="zp-tx-s">Prompt in-office relief for painful, infected nail edges — plus advice to keep them from coming back.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-nail-fungus-laser"><picture><source srcset="../assets/photos/tx/fungus-laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/fungus-laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Nail fungus laser therapy</span><span class="zp-tx-s">Targeted laser light for thick, yellow, brittle nails caused by onychomycosis.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-class-iv-laser"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Class IV laser therapy</span><span class="zp-tx-s">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
-          <a class="link-arrow" href="../b/find-care/?zone=nails">Open the full guide<span class="sr">: Toenails</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </article>
         <article class="zp" id="zone-toes" aria-labelledby="zone-toes-h" data-zone="toes">
           <p class="zp-n" aria-hidden="true">02</p>
@@ -144,14 +143,13 @@
           <ul class="zp-cond"><li>Hammer toe</li><li>Fractures</li><li>Foot arthritis</li></ul>
           <h4>How we treat it</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/custom-orthotics/"><picture><source srcset="../assets/photos/tx/orthotics-sq160.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Custom foot orthotics</span><span class="zp-tx-s">Inserts made for your feet to support healing, correct alignment and cushion every step.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/hammertoe-surgery/"><picture><source srcset="../assets/photos/tx/hammertoe-sq160.webp" type="image/webp"><img src="../assets/photos/tx/hammertoe-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Hammertoe surgery</span><span class="zp-tx-s">Straightens toes bent at the middle joint to end rubbing, corns and shoe pressure.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-custom-orthotics"><picture><source srcset="../assets/photos/tx/orthotics-sq160.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Custom foot orthotics</span><span class="zp-tx-s">Inserts made for your feet to support healing, correct alignment and cushion every step.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-hammertoe-surgery"><picture><source srcset="../assets/photos/tx/hammertoe-sq160.webp" type="image/webp"><img src="../assets/photos/tx/hammertoe-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Hammertoe surgery</span><span class="zp-tx-s">Straightens toes bent at the middle joint to end rubbing, corns and shoe pressure.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
           <h4>Tests in the office</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/digital-x-ray/"><picture><source srcset="../assets/photos/tx/xray-sq160.webp" type="image/webp"><img src="../assets/photos/tx/xray-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Digital X-ray</span><span class="zp-tx-s">Same-visit digital X-rays confirm fractures and their extent — no referral trip.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-digital-x-ray"><picture><source srcset="../assets/photos/tx/xray-sq160.webp" type="image/webp"><img src="../assets/photos/tx/xray-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Digital X-ray</span><span class="zp-tx-s">Same-visit digital X-rays confirm fractures and their extent — no referral trip.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
-          <a class="link-arrow" href="../b/find-care/?zone=toes">Open the full guide<span class="sr">: Smaller toes</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </article>
         <article class="zp" id="zone-bunion" aria-labelledby="zone-bunion-h" data-zone="bunion">
           <p class="zp-n" aria-hidden="true">03</p>
@@ -161,15 +159,14 @@
           <ul class="zp-cond"><li>Bunion</li><li>Gout</li><li>Foot arthritis</li></ul>
           <h4>How we treat it</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/class-iv-laser/"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Class IV laser therapy</span><span class="zp-tx-s">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/custom-orthotics/"><picture><source srcset="../assets/photos/tx/orthotics-sq160.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Custom foot orthotics</span><span class="zp-tx-s">Inserts made for your feet to support healing, correct alignment and cushion every step.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/bunion-surgery/"><picture><source srcset="../assets/photos/tx/bunion-sq160.webp" type="image/webp"><img src="../assets/photos/tx/bunion-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Minimally invasive bunion surgery</span><span class="zp-tx-s">Corrects the bump at the big-toe joint through small incisions — faster recovery and less scarring than traditional open surgery.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-class-iv-laser"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Class IV laser therapy</span><span class="zp-tx-s">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-custom-orthotics"><picture><source srcset="../assets/photos/tx/orthotics-sq160.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Custom foot orthotics</span><span class="zp-tx-s">Inserts made for your feet to support healing, correct alignment and cushion every step.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-bunion-surgery"><picture><source srcset="../assets/photos/tx/bunion-sq160.webp" type="image/webp"><img src="../assets/photos/tx/bunion-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Minimally invasive bunion surgery</span><span class="zp-tx-s">Corrects the bump at the big-toe joint through small incisions — faster recovery and less scarring than traditional open surgery.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
           <h4>Tests in the office</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/digital-x-ray/"><picture><source srcset="../assets/photos/tx/xray-sq160.webp" type="image/webp"><img src="../assets/photos/tx/xray-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Digital X-ray</span><span class="zp-tx-s">Same-visit digital X-rays confirm fractures and their extent — no referral trip.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-digital-x-ray"><picture><source srcset="../assets/photos/tx/xray-sq160.webp" type="image/webp"><img src="../assets/photos/tx/xray-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Digital X-ray</span><span class="zp-tx-s">Same-visit digital X-rays confirm fractures and their extent — no referral trip.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
-          <a class="link-arrow" href="../b/find-care/?zone=bunion">Open the full guide<span class="sr">: Big-toe joint</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </article>
         <article class="zp" id="zone-ball" aria-labelledby="zone-ball-h" data-zone="ball">
           <p class="zp-n" aria-hidden="true">04</p>
@@ -179,15 +176,14 @@
           <ul class="zp-cond"><li>Metatarsalgia</li><li>Morton's neuroma</li><li>Plantar warts</li></ul>
           <h4>How we treat it</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/custom-orthotics/"><picture><source srcset="../assets/photos/tx/orthotics-sq160.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Custom foot orthotics</span><span class="zp-tx-s">Inserts made for your feet to support healing, correct alignment and cushion every step.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/plantar-warts/"><picture><source srcset="../assets/photos/tx/plantar-wart-sq160.webp" type="image/webp"><img src="../assets/photos/tx/plantar-wart-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Plantar wart treatment</span><span class="zp-tx-s">HPV-caused growths on the heel or ball of the foot, treated before they spread or make walking painful.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/amniotic-injections/"><picture><source srcset="../assets/photos/tx/amniotic-sq160.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Amniotic injections</span><span class="zp-tx-s">Injections rich in hyaluronic acid and cytokines to calm inflammation and support soft-tissue repair.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-custom-orthotics"><picture><source srcset="../assets/photos/tx/orthotics-sq160.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Custom foot orthotics</span><span class="zp-tx-s">Inserts made for your feet to support healing, correct alignment and cushion every step.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-plantar-warts"><picture><source srcset="../assets/photos/tx/plantar-wart-sq160.webp" type="image/webp"><img src="../assets/photos/tx/plantar-wart-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Plantar wart treatment</span><span class="zp-tx-s">HPV-caused growths on the heel or ball of the foot, treated before they spread or make walking painful.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-amniotic-injections"><picture><source srcset="../assets/photos/tx/amniotic-sq160.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Amniotic injections</span><span class="zp-tx-s">Injections rich in hyaluronic acid and cytokines to calm inflammation and support soft-tissue repair.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
           <h4>Tests in the office</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/diagnostic-ultrasound/"><picture><source srcset="../assets/photos/tx/ultrasound-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ultrasound-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Diagnostic ultrasound</span><span class="zp-tx-s">In-office sound-wave imaging of tendons, ligaments and soft tissue to pinpoint pain.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-diagnostic-ultrasound"><picture><source srcset="../assets/photos/tx/ultrasound-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ultrasound-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Diagnostic ultrasound</span><span class="zp-tx-s">In-office sound-wave imaging of tendons, ligaments and soft tissue to pinpoint pain.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
-          <a class="link-arrow" href="../b/find-care/?zone=ball">Open the full guide<span class="sr">: Ball of foot</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </article>
         <article class="zp" id="zone-arch" aria-labelledby="zone-arch-h" data-zone="arch">
           <p class="zp-n" aria-hidden="true">05</p>
@@ -197,13 +193,12 @@
           <ul class="zp-cond"><li>Plantar fasciitis</li><li>Flat feet</li></ul>
           <h4>How we treat it</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/custom-orthotics/"><picture><source srcset="../assets/photos/tx/orthotics-sq160.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Custom foot orthotics</span><span class="zp-tx-s">Inserts made for your feet to support healing, correct alignment and cushion every step.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/plantar-fasciitis/"><picture><source srcset="../assets/photos/tx/pf-sq160.webp" type="image/webp"><img src="../assets/photos/tx/pf-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Plantar fasciitis treatment &amp; surgery</span><span class="zp-tx-s">From orthotics and taping to shockwave and, if needed, surgery — for heel pain that's worst with your first steps.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/shockwave-therapy/"><picture><source srcset="../assets/photos/tx/epat-sq160.webp" type="image/webp"><img src="../assets/photos/tx/epat-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Shockwave therapy (EPAT)</span><span class="zp-tx-s">Acoustic pressure waves break down scar tissue and boost circulation. No incisions, no anesthesia.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/kinesiology-taping/"><picture><source srcset="../assets/photos/tx/kt-sq160.webp" type="image/webp"><img src="../assets/photos/tx/kt-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Kinesiology taping</span><span class="zp-tx-s">Elastic therapeutic tape that supports injured joints and helps fluid drain from swollen areas.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/prp-injections/"><picture><source srcset="../assets/photos/tx/prp-sq160.webp" type="image/webp"><img src="../assets/photos/tx/prp-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">PRP injection</span><span class="zp-tx-s">Platelet-rich plasma from your own blood, concentrated and injected to support healing.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-custom-orthotics"><picture><source srcset="../assets/photos/tx/orthotics-sq160.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Custom foot orthotics</span><span class="zp-tx-s">Inserts made for your feet to support healing, correct alignment and cushion every step.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-plantar-fasciitis"><picture><source srcset="../assets/photos/tx/pf-sq160.webp" type="image/webp"><img src="../assets/photos/tx/pf-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Plantar fasciitis treatment &amp; surgery</span><span class="zp-tx-s">From orthotics and taping to shockwave and, if needed, surgery — for heel pain that's worst with your first steps.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-shockwave-therapy"><picture><source srcset="../assets/photos/tx/epat-sq160.webp" type="image/webp"><img src="../assets/photos/tx/epat-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Shockwave therapy (EPAT)</span><span class="zp-tx-s">Acoustic pressure waves break down scar tissue and boost circulation. No incisions, no anesthesia.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-kinesiology-taping"><picture><source srcset="../assets/photos/tx/kt-sq160.webp" type="image/webp"><img src="../assets/photos/tx/kt-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Kinesiology taping</span><span class="zp-tx-s">Elastic therapeutic tape that supports injured joints and helps fluid drain from swollen areas.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-prp-injections"><picture><source srcset="../assets/photos/tx/prp-sq160.webp" type="image/webp"><img src="../assets/photos/tx/prp-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">PRP injection</span><span class="zp-tx-s">Platelet-rich plasma from your own blood, concentrated and injected to support healing.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
-          <a class="link-arrow" href="../b/find-care/?zone=arch">Open the full guide<span class="sr">: Arch</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </article>
         <article class="zp" id="zone-heel" aria-labelledby="zone-heel-h" data-zone="heel">
           <p class="zp-n" aria-hidden="true">06</p>
@@ -213,16 +208,15 @@
           <ul class="zp-cond"><li>Heel spur</li><li>Plantar fasciitis</li></ul>
           <h4>How we treat it</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/shockwave-therapy/"><picture><source srcset="../assets/photos/tx/epat-sq160.webp" type="image/webp"><img src="../assets/photos/tx/epat-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Shockwave therapy (EPAT)</span><span class="zp-tx-s">Acoustic pressure waves break down scar tissue and boost circulation. No incisions, no anesthesia.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/plantar-fasciitis/"><picture><source srcset="../assets/photos/tx/pf-sq160.webp" type="image/webp"><img src="../assets/photos/tx/pf-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Plantar fasciitis treatment &amp; surgery</span><span class="zp-tx-s">From orthotics and taping to shockwave and, if needed, surgery — for heel pain that's worst with your first steps.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/amniotic-injections/"><picture><source srcset="../assets/photos/tx/amniotic-sq160.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Amniotic injections</span><span class="zp-tx-s">Injections rich in hyaluronic acid and cytokines to calm inflammation and support soft-tissue repair.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/tenex-tendon-repair/"><picture><source srcset="../assets/photos/tx/tenex-sq160.webp" type="image/webp"><img src="../assets/photos/tx/tenex-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Tenex tendon repair</span><span class="zp-tx-s">An ultrasonic microtip removes damaged tendon tissue and bone spurs through a tiny incision — under local anesthesia.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-shockwave-therapy"><picture><source srcset="../assets/photos/tx/epat-sq160.webp" type="image/webp"><img src="../assets/photos/tx/epat-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Shockwave therapy (EPAT)</span><span class="zp-tx-s">Acoustic pressure waves break down scar tissue and boost circulation. No incisions, no anesthesia.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-plantar-fasciitis"><picture><source srcset="../assets/photos/tx/pf-sq160.webp" type="image/webp"><img src="../assets/photos/tx/pf-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Plantar fasciitis treatment &amp; surgery</span><span class="zp-tx-s">From orthotics and taping to shockwave and, if needed, surgery — for heel pain that's worst with your first steps.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-amniotic-injections"><picture><source srcset="../assets/photos/tx/amniotic-sq160.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Amniotic injections</span><span class="zp-tx-s">Injections rich in hyaluronic acid and cytokines to calm inflammation and support soft-tissue repair.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-tenex-tendon-repair"><picture><source srcset="../assets/photos/tx/tenex-sq160.webp" type="image/webp"><img src="../assets/photos/tx/tenex-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Tenex tendon repair</span><span class="zp-tx-s">An ultrasonic microtip removes damaged tendon tissue and bone spurs through a tiny incision — under local anesthesia.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
           <h4>Tests in the office</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/diagnostic-ultrasound/"><picture><source srcset="../assets/photos/tx/ultrasound-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ultrasound-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Diagnostic ultrasound</span><span class="zp-tx-s">In-office sound-wave imaging of tendons, ligaments and soft tissue to pinpoint pain.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-diagnostic-ultrasound"><picture><source srcset="../assets/photos/tx/ultrasound-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ultrasound-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Diagnostic ultrasound</span><span class="zp-tx-s">In-office sound-wave imaging of tendons, ligaments and soft tissue to pinpoint pain.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
-          <a class="link-arrow" href="../b/find-care/?zone=heel">Open the full guide<span class="sr">: Heel</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </article>
         <article class="zp" id="zone-achilles" aria-labelledby="zone-achilles-h" data-zone="achilles">
           <p class="zp-n" aria-hidden="true">07</p>
@@ -232,13 +226,12 @@
           <ul class="zp-cond"><li>Achilles tendinitis</li><li>Heel spur</li><li>Sports injuries</li></ul>
           <h4>How we treat it</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/shockwave-therapy/"><picture><source srcset="../assets/photos/tx/epat-sq160.webp" type="image/webp"><img src="../assets/photos/tx/epat-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Shockwave therapy (EPAT)</span><span class="zp-tx-s">Acoustic pressure waves break down scar tissue and boost circulation. No incisions, no anesthesia.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/amniotic-injections/"><picture><source srcset="../assets/photos/tx/amniotic-sq160.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Amniotic injections</span><span class="zp-tx-s">Injections rich in hyaluronic acid and cytokines to calm inflammation and support soft-tissue repair.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/class-iv-laser/"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Class IV laser therapy</span><span class="zp-tx-s">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/prp-injections/"><picture><source srcset="../assets/photos/tx/prp-sq160.webp" type="image/webp"><img src="../assets/photos/tx/prp-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">PRP injection</span><span class="zp-tx-s">Platelet-rich plasma from your own blood, concentrated and injected to support healing.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/tenex-tendon-repair/"><picture><source srcset="../assets/photos/tx/tenex-sq160.webp" type="image/webp"><img src="../assets/photos/tx/tenex-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Tenex tendon repair</span><span class="zp-tx-s">An ultrasonic microtip removes damaged tendon tissue and bone spurs through a tiny incision — under local anesthesia.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-shockwave-therapy"><picture><source srcset="../assets/photos/tx/epat-sq160.webp" type="image/webp"><img src="../assets/photos/tx/epat-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Shockwave therapy (EPAT)</span><span class="zp-tx-s">Acoustic pressure waves break down scar tissue and boost circulation. No incisions, no anesthesia.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-amniotic-injections"><picture><source srcset="../assets/photos/tx/amniotic-sq160.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Amniotic injections</span><span class="zp-tx-s">Injections rich in hyaluronic acid and cytokines to calm inflammation and support soft-tissue repair.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-class-iv-laser"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Class IV laser therapy</span><span class="zp-tx-s">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-prp-injections"><picture><source srcset="../assets/photos/tx/prp-sq160.webp" type="image/webp"><img src="../assets/photos/tx/prp-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">PRP injection</span><span class="zp-tx-s">Platelet-rich plasma from your own blood, concentrated and injected to support healing.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-tenex-tendon-repair"><picture><source srcset="../assets/photos/tx/tenex-sq160.webp" type="image/webp"><img src="../assets/photos/tx/tenex-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Tenex tendon repair</span><span class="zp-tx-s">An ultrasonic microtip removes damaged tendon tissue and bone spurs through a tiny incision — under local anesthesia.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
-          <a class="link-arrow" href="../b/find-care/?zone=achilles">Open the full guide<span class="sr">: Back of heel</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </article>
         <article class="zp" id="zone-ankle" aria-labelledby="zone-ankle-h" data-zone="ankle">
           <p class="zp-n" aria-hidden="true">08</p>
@@ -248,16 +241,15 @@
           <ul class="zp-cond"><li>Ankle sprain</li><li>Fractures</li><li>Sports injuries</li><li>Foot arthritis</li></ul>
           <h4>How we treat it</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/kinesiology-taping/"><picture><source srcset="../assets/photos/tx/kt-sq160.webp" type="image/webp"><img src="../assets/photos/tx/kt-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Kinesiology taping</span><span class="zp-tx-s">Elastic therapeutic tape that supports injured joints and helps fluid drain from swollen areas.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/class-iv-laser/"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Class IV laser therapy</span><span class="zp-tx-s">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/ankle-arthroscopy/"><picture><source srcset="../assets/photos/tx/arthroscopy-sq160.webp" type="image/webp"><img src="../assets/photos/tx/arthroscopy-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Ankle arthroscopy</span><span class="zp-tx-s">A small camera and small incisions to treat stubborn ankle pain and instability while protecting healthy tissue.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-kinesiology-taping"><picture><source srcset="../assets/photos/tx/kt-sq160.webp" type="image/webp"><img src="../assets/photos/tx/kt-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Kinesiology taping</span><span class="zp-tx-s">Elastic therapeutic tape that supports injured joints and helps fluid drain from swollen areas.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-class-iv-laser"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Class IV laser therapy</span><span class="zp-tx-s">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-ankle-arthroscopy"><picture><source srcset="../assets/photos/tx/arthroscopy-sq160.webp" type="image/webp"><img src="../assets/photos/tx/arthroscopy-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Ankle arthroscopy</span><span class="zp-tx-s">A small camera and small incisions to treat stubborn ankle pain and instability while protecting healthy tissue.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
           <h4>Tests in the office</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/digital-x-ray/"><picture><source srcset="../assets/photos/tx/xray-sq160.webp" type="image/webp"><img src="../assets/photos/tx/xray-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Digital X-ray</span><span class="zp-tx-s">Same-visit digital X-rays confirm fractures and their extent — no referral trip.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/diagnostic-ultrasound/"><picture><source srcset="../assets/photos/tx/ultrasound-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ultrasound-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Diagnostic ultrasound</span><span class="zp-tx-s">In-office sound-wave imaging of tendons, ligaments and soft tissue to pinpoint pain.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-digital-x-ray"><picture><source srcset="../assets/photos/tx/xray-sq160.webp" type="image/webp"><img src="../assets/photos/tx/xray-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Digital X-ray</span><span class="zp-tx-s">Same-visit digital X-rays confirm fractures and their extent — no referral trip.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-diagnostic-ultrasound"><picture><source srcset="../assets/photos/tx/ultrasound-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ultrasound-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Diagnostic ultrasound</span><span class="zp-tx-s">In-office sound-wave imaging of tendons, ligaments and soft tissue to pinpoint pain.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
-          <a class="link-arrow" href="../b/find-care/?zone=ankle">Open the full guide<span class="sr">: Ankle</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </article>
         <article class="zp" id="zone-skin" aria-labelledby="zone-skin-h" data-zone="skin">
           <p class="zp-n" aria-hidden="true">09</p>
@@ -267,12 +259,11 @@
           <ul class="zp-cond"><li>Athlete's foot</li><li>Dry skin</li><li>Diabetic foot</li><li>Peripheral neuropathy</li><li>Congenital conditions</li></ul>
           <h4>How we treat it</h4>
           <ul class="zp-list">
-            <li><a class="zp-tx" href="../b/treatments/vitamin-b12-injections/"><picture><source srcset="../assets/photos/tx/b12-sq160.webp" type="image/webp"><img src="../assets/photos/tx/b12-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Vitamin B12 injections</span><span class="zp-tx-s">B12 supports nerve function; deficiency can contribute to peripheral neuropathy in the feet.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/amniotic-injections/"><picture><source srcset="../assets/photos/tx/amniotic-sq160.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Amniotic injections</span><span class="zp-tx-s">Injections rich in hyaluronic acid and cytokines to calm inflammation and support soft-tissue repair.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/class-iv-laser/"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Class IV laser therapy</span><span class="zp-tx-s">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-            <li><a class="zp-tx" href="../b/treatments/nail-fungus-laser/"><picture><source srcset="../assets/photos/tx/fungus-laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/fungus-laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Nail fungus laser therapy</span><span class="zp-tx-s">Targeted laser light for thick, yellow, brittle nails caused by onychomycosis.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-vitamin-b12-injections"><picture><source srcset="../assets/photos/tx/b12-sq160.webp" type="image/webp"><img src="../assets/photos/tx/b12-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Vitamin B12 injections</span><span class="zp-tx-s">B12 supports nerve function; deficiency can contribute to peripheral neuropathy in the feet.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-amniotic-injections"><picture><source srcset="../assets/photos/tx/amniotic-sq160.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Amniotic injections</span><span class="zp-tx-s">Injections rich in hyaluronic acid and cytokines to calm inflammation and support soft-tissue repair.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-class-iv-laser"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Class IV laser therapy</span><span class="zp-tx-s">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+            <li><a class="zp-tx" href="#tx-nail-fungus-laser"><picture><source srcset="../assets/photos/tx/fungus-laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/fungus-laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="zp-tx-t"><span class="zp-tx-n">Nail fungus laser therapy</span><span class="zp-tx-s">Targeted laser light for thick, yellow, brittle nails caused by onychomycosis.</span></span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
           </ul>
-          <a class="link-arrow" href="../b/find-care/?zone=skin">Open the full guide<span class="sr">: Skin, nerves &amp; whole foot</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </article>
       </div>
     </div>
@@ -285,7 +276,7 @@
     <header class="sec-head">
       <p class="kicker"><span>Our specialties</span></p>
       <h2 id="careTitle" class="h-display">Care for every <em>step</em>.</h2>
-      <a class="link-arrow" href="../b/treatments/">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      <p class="sec-lede">Choose a treatment to see what it helps with and what to expect.</p>
     </header>
     <div class="care-grid">
       <figure class="care-look" id="careLook" aria-hidden="true">
@@ -296,48 +287,48 @@
       <section class="care-cat" aria-labelledby="cat-surgery">
         <h3 id="cat-surgery">Surgery &amp; procedures</h3>
         <ul class="care-list">
-          <li><a class="care-row" href="../b/treatments/bunion-surgery/" data-tx="bunion"><picture><source srcset="../assets/photos/tx/bunion-sq160.webp" type="image/webp"><img src="../assets/photos/tx/bunion-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Minimally invasive bunion surgery</span><span class="care-short">Corrects the bump at the big-toe joint through small incisions — faster recovery and less scarring than traditional open surgery.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/hammertoe-surgery/" data-tx="hammertoe"><picture><source srcset="../assets/photos/tx/hammertoe-sq160.webp" type="image/webp"><img src="../assets/photos/tx/hammertoe-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Hammertoe surgery</span><span class="care-short">Straightens toes bent at the middle joint to end rubbing, corns and shoe pressure.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/ankle-arthroscopy/" data-tx="arthroscopy"><picture><source srcset="../assets/photos/tx/arthroscopy-sq160.webp" type="image/webp"><img src="../assets/photos/tx/arthroscopy-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Ankle arthroscopy</span><span class="care-short">A small camera and small incisions to treat stubborn ankle pain and instability while protecting healthy tissue.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/tenex-tendon-repair/" data-tx="tenex"><picture><source srcset="../assets/photos/tx/tenex-sq160.webp" type="image/webp"><img src="../assets/photos/tx/tenex-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Tenex tendon repair</span><span class="care-short">An ultrasonic microtip removes damaged tendon tissue and bone spurs through a tiny incision — under local anesthesia.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-bunion-surgery" data-tx="bunion"><picture><source srcset="../assets/photos/tx/bunion-sq160.webp" type="image/webp"><img src="../assets/photos/tx/bunion-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Minimally invasive bunion surgery</span><span class="care-short">Corrects the bump at the big-toe joint through small incisions — faster recovery and less scarring than traditional open surgery.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-hammertoe-surgery" data-tx="hammertoe"><picture><source srcset="../assets/photos/tx/hammertoe-sq160.webp" type="image/webp"><img src="../assets/photos/tx/hammertoe-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Hammertoe surgery</span><span class="care-short">Straightens toes bent at the middle joint to end rubbing, corns and shoe pressure.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-ankle-arthroscopy" data-tx="arthroscopy"><picture><source srcset="../assets/photos/tx/arthroscopy-sq160.webp" type="image/webp"><img src="../assets/photos/tx/arthroscopy-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Ankle arthroscopy</span><span class="care-short">A small camera and small incisions to treat stubborn ankle pain and instability while protecting healthy tissue.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-tenex-tendon-repair" data-tx="tenex"><picture><source srcset="../assets/photos/tx/tenex-sq160.webp" type="image/webp"><img src="../assets/photos/tx/tenex-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Tenex tendon repair</span><span class="care-short">An ultrasonic microtip removes damaged tendon tissue and bone spurs through a tiny incision — under local anesthesia.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
         </ul>
       </section>
       <section class="care-cat" aria-labelledby="cat-heel">
         <h3 id="cat-heel">Heel pain</h3>
         <ul class="care-list">
-          <li><a class="care-row" href="../b/treatments/shockwave-therapy/" data-tx="epat"><picture><source srcset="../assets/photos/tx/epat-sq160.webp" type="image/webp"><img src="../assets/photos/tx/epat-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Shockwave therapy (EPAT)</span><span class="care-short">Acoustic pressure waves break down scar tissue and boost circulation. No incisions, no anesthesia.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/plantar-fasciitis/" data-tx="pf"><picture><source srcset="../assets/photos/tx/pf-sq160.webp" type="image/webp"><img src="../assets/photos/tx/pf-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Plantar fasciitis treatment &amp; surgery</span><span class="care-short">From orthotics and taping to shockwave and, if needed, surgery — for heel pain that's worst with your first steps.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-shockwave-therapy" data-tx="epat"><picture><source srcset="../assets/photos/tx/epat-sq160.webp" type="image/webp"><img src="../assets/photos/tx/epat-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Shockwave therapy (EPAT)</span><span class="care-short">Acoustic pressure waves break down scar tissue and boost circulation. No incisions, no anesthesia.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-plantar-fasciitis" data-tx="pf"><picture><source srcset="../assets/photos/tx/pf-sq160.webp" type="image/webp"><img src="../assets/photos/tx/pf-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Plantar fasciitis treatment &amp; surgery</span><span class="care-short">From orthotics and taping to shockwave and, if needed, surgery — for heel pain that's worst with your first steps.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
         </ul>
       </section>
       <section class="care-cat" aria-labelledby="cat-nails">
         <h3 id="cat-nails">Nails &amp; skin</h3>
         <ul class="care-list">
-          <li><a class="care-row" href="../b/treatments/ingrown-toenail/" data-tx="ingrown"><picture><source srcset="../assets/photos/tx/ingrown-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ingrown-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Ingrown toenail removal</span><span class="care-short">Prompt in-office relief for painful, infected nail edges — plus advice to keep them from coming back.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/nail-fungus-laser/" data-tx="fungus-laser"><picture><source srcset="../assets/photos/tx/fungus-laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/fungus-laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Nail fungus laser therapy</span><span class="care-short">Targeted laser light for thick, yellow, brittle nails caused by onychomycosis.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/plantar-warts/" data-tx="plantar-wart"><picture><source srcset="../assets/photos/tx/plantar-wart-sq160.webp" type="image/webp"><img src="../assets/photos/tx/plantar-wart-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Plantar wart treatment</span><span class="care-short">HPV-caused growths on the heel or ball of the foot, treated before they spread or make walking painful.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-ingrown-toenail" data-tx="ingrown"><picture><source srcset="../assets/photos/tx/ingrown-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ingrown-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Ingrown toenail removal</span><span class="care-short">Prompt in-office relief for painful, infected nail edges — plus advice to keep them from coming back.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-nail-fungus-laser" data-tx="fungus-laser"><picture><source srcset="../assets/photos/tx/fungus-laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/fungus-laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Nail fungus laser therapy</span><span class="care-short">Targeted laser light for thick, yellow, brittle nails caused by onychomycosis.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-plantar-warts" data-tx="plantar-wart"><picture><source srcset="../assets/photos/tx/plantar-wart-sq160.webp" type="image/webp"><img src="../assets/photos/tx/plantar-wart-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Plantar wart treatment</span><span class="care-short">HPV-caused growths on the heel or ball of the foot, treated before they spread or make walking painful.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
         </ul>
       </section>
       <section class="care-cat" aria-labelledby="cat-regen">
         <h3 id="cat-regen">Regenerative</h3>
         <ul class="care-list">
-          <li><a class="care-row" href="../b/treatments/amniotic-injections/" data-tx="amniotic"><picture><source srcset="../assets/photos/tx/amniotic-sq160.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Amniotic injections</span><span class="care-short">Injections rich in hyaluronic acid and cytokines to calm inflammation and support soft-tissue repair.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/prp-injections/" data-tx="prp"><picture><source srcset="../assets/photos/tx/prp-sq160.webp" type="image/webp"><img src="../assets/photos/tx/prp-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">PRP injection</span><span class="care-short">Platelet-rich plasma from your own blood, concentrated and injected to support healing.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/vitamin-b12-injections/" data-tx="b12"><picture><source srcset="../assets/photos/tx/b12-sq160.webp" type="image/webp"><img src="../assets/photos/tx/b12-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Vitamin B12 injections</span><span class="care-short">B12 supports nerve function; deficiency can contribute to peripheral neuropathy in the feet.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-amniotic-injections" data-tx="amniotic"><picture><source srcset="../assets/photos/tx/amniotic-sq160.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Amniotic injections</span><span class="care-short">Injections rich in hyaluronic acid and cytokines to calm inflammation and support soft-tissue repair.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-prp-injections" data-tx="prp"><picture><source srcset="../assets/photos/tx/prp-sq160.webp" type="image/webp"><img src="../assets/photos/tx/prp-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">PRP injection</span><span class="care-short">Platelet-rich plasma from your own blood, concentrated and injected to support healing.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-vitamin-b12-injections" data-tx="b12"><picture><source srcset="../assets/photos/tx/b12-sq160.webp" type="image/webp"><img src="../assets/photos/tx/b12-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Vitamin B12 injections</span><span class="care-short">B12 supports nerve function; deficiency can contribute to peripheral neuropathy in the feet.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
         </ul>
       </section>
       <section class="care-cat" aria-labelledby="cat-therapy">
         <h3 id="cat-therapy">Support &amp; therapy</h3>
         <ul class="care-list">
-          <li><a class="care-row" href="../b/treatments/custom-orthotics/" data-tx="orthotics"><picture><source srcset="../assets/photos/tx/orthotics-sq160.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Custom foot orthotics</span><span class="care-short">Inserts made for your feet to support healing, correct alignment and cushion every step.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/kinesiology-taping/" data-tx="kt"><picture><source srcset="../assets/photos/tx/kt-sq160.webp" type="image/webp"><img src="../assets/photos/tx/kt-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Kinesiology taping</span><span class="care-short">Elastic therapeutic tape that supports injured joints and helps fluid drain from swollen areas.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/class-iv-laser/" data-tx="laser"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Class IV laser therapy</span><span class="care-short">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-custom-orthotics" data-tx="orthotics"><picture><source srcset="../assets/photos/tx/orthotics-sq160.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Custom foot orthotics</span><span class="care-short">Inserts made for your feet to support healing, correct alignment and cushion every step.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-kinesiology-taping" data-tx="kt"><picture><source srcset="../assets/photos/tx/kt-sq160.webp" type="image/webp"><img src="../assets/photos/tx/kt-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Kinesiology taping</span><span class="care-short">Elastic therapeutic tape that supports injured joints and helps fluid drain from swollen areas.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-class-iv-laser" data-tx="laser"><picture><source srcset="../assets/photos/tx/laser-sq160.webp" type="image/webp"><img src="../assets/photos/tx/laser-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Class IV laser therapy</span><span class="care-short">Remy Class IV laser light penetrates tissue to speed repair and reduce pain and inflammation.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
         </ul>
       </section>
       <section class="care-cat" aria-labelledby="cat-dx">
         <h3 id="cat-dx">Diagnostics</h3>
         <ul class="care-list">
-          <li><a class="care-row" href="../b/treatments/diagnostic-ultrasound/" data-tx="ultrasound"><picture><source srcset="../assets/photos/tx/ultrasound-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ultrasound-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Diagnostic ultrasound</span><span class="care-short">In-office sound-wave imaging of tendons, ligaments and soft tissue to pinpoint pain.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
-          <li><a class="care-row" href="../b/treatments/digital-x-ray/" data-tx="xray"><picture><source srcset="../assets/photos/tx/xray-sq160.webp" type="image/webp"><img src="../assets/photos/tx/xray-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Digital X-ray</span><span class="care-short">Same-visit digital X-rays confirm fractures and their extent — no referral trip.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-diagnostic-ultrasound" data-tx="ultrasound"><picture><source srcset="../assets/photos/tx/ultrasound-sq160.webp" type="image/webp"><img src="../assets/photos/tx/ultrasound-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Diagnostic ultrasound</span><span class="care-short">In-office sound-wave imaging of tendons, ligaments and soft tissue to pinpoint pain.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
+          <li><a class="care-row" href="#tx-digital-x-ray" data-tx="xray"><picture><source srcset="../assets/photos/tx/xray-sq160.webp" type="image/webp"><img src="../assets/photos/tx/xray-sq160.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture><span class="care-name">Digital X-ray</span><span class="care-short">Same-visit digital X-rays confirm fractures and their extent — no referral trip.</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></li>
         </ul>
       </section>
       </div>
@@ -353,39 +344,81 @@
       <p class="sec-lede">Four podiatrists who take the time to listen. All four earned their degrees at the New York College of Podiatric Medicine.</p>
     </header>
     <ul class="docs">
-        <li class="doc">
+        <li class="doc" id="dr-samandarov">
           <span class="doc-mono" aria-hidden="true">AS</span>
-          <h3><a href="../b/doctors/#dr-samandarov">Dr. Albert Samandarov, DPM</a></h3>
+          <h3>Dr. Albert Samandarov, DPM</h3>
           <p class="doc-role">Podiatrist</p>
           <p class="doc-bio">A patient-focused podiatrist serving Queens from the Astoria office.</p>
           <ul class="doc-tags"><li>One of the top graduates, NY College of Podiatric Medicine</li><li>Former chief resident</li></ul>
+          <details class="doc-more">
+            <summary>Background<span class="sr">: Dr. Albert Samandarov</span></summary>
+            <ul><li>Attended the New York College of Podiatric Medicine, graduating as one of the top students of his year.</li><li>Completed residency at NewYork-Presbyterian Brooklyn Methodist Hospital (formerly New York Methodist Hospital), where he was selected chief resident.</li></ul>
+          </details>
         </li>
-        <li class="doc">
+        <li class="doc" id="dr-yagudayev">
           <span class="doc-mono" aria-hidden="true">MY</span>
-          <h3><a href="../b/doctors/#dr-yagudayev">Dr. Mathew Yagudayev, DPM</a></h3>
+          <h3>Dr. Mathew Yagudayev, DPM</h3>
           <p class="doc-role">Foot &amp; ankle surgeon</p>
           <p class="doc-bio">A foot and ankle surgeon with advanced training in minimally invasive procedures, caring for patients in Astoria.</p>
           <ul class="doc-tags"><li>Valedictorian</li></ul>
+          <details class="doc-more">
+            <summary>Background<span class="sr">: Dr. Mathew Yagudayev</span></summary>
+            <ul><li>Graduated magna cum laude from Queens College, City University of New York.</li><li>Earned his Doctor of Podiatric Medicine from the New York College of Podiatric Medicine as valedictorian of his class.</li></ul>
+          </details>
         </li>
-        <li class="doc">
+        <li class="doc" id="dr-babayev">
           <span class="doc-mono" aria-hidden="true">JB</span>
-          <h3><a href="../b/doctors/#dr-babayev">Dr. Jacqueline E. Babayev, DPM</a></h3>
+          <h3>Dr. Jacqueline E. Babayev, DPM</h3>
           <p class="doc-role">Reconstructive surgery</p>
           <p class="doc-bio">Trained in reconstructive surgery, minimally invasive procedures and arthroscopy, with special interest in fractures, sports injuries, arthritis, deformity and diabetic limb salvage.</p>
           <ul class="doc-tags"><li>Former chief resident</li><li>NYCPM faculty</li></ul>
+          <details class="doc-more">
+            <summary>Background<span class="sr">: Dr. Jacqueline E. Babayev</span></summary>
+            <ul><li>B.S. in Biology from St. John's University; DPM from the New York College of Podiatric Medicine.</li><li>Four-year reconstructive surgical residency at NewYork-Presbyterian/Queens, a Level 1 Trauma Center, with NYP/Weill Cornell and NYP/Columbia — appointed chief resident in her fourth year.</li><li>Faculty in the Department of Surgery at NYCPM. Associate of the American College of Foot and Ankle Surgeons, board qualified by the American Board of Foot and Ankle Surgery, member of the NYS Podiatric Medical Association.</li><li>Volunteers as medical staff at marathons and triathlons. Classically trained pianist.</li></ul>
+          </details>
         </li>
-        <li class="doc">
+        <li class="doc" id="dr-mandil">
           <span class="doc-mono" aria-hidden="true">DM</span>
-          <h3><a href="../b/doctors/#dr-mandil">Dr. David Mandil, DPM</a></h3>
+          <h3>Dr. David Mandil, DPM</h3>
           <p class="doc-role">Dual board-certified</p>
           <p class="doc-bio">A board-certified foot and ankle surgeon with dual certification from ABFAS and ABPM, among a select group in New York State with advanced ankle privileges.</p>
           <ul class="doc-tags"><li>Board-certified (ABFAS and ABPM)</li><li>Advanced ankle privileges</li></ul>
+          <details class="doc-more">
+            <summary>Background<span class="sr">: Dr. David Mandil</span></summary>
+            <ul><li>DPM from the New York College of Podiatric Medicine; residency at Lenox Hill Hospital, with extensive forefoot, rearfoot and ankle experience.</li><li>Tailors care to each patient's goals and the activities that matter most to them. Plays basketball in his off-hours.</li></ul>
+          </details>
         </li>
     </ul>
   </div>
 </section>
 
-<section class="visit" id="offices" aria-labelledby="visitTitle">
+<section class="voices" id="reviews" aria-labelledby="revTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="kicker"><span>Patient stories</span></p>
+      <h2 id="revTitle" class="h-display">In their <em>words.</em></h2>
+      <a class="link-arrow" href="https://maps.google.com/?cid=10902136101865305212" target="_blank" rel="noopener">All reviews on Google<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+    </header>
+    <div class="revs-scroll" role="region" aria-label="Patient reviews" tabindex="0">
+      <ul class="revs">
+        <li><blockquote class="rev"><p>Best podiatrist in Queens. He changed my life! I can now walk, run, and play with my kids pain free, I highly recommend.</p><footer>Ramon M.</footer></blockquote></li>
+        <li><blockquote class="rev"><p>I had been suffering from chronic heel pain for months, but the skilled podiatrists accurately identified the underlying cause as plantar fasciitis. They employed a combination of treatments, including physical therapy and custom orthotics, which significantly alleviated my pain.</p><footer>Thomas Zachary</footer></blockquote></li>
+        <li><blockquote class="rev"><p>I recently saw Dr. Jackie for a running injury. She was able to get me the therapies I needed to get back on track. I also appreciate the helpful and pleasant staff in the office!</p><footer>Angie Peisach</footer></blockquote></li>
+        <li><blockquote class="rev"><p>I had a piece of glass stuck in my foot for 2 days before I realized and came to this office. They were able to take X-rays in the office and do the procedure with local anesthesia to remove it. 2 stitches and I was good as new.</p><footer>Nat Lopez</footer></blockquote></li>
+        <li><blockquote class="rev"><p>I was able to get an appointment within a week, staff was very friendly, office was clean and updated, and the doctor was very thorough! X-rays were taken right in the office which is a huge plus.</p><footer>Steve B</footer></blockquote></li>
+        <li><blockquote class="rev"><p>I brought in my 10 year old daughter for a fracture and Dr Jackie was super thorough. She explained everything from anatomy and surgery to the aftercare.</p><footer>Leana Leviev</footer></blockquote></li>
+        <li><blockquote class="rev"><p>Visited them for a toe fungus issue which was fixed and I'm happy with the results. Highly recommend!</p><footer>Abhi</footer></blockquote></li>
+        <li><blockquote class="rev"><p>I've struggled with ingrown toenails for years. The podiatrists skillfully treated my condition and gave me invaluable advice on proper nail care and preventive measures.</p><footer>David McoCy</footer></blockquote></li>
+        <li><blockquote class="rev"><p>She takes her time with you and goes out of her way to make you feel comfortable during the appointment. Would recommend Dr. Babayev to everyone looking for a foot dr/surgeon.</p><footer>Jennifer Kanarek</footer></blockquote></li>
+        <li><blockquote class="rev"><p>From the initial consultation to post-operative care, they were with me every step of the way. Their surgical skills and post-surgery instructions played a vital role in my quick recovery.</p><footer>Jack Mueller</footer></blockquote></li>
+        <li><blockquote class="rev"><p>I have seen Dr. Jacqueline Babayev on multiple occasions and have always had a great experience. She is attentive, knowledgeable, and thorough.</p><footer>Nicole M</footer></blockquote></li>
+        <li><blockquote class="rev"><p>Dr. Samandarov a true professional. Thank you for taking care of me.</p><footer>Michael Fay</footer></blockquote></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="visit" id="book" aria-labelledby="visitTitle">
   <div class="wrap">
     <header class="sec-head">
       <p class="kicker kicker-lt"><span>Book a visit</span></p>
@@ -396,6 +429,12 @@
         <a class="btn btn-glass btn-lg" href="https://www.zocdoc.com/booking-link/practice/ideal-foot-and-ankle-group-28722" target="_blank" rel="noopener">Book on Zocdoc<span class="sr"> (opens in a new tab)</span></a>
       </div>
     </header>
+    <div class="ins" id="insurance">
+      <h3>Insurance we accept</h3>
+      <ul class="ins-list"><li>Aetna</li><li>Blue Cross Blue Shield</li><li>Cigna</li><li>Coventry</li><li>Health/HIP</li><li>Fidelis</li><li>GHI</li><li>Healthfirst</li><li>Healthplus/Amerigroup (BCBS)</li><li>Magnacare</li><li>Medicare</li><li>Metroplus</li><li>Multiplan</li><li>Oxford</li><li>UnitedHealthcare</li><li>Workers' Compensation</li><li>No-Fault</li><li>1199</li></ul>
+      <p class="ins-note">Coverage varies by plan. Please call to confirm your benefits.</p>
+    </div>
+    <h3 class="offs-h" id="offices">Four New York offices</h3>
     <ul class="offs">
         <li class="off">
           <h3>Astoria</h3>
@@ -424,19 +463,472 @@
     </ul>
   </div>
 </section>
+
+<section class="sheets" id="sheets" aria-labelledby="sheetsTitle">
+  <div class="wrap">
+    <h2 id="sheetsTitle" class="h-display">Treatment <em>details.</em></h2>
+      <article class="sheet" id="tx-shockwave-therapy" aria-labelledby="tx-shockwave-therapy-h" data-tx="epat">
+        <div class="sheet-head">
+          <p class="kicker"><span>Heel pain</span></p>
+          <h3 id="tx-shockwave-therapy-h" tabindex="-1">Shockwave therapy (EPAT)</h3>
+          <p class="sheet-lead">Extracorporeal Pulse Activation Technology (EPAT) uses acoustic pressure waves to break down scar tissue, improve blood flow and stimulate the body's own healing in chronic heel and tendon pain.</p>
+          <ul class="sheet-chips"><li>5–10 min</li><li>No anesthesia</li><li>Walk out</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/epat-p448.webp" type="image/webp"><img src="../assets/photos/tx/epat-p448.jpg" alt="A gloved hand holds a handheld applicator against the inner side of a patient's heel while the other hand steadies the toes." width="448" height="560" loading="lazy" decoding="async"></picture>
+          <figcaption>Illustrative photo</figcaption>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Session length</dt><dd>5–10 minutes</dd></div><div><dt>Anesthesia</dt><dd>None</dd></div><div><dt>Weight-bearing</dt><dd>Right after</dd></div><div><dt>Full effect</dt><dd>≈ 12 weeks</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Plantar fasciitis</li><li>Achilles tendinitis</li><li>Chronic heel pain</li><li>Soft-tissue damage in the foot and ankle</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Coupling gel is applied to the treatment area.</p></li><li><span class="n" aria-hidden="true">02</span><p>A small handheld applicator delivers pressure waves in slow, circular motions.</p></li><li><span class="n" aria-hidden="true">03</span><p>Intensity increases gradually over the session.</p></li><li><span class="n" aria-hidden="true">04</span><p>Most patients return to regular activities within a day or two.</p></li></ol>
+          <p class="sheet-note">Relief often begins after the first sessions; the full effect usually builds over about 12 weeks of treatment.</p>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="arch"><span class="zb-n" aria-hidden="true">05</span>Arch</a></li><li><a href="#map" data-goto-zone="heel"><span class="zb-n" aria-hidden="true">06</span>Heel</a></li><li><a href="#map" data-goto-zone="achilles"><span class="zb-n" aria-hidden="true">07</span>Back of heel</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-bunion-surgery" aria-labelledby="tx-bunion-surgery-h" data-tx="bunion">
+        <div class="sheet-head">
+          <p class="kicker"><span>Surgery &amp; procedures</span></p>
+          <h3 id="tx-bunion-surgery-h" tabindex="-1">Minimally invasive bunion surgery</h3>
+          <p class="sheet-lead">Bunions progress over time. When padding, orthotics and footwear changes are no longer enough, minimally invasive bunion correction realigns the joint through small incisions, with faster recovery and less scarring than traditional procedures.</p>
+          <ul class="sheet-chips"><li>Small incisions</li><li>Less scarring</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/bunion-p448.webp" type="image/webp"><img src="../assets/photos/tx/bunion-p448.jpg" alt="Gloved fingertips rest on the bump at the base of a patient's big toe." width="448" height="560" loading="lazy" decoding="async"></picture>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Approach</dt><dd>Minimally invasive</dd></div><div><dt>Imaging</dt><dd>In-office X-ray</dd></div><div><dt>First step</dt><dd>Conservative care</dd></div><div><dt>Offices</dt><dd>Queens &amp; Long Island</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Bunions</li><li>Big-toe joint pain</li><li>Shoe-fit pain and rubbing</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Exam and digital X-ray to measure the deformity.</p></li><li><span class="n" aria-hidden="true">02</span><p>Conservative care first when it can work — padding, orthotics, footwear.</p></li><li><span class="n" aria-hidden="true">03</span><p>Surgical plan tailored to your foot and activity goals.</p></li><li><span class="n" aria-hidden="true">04</span><p>Follow-up visits and a guided return to normal shoes.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="bunion"><span class="zb-n" aria-hidden="true">03</span>Big-toe joint</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-hammertoe-surgery" aria-labelledby="tx-hammertoe-surgery-h" data-tx="hammertoe">
+        <div class="sheet-head">
+          <p class="kicker"><span>Surgery &amp; procedures</span></p>
+          <h3 id="tx-hammertoe-surgery-h" tabindex="-1">Hammertoe surgery</h3>
+          <p class="sheet-lead">A hammertoe bends at the middle joint and rubs against shoes. Flexible hammertoes often respond to padding, orthotics and footwear; rigid, painful toes can be corrected surgically.</p>
+          <ul class="sheet-chips"><li>Outpatient</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/hammertoe-p448.webp" type="image/webp"><img src="../assets/photos/tx/hammertoe-p448.jpg" alt="Gloved hands examine a patient's bare foot on a folded towel, one holding the bent second toe." width="448" height="560" loading="lazy" decoding="async"></picture>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Evaluation</dt><dd>Flexibility &amp; X-ray</dd></div><div><dt>First step</dt><dd>Padding &amp; orthotics</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Hammer toe</li><li>Contracted lesser toes</li><li>Pain over the toe joint</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Exam to check whether the toe is flexible or rigid.</p></li><li><span class="n" aria-hidden="true">02</span><p>Conservative options for flexible toes.</p></li><li><span class="n" aria-hidden="true">03</span><p>Surgical correction when the toe is rigid or painful.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="toes"><span class="zb-n" aria-hidden="true">02</span>Smaller toes</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-ankle-arthroscopy" aria-labelledby="tx-ankle-arthroscopy-h" data-tx="arthroscopy">
+        <div class="sheet-head">
+          <p class="kicker"><span>Surgery &amp; procedures</span></p>
+          <h3 id="tx-ankle-arthroscopy-h" tabindex="-1">Ankle arthroscopy</h3>
+          <p class="sheet-lead">Ankle arthroscopy relieves stubborn ankle pain and instability with a minimally invasive procedure: a small scope and small incisions let your surgeon treat the joint while protecting healthy tissue, followed by a rehab plan.</p>
+          <ul class="sheet-chips"><li>Small incisions</li><li>Rehab plan</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/arthroscopy-p448.webp" type="image/webp"><img src="../assets/photos/tx/arthroscopy-p448.jpg" alt="A clinician points to the ankle joint on a model of the foot and ankle bones." width="448" height="560" loading="lazy" decoding="async"></picture>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Approach</dt><dd>Arthroscopic</dd></div><div><dt>Incisions</dt><dd>Small</dd></div><div><dt>After</dt><dd>Structured rehab</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Chronic ankle pain</li><li>Ankle instability</li><li>Cartilage injury</li><li>Repeat ankle sprains</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Evaluation and imaging to confirm the problem inside the joint.</p></li><li><span class="n" aria-hidden="true">02</span><p>Arthroscopic procedure through small incisions.</p></li><li><span class="n" aria-hidden="true">03</span><p>A rehab plan to return you to activity safely.</p></li></ol>
+          <p class="sheet-note">Earlier evaluation can prevent ongoing cartilage damage and repeat sprains.</p>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="ankle"><span class="zb-n" aria-hidden="true">08</span>Ankle</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-plantar-fasciitis" aria-labelledby="tx-plantar-fasciitis-h" data-tx="pf">
+        <div class="sheet-head">
+          <p class="kicker"><span>Heel pain</span></p>
+          <h3 id="tx-plantar-fasciitis-h" tabindex="-1">Plantar fasciitis treatment &amp; surgery</h3>
+          <p class="sheet-lead">Plantar fasciitis is inflammation of the ligament that connects the heel to the front of the foot, usually from injury or overuse. Treatment steps up from conservative care to advanced therapies and, when necessary, surgery.</p>
+          <ul class="sheet-chips"><li>Conservative → surgical</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/pf-p448.webp" type="image/webp"><img src="../assets/photos/tx/pf-p448.jpg" alt="A gloved hand bends a patient's big toe upward while a thumb presses the arch near the heel." width="448" height="560" loading="lazy" decoding="async"></picture>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Diagnosis</dt><dd>Exam, ultrasound, X-ray</dd></div><div><dt>Options</dt><dd>Orthotics → EPAT → surgery</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Plantar fasciitis</li><li>Heel pain</li><li>Heel spurs</li><li>Arch pain</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Diagnose the cause with exam and in-office imaging.</p></li><li><span class="n" aria-hidden="true">02</span><p>Conservative care: custom orthotics, taping, laser therapy.</p></li><li><span class="n" aria-hidden="true">03</span><p>Advanced options: shockwave (EPAT), regenerative injections.</p></li><li><span class="n" aria-hidden="true">04</span><p>Surgery for cases that don't respond.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="arch"><span class="zb-n" aria-hidden="true">05</span>Arch</a></li><li><a href="#map" data-goto-zone="heel"><span class="zb-n" aria-hidden="true">06</span>Heel</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-tenex-tendon-repair" aria-labelledby="tx-tenex-tendon-repair-h" data-tx="tenex">
+        <div class="sheet-head">
+          <p class="kicker"><span>Surgery &amp; procedures</span></p>
+          <h3 id="tx-tenex-tendon-repair-h" tabindex="-1">Tenex tendon repair</h3>
+          <p class="sheet-lead">The Tenex Health System treats chronic tendon pain by using ultrasonic energy to break up and remove damaged tissue and bone spurs, without disturbing the healthy tissue around them.</p>
+          <ul class="sheet-chips"><li>30–60 min</li><li>Local anesthesia</li><li>Outpatient</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/tenex-p448.webp" type="image/webp"><img src="../assets/photos/tx/tenex-p448.jpg" alt="A gloved hand holds a sterile-covered ultrasound probe on the back of a patient's heel, framed by a sterile drape." width="448" height="560" loading="lazy" decoding="async"></picture>
+          <figcaption>Illustrative photo</figcaption>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Procedure</dt><dd>30–60 minutes</dd></div><div><dt>Anesthesia</dt><dd>Local</dd></div><div><dt>Closure</dt><dd>1–2 stitches or adhesive</dd></div><div><dt>Back to activity</dt><dd>Often 6–8 weeks</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Chronic tendonitis</li><li>Achilles tendon pain</li><li>Bone spurs</li><li>Tendon scarring</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Ultrasound locates the damaged tendon tissue.</p></li><li><span class="n" aria-hidden="true">02</span><p>A small incision under local anesthesia — you may be able to drive yourself home.</p></li><li><span class="n" aria-hidden="true">03</span><p>The microtip removes damaged tissue only.</p></li><li><span class="n" aria-hidden="true">04</span><p>Many patients report near-immediate relief; regular activity often resumes in six to eight weeks.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="heel"><span class="zb-n" aria-hidden="true">06</span>Heel</a></li><li><a href="#map" data-goto-zone="achilles"><span class="zb-n" aria-hidden="true">07</span>Back of heel</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-ingrown-toenail" aria-labelledby="tx-ingrown-toenail-h" data-tx="ingrown">
+        <div class="sheet-head">
+          <p class="kicker"><span>Nails &amp; skin</span></p>
+          <h3 id="tx-ingrown-toenail-h" tabindex="-1">Ingrown toenail removal</h3>
+          <p class="sheet-lead">An ingrown toenail grows into the surrounding skin and can become painful or infected. We treat it in the office and show you nail-care and prevention steps for recurring cases.</p>
+          <ul class="sheet-chips"><li>In-office</li><li>Local anesthesia</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/ingrown-p448.webp" type="image/webp"><img src="../assets/photos/tx/ingrown-p448.jpg" alt="A gloved fingertip rests on the tip of a patient's big toe, just below the toenail." width="448" height="560" loading="lazy" decoding="async"></picture>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Setting</dt><dd>In-office</dd></div><div><dt>Anesthesia</dt><dd>Local</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Ingrown toenails</li><li>Recurring ingrown nails</li><li>Nail-edge infection</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Exam of the nail and surrounding skin.</p></li><li><span class="n" aria-hidden="true">02</span><p>Numbing with local anesthesia.</p></li><li><span class="n" aria-hidden="true">03</span><p>Removal of the offending nail edge.</p></li><li><span class="n" aria-hidden="true">04</span><p>Aftercare and prevention guidance.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="nails"><span class="zb-n" aria-hidden="true">01</span>Toenails</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-nail-fungus-laser" aria-labelledby="tx-nail-fungus-laser-h" data-tx="fungus-laser">
+        <div class="sheet-head">
+          <p class="kicker"><span>Nails &amp; skin</span></p>
+          <h3 id="tx-nail-fungus-laser-h" tabindex="-1">Nail fungus laser therapy</h3>
+          <p class="sheet-lead">Toenail fungus (onychomycosis) often starts as a small white or yellow spot and spreads, leaving nails thick, discolored and brittle. We use Remy Class IV laser therapy to target the infection at its source.</p>
+          <ul class="sheet-chips"><li>Remy Class IV laser</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/fungus-laser-p448.webp" type="image/webp"><img src="../assets/photos/tx/fungus-laser-p448.jpg" alt="A gloved hand holds a slim laser handpiece above a patient's big toenail." width="448" height="560" loading="lazy" decoding="async"></picture>
+          <figcaption>Illustrative photo</figcaption>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Device</dt><dd>Remy Class IV laser</dd></div><div><dt>Offices</dt><dd>Astoria &amp; Floral Park</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Nail fungus</li><li>Thickened, crumbly nails</li><li>Discolored nails</li><li>Nail separating from the nail bed</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Confirm the diagnosis.</p></li><li><span class="n" aria-hidden="true">02</span><p>Laser sessions target the fungus beneath the nail.</p></li><li><span class="n" aria-hidden="true">03</span><p>Healthy nail grows out over time with follow-up.</p></li></ol>
+          <p class="sheet-note">Fungus that spreads to the skin between the toes is athlete's foot — we treat that too.</p>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="nails"><span class="zb-n" aria-hidden="true">01</span>Toenails</a></li><li><a href="#map" data-goto-zone="skin"><span class="zb-n" aria-hidden="true">09</span>Skin, nerves &amp; whole foot</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-plantar-warts" aria-labelledby="tx-plantar-warts-h" data-tx="plantar-wart">
+        <div class="sheet-head">
+          <p class="kicker"><span>Nails &amp; skin</span></p>
+          <h3 id="tx-plantar-warts-h" tabindex="-1">Plantar wart treatment</h3>
+          <p class="sheet-lead">Plantar warts are small growths caused by HPV, usually on the heel or ball of the foot. Advanced cases can cause pain and spread, so earlier treatment is easier.</p>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/plantar-wart-p448.webp" type="image/webp"><img src="../assets/photos/tx/plantar-wart-p448.jpg" alt="A gloved thumb rests beside a small spot on the ball of a patient's foot, next to a magnifier lamp." width="448" height="560" loading="lazy" decoding="async"></picture>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Common spots</dt><dd>Heel, ball of foot</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Plantar warts</li><li>Painful lesions on the sole</li><li>Tiny black dots in a callus</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Exam to distinguish a wart from a callus or corn.</p></li><li><span class="n" aria-hidden="true">02</span><p>In-office treatment.</p></li><li><span class="n" aria-hidden="true">03</span><p>Follow-up to confirm clearance.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="ball"><span class="zb-n" aria-hidden="true">04</span>Ball of foot</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-amniotic-injections" aria-labelledby="tx-amniotic-injections-h" data-tx="amniotic">
+        <div class="sheet-head">
+          <p class="kicker"><span>Regenerative</span></p>
+          <h3 id="tx-amniotic-injections-h" tabindex="-1">Amniotic injections</h3>
+          <p class="sheet-lead">Amniotic injection therapy uses material derived from amniotic tissue, rich in hyaluronic acid and cytokines, to reduce inflammation and support the body's repair of damaged soft tissue.</p>
+          <ul class="sheet-chips"><li>Injection</li><li>Soft tissue</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/amniotic-p448.webp" type="image/webp"><img src="../assets/photos/tx/amniotic-p448.jpg" alt="A tray with a capped syringe, a small glass vial and gauze in front of a patient's bare foot resting on a towel." width="448" height="560" loading="lazy" decoding="async"></picture>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Type</dt><dd>Regenerative injection</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Plantar fasciitis</li><li>Achilles tendinitis</li><li>Muscle, tendon or ligament tears</li><li>Foot and ankle osteoarthritis</li><li>Peripheral neuropathy</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Your podiatrist confirms whether you are a candidate.</p></li><li><span class="n" aria-hidden="true">02</span><p>In-office injection to the affected area.</p></li><li><span class="n" aria-hidden="true">03</span><p>Follow-up to track pain and mobility.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="ball"><span class="zb-n" aria-hidden="true">04</span>Ball of foot</a></li><li><a href="#map" data-goto-zone="heel"><span class="zb-n" aria-hidden="true">06</span>Heel</a></li><li><a href="#map" data-goto-zone="achilles"><span class="zb-n" aria-hidden="true">07</span>Back of heel</a></li><li><a href="#map" data-goto-zone="skin"><span class="zb-n" aria-hidden="true">09</span>Skin, nerves &amp; whole foot</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-prp-injections" aria-labelledby="tx-prp-injections-h" data-tx="prp">
+        <div class="sheet-head">
+          <p class="kicker"><span>Regenerative</span></p>
+          <h3 id="tx-prp-injections-h" tabindex="-1">PRP injection</h3>
+          <p class="sheet-lead">Platelet-rich plasma (PRP) is prepared from a small sample of your own blood and injected into injured tissue to support the body's healing response.</p>
+          <ul class="sheet-chips"><li>Your own blood</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/prp-p448.webp" type="image/webp"><img src="../assets/photos/tx/prp-p448.jpg" alt="A gloved hand lifts a tube of plasma from a small centrifuge." width="448" height="560" loading="lazy" decoding="async"></picture>
+          <figcaption>Illustrative photo</figcaption>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Source</dt><dd>Your own blood</dd></div><div><dt>Setting</dt><dd>In-office</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Tendon injuries</li><li>Plantar fasciitis</li><li>Ligament injuries</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>A small blood draw.</p></li><li><span class="n" aria-hidden="true">02</span><p>The sample is concentrated to isolate platelets.</p></li><li><span class="n" aria-hidden="true">03</span><p>Injection into the injured area.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="arch"><span class="zb-n" aria-hidden="true">05</span>Arch</a></li><li><a href="#map" data-goto-zone="achilles"><span class="zb-n" aria-hidden="true">07</span>Back of heel</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-vitamin-b12-injections" aria-labelledby="tx-vitamin-b12-injections-h" data-tx="b12">
+        <div class="sheet-head">
+          <p class="kicker"><span>Regenerative</span></p>
+          <h3 id="tx-vitamin-b12-injections-h" tabindex="-1">Vitamin B12 injections</h3>
+          <p class="sheet-lead">Vitamin B12 supports the nervous system. Because the body stores it, a deficiency can take years to show — and can lead to peripheral neuropathy. B12 injections aim to restore levels and support nerve regeneration.</p>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/b12-p448.webp" type="image/webp"><img src="../assets/photos/tx/b12-p448.jpg" alt="A small amber vial and a capped syringe on a tray beside a seated patient." width="448" height="560" loading="lazy" decoding="async"></picture>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Type</dt><dd>Injection</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Peripheral neuropathy</li><li>Nerve-related foot pain</li><li>Burning or tingling feet</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Review of symptoms and history.</p></li><li><span class="n" aria-hidden="true">02</span><p>In-office B12 injection.</p></li><li><span class="n" aria-hidden="true">03</span><p>Ongoing schedule based on your response.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="skin"><span class="zb-n" aria-hidden="true">09</span>Skin, nerves &amp; whole foot</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-custom-orthotics" aria-labelledby="tx-custom-orthotics-h" data-tx="orthotics">
+        <div class="sheet-head">
+          <p class="kicker"><span>Support &amp; therapy</span></p>
+          <h3 id="tx-custom-orthotics-h" tabindex="-1">Custom foot orthotics</h3>
+          <p class="sheet-lead">Custom orthotics support the healing process, correct alignment and cushion your feet and ankles against impact when you run, walk or stand all day.</p>
+          <ul class="sheet-chips"><li>Made for you</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/orthotics-p448.webp" type="image/webp"><img src="../assets/photos/tx/orthotics-p448.jpg" alt="One gloved hand holds a custom orthotic insole against the sole of a patient's foot while the other rests on top of the foot." width="448" height="560" loading="lazy" decoding="async"></picture>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Made</dt><dd>To your feet</dd></div><div><dt>Offices</dt><dd>Astoria &amp; Floral Park</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Flat feet</li><li>Plantar fasciitis</li><li>Metatarsalgia</li><li>Sports injuries</li><li>All-day standing at work</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Gait and foot-structure assessment.</p></li><li><span class="n" aria-hidden="true">02</span><p>Your feet are captured for a custom device.</p></li><li><span class="n" aria-hidden="true">03</span><p>Fitting and break-in guidance.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="toes"><span class="zb-n" aria-hidden="true">02</span>Smaller toes</a></li><li><a href="#map" data-goto-zone="bunion"><span class="zb-n" aria-hidden="true">03</span>Big-toe joint</a></li><li><a href="#map" data-goto-zone="ball"><span class="zb-n" aria-hidden="true">04</span>Ball of foot</a></li><li><a href="#map" data-goto-zone="arch"><span class="zb-n" aria-hidden="true">05</span>Arch</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-kinesiology-taping" aria-labelledby="tx-kinesiology-taping-h" data-tx="kt">
+        <div class="sheet-head">
+          <p class="kicker"><span>Support &amp; therapy</span></p>
+          <h3 id="tx-kinesiology-taping-h" tabindex="-1">Kinesiology taping</h3>
+          <p class="sheet-lead">Kinesiology (KT) tape is an elastic therapeutic tape that supports injured or weakened muscles, joints and ligaments. It lifts the skin slightly to improve circulation and help fluid drain from injured areas.</p>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/kt-p448.webp" type="image/webp"><img src="../assets/photos/tx/kt-p448.jpg" alt="Gloved hands smooth strips of beige kinesiology tape fanning from the heel across the outer side of a patient's ankle." width="448" height="560" loading="lazy" decoding="async"></picture>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Use</dt><dd>Support &amp; swelling</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Ankle sprains</li><li>Sports injuries</li><li>Swelling after injury</li><li>Arch strain</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Your podiatrist assesses the injury.</p></li><li><span class="n" aria-hidden="true">02</span><p>Tape is applied in a pattern specific to the injury.</p></li><li><span class="n" aria-hidden="true">03</span><p>You get instructions on wear time and care.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="arch"><span class="zb-n" aria-hidden="true">05</span>Arch</a></li><li><a href="#map" data-goto-zone="ankle"><span class="zb-n" aria-hidden="true">08</span>Ankle</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-class-iv-laser" aria-labelledby="tx-class-iv-laser-h" data-tx="laser">
+        <div class="sheet-head">
+          <p class="kicker"><span>Support &amp; therapy</span></p>
+          <h3 id="tx-class-iv-laser-h" tabindex="-1">Class IV laser therapy</h3>
+          <p class="sheet-lead">The Remy Class IV laser delivers targeted light that penetrates skin and tissue, increasing the rate of cell repair to reduce pain and inflammation. Class IV lasers are the most powerful therapeutic class, at 500 milliwatts or more.</p>
+          <ul class="sheet-chips"><li>500 mW+</li><li>Non-invasive</li></ul>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/laser-p448.webp" type="image/webp"><img src="../assets/photos/tx/laser-p448.jpg" alt="A gloved hand holds a laser therapy handpiece with a clear glass tip just above the outer ankle bone of a seated patient, whose bare foot rests on a towel." width="448" height="560" loading="lazy" decoding="async"></picture>
+          <figcaption>Illustrative photo</figcaption>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Device</dt><dd>Remy Class IV</dd></div><div><dt>Power</dt><dd>500 mW+</dd></div></dl>
+          <h4>Helps with</h4>
+          <ul class="sheet-pills"><li>Bunion pain</li><li>Arthritis</li><li>Sprains</li><li>Achilles tendinitis</li><li>Plantar fasciitis</li><li>Neuropathy</li><li>Post-surgical pain</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Exam to confirm laser is a fit.</p></li><li><span class="n" aria-hidden="true">02</span><p>Targeted, painless light sessions in the office.</p></li><li><span class="n" aria-hidden="true">03</span><p>Progress tracked over a series of visits.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="nails"><span class="zb-n" aria-hidden="true">01</span>Toenails</a></li><li><a href="#map" data-goto-zone="bunion"><span class="zb-n" aria-hidden="true">03</span>Big-toe joint</a></li><li><a href="#map" data-goto-zone="achilles"><span class="zb-n" aria-hidden="true">07</span>Back of heel</a></li><li><a href="#map" data-goto-zone="ankle"><span class="zb-n" aria-hidden="true">08</span>Ankle</a></li><li><a href="#map" data-goto-zone="skin"><span class="zb-n" aria-hidden="true">09</span>Skin, nerves &amp; whole foot</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-diagnostic-ultrasound" aria-labelledby="tx-diagnostic-ultrasound-h" data-tx="ultrasound">
+        <div class="sheet-head">
+          <p class="kicker"><span>Diagnostics</span></p>
+          <h3 id="tx-diagnostic-ultrasound-h" tabindex="-1">Diagnostic ultrasound</h3>
+          <p class="sheet-lead">Ultrasound sends sound waves into the foot and ankle to create a live image of tendons, ligaments, bone surfaces and soft tissue, so your podiatrist can pinpoint the cause of pain in the office.</p>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/ultrasound-p448.webp" type="image/webp"><img src="../assets/photos/tx/ultrasound-p448.jpg" alt="A gloved hand holds an ultrasound probe on the front of a patient's ankle." width="448" height="560" loading="lazy" decoding="async"></picture>
+          <figcaption>Illustrative photo</figcaption>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Setting</dt><dd>In-office</dd></div><div><dt>Radiation</dt><dd>None</dd></div></dl>
+          <h4>Used to check for</h4>
+          <ul class="sheet-pills"><li>Tendon tears</li><li>Plantar fascia thickening</li><li>Neuromas</li><li>Soft-tissue masses</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Gel is applied to the area.</p></li><li><span class="n" aria-hidden="true">02</span><p>A probe captures live images.</p></li><li><span class="n" aria-hidden="true">03</span><p>Your podiatrist reviews findings with you.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="ball"><span class="zb-n" aria-hidden="true">04</span>Ball of foot</a></li><li><a href="#map" data-goto-zone="heel"><span class="zb-n" aria-hidden="true">06</span>Heel</a></li><li><a href="#map" data-goto-zone="ankle"><span class="zb-n" aria-hidden="true">08</span>Ankle</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+      <article class="sheet" id="tx-digital-x-ray" aria-labelledby="tx-digital-x-ray-h" data-tx="xray">
+        <div class="sheet-head">
+          <p class="kicker"><span>Diagnostics</span></p>
+          <h3 id="tx-digital-x-ray-h" tabindex="-1">Digital X-ray</h3>
+          <p class="sheet-lead">Digital X-rays let your podiatrist confirm a fracture and its extent quickly and painlessly — important when a break is suspected and you're already in pain.</p>
+          <div class="ctas">
+            <a class="btn btn-ink" href="https://bookedin.com/book/ideal-foot-and-ankle-group" target="_blank" rel="noopener">Book online<span class="sr"> (opens in a new tab)</span> <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+            <a class="btn btn-line" href="tel:+17186263338"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call Astoria</span> <span class="nw">718-626-3338</span></a>
+          </div>
+        </div>
+        <figure class="sheet-photo">
+          <picture><source srcset="../assets/photos/tx/xray-p448.webp" type="image/webp"><img src="../assets/photos/tx/xray-p448.jpg" alt="A clinician points to a foot X-ray on a screen beside a seated patient." width="448" height="560" loading="lazy" decoding="async"></picture>
+          <figcaption>Illustrative photo</figcaption>
+        </figure>
+        <div class="sheet-body">
+          <dl class="sheet-facts"><div><dt>Setting</dt><dd>In-office</dd></div><div><dt>Results</dt><dd>Same visit</dd></div></dl>
+          <h4>Used to check for</h4>
+          <ul class="sheet-pills"><li>Fractures</li><li>Sprains</li><li>Bunion and hammertoe planning</li><li>Arthritis</li><li>Foreign bodies</li></ul>
+          <h4>What to expect</h4>
+          <ol class="sheet-steps"><li><span class="n" aria-hidden="true">01</span><p>Images taken in the office.</p></li><li><span class="n" aria-hidden="true">02</span><p>Reviewed with you at the same visit.</p></li><li><span class="n" aria-hidden="true">03</span><p>Used to plan treatment or surgery.</p></li></ol>
+          <h4>Areas of the foot</h4>
+          <ul class="sheet-zones"><li><a href="#map" data-goto-zone="toes"><span class="zb-n" aria-hidden="true">02</span>Smaller toes</a></li><li><a href="#map" data-goto-zone="bunion"><span class="zb-n" aria-hidden="true">03</span>Big-toe joint</a></li><li><a href="#map" data-goto-zone="ankle"><span class="zb-n" aria-hidden="true">08</span>Ankle</a></li></ul>
+          <p class="sheet-ai">The treatment photographs are AI-generated illustrations and do not show actual patients, staff or offices.</p>
+          <a class="link-arrow sheet-back" href="#care">All treatments <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        </div>
+      </article>
+  </div>
+</section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-row">
     <img src="../assets/logo.png" alt="Ideal Foot &amp; Ankle Group" width="406" height="167" loading="lazy">
-    <nav aria-label="More pages">
-      <a href="../b/treatments/">Treatments</a>
-      <a href="../b/find-care/">Where it hurts</a>
-      <a href="../b/doctors/">Doctors</a>
-      <a href="../b/reviews/">Reviews</a>
-      <a href="../b/insurance/">Insurance</a>
-      <a href="../b/offices/">Offices</a>
-      <a href="../b/book/">Book a visit</a>
+    <nav aria-label="On this page">
+      <a href="#care">Treatments</a>
+      <a href="#map">Where it hurts</a>
+      <a href="#team">Doctors</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#insurance">Insurance</a>
+      <a href="#offices">Offices</a>
+      <a href="#book">Book a visit</a>
     </nav>
     <a class="to-top" href="#top">Back to top</a>
   </div>
@@ -445,7 +937,7 @@
   </div>
 </footer>
 <script type="application/json" id="cData">{"phones":{"astoria":{"n":"Astoria","p":"718-626-3338"},"astoria2":{"n":"Astoria 35th","p":"718-545-3338"},"floral":{"n":"Floral Park","p":"516-492-3668"},"eastside":{"n":"East Side","p":"646-535-3668"}},"care":{"epat":{"n":"Shockwave therapy (EPAT)","w":"../assets/photos/tx/epat-p448.webp","j":"../assets/photos/tx/epat-p448.jpg","alt":"A gloved hand holds a handheld applicator against the inner side of a patient's heel while the other hand steadies the toes.","il":true},"bunion":{"n":"Minimally invasive bunion surgery","w":"../assets/photos/tx/bunion-p448.webp","j":"../assets/photos/tx/bunion-p448.jpg","alt":"Gloved fingertips rest on the bump at the base of a patient's big toe.","il":false},"hammertoe":{"n":"Hammertoe surgery","w":"../assets/photos/tx/hammertoe-p448.webp","j":"../assets/photos/tx/hammertoe-p448.jpg","alt":"Gloved hands examine a patient's bare foot on a folded towel, one holding the bent second toe.","il":false},"arthroscopy":{"n":"Ankle arthroscopy","w":"../assets/photos/tx/arthroscopy-p448.webp","j":"../assets/photos/tx/arthroscopy-p448.jpg","alt":"A clinician points to the ankle joint on a model of the foot and ankle bones.","il":false},"pf":{"n":"Plantar fasciitis treatment & surgery","w":"../assets/photos/tx/pf-p448.webp","j":"../assets/photos/tx/pf-p448.jpg","alt":"A gloved hand bends a patient's big toe upward while a thumb presses the arch near the heel.","il":false},"tenex":{"n":"Tenex tendon repair","w":"../assets/photos/tx/tenex-p448.webp","j":"../assets/photos/tx/tenex-p448.jpg","alt":"A gloved hand holds a sterile-covered ultrasound probe on the back of a patient's heel, framed by a sterile drape.","il":true},"ingrown":{"n":"Ingrown toenail removal","w":"../assets/photos/tx/ingrown-p448.webp","j":"../assets/photos/tx/ingrown-p448.jpg","alt":"A gloved fingertip rests on the tip of a patient's big toe, just below the toenail.","il":false},"fungus-laser":{"n":"Nail fungus laser therapy","w":"../assets/photos/tx/fungus-laser-p448.webp","j":"../assets/photos/tx/fungus-laser-p448.jpg","alt":"A gloved hand holds a slim laser handpiece above a patient's big toenail.","il":true},"plantar-wart":{"n":"Plantar wart treatment","w":"../assets/photos/tx/plantar-wart-p448.webp","j":"../assets/photos/tx/plantar-wart-p448.jpg","alt":"A gloved thumb rests beside a small spot on the ball of a patient's foot, next to a magnifier lamp.","il":false},"amniotic":{"n":"Amniotic injections","w":"../assets/photos/tx/amniotic-p448.webp","j":"../assets/photos/tx/amniotic-p448.jpg","alt":"A tray with a capped syringe, a small glass vial and gauze in front of a patient's bare foot resting on a towel.","il":false},"prp":{"n":"PRP injection","w":"../assets/photos/tx/prp-p448.webp","j":"../assets/photos/tx/prp-p448.jpg","alt":"A gloved hand lifts a tube of plasma from a small centrifuge.","il":true},"b12":{"n":"Vitamin B12 injections","w":"../assets/photos/tx/b12-p448.webp","j":"../assets/photos/tx/b12-p448.jpg","alt":"A small amber vial and a capped syringe on a tray beside a seated patient.","il":false},"orthotics":{"n":"Custom foot orthotics","w":"../assets/photos/tx/orthotics-p448.webp","j":"../assets/photos/tx/orthotics-p448.jpg","alt":"One gloved hand holds a custom orthotic insole against the sole of a patient's foot while the other rests on top of the foot.","il":false},"kt":{"n":"Kinesiology taping","w":"../assets/photos/tx/kt-p448.webp","j":"../assets/photos/tx/kt-p448.jpg","alt":"Gloved hands smooth strips of beige kinesiology tape fanning from the heel across the outer side of a patient's ankle.","il":false},"laser":{"n":"Class IV laser therapy","w":"../assets/photos/tx/laser-p448.webp","j":"../assets/photos/tx/laser-p448.jpg","alt":"A gloved hand holds a laser therapy handpiece with a clear glass tip just above the outer ankle bone of a seated patient, whose bare foot rests on a towel.","il":true},"ultrasound":{"n":"Diagnostic ultrasound","w":"../assets/photos/tx/ultrasound-p448.webp","j":"../assets/photos/tx/ultrasound-p448.jpg","alt":"A gloved hand holds an ultrasound probe on the front of a patient's ankle.","il":true},"xray":{"n":"Digital X-ray","w":"../assets/photos/tx/xray-p448.webp","j":"../assets/photos/tx/xray-p448.jpg","alt":"A clinician points to a foot X-ray on a screen beside a seated patient.","il":true}},"zones":{"nails":"Toenails","toes":"Smaller toes","bunion":"Big-toe joint","ball":"Ball of foot","arch":"Arch","heel":"Heel","achilles":"Back of heel","ankle":"Ankle","skin":"Skin, nerves & whole foot"}}</script>
-<script type="module" src="./c.js?v=5ea3b16b" data-gl="./foot3d.js?v=d1a8acec"></script>
+<script type="module" src="./c.js?v=6675bda5" data-gl="./foot3d.js?v=d1a8acec"></script>
 <script nomodule>document.documentElement.classList.remove('js')</script>
 </body>
 </html>

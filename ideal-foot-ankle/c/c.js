@@ -7,7 +7,10 @@
    - Map: native scroll only. As the stage comes into view, the planted-shoe still dissolves from the
      sole up into the 3D foot (foot3d.js, loaded only near the map, only with WebGL and without
      Save-Data). Without it the page keeps the still render of the same foot and the same numbered pins.
-   - Treatments: on wide screens with a mouse, the photo beside the list follows the hovered or focused row. */
+   - Treatments: on wide screens with a mouse, the photo beside the list follows the hovered or focused row.
+   - Treatment details: a treatment link (#tx-<slug>) opens that treatment over the page in a modal dialog.
+     Back, Esc, Close and a click outside close it and return focus to the link; #tx-<slug> in the address
+     opens it directly. Without this file the same details are a list at the end of the page. */
 
 const d = document, html = d.documentElement;
 const $ = (s, r = d) => r.querySelector(s), $$ = (s, r = d) => [...r.querySelectorAll(s)];
@@ -85,7 +88,8 @@ const film = (() => {
     set('ended');
   };
   skip.addEventListener('click', () => { toEnd(); play.focus(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && (state === 'playing' || state === 'loading')) toEnd(); });
+  // Esc skips the film, unless it is closing the treatment details
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !d.querySelector('dialog[open]') && (state === 'playing' || state === 'loading')) toEnd(); });
   set('idle');
   // autoplay once, after load, only when motion and data are welcome
   const auto = () => {
@@ -272,4 +276,120 @@ const map = (() => {
     r.addEventListener('pointerenter', () => show(r.dataset.tx));
     r.addEventListener('focus', () => show(r.dataset.tx));
   });
+})();
+
+/* ---------- Reviews: a tab stop only while the row scrolls sideways (phones) ---------- */
+(() => {
+  const r = $('.revs-scroll'); if (!r) return;
+  const set = () => { r.tabIndex = r.scrollWidth > r.clientWidth + 1 ? 0 : -1; };
+  set(); addEventListener('resize', set);
+})();
+
+/* ---------- Treatment details: opened in place, so nothing on this page leads to another one ---------- */
+(() => {
+  const host = $('#sheets'); if (!host) return;
+  if (typeof HTMLDialogElement !== 'function') { html.classList.add('no-dialog'); return; } // the list at the end stays
+  const dlg = d.createElement('dialog');
+  dlg.className = 'sheet-dlg'; dlg.id = 'txSheet';
+  dlg.innerHTML = '<div class="sheet-box"><button class="chip-btn sheet-x" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Close<span class="sr"> treatment details</span></button><div class="sheet-slot"></div></div>';
+  d.body.append(dlg);
+  const box = $('.sheet-box', dlg), slot = $('.sheet-slot', dlg);
+  let cur = null, mark = null, opener = null, skipPop = false, after = null, settle = null, openedAt = -1e9, closedAt = -1e9, downOut = false;
+  const now = () => performance.now();
+  // an entry this module added carries txSheet, so closing steps back over it even after a reload or Forward
+  const ours = () => !!(history.state && history.state.txSheet);
+  const art = hash => { const m = /^#(tx-[a-z0-9-]+)$/.exec(hash || ''), el = m && d.getElementById(m[1]); return el && el.classList.contains('sheet') ? el : null; };
+
+  const open = (el, push) => {
+    if (cur === el) return;
+    closedAt = -1e9;
+    if (cur) mark.replaceWith(cur);
+    mark = d.createComment(''); el.before(mark); slot.append(el); cur = el;
+    const h = $('h3', el);
+    dlg.setAttribute('aria-labelledby', h.id);
+    if (push) history.pushState(Object.assign({}, history.state, { txSheet: el.id }), '', '#' + el.id);
+    if (!dlg.open) dlg.showModal();
+    html.classList.add('sheet-open');
+    box.scrollTop = 0;
+    h.focus({ preventScroll: true });
+  };
+  // every way of closing ends here (Close, Esc, a click outside, Back): put the details back and return focus
+  dlg.addEventListener('close', () => {
+    if (!cur) return;
+    const id = cur.id;
+    mark.replaceWith(cur); cur = null; mark = null; openedAt = -1e9;
+    html.classList.remove('sheet-open');
+    const f = after, o = opener; after = null; opener = null;
+    // focus goes back to the link that opened the details; opened from the address, to that treatment in the list
+    const finish = () => {
+      if (f) return f();
+      if (o && o.isConnected && o.getClientRects().length) return o.focus({ preventScroll: true });
+      const row = $('.care-row[href="#' + id + '"]'); if (row) row.focus();
+    };
+    if (art(location.hash)) {
+      if (ours()) {
+        // step back over the entry the details added; the browser restores the scroll position on that step,
+        // so focus and any move to the map wait until it has happened
+        settle = finish; skipPop = true; history.back();
+        setTimeout(() => { if (settle === finish) { settle = null; skipPop = false; finish(); } }, 500);
+        return;
+      }
+      history.replaceState(history.state, '', location.pathname + location.search); // opened from the address
+    }
+    finish();
+  });
+  const close = () => { if (dlg.open) dlg.close(); };
+  // closedAt and openedAt mark a click that opened or closed the details: the guards below act only right after one
+  $('.sheet-x', dlg).addEventListener('click', e => { if (e.detail) closedAt = now(); close(); });
+  // the backdrop closes only a click that also started on it (not a text selection dragged out of the details)
+  dlg.addEventListener('pointerdown', e => { downOut = e.target === dlg; });
+  dlg.addEventListener('click', e => { if (e.target === dlg && downOut) { closedAt = now(); close(); } });
+  // the second click of a double click or double tap lands on whatever is there after the first one opened or
+  // closed the details (the backdrop, a phone link, the header's Book button): drop it
+  // (pointer clicks only: a click from the keyboard has detail 0; the press before it is dropped too, so focus stays put)
+  // (any pointer click within 300 ms, or the 2nd click of a double click within 600 ms)
+  const drop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+  const stray = (e, since) => { const t = now() - since; return e.detail > 0 && (t < 300 || (e.detail > 1 && t < 600)); };
+  for (const type of ['mousedown', 'click']) {
+    dlg.addEventListener(type, e => { if (stray(e, openedAt)) drop(e); }, true);
+    addEventListener(type, e => { if (!dlg.open && stray(e, closedAt)) drop(e); }, true);
+  }
+  dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+
+  d.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest && e.target.closest('a[href^="#tx-"]'); if (!link) return;
+    const el = art(link.getAttribute('href')); if (!el) return;
+    e.preventDefault();
+    if (!cur) opener = link;
+    if (e.detail) openedAt = now();
+    open(el, !cur);
+  });
+  // "Areas of the foot": close the details, then show that area on the map
+  dlg.addEventListener('click', e => {
+    const link = e.target.closest && e.target.closest('a[data-goto-zone]'); if (!link) return;
+    const id = link.dataset.gotoZone; if (!hasZone(id)) return;
+    e.preventDefault();
+    if (e.detail) closedAt = now();
+    after = () => {
+      map.select(id);
+      const h = $('#zone-' + id + '-h'), target = innerWidth < 1000 ? h : $('.map-grid');
+      h.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    };
+    close();
+  });
+  addEventListener('popstate', () => {
+    if (skipPop) { skipPop = false; const f = settle; settle = null; if (f) requestAnimationFrame(f); return; }
+    const el = art(location.hash);
+    if (el) open(el, false); else if (cur) close();
+  });
+  html.classList.add('tx-ready'); // the list at the end can stay hidden: every treatment link opens here
+  const first = art(location.hash);
+  if (first) {
+    open(first, false);
+    // the browser handles #tx-... in the address after this runs and moves focus to the page; take it back
+    const refocus = () => requestAnimationFrame(() => { if (cur && !dlg.contains(d.activeElement)) $('h3', cur).focus({ preventScroll: true }); });
+    if (d.readyState === 'complete') refocus(); else addEventListener('load', refocus, { once: true });
+  }
 })();

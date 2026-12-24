@@ -65,7 +65,7 @@ Run it after any change to `data.js`, `b/b-data.js`, `b/b.css`, `b/b.js` or `too
 `data.js` is shared with Direction A. One edit there updates both directions once B is rebuilt.
 
 ### Direction C (`c/`): "The step that becomes the map"
-One page: an opening film, then a map where the planted step becomes a 3D foot, then treatments, doctors and offices. Deeper links go to the Direction B pages.
+One page: an opening film, then a map where the planted step becomes a 3D foot, then treatments, doctors, reviews, insurance and offices. Nothing on C links to Direction B or to the practice's current website. A treatment opens its details over the page (a `#tx-<slug>` address; Back, Esc and Close return to the page); without JavaScript the details are listed at the end of the page. The only links out are the two booking pages, Google reviews and phone numbers; `build.js` refuses to write the page if any other link appears.
 
 `node tools/build-c/build.js` writes `c/index.html` from `data.js`, `b/b-data.js` and `c/foot/still.json`. Run it after any change to those files or to `c/c.css`, `c/c.js` or `c/foot3d.js`. **An edit to `data.js` or `b/b-data.js` needs both generators run.** `node tools/build-c/build.js --check` exits with an error if `c/index.html` is out of date.
 
@@ -85,8 +85,10 @@ of an office before launch if possible.
 3. **Office hours** — not published on the current site, so none are shown.
 4. **Review count** — current homepage says "325+ 5-star reviews"; its testimonials widget says 4.8 from 277.
    Confirm the figure (footnote 1).
-5. **Pay a bill / patient forms** — Pay links to the existing `/pay-now/` page; the registration-form
-   download wasn't linked publicly, so it is omitted.
+5. **Pay a bill / patient forms** — Direction A's Pay link goes to the existing `/pay-now/` page on the current
+   site. Direction B and C have no pay link, so nothing in the preview leads back to the current site; the new site
+   needs its own bill-pay page (or the payment processor's link) before launch. The registration-form download
+   wasn't linked publicly, so it is omitted.
 6. Office coordinates for the "nearest office" feature are approximate.
 
 ### Direction B: owner or doctor sign-off
@@ -98,7 +100,12 @@ of an office before launch if possible.
 - Two hero scenes (trail, couple) show shoes with brand-like marks. Regenerating them with plain shoes is pending a decision.
 - Still open from before: real headshots and office photos, the 325+ review count, office hours, the booking-form endpoint.
 
+### Preview deploy
+The preview on Vercel publishes `b/` and `c/` with `data.js` and `assets/`. It leaves out the original one-page
+version (`index.html`, `app.js`, `styles.css`), which links to the current site; `/index.html` redirects to `/b/`.
+
 ### Direction C: owner or doctor sign-off
 - Whether an AI-generated film and an AI-generated 3D foot suit the practice's site, and the disclosure wording.
 - The 3D foot's shape and where the eight numbered points sit (it is a surface model for pointing to an area, not an anatomical reference).
 - New wording: "The step becomes the map", "Follow the step", the "Choose an area" text, the film caption and the footer note.
+- New wording for keeping C on one page (not on B's pages): "Choose a treatment to see what it helps with and what to expect.", "Insurance we accept", "Treatment details." and the footer label "On this page". The treatment details, reviews, insurance plans and doctors' background are B's text, unchanged.
