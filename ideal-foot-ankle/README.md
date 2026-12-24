@@ -64,9 +64,18 @@ Run it after any change to `data.js`, `b/b-data.js`, `b/b.css`, `b/b.js` or `too
 
 `data.js` is shared with Direction A. One edit there updates both directions once B is rebuilt.
 
+### Direction C (`c/`): "The step that becomes the map"
+One page: an opening film, then a map where the planted step becomes a 3D foot, then treatments, doctors and offices. Deeper links go to the Direction B pages.
+
+`node tools/build-c/build.js` writes `c/index.html` from `data.js`, `b/b-data.js` and `c/foot/still.json`. Run it after any change to those files or to `c/c.css`, `c/c.js` or `c/foot3d.js`. **An edit to `data.js` or `b/b-data.js` needs both generators run.** `node tools/build-c/build.js --check` exits with an error if `c/index.html` is out of date.
+
+- `c/media/`: the opening film (`step-960.mp4` for phones, `step-1280.mp4` for wider screens) and its first and last frames.
+- `c/foot/`: the 3D foot (`foot.bin`, `foot.json`, `foot-tex.*`) and the still render used without WebGL, with Save-Data or if the 3D fails (`still.*`, pin positions in `still.json`).
+- `c/foot3d.js` is a small WebGL 1 viewer with no libraries. `c.js` loads it only near the map.
+
 ## Imagery
 All lifestyle photos, the 17 treatment photos and the four videos are AI-generated. They do not show the practice's
-patients, staff or offices. Direction A's footnote 3 says so, and every Direction B page's footer says so. Replace the clinic photo (`exam.jpg`) with a real photo
+patients, staff or offices. Direction A's footnote 3 says so, and every Direction B page's footer says so. Direction C's opening film, its stills and the 3D foot are also AI-generated; a caption on the film and the page footer say so. Replace the clinic photo (`exam.jpg`) with a real photo
 of an office before launch if possible.
 
 ## Before launch
@@ -88,3 +97,8 @@ of an office before launch if possible.
 - The 17 treatment photos: the anatomy, the look of the Class IV laser and EPAT devices, the implied injection sites and the settings.
 - Two hero scenes (trail, couple) show shoes with brand-like marks. Regenerating them with plain shoes is pending a decision.
 - Still open from before: real headshots and office photos, the 325+ review count, office hours, the booking-form endpoint.
+
+### Direction C: owner or doctor sign-off
+- Whether an AI-generated film and an AI-generated 3D foot suit the practice's site, and the disclosure wording.
+- The 3D foot's shape and where the eight numbered points sit (it is a surface model for pointing to an area, not an anatomical reference).
+- New wording: "The step becomes the map", "Follow the step", the "Choose an area" text, the film caption and the footer note.
