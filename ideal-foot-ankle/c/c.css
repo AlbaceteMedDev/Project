@@ -152,6 +152,7 @@ main:focus { outline: none; }
 .pin:hover { transform: scale(1.12); }
 .pin.is-on { background: var(--gold-btn); color: var(--ink); box-shadow: 0 0 0 9px rgba(229, 196, 127, .28); }
 .stage .pin.is-back { opacity: 0; pointer-events: none; }
+.stage .pin.is-easing { opacity: var(--w); pointer-events: none; }
 /* the still cannot turn: a chosen area on the far side keeps its pin, dashed, at the spot it lies behind */
 .stage:not(.is-3d) .pin.is-back.is-on { opacity: 1; border: 2px dashed var(--gold-lt); background: rgba(11, 27, 23, .88); color: var(--gold-lt); }
 .stage.is-mapped:not(.is-3d) .pin.is-back.is-on { pointer-events: auto; }

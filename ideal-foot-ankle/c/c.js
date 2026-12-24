@@ -111,7 +111,8 @@ const map = (() => {
   /* Pins: the still render's positions come from the build (data-x, data-y, data-back); the 3D foot moves them every frame.
      Visible pins that would touch are pushed apart, so each keeps a target of its own (40px; 36px with the smaller pins
      of a narrow stage). A pin whose spot has left the frame is hidden like one on the far side, never parked on the edge.
-     In 3D a pin eases into the spacing as it turns toward the camera, so nothing jumps when a pin appears or goes.
+     In 3D a pin eases into the spacing as it turns toward the camera, so nothing jumps when a pin appears or goes;
+     until it is fully spaced it is drawn faint and cannot be tapped, so it never covers a neighbour's target.
      On the still, the chosen far-side pin (dashed) moves out of the others' way and never moves them. */
   const place = pts => {
     const w = pinsBox.clientWidth || 1, h = pinsBox.clientHeight || 1;
@@ -140,6 +141,9 @@ const map = (() => {
       el.style.setProperty('--x', (p.x / w * 100).toFixed(2) + '%');
       el.style.setProperty('--y', (p.y / h * 100).toFixed(2) + '%');
       el.classList.toggle('is-back', p.back || p.out);
+      const easing = p.vis && p.wt < 1;
+      el.classList.toggle('is-easing', easing);
+      if (easing) el.style.setProperty('--w', Math.max(.15, p.wt).toFixed(2));
     });
   };
   const stillPins = () => {
